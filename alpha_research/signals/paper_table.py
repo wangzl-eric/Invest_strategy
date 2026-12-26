@@ -261,6 +261,7 @@ def screen_raw_sharpe(
         cost_bps=cost_bps,
         self_financing=False,
         band=band,
+        full_exit=rules.zero_target == "full_exit",
     )
     total = pf["net"] + cash.reindex(pf.index)  # idle cash and collateral earn cash
     try:

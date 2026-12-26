@@ -26,6 +26,7 @@ from alpha_research.signals.evaluate import (
     long_only_book,
     positions,
     risk_free_daily,
+    screen_rules_for,
 )
 from alpha_research.signals.registry import compute_scores
 from alpha_research.signals.spec import SignalManifest
@@ -58,7 +59,8 @@ def screen_native(
     sc = scores.reindex(columns=uni)
     close = bundle.etf("tr_index").reindex(columns=uni)
     op = adjusted_open(bundle, uni)
-    rf = risk_free_daily(bundle, close.index)
+    # the screen's own cash rate: 1/360 a session up to rule set 3, 1/252 from set 4
+    rf = risk_free_daily(bundle, close.index, days=screen_rules_for(manifest).cash_days)
     rb = manifest.rebalance_days
     lo_name, lo = long_only_book(sc, manifest.scope, len(uni))
     books = {

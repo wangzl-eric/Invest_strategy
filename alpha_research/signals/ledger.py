@@ -14,6 +14,9 @@ reads the family back:
 * **The declared ``n_trials`` is a floor.** Variants tried before the ledger
   existed have no recorded p-value; they enter BH as p = 1, which is the
   conservative choice (it only ever raises the adjusted p).
+* **A card's own earlier tries count without lowering the bar (screen rule set 4,
+  DX195).** Looks and tests of the same card are in the family like any other spec,
+  but they enter BH with p = 1 when the spec being judged asks for it.
 * **EDA predictive looks count too.** A P7 look (verdict ``EDA_LOOK``) is one row
   with its p-value in the card's family, so it enters BH and n_trials like a screen.
 * **A row written after the fact says so (G200).** Only ``ledger-late``
@@ -29,7 +32,7 @@ Session plumbing mirrors :class:`alpha_research.review.ledger.TrialLedger`.
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Iterable, Optional, Set
 
 import numpy as np
 import pandas as pd
@@ -138,11 +141,43 @@ class SignalLedger:
 
         return self._run(_op)
 
+    def specs_naming(self, family: str, idea_ids: Iterable[str]) -> Set[str]:
+        """The specs of ``family`` with a row (a screen or a look) that names one of
+        ``idea_ids``."""
+        wanted = {str(i).strip() for i in idea_ids if str(i).strip()}
+
+        def _op(session: Session) -> Set[str]:
+            rows = session.query(SignalLedgerRow).filter_by(family=family).all()
+            return {
+                r.spec_hash
+                for r in rows
+                if wanted & {i.strip() for i in (r.idea_ids or "").split(",")}
+            }
+
+        return self._run(_op) if wanted else set()
+
     def bh_adjust(
-        self, family: str, spec_hash: str, p_value: float, n_trials_floor: int = 1
+        self,
+        family: str,
+        spec_hash: str,
+        p_value: float,
+        n_trials_floor: int = 1,
+        *,
+        count_only_ids: Optional[Iterable[str]] = None,
     ) -> Dict[str, Any]:
-        """BH-adjusted p of this spec against every spec of its family."""
+        """BH-adjusted p of this spec against every spec of its family.
+
+        ``count_only_ids`` (screen rule set 4, DX195): the spec's idea ids. Every other
+        spec of the family with a row naming one of them is an earlier try of the same
+        card: it enters with p = 1, so it counts as a test and never lowers the bar.
+        None (every earlier set): each spec enters with its recorded p.
+        """
         pvals = self.family_pvalues(family)
+        own: Set[str] = set()
+        if count_only_ids is not None:
+            own = self.specs_naming(family, count_only_ids) - {spec_hash}
+            for other in own:
+                pvals[other] = 1.0
         pvals[spec_hash] = 1.0 if p_value is None or np.isnan(p_value) else p_value
         pvals = pvals.fillna(1.0)
         padding = max(0, int(n_trials_floor) - len(pvals))
@@ -154,6 +189,7 @@ class SignalLedger:
             "n_family_specs": int(len(values)),
             "n_ledger_specs": int(len(pvals)),
             "n_declared_padding": padding,
+            **({"n_own_count_only": len(own)} if count_only_ids is not None else {}),
         }
 
     def record(self, **fields: Any) -> Dict[str, Any]:

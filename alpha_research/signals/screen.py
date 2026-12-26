@@ -20,6 +20,12 @@ judge a time-series baseline by spanning alpha alone, choose the Newey-West lag 
 IC's own persistence and add the non-overlapping subsample t as a condition. A recorded
 screen refuses a spec that does not declare the config's current set.
 
+Rule set 4 (DX195) adds four things: cash earns and pays 1/252 of the T-bill rate a
+session; a spec that declares ``switch.ungated`` must beat that score too, by one joint
+spanning alpha, and a cross-sectional spec whose whole book goes empty without the block
+is refused unrecorded; a target of zero is sold in full inside the no-trade band; and the
+card's own earlier looks and tests enter the family's BH pass at p = 1.
+
 A recorded screen (``record=True``) first needs a ``clear`` pre-check for the spec as it
 is now (``precheck.json`` beside the spec, UP-15 Check A, DX29); without one it refuses
 before anything reaches the ledger. Dry runs need none.
@@ -51,7 +57,13 @@ from alpha_research.factory.config import load_factory_config
 from alpha_research.factory.universe import require_current_universe
 from alpha_research.signals import trace
 from alpha_research.signals.bundle import bundle_for
-from alpha_research.signals.evaluate import evaluate, require_traded_prices
+from alpha_research.signals.evaluate import (
+    UNGATED,
+    empty_book_days,
+    evaluate,
+    label_index,
+    require_traded_prices,
+)
 from alpha_research.signals.ledger import SignalLedger, recorded_pass_guard
 from alpha_research.signals.precheck import Precheck, require_clear
 from alpha_research.signals.registry import compute_scores
@@ -105,6 +117,8 @@ def screen_checks(
     rules = cfg.screen_rules(manifest.gate_rules)
     p_max = rules.p_max(manifest.scope, cfg.quick_screen_p_max())
     required = cfg.quick_screen_baselines()
+    if rules.switch_rule is not None and manifest.switch is not None:  # DX195
+        required = required + [UNGATED]
     checks = {
         "fdr": {
             "passed": bool(fdr.get("available") and fdr["bh_adjusted_p"] <= p_max),
@@ -161,6 +175,37 @@ def require_current_rules(manifest: SignalManifest, cfg=None) -> None:
         futures=manifest.target_universe if futures else (),
         friction=manifest.friction,
     )
+
+
+def require_switch_declared(
+    manifest: SignalManifest,
+    rules,
+    bundle,
+    scores: pd.DataFrame,
+) -> None:
+    """Screen rule set 4 (DX195): a cross-sectional score that empties its whole book
+    carries a switch, so it must name the score without it (``switch.ungated``) and beat
+    it. Refused before anything is recorded. A time-series spec is flat by construction
+    on some days and already meets the joint alpha against always-long; the pre-check
+    asks there whether the score is an old score times a state.
+    """
+    if (
+        rules.switch_rule is None
+        or manifest.scope != "cross_sectional"
+        or manifest.switch is not None
+    ):
+        return
+    prices = label_index(bundle, manifest.target_universe, manifest.asset_class)
+    empty = empty_book_days(scores, prices, manifest.kind)
+    if len(empty):
+        first = ", ".join(str(d.date()) for d in empty[:3])
+        raise ValueError(
+            f"{manifest.signal_id}: the whole target book is empty on {len(empty)} days "
+            f"between its first and last position (first: {first}). That is a switch: "
+            "declare `switch: {ungated: {fn, params}, why: ...}` so the score is also "
+            f"compared with itself without it (screen rule set {rules.version}). If the "
+            "gap is missing data and not a switch, fix it in the signal function"
+        )
 
 
 def screen(
@@ -239,12 +284,15 @@ def screen(
     eval_frames: Dict[str, Any] = {}
     with trace.capture() as traced:
         scores = compute_scores(manifest, bundle)
+    rules = cfg.screen_rules(manifest.gate_rules)
+    if record:  # DX195: before anything is recorded
+        require_switch_declared(manifest, rules, bundle, scores)
     result = evaluate(
         manifest,
         bundle,
         scores,
         capture=eval_frames.__setitem__,
-        rules=cfg.screen_rules(manifest.gate_rules),
+        rules=rules,
     )
     if frames is not None:
         frames.update(eval_frames)
@@ -259,7 +307,14 @@ def screen(
         fdr = {
             "available": True,
             **ledger.bh_adjust(
-                manifest.family, manifest.spec_hash(), p, manifest.n_trials
+                manifest.family,
+                manifest.spec_hash(),
+                p,
+                manifest.n_trials,
+                # DX195: the card's own earlier looks and tests count, at p = 1
+                count_only_ids=(
+                    manifest.idea_ids if rules.own_tries == "count_only" else None
+                ),
             ),
         }
     except Exception as exc:  # noqa: BLE001 — a broken ledger must not crash the screen

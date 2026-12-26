@@ -46,6 +46,7 @@ from scipy import stats
 from alpha_research.factory.config import SCREEN_RULES_V1, ScreenRules
 from alpha_research.signals.bundle import SignalBundle, returns_index
 from alpha_research.signals.features.price import realized_vol, trailing_return, xs_rank
+from alpha_research.signals.registry import compute_ungated_scores
 from alpha_research.signals.spec import HORIZONS, SignalManifest
 
 TRADING_DAYS = 252
@@ -108,22 +109,31 @@ def require_traded_prices(manifest, bundle: SignalBundle) -> None:
 
 
 def label_rf(
-    bundle: SignalBundle, index: pd.DatetimeIndex, asset_class: str = "etf"
+    bundle: SignalBundle,
+    index: pd.DatetimeIndex,
+    asset_class: str = "etf",
+    *,
+    days: int = 360,
 ) -> pd.Series:
-    """Daily rf taken off labels and long books: DTB3 for ETFs, zero for futures."""
+    """Daily rf taken off labels and long books: DTB3 for ETFs, zero for futures.
+
+    ``days``: what the annual rate is divided by (``ScreenRules.cash_days`` of the spec's
+    rule set: 360 up to set 3, 252 from set 4)."""
     if asset_class == "futures":
         return pd.Series(0.0, index=index)
-    return risk_free_daily(bundle, index)
+    return risk_free_daily(bundle, index, days=days)
 
 
-def risk_free_daily(bundle: SignalBundle, index: pd.DatetimeIndex) -> pd.Series:
-    """DTB3 (annual %, PIT by availability) as a daily simple rate; 0 when absent."""
+def risk_free_daily(
+    bundle: SignalBundle, index: pd.DatetimeIndex, *, days: int = 360
+) -> pd.Series:
+    """DTB3 (annual %, PIT by availability) / ``days`` per session; 0 when absent."""
     try:
         dtb3 = bundle.macro()["DTB3"]
     except KeyError:
         return pd.Series(0.0, index=index)
     return (
-        dtb3.reindex(index.union(dtb3.index)).ffill().reindex(index) / 100.0 / 360.0
+        dtb3.reindex(index.union(dtb3.index)).ffill().reindex(index) / 100.0 / days
     ).fillna(0.0)
 
 
@@ -391,7 +401,11 @@ def band_width(r_oo: pd.DataFrame, fraction: float) -> pd.Series:
 
 
 def banded_held(
-    weights: pd.DataFrame, rebalance_days: int, band: pd.Series
+    weights: pd.DataFrame,
+    rebalance_days: int,
+    band: pd.Series,
+    *,
+    exit_zero: Optional[pd.DataFrame] = None,
 ) -> pd.DataFrame:
     """:func:`held` with a no-trade band (screen rule set 3, UP-29, DX95).
 
@@ -400,9 +414,20 @@ def banded_held(
     x band), else it does not trade; in between it is held. With proportional costs this
     is the no-trade region of the optimal policy (Constantinides 1986; Davis-Norman
     1990): trading to the edge, not to the target, is what makes the band cheaper.
+
+    ``exit_zero`` (screen rule set 4, DX195): date x instrument, True where the instrument
+    can trade that day. There a target of exactly zero is sold in full, not to the band's
+    edge; every other target keeps the rule above.
     """
     target = weights.fillna(0.0).to_numpy(dtype=float)
     b = band.reindex(weights.index).to_numpy(dtype=float)
+    can_exit = (
+        None
+        if exit_zero is None
+        else exit_zero.reindex(index=weights.index, columns=weights.columns)
+        .eq(True)
+        .to_numpy()
+    )
     out = np.zeros_like(target)
     cur = np.zeros(target.shape[1])
     for i in range(len(target)):
@@ -411,6 +436,8 @@ def banded_held(
             move = np.abs(gap) > b[i]  # never when b is inf (no valid return that day)
             cur = cur.copy()
             cur[move] = target[i][move] - np.sign(gap[move]) * b[i]
+            if can_exit is not None:
+                cur[(target[i] == 0.0) & can_exit[i]] = 0.0
         out[i] = cur
     return pd.DataFrame(out, index=weights.index, columns=weights.columns)
 
@@ -469,6 +496,7 @@ def portfolio_returns(
     cost_bps: CostBps,
     self_financing: bool,
     band: Optional[pd.Series] = None,
+    full_exit: bool = False,
 ) -> pd.DataFrame:
     """Daily gross / net excess returns of trading ``weights`` at the next open.
 
@@ -483,12 +511,15 @@ def portfolio_returns(
 
     ``band``: the no-trade band per date (:func:`band_width`, screen rule set 3); the
     book, its turnover and its cost are then those of :func:`banded_held`.
+    ``full_exit`` (screen rule set 4): inside the band, a target of zero is sold in full.
     """
     w = weights.reindex(columns=r_oo.columns).fillna(0.0)
     w = (
         held(w, rebalance_days)
         if band is None
-        else banded_held(w, rebalance_days, band)
+        else banded_held(
+            w, rebalance_days, band, exit_zero=r_oo.notna() if full_exit else None
+        )
     )
     ret = r_oo if self_financing else r_oo.sub(rf, axis=0)
     gross = (w.shift(2) * ret).sum(axis=1, min_count=1)
@@ -517,6 +548,25 @@ def long_only_book(
     k = max(1, n_instruments // 3)
     top = scores.rank(axis=1, ascending=False) <= k
     return f"top_{k}", positions(top.astype(float).where(scores.notna()), "time_series")
+
+
+def empty_book_days(
+    scores: pd.DataFrame, prices: pd.DataFrame, kind: str = "continuous"
+) -> pd.DatetimeIndex:
+    """The days a cross-sectional spec's whole target book is empty although it could
+    have held one: a switch that is off (screen rule set 4, DX195).
+
+    A book is empty when no score differs from the day's mean (all NaN, or all equal).
+    Counted between the first and the last day with a book, so the warm-up and the days
+    after an input ends are not a switch, on days with prices for two instruments or more.
+    """
+    s = np.sign(scores) if kind == "direction" else scores
+    spread = s.sub(s.mean(axis=1), axis=0).abs().max(axis=1).fillna(0.0)
+    flat = spread <= 1e-12 * (1.0 + s.abs().max(axis=1).fillna(0.0))
+    held_once = ~flat
+    inside = held_once.cummax() & held_once[::-1].cummax()[::-1]
+    priced = prices.reindex(index=s.index, columns=s.columns).notna().sum(axis=1) >= 2
+    return s.index[flat & inside & priced]
 
 
 def perf(r: pd.Series) -> Dict[str, Optional[float]]:
@@ -600,6 +650,11 @@ def _residualise(
 # The battery
 # ---------------------------------------------------------------------------
 
+#: the baseline name of a switch spec's own score without the switch (DX195)
+UNGATED = "ungated"
+#: R^2 this close to 1: the controls reproduce the book, no residual is left to test
+REPRODUCED_R2 = 1e-8
+
 
 def screen_rules_for(manifest: Any) -> ScreenRules:
     """The rule set a spec declares; set 1 needs no config (UP-26)."""
@@ -639,7 +694,16 @@ def evaluate(
     asset = manifest.asset_class
     scores = scores.reindex(columns=universe)
     adj = label_index(bundle, universe, asset).reindex(scores.index)
-    rf = label_rf(bundle, scores.index, asset)
+    rf = label_rf(bundle, scores.index, asset, days=rules.cash_days)
+    # DX195 (screen rule set 4): a target of zero is sold in full, and a spec with a
+    # switch is also compared with its own score without the switch
+    full_exit = rules.zero_target == "full_exit"
+    switch = getattr(manifest, "switch", None)
+    if switch is not None and rules.switch_rule is None:
+        raise ValueError(
+            f"{manifest.signal_id}: the spec declares `switch:`, which screen rule set "
+            f"{rules.version} does not read; declare the current `gate_rules`"
+        )
     fwd = {k: forward_excess_returns(adj, rf, k) for k in HORIZONS}
     r_oo = open_to_open_returns(adj)
     # How the books are costed: sets 1 and 2 hold the target and charge the flat cost;
@@ -686,6 +750,7 @@ def evaluate(
         rebalance_days=rb,
         cost_bps=cost_bps,
         band=band,
+        full_exit=full_exit,
         self_financing=self_fin,
     )
     ew_w = positions(scores.notna().astype(float).where(scores.notna()), "time_series")
@@ -696,6 +761,7 @@ def evaluate(
         rebalance_days=rb,
         cost_bps=cost_bps,
         band=band,
+        full_exit=full_exit,
         self_financing=False,
     )
     rec("portfolio_signal", sig_pf)
@@ -713,6 +779,7 @@ def evaluate(
             rebalance_days=rb,
             cost_bps=cost_bps,
             band=band,
+            full_exit=full_exit,
             self_financing=False,
         )
         rec("portfolio_long_flat", lf_pf)
@@ -730,6 +797,7 @@ def evaluate(
             rebalance_days=rb,
             cost_bps=cost_bps,
             band=band,
+            full_exit=full_exit,
             self_financing=False,
         )
         rec(f"portfolio_top_{k}", tk_pf)
@@ -751,16 +819,27 @@ def evaluate(
     regressors: Dict[str, pd.Series] = {}
     baseline_rule = rules.baseline_rule(scope)  # ic_and_spanning under rule set 1
     min_t = rules.spanning_min_tstat(scope)  # 0 under rule set 1
+    kinds: Dict[str, str] = {}  # how a baseline's score becomes a book, if not as usual
+    if switch is not None:
+        # the same method without the switch: built here, held like the signal's own
+        # book, and judged with the other baselines by one joint alpha (both scopes)
+        ungated = compute_ungated_scores(manifest, bundle).reindex(scores.index)
+        rec("ungated_scores", ungated)
+        base[UNGATED] = ungated
+        kinds[UNGATED] = kind
+        baseline_rule = "spanning_joint"
+        min_t = max(min_t, float(rules.switch_spanning_min_tstat))
     for name, b in base.items():
         b = b.reindex(scores.index)
         b_ic = daily_ic(b, fwd[h], scope)
         b_pf = portfolio_returns(
-            positions(b, scope),
+            positions(b, scope, kinds.get(name, "continuous")),
             r_oo,
             rf,
             rebalance_days=rb,
             cost_bps=cost_bps,
             band=band,
+            full_exit=full_exit,
             self_financing=self_fin,
         )
         rec(f"baseline_ic_{name}", b_ic)
@@ -808,9 +887,29 @@ def evaluate(
         if regressors
         else {"available": False, "reason": "no usable baselines"}
     )
+    switch_read: Optional[Dict[str, Any]] = None
     if baseline_rule == "spanning_joint":
         # one alpha, against the baselines together: every baseline is beaten or none is
         joint_ok = bool(joint.get("available")) and joint["alpha_tstat"] > min_t
+        if switch is not None:
+            # fail closed: without the ungated book among the regressors the switch has
+            # not been compared with anything, and a book the regressors reproduce has
+            # no residual, so its alpha t is rounding noise divided by rounding noise
+            reason = None
+            if UNGATED not in regressors:
+                reason = "the ungated book holds nothing"
+            elif not joint.get("available"):
+                reason = str(joint.get("reason"))
+            elif not joint["r2"] < 1.0 - REPRODUCED_R2:
+                reason = "the controls reproduce the book: the switch adds nothing"
+            joint_ok = joint_ok and reason is None
+            switch_read = {
+                "rule": rules.switch_rule,
+                "ungated": switch.ungated.model_dump(),
+                "min_tstat": min_t,
+                "passed": joint_ok,
+                **({"reason": reason} if reason else {}),
+            }
         for row in base_rows.values():
             row["beaten"] = joint_ok
 
@@ -830,14 +929,20 @@ def evaluate(
                 cost_bps=c2,
                 self_financing=sf,
                 band=band,
+                full_exit=full_exit,
             )
 
         s2 = at_c2(positions(scores, scope, kind), self_fin)
         lo_name, lo_w = long_only_book(scores, scope, len(universe))
         reg2 = {
-            name: at_c2(positions(base[name].reindex(scores.index), scope), self_fin)[
-                "net"
-            ]
+            name: at_c2(
+                positions(
+                    base[name].reindex(scores.index),
+                    scope,
+                    kinds.get(name, "continuous"),
+                ),
+                self_fin,
+            )["net"]
             for name in regressors
         }
         joint2 = (
@@ -860,7 +965,12 @@ def evaluate(
     to = turnover_stats(scores, scope, kind, rb)
     if band is not None:
         to["annual_turnover_banded"] = float(
-            banded_held(positions(scores, scope, kind), rb, band)
+            banded_held(
+                positions(scores, scope, kind),
+                rb,
+                band,
+                exit_zero=r_oo.notna() if full_exit else None,
+            )
             .diff()
             .abs()
             .sum(axis=1)
@@ -880,6 +990,14 @@ def evaluate(
             if rules.version > 1
             else {}
         ),
+        # DX195: present only where a set differs from what sets 1 to 3 do
+        **(
+            {"cash_accrual": rules.cash_accrual}
+            if rules.cash_accrual != "days_360"
+            else {}
+        ),
+        **({"zero_target": rules.zero_target} if full_exit else {}),
+        **({"switch": switch_read} if switch_read is not None else {}),
         "primary_horizon": h,
         "rebalance_days": rb,
         "gate_statistic": gate_col,
@@ -939,6 +1057,8 @@ __all__ = [
     "portfolio_returns",
     "band_width",
     "banded_held",
+    "empty_book_days",
+    "UNGATED",
     "long_only_book",
     "measured_cost",
     "scale_cost",
