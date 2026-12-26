@@ -188,9 +188,11 @@ The *returns* link. In state 1 the 12-month vote should predict the sleeve.
   switch cannot see it, by construction.
 - **A positive slope is not a payout.** After a down vote in state 1 the sleeve's next three months averaged −0.08% (US),
   −0.34% (DE) and +0.04% (UK). Most of the gap comes from good returns after up votes.
-- **In a whole portfolio it changed nothing.** US 60/40, 1993 to 2021, at the same volatility: Sharpe 0.64 with the
-  switch and 0.66 without (t of the difference -0.72), deepest fall 33.6% against 33.4%
-  (`docs/plans/2026-12-20_risk_target_and_overlay_lines.json`, `part2`).
+- **From 1993 the insurance added nothing to a whole portfolio.** US 60/40, 1993 to 2021, daily, at the same
+  volatility: Sharpe 0.64 with the insurance as carded and 0.66 for the plain 60/40 with none (t of the difference
+  -0.72), deepest fall 33.6% against 33.4% (`docs/plans/2026-12-20_risk_target_and_overlay_lines.json`, `part2`: an
+  illustration made after the results, which decides nothing). Over the whole sample from 1963 the same two books
+  read 0.55 and 0.51 (table below). What the state adds to the same vote without it is 0.003 (same table).
 
 ### Scope comparison
 

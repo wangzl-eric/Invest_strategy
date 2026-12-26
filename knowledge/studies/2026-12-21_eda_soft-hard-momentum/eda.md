@@ -146,9 +146,14 @@ Reason: the survey lead over activity holds in real time (links who and trace), 
 months where the 10-month trend still says hold (P7-3 t 1.64, p 0.050, BH 0.227; recorded as 1.97 and 0.11), so the narrower test is the gap as a cut inside uptrends, as a new card in the
 same family, not the card's spec as written.
 Concluded: 2026-12-21
-Lead decision: close (lead, 2026-12-27). The derived card, IDEA-107, is closed and this card has no question of its
-own left. The uptrend reading ranked first in section 9 was never carded; it was found after the looks and this close
-does not carry it forward, so a later try would be a new card that counts them.
+Lead decision: close (lead, 2026-12-27). The card derived from this EDA, IDEA-107, is closed.
+
+Not covered by that, as the record stands (2026-12-27): section 8 above recommended the gap as a cut inside
+uptrends, and section 9 ranks it first. The one derived card accepted on 2026-12-21 was IDEA-107, which took the
+second-ranked split, so the uptrend version was never carded. It was the plan's failure check, written before any
+data and counted as one of the three looks (P7-3: the sign the plan asked for, t 1.64, p 0.050, BH 0.227). Making
+it the idea came after seeing the result, so a later try would be a new card that counts these looks. It names
+nobody who must trade, and the returns not yet read, 2022-01 to 2025-09, are 45 months without a recession.
 
 Earlier decision: narrow, accepted as a derived card only (lead, 2026-12-21). IDEA-106 stops at the EDA and gets no spec as carded. The derived card, IDEA-107, takes the split section 9 found: surveys below their own average and below activity ($S < 0$ and $G < 0$; 5 of 6 large-fall spells against 7 of 15 soft patches). It was chosen after these looks, counts as a new trial in family macro_regime, can only be judged once on 2022 onward and joined the queue then. IDEA-107 was closed on 2026-12-23 without an EDA plan or a data run: it would be one more switch for the base book, resting on 45 months without a recession.
 
@@ -219,8 +224,9 @@ and +1.64):
 | soft set: with Michigan (chosen) | regional surveys only | links 1-3 only: lead t 5.00 / 5.92 at 3 / 6 months against 4.85 / 6.18 | n/a | n/a |
 | action: half (chosen) | none, a hedge | not compared: the comparison with the constant fraction at equal volatility is the spec's test | n/a | n/a |
 
-The only better row is the third: t 1.64 on the right lag, p 0.050, BH 0.227 after counting the other looks of the family.
-It was written as a check against failure, not as the idea. These are averages of single months, not portfolios: no
+Two rows sit above the chosen one: credit (t 0.33 on the right lag) and inside uptrends (t 1.64). The third is the
+larger: p 0.050, and BH 0.227 after counting the other looks of the family. It was written into the plan as a check
+against failure, not as the idea. These are averages of single months, not portfolios: no
 portfolio was built, so no comparison at equal volatility is claimed.
 
 ### What to add

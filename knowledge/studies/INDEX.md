@@ -509,7 +509,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Does the IDEA-106 mechanism hold up in the data, link by link: do surveys lead activity in real time, and do stocks and credit earn less after the state?
 - **Verdict**: close (lead, 2026-12-27): surveys lead activity in real time (t 2.92 / 3.30 at 3 / 6 months with activity's own level held fixed; 4.85 / 6.18 without that) but stocks were not paid for the cut (P7-1 t -0.17), nor credit (P7-2 t 0.33); the only positive hint is inside 10-month uptrends (P7-3 t 1.64, below 2; the three t re-read under the right lag, G238, first -0.26, 0.41 and 1.97); no spec as carded
-- **Next step**: none: IDEA-106 closed (lead, 2026-12-27). IDEA-107 closed on 2026-12-23 without a data run; the uptrend reading was never carded and is not carried forward. The survey lead stays usable as a description of the economy.
+- **Next step**: none on this card: closed (lead, 2026-12-27). IDEA-107 closed on 2026-12-23 without a data run. The uptrend version (the failure check P7-3, ranked first in section 9) was never carded; a try would be a new card that counts the three looks. The survey lead stays usable as a description of the economy.
 
 | Input | From | Check |
 |---|---|---|
@@ -578,7 +578,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: In the months a stock-bond book loses, does a commodity sleeve held by trend plus carry beat the same sleeve held long-only, on data unread for this question?
 - **Verdict**: Inside the data sign-off (G197, signoff_reread.md): TC - LO in the 60/40 proxy's down months +1.09%/month, p 0.033; without 2008 +0.95%, p 0.061; without 1998 +0.59%, p 0.077; without both +0.39%, p 0.152, not clear of zero: the gain rests mainly on these two years. The gain is TC's own return, no hedge shape seen (G178, less_exposure.md). Recommended spec; lead decision narrow (2026-12-23): first one joint commodity question with IDEA-058, 060 and 061. First version, on daily data and 12 months outside the sign-off: +1.15%, p 0.006, without 2008 p 0.019, 1993-2005 p 0.010
-- **Next step**: Narrowed 2026-12-23 (lead): first the joint commodity question with IDEA-058, 060 and 061. The window from 2022 stays closed, and the drafted rule for it must be rewritten without resampling.
+- **Next step**: Narrowed 2026-12-23 (lead): first the joint commodity question with IDEA-058 and IDEA-061 (IDEA-060, named then, has since closed; 2026-12-27). The window from 2022 stays closed, and the drafted rule for it must be rewritten without resampling.
 
 | Input | From | Check |
 |---|---|---|
@@ -771,7 +771,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Does IDEA-101's bond trend score, as a long/flat (A) or long/short (B) overlay on a 10-year constant-maturity Treasury sleeve, pay out in persistent bond bears more than it costs in bulls, from more than the 1965-81 regime, and does it cut a 60/40 proxy's drawdowns over 1963-2021 (nothing after 2021-12-31)?
 - **Verdict**: recommend spec (insurance module candidate), a thin pass of the fixed rule: real insurance on the 10-year sleeve (looks IC 0.10-0.12, t 2.1-3.2; payouts in 9 of 9 bear groups, which says little because the bears were dated afterwards by their losses); 60/40 proxy A Calmar 0.114 vs 0.112 from the 1968-74 drawdown alone, only at the planned lookback, worse over 1982-2021; corrected after a holiday-join bug flipped condition 1 (first report said close); lead decision (DX54): parked as the baseline for G160, not spec — the 2022+ holdout cannot inform an insurance claim, and the owner wants the insurance bought only on a state signal fixed from the literature before data
-- **Next step**: paused (lead, 2026-12-27): no work of its own; IDEA-103 is the yardstick when the next market-state rule for Treasuries is tested
+- **Next step**: paused (lead, 2026-12-27): no work of its own; IDEA-103 is the yardstick when the next market-state rule for Treasuries is tested. None is planned now; the one untested lead (rising policy rates or inflation) is written on IDEA-104.
 
 | Input | From | Check |
 |---|---|---|
@@ -1019,7 +1019,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Does the IDEA-061 chain (producers and merchants net short, speculators and swap dealers paid to hold the long, a lean that is not carry or momentum read again) hold across the 20 CME commodity roots, and is the cross-section broad enough for a ranked test?
 - **Verdict**: chain supported in the positions (producers and merchants net short in 19 of 20 roots, managed money and swap dealers absorb a median 0.94 of their weekly changes, the lean is not the carry or momentum rank), but the lean is nearly a fixed ordering of roots (12-month rank autocorrelation 0.85, class labels 0.435); the premium itself is untested, not refuted (the pass probability of 0.059 is an abolished line, DX165); recommendation conditioner; lead decision narrow (2026-12-23): only the within-class ranking stays open, as one measure inside the joint commodity question
-- **Next step**: paused (lead, 2026-12-27): opens again only as one joint commodity question with IDEA-058 and IDEA-105; the owner's word of 2026-12-22 not to run it stands.
+- **Next step**: paused (lead, 2026-12-27): no test of its own; opens again only as one joint commodity question with IDEA-058 and IDEA-105. A look that reads no return is under way (goal G304; the owner allowed it on 2026-12-27, DX205); any return or test needs the owner's word again.
 
 | Input | From | Check |
 |---|---|---|
@@ -1053,7 +1053,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Does the IDEA-058 mechanism hold up in the data, link by link, in the form the papers test: minus 252-session skewness ranked within each asset class on 38 CME roots?
 - **Verdict**: Returns link has the right sign in training but is not significant (within-class IC +0.037, t 1.91, BH 0.254, corrected 2026-12-22 from t 2.97, BH 0.003; +0.026 beyond carry and momentum; +0.041 in commodities), but the lottery who is refuted (speculators and small traders hold the negatively skewed commodities) and the 12-month rank persistence is 0.20; recommendation spec; lead decision narrow (2026-12-23): no test of its own, one measure inside the joint commodity question with IDEA-060, 061 and 105 (the pass probability of 0.059 and the breadth line B_eq 10.49 are history, DX165)
-- **Next step**: paused (lead, 2026-12-27): no test of its own; opens again only as one joint commodity question with IDEA-061 and IDEA-105. Before any spec check futures_returns for the repeated zero-return sessions.
+- **Next step**: paused (lead, 2026-12-27): no test of its own; opens again only as one joint commodity question with IDEA-061 and IDEA-105, for which no date is set. Before any spec check futures_returns for the repeated zero-return sessions.
 
 | Input | From | Check |
 |---|---|---|

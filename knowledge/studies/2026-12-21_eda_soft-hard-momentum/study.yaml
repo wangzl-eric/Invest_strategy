@@ -30,4 +30,4 @@ inputs:
 report: 2026-12-21_IDEA-106_问卷动能落后减仓_数据探索.html
 ideas: [IDEA-106, IDEA-107]
 verdict: "close (lead, 2026-12-27): surveys lead activity in real time (t 2.92 / 3.30 at 3 / 6 months with activity's own level held fixed; 4.85 / 6.18 without that) but stocks were not paid for the cut (P7-1 t -0.17), nor credit (P7-2 t 0.33); the only positive hint is inside 10-month uptrends (P7-3 t 1.64, below 2; the three t re-read under the right lag, G238, first -0.26, 0.41 and 1.97); no spec as carded"
-next_step: "none: IDEA-106 closed (lead, 2026-12-27). IDEA-107 closed on 2026-12-23 without a data run; the uptrend reading was never carded and is not carried forward. The survey lead stays usable as a description of the economy."
+next_step: "none on this card: closed (lead, 2026-12-27). IDEA-107 closed on 2026-12-23 without a data run. The uptrend version (the failure check P7-3, ranked first in section 9) was never carded; a try would be a new card that counts the three looks. The survey lead stays usable as a description of the economy."
