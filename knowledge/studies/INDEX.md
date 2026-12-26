@@ -508,8 +508,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-21_eda_soft-hard-momentum` · complete · data to 2025-09-30
 
 - **Question**: Does the IDEA-106 mechanism hold up in the data, link by link: do surveys lead activity in real time, and do stocks and credit earn less after the state?
-- **Verdict**: narrow: surveys lead activity in real time (t 2.92 / 3.30 at 3 / 6 months with activity's own level held fixed; 4.85 / 6.18 without that) but stocks were not paid for the cut (P7-1 t -0.17), nor credit (P7-2 t 0.33); the only positive hint is inside 10-month uptrends (P7-3 t 1.64, below 2; the three t re-read under the right lag, G238, first -0.26, 0.41 and 1.97); no spec as carded
-- **Next step**: lead decision 2026-12-21: stop at the EDA, no spec as carded; narrow accepted as a derived card only (IDEA-107: surveys below their own average and below activity), queued behind the existing cards, judged once on 2022 onward; IDEA-107 closed on 2026-12-23 without a data run
+- **Verdict**: close (lead, 2026-12-27): surveys lead activity in real time (t 2.92 / 3.30 at 3 / 6 months with activity's own level held fixed; 4.85 / 6.18 without that) but stocks were not paid for the cut (P7-1 t -0.17), nor credit (P7-2 t 0.33); the only positive hint is inside 10-month uptrends (P7-3 t 1.64, below 2; the three t re-read under the right lag, G238, first -0.26, 0.41 and 1.97); no spec as carded
+- **Next step**: none: IDEA-106 closed (lead, 2026-12-27). IDEA-107 closed on 2026-12-23 without a data run; the uptrend reading was never carded and is not carried forward. The survey lead stays usable as a description of the economy.
 
 | Input | From | Check |
 |---|---|---|
