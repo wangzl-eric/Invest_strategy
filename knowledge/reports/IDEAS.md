@@ -1597,7 +1597,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 <a id="idea-039"></a>
 ### IDEA-039 · backstop-censors-the-tail
 
-`method` · **status: unvalidated** · **9/15**
+`method` · **status: graveyard** · **9/15**
 *source:* [2026/05 · rates_gs_fed-balance-sheet_2026-05-21](private/2026/05/rates_gs_fed-balance-sheet_2026-05-21.md)
 *inspired by:* 来源：报告摘要 （补记）
 *applies to:* Any market with an official or quasi-official backstop: repo/funding after a standing-facility redesign, peripheral euro sovereign spreads after OMT/TPI, bank funding under deposit insurance, cleared-derivative tails after a default-fund top-up, equity vol under a perceived central-bank put.
@@ -1605,8 +1605,10 @@ The source note evidences the second half without stating it: in its 1-month gri
 *related:* [IDEA-012](#idea-012) the buffer it silently inflates · [IDEA-014](#idea-014) the crossing it may be masking
 *literature:* [bernanke2020](../papers/paper_notes_bernanke2020.md) · [ivashina2015](../papers/paper_notes_ivashina2015.md)
 *card:* tradable via `process` · evidence `novel` · family `process` · data `gap` · role `method`
+*role:* 2026-12-27 · A research check, not traded: after an official backstop is widened, date the change, split the sample there, and report what cannot be told apart as unidentified, not as an estimate.
 *sketch:* — method: changes how we research or size, not a trade on its own
 *triage:* 2026-11-11 (DX28 re-triage) · **not testable** · blocked by: none: the discriminating experiment (an unbackstopped quarter-end) will not happen · non-identified; only a bound is possible
+Lead, 2026-12-27: close. The case that could tell true from false, a quarter-end with no backstop behind it, is not expected to come back in our data. Only a bound was ever possible, and it was not computed.
 
 **Statement.** Any estimate of system resilience — or of a tail hedge's payoff — computed from data after a backstop facility was widened is measuring the backstop, not the system. The private-demand story and the facility-subsidy story generate identical observables, so 'how much room is there' silently becomes 'how far can we lean on a facility never tested at scale.' Date every facility change, split the sample there, and if the discriminating event will never be run, report the parameter as unidentified rather than as an estimate. Trading corollary: after a backstop is strengthened, the historical tail both overstates the payoff and invalidates the base rate used to price it.
 
