@@ -344,7 +344,10 @@ tool cannot see: the check below names it.
 
 The owner reads Chinese pages. English that a tool wrote or that was committed before stays as the record, under
 `英文原文（<day> 写的，原样放在这里）`, or, when the file holds a dated correction from after that day (G291),
-`英文原文（<day> 写的，后来加过带日期的更正，最近一次 <day>）`. What stands above it comes from one of these:
+`英文原文（<day> 写的，后来加过带日期的更正，最近一次 <day>）`. The first `<day>` is the day in the page's name (else its
+folder's), and never later than the day git first had the Markdown (G302, 2026-12-27): a page named for the day it was
+renamed does not say the text was written then. Pages already on file change only when they are written again.
+What stands above it comes from one of these:
 
 | page | where its front comes from |
 |---|---|
@@ -829,7 +832,11 @@ its reason); such a run is offered nowhere. `fixed` (a time with its offset) bri
 after that time (`stages_v<n>`). `corrected` (book → a committed CSV or CSV.gz with `date`, `net`, `exposure`) brings back a
 curve that a study computed again: only those books, with no replay, the rest of the bill rate taken off the money held. Then
 `note` stands on the strategy's line and `told` in its details, and the card's recorded verdict does not change. All files of
-one run are read, or the run stays out. First use: IDEA-051 (its dollar index was read a few days early).
+one run are read, or the run stays out. First use: IDEA-051 (its dollar index was read a few days early). Second:
+IDEA-017 (2026-12-27, G302: the two credit funds share one score, and the saved best-one book bought neither). Every book of
+the run that should stay on the page is named, also one the fault did not touch. The sentence on the card
+(`home/strengths.py`) reads the corrected long-only book too. The card's cover (`home/curves.py`) draws the corrected `signal`
+book when it differs from the saved one, and says so beside its numbers with the Sharpe ratio recorded then (G302).
 
 **What moved on 2026-12-24 (G293).** Old: one size for each strategy, read from all the years at once, from 2005-09. New: sizes
 month by month from what was known, so the first 36 months only set the first sizes and the walk starts in 2008-09; 事后定大小
@@ -850,7 +857,8 @@ with public data are listed. A figure in brackets is the whole-share replay.
 
 Why they differ, in two steps. From the old column to 事后定大小 is the years: the first three, mostly calm, are gone, so
 the autumn of 2008 now falls at the very start of the walk. From 事后定大小 to the new column is the sizes: they now follow the
-volatility that was known at each month end, instead of one size read from all the years. The last row has a third step: IDEA-051's curve is the corrected one now (its dollar index was read a few days early) and has no replay, so the bracket holds it on paper. With the old curve the new method would give 0.75 (0.67) and a deepest fall of −15.9%. The other two rules of the old menu (最分散, 等本金) are gone: kept baskets that name them are read by
+volatility that was known at each month end, instead of one size read from all the years. The row "M-010 + 017 long only"
+was made with the book that stood empty when the two credit funds tied; it has not been made again since the correction of 2026-12-27. The last row has a third step: IDEA-051's curve is the corrected one now (its dollar index was read a few days early) and has no replay, so the bracket holds it on paper. With the old curve the new method would give 0.75 (0.67) and a deepest fall of −15.9%. The other two rules of the old menu (最分散, 等本金) are gone: kept baskets that name them are read by
 风险平分 and marked 旧办法.
 
 **存下的篮子.** 「存下这个篮子」 adds the basket, with the date and the numbers shown, to the owner's own list; a click on its name

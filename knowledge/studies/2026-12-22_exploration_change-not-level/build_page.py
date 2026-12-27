@@ -221,16 +221,19 @@ def head_box() -> str:
         need(b["worst_slot"]["full"]["change"]["bad"] > 0, "trend under full tilt")
         need(b["slot"]["full_change"] < 0, "full tilt flips trend")
     t2 = [b["name"] for b in J["books"] if b["t_change"] >= 1.96]
-    need(sorted(t2) == ["auction_cycle_ts_idea074_rs3", "dollar_trend_idea051"], "t>=2")
+    need(t2 == ["auction_cycle_ts_idea074_rs3"], "t>=2")
     need(BY["tsmom_12_1_track_a"]["sell_offs"]["positive"] == 2, "tsmom 2 of 5")
     need(
         all(BY[n]["sell_offs"]["positive"] == 5 for n in TRIO[1:]),
         "other trend books positive in all five",
     )
-    need(J["d"]["n_change_positive"] - J["d"]["n_change_t2"] == 8, "eight more gain")
+    need(J["d"]["n_change_positive"] - J["d"]["n_change_t2"] == 9, "nine more gain")
+    need(0.9 < J["d"]["trio_share_fixed"] < 1, "nine tenths and more from the tilt")
+    need(0.75 < J["d"]["trio_share_stock_bond"] < 0.85, "about eight tenths")
+    need(0.05 < J["d"]["trio_share_metal_commodity"] < 0.15, "about one tenth")
     need(-25.5 < J["d"]["trio_y2009_min"] and J["d"]["trio_y2009_max"] < -13.5, "2009")
     d, x = "by.dollar_trend_idea051", "by.tsmom_12_1_track_a"
-    return f"""<div class='box'><b>先看这里</b><ol><li><b>{N('d.n_books', '.0f')} 个策略里，靠换仓赚到钱、而且不太像碰巧的只有两个：国债拍卖周期和美元趋势。</b>另外 8 个换仓也赚了，但可能只是运气；其余的换仓是亏的。</li><li>三个趋势策略（跟着涨跌走的）夏普约 0.2，几乎全部来自一直拿着股票和债券；换仓的贡献接近零（{S('d.trio_change_min')} 到 {S('d.trio_change_max')}）。</li><li><b>但趋势策略的换仓像一份保险。</b>股市最差的那些月份（最差的一成），换仓每月赚 {M('d.trio_bad_change_min')} 到 {M('d.trio_bad_change_max')}；平时每月付出 0.2% 到 0.3%。扣掉交易成本，全部时间加起来大致打平（每年 {N(x + '.left_pct', '+.2f', unit='%')} 到 {N('by.breakout_multi_track_a.left_pct', '+.2f', unit='%')}）。去掉 2008 和 2020 两次危机，最差的月份里换仓仍然赚。这里只看最差的月份，和看整段时间的数不能直接比。</li><li><b>这份保险靠不住的地方：</b>五次大跌里，其中一个（12-1 动量）只有 2 次赚到；市场急反弹时还要还回去，2009 年反弹时三个的换仓部分亏掉 14% 到 25%。</li><li>美元趋势赚了钱（夏普 {S(d + '.sharpe')}），当初却没过：每天的排序对不对，平均下来接近没有本事。它的钱有 {N('d.dollar_best5_share', '.0f', 100, '%')} 来自最好的 5 个月。</li><li>这一页只是把记录过的结果拆开看，没有新的检验，任何结论不变。</li></ol></div>"""
+    return f"""<div class='box'><b>先看这里</b><ol><li><b>{N('d.n_books', '.0f')} 个策略里，靠换仓赚到钱、而且不太像碰巧的只有一个：国债拍卖周期。</b>另外 9 个换仓也赚了，但可能只是运气；其余的换仓是亏的。</li><li>三个趋势策略（跟着涨跌走的）夏普约 0.2。三个合起来，平均赚的钱九成多来自一直偏着拿的仓位，其中股票和债券约八成，黄金、白银和商品约一成；换仓的贡献接近零（{S('d.trio_change_min')} 到 {S('d.trio_change_max')}）。</li><li><b>但趋势策略的换仓像一份保险。</b>股市最差的那些月份（最差的一成），换仓每月赚 {M('d.trio_bad_change_min')} 到 {M('d.trio_bad_change_max')}；平时每月付出 0.2% 到 0.3%。扣掉交易成本，全部时间加起来大致打平（每年 {N(x + '.left_pct', '+.2f', unit='%')} 到 {N('by.breakout_multi_track_a.left_pct', '+.2f', unit='%')}）。去掉 2008 和 2020 两次危机，最差的月份里换仓仍然赚。这里只看最差的月份，和看整段时间的数不能直接比。</li><li><b>这份保险靠不住的地方：</b>五次大跌里，其中一个（12-1 动量）只有 2 次赚到；市场急反弹时还要还回去，2009 年全年三个的换仓部分各亏 14% 到 25%：年初大跌时还赚，3 月起急反弹时亏得更多。</li><li>美元趋势赚了钱（夏普 {S(d + '.sharpe')}），当初却没过：每天的排序对不对，平均下来接近没有本事。它的钱有 {N('d.dollar_best5_share', '.0f', 100, '%')} 来自最好的 5 个月。12 月 27 日更正：旧账把美元指数看早了几天，改正以前它也算“不太像碰巧”，现在不算了。</li><li>这一页只是把记录过的结果拆开看，没有新的检验，任何结论不变。</li></ol></div>"""
 
 
 def section_how() -> str:
@@ -271,7 +274,7 @@ def section_main() -> str:
         "22 个策略：一直拿着赚了多少，换仓赚了多少",
         fig,
         "蓝条是一直拿着赚的，橙条是换仓赚的；向右是赚，向左是亏。黑点是两者加起来。越靠上，换仓赚得越多。",
-        "最上面五个的钱主要来自换仓，其中只有两个不太像碰巧。趋势策略主要靠一直拿着。",
+        "最上面五个的钱主要来自换仓，其中只有一个不太像碰巧。趋势策略主要靠一直拿着。",
         680,
     )
     rows = []
@@ -586,10 +589,10 @@ def section_years() -> str:
         "一根柱是一年；颜色淡的不满一年。每格的刻度不一样。",
         (
             f"均线趋势和突破的换仓在 2008 年赚 {M('by.ewmac_multi_track_a.yearly.2008.change')}、"
-            f"{M('by.breakout_multi_track_a.yearly.2008.change')}，2009 年反弹时又吐回 "
+            f"{M('by.breakout_multi_track_a.yearly.2008.change')}，2009 年全年又吐回 "
             f"{M('by.ewmac_multi_track_a.yearly.2009.change')}、{M('by.breakout_multi_track_a.yearly.2009.change')}；12-1 动量 2008 年只赚 "
             f"{M('by.tsmom_12_1_track_a.yearly.2008.change')}，2009 年亏 {M('by.tsmom_12_1_track_a.yearly.2009.change')}。"
-            "下跌时赚的，急反弹时要还一部分。美元趋势和拍卖周期大多数年份为正。"
+            "2009 年年初股市还在跌，换仓还在赚；亏的是 3 月起的急反弹。下跌时赚的，急反弹时要还一部分。美元趋势和拍卖周期大多数年份为正。"
         ),
         1000,
     )
@@ -635,7 +638,7 @@ def section_loud() -> str:
                 ],
                 rows,
                 "去掉最好的 5 个月，还剩多少。",
-                "美元趋势去掉最好的 5 个月，剩不到一半；但好坏各去掉 5 个月，还剩大半。平静的月份也在赚，只是少。",
+                "美元趋势去掉最好的 5 个月，就几乎不剩了；好坏各去掉 5 个月，还剩大半。平静的月份也在赚，只是少。",
             ),
             keep=[0, 1, 2, 3],
         )

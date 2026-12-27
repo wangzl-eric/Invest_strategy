@@ -1,0 +1,33 @@
+schema: second_reader/1
+readings:
+- author: G302 repair agent
+  read_by: G302 last reader of 2026-12-28
+  'on': '2026-12-28'
+  words:
+    knowledge/studies/2026-12-16_eda_signal-decomposition/2026-12-16_IDEA-096_独立信号能否重建底仓_数据探索.html:
+    - 082040372f
+    - e822133e43
+    - 98d201f1fe
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 都调到 10% 波动来看，旧底仓最深跌 26%，不按趋势增减仓是 40%
+      answer: （全文由前一位读者读过，改过的句子由我核对。）两边波动、日子和基金相同，我重算是 26.4% 和 39.5%。旧底仓扣了成本，也有单只上限；不增减仓的版本用了全期的平均分，当时没人能照做。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 旧底仓实际起作用的只有六个收益来源加趋势
+      answer: 几个赌注这个数，放进去什么信号就决定了一半。我重算：十个信号 6.48，去掉两本账都不用的波动调仓 5.74，只算旧底仓用的 4.44，趋势只留挑时机的部分 5.30。页面把口径写清楚了。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 是花钱买保险：2008 年它赚 2.3%，2020 年 3 月赚 1.0%
+      answer: 去掉 2008 年，挑时机的夏普从 -0.09 变成 -0.22，每年亏 0.34%，所以保险的好处主要是那一年。六个多赌注不靠某一年：去掉 2008 和 2020 两年是 6.84。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: 这是看过结果后才改的，所以“不达标”的结论不变
+      answer: 波动调仓是看过结果才拿掉的，页面直接写了。12 月 27 日改的几句也写了日期。“大约六个”现在说明是两本账合起来的，旧底仓自己是四个多。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 主要是那时平均拿 1.93 倍本金，借钱每年要多付约 1.4 个百分点，重建没有扣
+      answer: 利息这部分能算：0.93 倍乘 1.5% 是 1.4，占 1.68 的大半；候选账本按月末仓位算只多付 0.40。剩下约 0.3 归给平均仓位和每月换仓，没有量过，要用每月的仓位再拼一次才知道。
