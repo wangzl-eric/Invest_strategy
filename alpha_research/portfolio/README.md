@@ -17,4 +17,10 @@ from `factory_config.yaml`; a newly listed ETF is left out until it has 126 retu
 home page's 策略篮子: common years, four weightings, correlations with intervals, and whether one more strategy is worth
 adding to the pool (`docs/guides/strategy_pool_workflow.md`, section 3). It reads no file and decides nothing.
 
+Bad times (G309): `bad_times.py` holds the rules for the stretches (recessions, volatility storms, stock market falls
+of 10%, months in which shares, Treasuries and the dollar fell together) and the total over one; it is pure, and a
+stretch a book does not cover in full is missing, never cut. `held.py` reads the holdings of a saved book from what its
+run saved and splits a stretch by holding. It hands holdings out only when they give the saved daily series back to
+1e-9, and it runs no recorded test again.
+
 It is a shared library, not an app. Keep transport concerns in `backend/` and raw signal research in `backtests/`.
