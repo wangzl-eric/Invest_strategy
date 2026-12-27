@@ -7,12 +7,15 @@ A *stretch* is the ``pd.DatetimeIndex`` of the sessions whose returns make it up
 ``stretch[0]`` and ``stretch[-1]``; "the day before the stretch" is the session before ``stretch[0]``.
 
 ``sessions`` is the market's calendar, not one book's own dates. A book that does not cover a stretch then shows
-it as missing (:func:`result_in` gives None) instead of being cut to the days it has.
+it as missing (:func:`result_in` gives None) instead of being cut to the days it has. A book may have values on days
+the market was shut (futures): those inside a stretch are its days too (:func:`days_of`).
+
+A screen's day runs from one open to the next, so what it is compared with must too (:func:`same_clock`).
 """
 
 from __future__ import annotations
 
-from typing import List, Optional, Sequence
+from typing import List, Optional, Sequence, Tuple
 
 import numpy as np
 import pandas as pd
@@ -121,9 +124,84 @@ def months_all_down(
     return out
 
 
-def result_in(returns: pd.Series, stretch: pd.DatetimeIndex) -> Optional[float]:
-    """The total return over ``stretch``, or None if any of its sessions has no value (never a part of it)."""
-    part = returns.reindex(stretch)
-    if part.empty or part.isna().any():
+def days_of(
+    index: pd.DatetimeIndex,
+    stretch: pd.DatetimeIndex,
+    sessions: Optional[pd.DatetimeIndex] = None,
+) -> pd.DatetimeIndex:
+    """A series' own days of a stretch: after the market session before it, up to its last session.
+
+    A day the market was shut on which the series has a value is one of them. Without ``sessions``, or for a stretch
+    that starts on the first session, they run from the stretch's own first session.
+    """
+    keep = index <= stretch[-1]
+    if sessions is not None:
+        at = sessions.get_loc(stretch[0])
+        if at:
+            return index[keep & (index > sessions[at - 1])]
+    return index[keep & (index >= stretch[0])]
+
+
+def result_in(
+    returns: pd.Series,
+    stretch: pd.DatetimeIndex,
+    sessions: Optional[pd.DatetimeIndex] = None,
+) -> Optional[float]:
+    """The total return over ``stretch``, over the series' own days of it (:func:`days_of`).
+
+    None if a session of the stretch is absent or a day has no value: never a part of a stretch.
+    """
+    if len(stretch) == 0 or not stretch.isin(returns.index).all():
+        return None
+    part = returns.loc[days_of(returns.index, stretch, sessions)]
+    if part.isna().any():
         return None
     return float((1 + part).prod() - 1)
+
+
+def inside_outside(
+    index: pd.DatetimeIndex,
+    stretches: Sequence[pd.DatetimeIndex],
+    sessions: Optional[pd.DatetimeIndex] = None,
+) -> Tuple[pd.DatetimeIndex, pd.DatetimeIndex, List[int]]:
+    """A series' days split by the storms: (inside, outside, covered in part).
+
+    ``inside`` are its days of the stretches it covers in full, ``outside`` its days of no stretch. A stretch it
+    covers only in part is not used: its days are in neither, and its position in ``stretches`` is in the third list,
+    so that it can be named.
+    """
+    inside, touched, part = index[:0], index[:0], []
+    for n, stretch in enumerate(stretches):
+        days = days_of(index, stretch, sessions)
+        touched = touched.union(days)
+        if stretch.isin(index).all():
+            inside = inside.union(days)
+        elif len(days):
+            part.append(n)
+    return inside, index.difference(touched), part
+
+
+def open_to_open(bars: pd.DataFrame) -> pd.Series:
+    """The return from the open of the session before to the open of each session, distributions included.
+
+    ``bars`` has ``open``, ``close`` and ``tr_index``. The day's adjustment applies to its open too, as the screens
+    book it (``signals.evaluate.adjusted_open``).
+    """
+    opening = bars["open"] * bars["tr_index"] / bars["close"]
+    return opening / opening.shift(1) - 1.0
+
+
+def same_clock(
+    clock: str,
+    asset_class: Optional[str],
+    by_close: pd.Series,
+    by_open: pd.Series,
+) -> pd.Series:
+    """Of one market series, the one on the book's clock.
+
+    ``clock`` is the hour the book's day ends at (``open`` for a screen, ``close`` otherwise). A screen of futures is
+    booked from one settlement to the next, so it is compared close to close.
+    """
+    if clock not in ("open", "close"):
+        raise ValueError(f"unknown clock {clock!r}")
+    return by_open if clock == "open" and asset_class != "futures" else by_close

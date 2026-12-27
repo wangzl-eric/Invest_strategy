@@ -14,6 +14,12 @@ Three kinds of saved file can be proved:
 (or ``equity_curve.parquet``)
 ===========================  ====================================================================================
 
+A review's ``weights.parquet`` is not read: what the engine saves there is already shifted to the day it is held,
+and the series a page shows is the replay's.
+
+**A stake with no price.** A screen can hold a name on a day it has no return for (it did not trade yet). The booking
+gave it 0, so the proof passes all the same. Such days are named (:meth:`Held.without_a_price`), never passed over.
+
 **What is handed back.** ``weights`` is what the book held, as a share of its capital. ``stakes`` and ``returns``
 are the accounting: ``stakes * returns`` is what each holding earned that day, above cash, and ``costs`` is what was
 paid. A book that trades inside the day has two columns a holding, ``(holding, leg)``. :func:`earned_by_holding`
@@ -43,6 +49,16 @@ REVIEW = ("daily_returns.parquet", "equity_curve.parquet")
 
 
 @dataclass(frozen=True, eq=False)
+class Around:
+    """What a book held before a stretch and during it, as shares of its capital."""
+
+    before: Optional[pd.Series]  # at the close of the session before; None if not saved
+    average: pd.Series  # over the stretch's days
+    furthest: Optional[pd.Series]  # each holding's level furthest from ``before``
+    largest: Optional[str]  # the holding that moved most from ``before``
+
+
+@dataclass(frozen=True, eq=False)
 class Held:
     """A saved book's holdings, or why it has none."""
 
@@ -57,6 +73,36 @@ class Held:
     returns: Optional[pd.DataFrame] = None  # what 1 of each stake earned, above cash
     costs: Optional[pd.Series] = None  # paid that day, a share of capital, positive
     net: Optional[pd.Series] = None  # (stakes * returns).sum(1) - costs
+    #: date x holding: True where a stake was held in a name with no return that day
+    unpriced: Optional[pd.DataFrame] = None
+    #: True: a row of ``weights`` is what was held over that day's return (a screen). False: at its close
+    over_the_day: bool = False
+
+    def around(self, days: pd.DatetimeIndex) -> Around:
+        """What was held the day before ``days`` and during them.
+
+        A screen's row covers the day that ends on its date, so what was held at the close of the day before is the
+        row of the first day itself. A review's row is the position at that day's close.
+        """
+        during = self.weights.loc[days]
+        if self.over_the_day:
+            before = during.iloc[0]
+        else:
+            prior = self.weights.loc[self.weights.index < days[0]]
+            before = prior.iloc[-1] if len(prior) else None
+        if before is None:
+            return Around(None, during.mean(), None, None)
+        change = during - before
+        furthest = pd.Series(
+            {c: float(during[c].loc[change[c].abs().idxmax()]) for c in during.columns}
+        )
+        largest = str((furthest - before).abs().idxmax())
+        return Around(before, during.mean(), furthest, largest)
+
+    def without_a_price(self, days: pd.DatetimeIndex) -> Dict[str, int]:
+        """holding -> the number of ``days`` on which it was held and had no return."""
+        count = self.unpriced.reindex(index=days, fill_value=False).sum()
+        return {str(k): int(v) for k, v in count.items() if v}
 
 
 @dataclass(frozen=True)
@@ -67,6 +113,8 @@ class _Rebuilt:
     costs: pd.Series
     net: pd.Series  # the run's saved series
     off_cash: pd.DataFrame  # as handed out: above the full bill
+    unpriced: pd.DataFrame
+    over_the_day: bool = False
 
 
 class _NoProof(ValueError):
@@ -92,7 +140,9 @@ def earned_by_holding(
     ``weights`` are the stakes that earned (:attr:`Held.stakes`). A day's part counts at the size the book had that
     morning, so the rows add up to the compounded total (the rule of the event study's ``profit_by_holding``). For a
     book held ``k`` times as large, hand in ``weights * k`` and ``costs * k``. Every session of the stretch must be
-    one the book has; a stretch is never cut.
+    one the book has; a stretch is never cut. A day on a shut market is one of them if the book has it: hand in
+    ``bad_times.days_of``. A stake, a cost or a holding's column that is missing is an error. A missing return is 0,
+    as the screens booked it (:meth:`Held.without_a_price` names those).
     """
     if len(stretch) == 0:
         raise ValueError("an empty stretch")
@@ -101,8 +151,12 @@ def earned_by_holding(
         raise ValueError(
             f"the book has no value on {len(absent)} sessions of the stretch"
         )
-    parts = by_holding(weights.loc[stretch], returns.loc[stretch])
-    paid = costs.loc[stretch]
+    stakes, paid = weights.loc[stretch], costs.loc[stretch]
+    if stakes.isna().any().any() or paid.isna().any():
+        raise ValueError("a stake or a cost of the stretch has no number")
+    if not stakes.columns.isin(returns.columns).all():
+        raise ValueError("a holding of the book has no number in the returns")
+    parts = by_holding(stakes, returns.loc[stretch])
     net = parts.sum(axis=1) - paid
     morning = (1.0 + net).cumprod().shift(1, fill_value=1.0)
     out = parts.mul(morning, axis=0).sum()
@@ -184,7 +238,16 @@ def held(
             )
             return Held(False, apart, reason)
     return Held(
-        True, difference, "", r.weights.loc[days], stakes, returns, costs, net=net
+        True,
+        difference,
+        "",
+        r.weights.loc[days],
+        stakes,
+        returns,
+        costs,
+        net,
+        r.unpriced.loc[days],
+        r.over_the_day,
     )
 
 
@@ -210,6 +273,20 @@ def _bill_of_run(stages: Path, index: pd.DatetimeIndex) -> Optional[pd.Series]:
     rate = frame["DTB3"]
     rate = rate.reindex(index.union(rate.index)).ffill().reindex(index)
     return (rate / 100.0 / 252).fillna(0.0)
+
+
+def _funded(told: Dict[str, Any], name: str) -> bool:
+    """Whether a screen's saved book ties up money, and so gives the bill up: not the long-short book of a
+    cross-sectional signal, and no book of futures. The rule of the basket page (``research_pack/home/basket.py``).
+    """
+    if told.get("asset_class") == "futures":
+        return False
+    return name != "signal" or told["scope"] == "time_series"
+
+
+def _no_price(stakes: pd.DataFrame, prices: pd.DataFrame) -> pd.DataFrame:
+    """Where a stake is held and ``prices`` (or returns) has no number."""
+    return (stakes.abs() > 1e-12) & prices.reindex_like(stakes).isna()
 
 
 def _screen(book: Path, bill: Optional[pd.Series]) -> _Rebuilt:
@@ -248,15 +325,13 @@ def _screen(book: Path, bill: Optional[pd.Series]) -> _Rebuilt:
     returns = label if self_financing else label.sub(taken, axis=0)
     off_cash = returns
     # a book that ties up money gives up the whole bill, where the screen took off a part of it
-    funded = told.get("asset_class") != "futures" and (
-        name != "signal" or scope == "time_series"
-    )
-    if funded and taken.any():
+    if _funded(told, name) and taken.any():
         full = bill if bill is not None else _bill_of_run(stages, label.index)
         if full is not None:
             off_cash = label.sub(full.reindex(label.index).fillna(0.0), axis=0)
     net = pd.read_parquet(book)["net"]
-    return _Rebuilt(weights, weights, returns, costs, net, off_cash)
+    unpriced = _no_price(weights, label)
+    return _Rebuilt(weights, weights, returns, costs, net, off_cash, unpriced, True)
 
 
 # ----------------------------------------------------------------------------- a condition test on a book
@@ -340,7 +415,8 @@ def _gated(book: Path, bill: Optional[pd.Series]) -> _Rebuilt:
             off_cash[column] = off_cash[column] - full
     net = pd.read_parquet(book)["value"]
     # the saved series is a total return: the proof adds nothing and takes nothing off
-    return _Rebuilt(w, stakes, returns, paid, net, off_cash)
+    unpriced = _no_price(w, px.reindex(days))
+    return _Rebuilt(w, stakes, returns, paid, net, off_cash, unpriced)
 
 
 def _legs(
@@ -442,5 +518,8 @@ def _replay(run: Path, bill: Optional[pd.Series]) -> Tuple[_Rebuilt, pd.Timestam
             off_cash[column] = off_cash[column] - full
     weights = (shares * close).div(pd.Series(equity, index=days), axis=0).fillna(0.0)
     net = pd.read_parquet(_need(run / "daily_returns.parquet"))["returns"]
-    rebuilt = _Rebuilt(weights, stakes, returns, paid / morning, net, off_cash)
+    unpriced = _no_price(shares, close)
+    rebuilt = _Rebuilt(
+        weights, stakes, returns, paid / morning, net, off_cash, unpriced
+    )
     return rebuilt, days[0]

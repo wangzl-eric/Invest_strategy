@@ -133,6 +133,11 @@ def test_crash_that_never_recovers_runs_to_the_lowest_close():
     assert _at(bt.crashes(spy), spy.index) == [(1, 3)]
 
 
+def test_of_two_equal_lows_the_fall_ends_at_the_first():
+    spy = _level(100, 80, 85, 80)
+    assert _at(bt.crashes(spy), spy.index) == [(1, 1)]
+
+
 def test_a_second_crash_needs_a_new_high_first():
     spy = _level(100, 85, 98, 80, 101, 90)
     # 98 is no new high, so 80 is the low of the first fall; 101 is one, so 90 starts another
@@ -155,6 +160,14 @@ def test_of_two_equal_highs_the_fall_starts_at_the_later_one():
 def test_crash_ignores_dates_without_a_close():
     spy = _level(100, np.nan, 85)
     assert [list(s) for s in bt.crashes(spy)] == [[spy.index[2]]]
+
+
+@pytest.mark.parametrize("at, fall", [(251, [(1, 251)]), (252, [])])
+def test_the_high_is_the_highest_close_of_252_sessions(at, fall):
+    # 100 on the first session, then 95 until 89 at position ``at``. At 251 the last 252 sessions still hold the 100:
+    # 89 is 11% under it, a fall from the session after it. One session later the high is 95 and 89 only 6% under.
+    level = pd.Series([100.0] + [95.0] * (at - 1) + [89.0], _days(at + 1))
+    assert _at(bt.crashes(level), level.index) == fall
 
 
 # ----------------------------------------------------------------------------- months all down
@@ -203,13 +216,27 @@ def test_a_month_is_finished_once_the_data_run_to_its_end():
     assert _at(got, SESSIONS) == [(1, 2), (5, 5)]
 
 
-def test_a_month_without_a_value_is_left_out_with_the_one_after_it():
+def test_a_month_is_compared_with_the_month_right_before_it_or_left_out():
+    sessions = _dates(
+        "2020-01-31", "2020-02-28", "2020-03-31", "2020-04-30", "2020-05-29"
+    )
+    spy = pd.Series([100, 90, 80, 70, 60], sessions, dtype=float)
+    # no dollar value in March
+    usd = pd.Series(
+        [10, 9, 8, 7],
+        _dates("2020-01-27", "2020-02-24", "2020-04-27", "2020-05-25"),
+        dtype=float,
+    )
+    # February fell. March has no dollar. April's 8 is under February's 9, but February is not the month before it:
+    # April is left out. May: 7 under April's 8.
+    got = bt.months_all_down([spy, usd], sessions, through="2020-05-31")
+    assert _at(got, sessions) == [(1, 1), (4, 4)]
+
+
+def test_a_missing_day_leaves_the_month_its_last_value():
     spy, ief, usd = _three()
-    usd = usd.drop(pd.Timestamp("2020-03-30"))
-    ief.loc["2020-02-28"] = np.nan  # February keeps its earlier value, 49
-    got = bt.months_all_down([spy, ief, usd], SESSIONS, through="2020-05-31")
-    # no March dollar: neither March nor April can be measured
-    assert _at(got, SESSIONS) == [(1, 2), (5, 5)]
+    ief.loc["2020-02-28"] = np.nan  # February's last value is then 49, under 50
+    assert _at(bt.months_all_down([spy, ief, usd], SESSIONS), SESSIONS) == [(1, 2)]
 
 
 # ----------------------------------------------------------------------------- the total over a stretch
@@ -226,3 +253,66 @@ def test_result_in_is_none_when_a_session_has_no_value():
     assert bt.result_in(r, _days(3)) is None  # a hole
     assert bt.result_in(r, _days(5)[2:]) is None  # the series ends inside the stretch
     assert bt.result_in(r, _days(3)[:0]) is None  # no session at all
+
+
+def test_result_in_counts_the_days_a_book_has_and_the_market_was_shut():
+    sessions = _dates("2021-01-04", "2021-01-06", "2021-01-08")
+    book = pd.Series(
+        [0.5, 0.01, 0.02, 0.03, 0.04],
+        _dates("2021-01-04", "2021-01-05", "2021-01-06", "2021-01-07", "2021-01-08"),
+    )
+    stretch = sessions[1:]
+    # after the session before the stretch (the 4th), up to its last one: the 5th, 6th, 7th and 8th
+    assert bt.result_in(book, stretch, sessions) == pytest.approx(
+        1.01 * 1.02 * 1.03 * 1.04 - 1
+    )
+    # without the calendar, from its first session: the 7th still counts
+    assert bt.result_in(book, stretch) == pytest.approx(1.02 * 1.03 * 1.04 - 1)
+    assert list(bt.days_of(book.index, stretch, sessions)) == list(book.index[1:])
+    hole = book.copy()
+    hole.iloc[3] = np.nan  # no value on a day of its own
+    assert bt.result_in(hole, stretch, sessions) is None
+    # a session of the stretch is missing: the shut days do not make up for it
+    assert bt.result_in(book.drop(book.index[2]), stretch, sessions) is None
+
+
+# ----------------------------------------------------------------------------- inside the storms against outside
+
+
+def test_a_storm_the_book_covers_in_part_is_neither_inside_nor_outside():
+    sessions = _days(10)
+    book = sessions[1:9]  # no first and no last session
+    storms = [sessions[0:3], sessions[4:6], sessions[9:10]]
+    inside, outside, part = bt.inside_outside(book, storms, sessions)
+    assert list(inside) == list(sessions[4:6])
+    assert list(outside) == list(sessions[[3, 6, 7, 8]])
+    assert part == [0]  # the last one has no day of the book at all: nothing is cut
+
+
+# ----------------------------------------------------------------------------- the clock of the comparison
+
+
+def test_open_to_open_returns_from_daily_bars():
+    bars = pd.DataFrame(
+        {
+            "open": [10.0, 11.0, 12.0],
+            "close": [10.0, 12.0, 12.0],
+            "tr_index": [100.0, 120.0, 132.0],
+        },
+        _days(3),
+    )
+    # the open on the total-return scale: 100, 110, 132
+    got = bt.open_to_open(bars)
+    assert np.isnan(got.iloc[0])
+    assert list(got.iloc[1:]) == pytest.approx([0.1, 0.2])
+
+
+def test_the_market_is_taken_on_the_books_clock():
+    by_close, by_open = pd.Series([1.0]), pd.Series([2.0])
+    assert bt.same_clock("open", "etf", by_close, by_open) is by_open
+    assert bt.same_clock("open", None, by_close, by_open) is by_open
+    # a futures screen books settle to settle: the end of one day to the end of the next
+    assert bt.same_clock("open", "futures", by_close, by_open) is by_close
+    assert bt.same_clock("close", None, by_close, by_open) is by_close
+    with pytest.raises(ValueError, match="clock"):
+        bt.same_clock("noon", None, by_close, by_open)

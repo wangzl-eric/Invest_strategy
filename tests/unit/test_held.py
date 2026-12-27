@@ -164,6 +164,11 @@ def test_a_series_that_is_not_given_back_gets_no_holdings(tmp_path, off):
     assert h.reason
 
 
+def test_a_series_off_by_less_than_the_bar_is_the_same_series(tmp_path):
+    net = [LONG_NET[0] + 5e-10] + LONG_NET[1:]
+    assert hd.held(_screen(tmp_path, net) / "portfolio_top_1.parquet").proof
+
+
 def test_the_series_a_page_shows_must_come_back_too(tmp_path):
     file = _screen(tmp_path, LONG_NET) / "portfolio_top_1.parquet"
     shown = pd.Series([0.009, -0.001, -0.001, 0.0], index=DAYS[2:])
@@ -320,3 +325,354 @@ def test_a_review_without_fills_says_so(tmp_path):
     (tmp_path / "replay_trades.parquet").unlink()
     h = hd.held(tmp_path / "daily_returns.parquet")
     assert not h.proof and "fills" in h.reason
+
+
+# ----------------------------------------------------------------------------- what a stretch may not hide
+@pytest.mark.parametrize("what", ["stake", "cost", "holding"])
+def test_a_stretch_with_a_gap_in_what_is_handed_in_is_refused(what):
+    days = DAYS[:3]
+    stakes = pd.DataFrame({"A": [1.0, 1.0, 1.0]}, index=days)
+    returns = pd.DataFrame({"A": [0.1, 0.1, 0.1]}, index=days)
+    costs = pd.Series(0.0, index=days)
+    if what == "stake":
+        stakes.iloc[1, 0] = float("nan")
+    elif what == "cost":
+        costs.iloc[2] = float("nan")
+    else:
+        returns = returns.rename(columns={"A": "B"})
+    with pytest.raises(ValueError, match="no number"):
+        hd.earned_by_holding(stakes, returns, costs, days)
+
+
+def test_a_stake_with_no_return_that_day_is_named(tmp_path):
+    # A has no return on d2 (it did not trade yet), and the screen held it: booked 0, so d2 is 0.
+    folder = _screen(tmp_path, [0.0, -0.0007, -0.001, 0.0])
+    label = tmp_path / "stages/04_eval/open_to_open.parquet"
+    frame = pd.read_parquet(label)
+    frame.loc[DAYS[2], "A"] = float("nan")
+    frame.to_parquet(label)
+    h = hd.held(folder / "portfolio_top_1.parquet")
+    assert h.proof, h.reason  # the sum comes back, which says nothing about the holding
+    assert h.without_a_price(DAYS[2:]) == {"A": 1}
+    assert h.without_a_price(DAYS[3:]) == {}
+
+
+def test_every_stake_had_a_price(tmp_path):
+    h = hd.held(_screen(tmp_path, LONG_NET) / "portfolio_top_1.parquet")
+    assert h.without_a_price(DAYS[2:]) == {}
+
+
+# ----------------------------------------------------------------------------- what was held before a stretch
+def test_a_screens_holding_the_day_before_is_the_row_of_the_first_day(tmp_path):
+    h = hd.held(_screen(tmp_path, LONG_NET) / "portfolio_top_1.parquet")
+    # A was sold at the open of d3 (row d4 is 0: held from the open of d3 to the open of d4).
+    # Held at the close of d3, the day before a stretch that starts on d4: nothing. Row d3 says 1.
+    around = h.around(DAYS[4:])
+    assert around.before["A"] == 0 and around.average["A"] == 0
+    # a stretch from d3: A is held at the close of d2, and gone during it
+    around = h.around(DAYS[3:5])
+    assert around.before["A"] == 1 and around.furthest["A"] == 0
+    assert around.average["A"] == pytest.approx(0.5)
+    assert around.largest == "A"
+
+
+def test_a_reviews_holding_the_day_before_is_the_row_of_that_day(tmp_path):
+    h = hd.held(_replay(tmp_path))
+    around = h.around(DAYS[2:4])  # rows are positions at each day's close
+    assert around.before["X"] == pytest.approx(550 / 1044)
+    assert around.furthest["X"] == pytest.approx(360 / 973.106494)
+    first = h.around(DAYS[1:3])  # nothing saved before the first day
+    assert first.before is None and first.furthest is None and first.largest is None
+
+
+def test_the_furthest_level_need_not_be_the_last_one():
+    # before .5; during .4, -.2, .6: the furthest from .5 is -.2, in the middle. B moves less and is not named.
+    weights = pd.DataFrame(
+        {"A": [0.5, 0.4, -0.2, 0.6], "B": [0.1, 0.1, 0.3, 0.3]}, index=DAYS[:4]
+    )
+    around = hd.Held(True, weights=weights).around(DAYS[1:4])
+    assert around.furthest.to_dict() == pytest.approx({"A": -0.2, "B": 0.3})
+    assert around.largest == "A"
+
+
+# ----------------------------------------------------------------------------- a time-series screen
+def _ts_screen(tmp_path: Path, **told) -> Path:
+    """Two names, traded every day, no cost. Scores A=3, B=-1 on every day; A earns .01 a day, B .02.
+
+    The screen took .0007 a day; the bill is .001. A time-series signal ties up money: signal weights A .75, B -.25,
+    saved .75 * .0093 - .25 * .0193 = .00215; above the whole bill .75 * .009 - .25 * .019 = .002. The long-flat book
+    holds A alone: saved .0093, above the whole bill .009.
+    """
+    stages = tmp_path / "stages"
+    _write(
+        stages / "03_scores/scores.parquet", pd.DataFrame({"A": 3.0, "B": -1.0}, DAYS)
+    )
+    _write(
+        stages / "04_eval/open_to_open.parquet",
+        pd.DataFrame({"A": 0.01, "B": 0.02}, DAYS),
+    )
+    futures = told.get("asset_class") == "futures"
+    took = 0.0 if futures else 0.0007
+    _write(stages / "04_eval/risk_free_daily.parquet", pd.DataFrame({"rf": took}, DAYS))
+    _write(stages / "01_data/fred.value.parquet", pd.DataFrame({"DTB3": 25.2}, DAYS))
+    said = {
+        "scope": "time_series",
+        "kind": "continuous",
+        "rebalance_days": 1,
+        "cost_bps_one_way": 0.0,
+        **told,
+    }
+    (tmp_path / "signal_eval.json").write_text(json.dumps(said))
+    books = {
+        "signal": 0.0025 if futures else 0.00215,
+        "long_flat": 0.01 if futures else 0.0093,
+    }
+    for name, net in books.items():
+        _write(
+            stages / f"05_portfolio/portfolio_{name}.parquet",
+            pd.DataFrame({"net": net}, index=DAYS[2:]),
+        )
+    return stages / "05_portfolio"
+
+
+@pytest.mark.parametrize("name, net", [("signal", 0.002), ("long_flat", 0.009)])
+def test_the_books_of_a_time_series_screen_give_up_the_whole_bill(tmp_path, name, net):
+    h = hd.held(_ts_screen(tmp_path) / f"portfolio_{name}.parquet")
+    assert h.proof, h.reason
+    assert list(h.net) == pytest.approx([net] * 4)
+
+
+@pytest.mark.parametrize("name, net", [("signal", 0.0025), ("long_flat", 0.01)])
+def test_a_futures_screen_gives_up_no_bill(tmp_path, name, net):
+    h = hd.held(
+        _ts_screen(tmp_path, asset_class="futures") / f"portfolio_{name}.parquet"
+    )
+    assert h.proof, h.reason
+    assert list(h.net) == pytest.approx([net] * 4)
+
+
+def test_the_long_flat_book_is_the_long_one_of_a_time_series_screen(tmp_path):
+    folder = _ts_screen(tmp_path)
+    cover = folder / "portfolio_signal.parquet"
+    assert hd.book_file(cover, "IDEA-0.long") == folder / "portfolio_long_flat.parquet"
+    # a file that is not the screen's long-only book is refused
+    wrong = folder / "portfolio_top_1.parquet"
+    _write(wrong, pd.DataFrame({"net": 0.0093}, index=DAYS[2:]))
+    h = hd.held(wrong)
+    assert not h.proof and "long_flat" in h.reason
+
+
+def test_a_screen_that_charged_each_fund_its_own_cost(tmp_path):
+    # as LONG_NET, but selling A on d4 costs 20 bp
+    net = [0.0093, -0.0007, -0.002, 0.0]
+    folder = _screen(tmp_path, net, cost_bps_one_way={"A": 20.0, "B": 10.0, "C": 10.0})
+    h = hd.held(folder / "portfolio_top_1.parquet")
+    assert h.proof, h.reason
+    assert list(h.costs) == pytest.approx([0, 0, 0.002, 0])
+
+
+def test_a_saved_day_the_scores_do_not_reach_gets_no_holdings(tmp_path):
+    folder = _screen(tmp_path, LONG_NET)
+    more = DAYS[2:].append(pd.DatetimeIndex([DAYS[-1] + pd.offsets.BDay()]))
+    _write(
+        folder / "portfolio_top_1.parquet",
+        pd.DataFrame({"net": LONG_NET + [0.0]}, index=more),
+    )
+    h = hd.held(folder / "portfolio_top_1.parquet")
+    assert not h.proof and "lacks days" in h.reason
+
+
+# ----------------------------------------------------------------------------- borrowed money and commissions
+def test_a_replay_that_borrows_pays_the_spread_on_top(tmp_path):
+    """As :func:`_replay` with 400 dollars: after d1's buy the cash is 400 - 505 - 1 = -106."""
+    from alpha_research.factory.config import load_factory_config
+
+    spread = load_factory_config().financing_spread() / 252
+    assert spread > 0
+    _replay(tmp_path)
+    (tmp_path / "replay.json").write_text(json.dumps({"design_capital": 400.0}))
+    owed = 106 * (0.001 + spread)
+    one = -106 + 50 * 11  # 444
+    two = (-106 - owed + 118) + 40 * 12  # sold 10 at 11.9, commission 1
+    three = (-106 - owed + 118) * 1.001 + 40 * 9
+    returns = [one / 400 - 1, two / one - 1, three / two - 1]
+    _write(
+        tmp_path / "daily_returns.parquet",
+        pd.DataFrame({"returns": returns}, index=DAYS[1:4]),
+    )
+    h = hd.held(tmp_path / "daily_returns.parquet")
+    assert h.proof, h.reason
+    # above cash, borrowed money costs the spread
+    assert h.returns[(hd.INTEREST, "cash")].iloc[1] == pytest.approx(spread)
+
+
+def test_a_first_day_of_its_own_is_allowed_to_a_reviews_shown_series(tmp_path):
+    file = _replay(tmp_path)
+    net = hd.held(file).net
+    other = net.copy()
+    other.iloc[0] += 0.5  # a review's first day, as the page takes the bill off it
+    assert hd.held(file, shown=other).proof
+    other = net.copy()
+    other.iloc[1] += 0.001
+    assert not hd.held(file, shown=other).proof
+
+
+def test_a_replay_in_whole_contracts_is_refused(tmp_path):
+    file = _replay(tmp_path)
+    (tmp_path / "replay.json").write_text(
+        json.dumps({"design_capital": 1000.0, "unit": "contracts"})
+    )
+    h = hd.held(file)
+    assert not h.proof and "contracts" in h.reason
+
+
+def test_a_fill_on_a_day_with_no_saved_shares_is_refused(tmp_path):
+    file = _replay(tmp_path)
+    fills = pd.read_parquet(tmp_path / "replay_trades.parquet")
+    stray = fills.iloc[[0]].assign(date=DAYS[5])
+    _write(tmp_path / "replay_trades.parquet", pd.concat([fills, stray]))
+    h = hd.held(file)
+    assert not h.proof and "fills on days" in h.reason
+
+
+def _gated(tmp_path: Path, weight: float, cost_model: str, gap: int = -1) -> Path:
+    """One fund bought on d1 at ``weight`` of the capital, the saved series from the review engine itself."""
+    from alpha_research.backtests.costs.ibkr import COST_MODELS, IBKRFixedCost
+    from alpha_research.factory.config import load_factory_config
+    from alpha_research.review.engine import run_weights_backtest
+
+    days = pd.bdate_range("2020-01-06", periods=22)
+    stages = tmp_path / "stages"
+    close = pd.DataFrame({"X": 100.0}, index=days)
+    close.iloc[2:, 0] = 110.0
+    if gap >= 0:
+        close.iloc[gap, 0] = float("nan")
+    for field in ("tr_index", "close", "open"):
+        _write(stages / f"01_data/etf_bars.{field}.parquet", close)
+    _write(stages / "01_data/fred.value.parquet", pd.DataFrame({"DTB3": 25.2}, days))
+    targets = pd.DataFrame(float("nan"), index=days, columns=["X"])
+    targets.iloc[0] = weight
+    _write(stages / "03_scores/weights_gated.parquet", targets)
+    config = load_factory_config()
+    name, slippage = cost_model.split(" + ")[0], 10.0
+    cost_fn = None
+    if COST_MODELS[name] is not None:
+        cost_fn = IBKRFixedCost(
+            nav=config.design_capital(), slippage_bps=slippage, **COST_MODELS[name]
+        )
+    res = run_weights_backtest(
+        targets,
+        close,
+        shift_bars=1,
+        open_prices=close,
+        cash_rate=pd.Series(0.001, days),
+        financing_spread=config.financing_spread(),
+        cost_bps=slippage,
+        cost_fn=cost_fn,
+    )
+    _write(
+        stages / "05_portfolio/returns_gated.parquet",
+        res.daily_returns.rename("value").to_frame(),
+    )
+    (tmp_path / "condition_eval.json").write_text(
+        json.dumps({"cost_model": cost_model})
+    )
+    return stages / "05_portfolio/returns_gated.parquet"
+
+
+def test_a_gated_book_that_borrows_and_pays_a_commission(tmp_path):
+    from alpha_research.factory.config import load_factory_config
+
+    config = load_factory_config()
+    h = hd.held(_gated(tmp_path, 1.5, "ibkr_fixed + 10 bps slippage"))
+    assert h.proof, h.reason
+    nav = config.design_capital()
+    # the entry: 10 bp of 1.5 traded, and half a cent a share with 1 dollar at least
+    shares = 1.5 * nav / 100.0
+    assert h.costs.iloc[0] == pytest.approx(
+        1.5 * 0.001 + max(1.0, 0.005 * shares) / nav
+    )
+    assert h.returns[(hd.INTEREST, "cash")].iloc[2] == pytest.approx(
+        config.financing_spread() / 252
+    )
+
+
+def test_a_gated_book_names_a_day_it_held_with_no_price(tmp_path):
+    h = hd.held(_gated(tmp_path, 0.5, "proportional + 10 bps slippage", gap=6))
+    assert h.proof, h.reason
+    assert h.without_a_price(h.net.index) == {"X": 1}
+
+
+# ----------------------------------------------------------------------------- the rules copied from elsewhere
+def test_the_funded_rule_is_the_basket_desks():
+    from alpha_research.research_pack.home import basket
+
+    for asset in (None, "etf", "futures"):
+        for scope in ("time_series", "cross_sectional"):
+            for book in ("signal", "long_flat", "top_3"):
+                told = {"scope": scope, "asset_class": asset}
+                assert hd._funded(told, book) == basket._funded(told, book), (
+                    asset,
+                    scope,
+                    book,
+                )
+
+
+@pytest.mark.parametrize("name", ["signal", "top_1"])
+def test_above_cash_is_what_the_basket_desk_shows(tmp_path, name):
+    from alpha_research.research_pack.home import basket, curves
+
+    folder = _screen(tmp_path, LONG_NET, signal_net=SIGNAL_NET)
+    file = folder / f"portfolio_{name}.parquet"
+    gross = (
+        [0.0093, -0.0007, 0.0, 0.0] if name == "top_1" else [0.01, -0.01, 0.02, -0.01]
+    )
+    saved = pd.read_parquet(file).assign(gross=gross)
+    saved.to_parquet(file)
+    reader = curves.Reader(tmp_path)
+    shown = saved["net"] - basket._cash_left_in(reader, file)
+    pd.testing.assert_series_equal(
+        hd._bill_of_run(tmp_path / "stages", DAYS),
+        reader._bill_rate(tmp_path, DAYS),
+        check_names=False,
+    )
+    h = hd.held(file, shown=shown)
+    assert h.proof, h.reason
+
+
+def test_the_split_is_the_event_studys():
+    from alpha_research.backtests.reporting.event_study import book as es
+
+    prices = pd.DataFrame(
+        {"A": [100.0, 110, 99, 99, 105], "B": [50.0, 49, 53, 50, 51]}, index=DAYS[:5]
+    )
+    weights = pd.DataFrame({"A": 0.6, "B": 0.4}, index=DAYS[:5])
+    returns = prices.pct_change()
+    net = (weights * returns).sum(axis=1)
+    one = es.Book("made up", net, weights=weights, prices=prices)
+    window = es.Window.of(one, str(DAYS[0].date()), str(DAYS[4].date()))
+    theirs = es.profit_by_holding(one, window).iloc[-1] / 100
+    ours = hd.earned_by_holding(weights, returns, 0 * net, DAYS[1:5])
+    assert ours[["A", "B"]].to_dict() == pytest.approx(theirs[["A", "B"]].to_dict())
+
+
+@pytest.mark.parametrize("short", ["stakes", "costs"])
+def test_a_stretch_longer_than_the_stakes_or_the_costs_is_refused(short):
+    days = DAYS[:3]
+    stakes = pd.DataFrame({"A": [1.0, 1.0, 1.0]}, index=days)
+    costs = pd.Series(0.0, index=days)
+    if short == "stakes":
+        stakes = stakes.iloc[:2]
+    else:
+        costs = costs.iloc[:2]
+    with pytest.raises(ValueError, match="no value on 1 sessions"):
+        hd.earned_by_holding(
+            stakes, pd.DataFrame({"A": [0.1, 0.1, 0.1]}, index=days), costs, days
+        )
+
+
+def test_a_gated_book_that_does_not_say_its_costs_is_refused(tmp_path):
+    file = _gated(tmp_path, 0.5, "proportional + 10 bps slippage")
+    (tmp_path / "condition_eval.json").write_text("{}")
+    h = hd.held(file)
+    assert not h.proof and "what costs" in h.reason
