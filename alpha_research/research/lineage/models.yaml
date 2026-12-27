@@ -2512,3 +2512,40 @@
   prs: []
   status: tested
   first_seen: 2026-12-14
+
+# ---- Benchmark lines of the site's growth charts (G312, knowledge/shared/benchmark_lines.yaml) -----------------------
+- id: M-253
+  name: IEF 买入持有（7 到 10 年期美债）
+  short: 一直拿美债
+  kind: benchmark
+  parent: null
+  change: 只拿 IEF，不调仓；网站增长图上的参考线
+  card: null
+  studies: []
+  prs: []
+  status: benchmark
+  first_seen: 2026-12-28
+
+- id: M-254
+  name: QQQ 买入持有（纳斯达克 100）
+  short: 一直拿纳斯达克100
+  kind: benchmark
+  parent: null
+  change: 只拿 QQQ，不调仓；网站增长图上的参考线
+  card: null
+  studies: []
+  prs: []
+  status: benchmark
+  first_seen: 2026-12-28
+
+- id: M-255
+  name: DIA 买入持有（道琼斯工业指数）
+  short: 一直拿道琼斯
+  kind: benchmark
+  parent: null
+  change: 只拿 DIA，不调仓；网站增长图上的参考线
+  card: null
+  studies: []
+  prs: []
+  status: benchmark
+  first_seen: 2026-12-28

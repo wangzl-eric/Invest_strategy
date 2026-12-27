@@ -14,7 +14,8 @@ Everything comes from the saved daily returns, so a new run gets its sentence wi
 describes one recorded history. It is not a test, and the card's 达标 / 不达标 stays what its own test said.
 
 A screen draws its long-short book. The same run also saved a long-only book; when the strength in falling markets
-is not in that one, the sentence says so.
+is not in that one, the sentence says so. Where a study booked that long-only book again because the saved one had a
+fault (``basket_faults.yaml``, ``corrected``), the corrected days are read.
 """
 
 from __future__ import annotations
@@ -24,6 +25,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
+#: the checkout this module is in: the corrected books are committed files
+REPO = Path(__file__).resolve().parents[3]
 SPY = "data_lake/clean/yfinance/bars/etf_us/1d/symbol=SPY/part-000.parquet"
 TARGET = 0.10  # volatility a year of every line that is compared
 WORST = (
@@ -309,7 +312,30 @@ def _long_only(c: Any, data: Path, spy) -> Optional[Facts]:
         return None
     for name in ("portfolio_long_flat.parquet", "portfolio_top_*.parquet"):
         for p in sorted(path.parent.glob(name)):
-            book = pd.read_parquet(p)["net"]  # above cash already, like the signal book
+            book = _corrected(p)
+            if book is None:
+                book = pd.read_parquet(p)["net"]
+            # above cash already, like the signal book
             book.index = pd.to_datetime(book.index)
             return measure(book, spy)
     return None
+
+
+def _corrected(saved: Path):
+    """The net days a study booked again for a saved book with a known fault; None when there are none, or a re-run of
+    the run (``stages_v<n>``) stands in its place."""
+    import pandas as pd
+
+    from alpha_research.research_pack.home import (  # basket imports this package's state
+        basket,
+    )
+
+    stages = saved.parents[1]
+    if stages.name != "stages":
+        return None
+    run = f"{stages.parents[1].name}@{stages.parent.name[:12]}"
+    fault = (basket.known_faults(b"") or {}).get(run)
+    file = (fault or {}).get("corrected", {}).get(saved.stem.removeprefix("portfolio_"))
+    if not file:
+        return None
+    return pd.read_csv(REPO / file, index_col=0)["net"].dropna()

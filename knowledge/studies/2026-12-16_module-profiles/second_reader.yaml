@@ -1,0 +1,33 @@
+schema: second_reader/1
+readings:
+- author: G302 repair agent
+  read_by: G302 last reader of 2026-12-28
+  'on': '2026-12-28'
+  words:
+    knowledge/studies/2026-12-16_module-profiles/modules.html:
+    - c4de9c713e
+    - 1e74148007
+    - 820f316b23
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 都调到 10% 波动，五块里没有一块赢过 60/40
+      answer: （全文由前一位读者读过，改过的句子由我核对。）波动和日子相同。60/40 没扣交易成本，五块扣了，差别很小。单独一块资产和两类资产的组合比，本来就吃亏，所以这句不说明这五块没有用。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 这一块总共拿本金的几倍：最少 0.41，中间 3.6，最多 17.1
+      answer: 国债波动小，要放大到 10% 波动，倍数自然大，不是谁看好国债。我从月末持仓重算是 0.41、3.63 和 17.12，最多的一次在 2020 年 7 月底。真正的账本有 1.5 倍上限，拿不到这么多。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 四次大跌合计赚回 5.2 个百分点
+      answer: 去掉 2008 年，剩下三次一共只赚回约 1.7 个百分点：2015 年 8 月 0.4，2018 年底 0.3，2020 年 3 月 1.0，我都重算过。所以保险的好处大半来自 2008 年一次。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: 这个倍数是看过整段历史以后定的
+      answer: 3.66 倍是看完全部历史才定的，页面写了；恐慌时换国债的界线也是在同一段年份里找到的，页面也写了。12 月 27 日改的七处，主管那段逐个点了名，我对过改动，正好七处。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 大跌前波动小，它拿得比平时多；更要紧的是大跌后波动大，它拿得少，错过了反弹
+      answer: 有数支持：2020 年 2 月底 2.77 倍，3 月底只剩 0.38 倍，到 7 月底才回到 1.29 倍。调到同样波动，2020 年 4 到 12 月比大小不变少赚 16 个点。没有量的是信用债为什么有报酬，要看银行和保险被迫卖了多少。

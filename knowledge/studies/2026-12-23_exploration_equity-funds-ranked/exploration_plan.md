@@ -104,3 +104,11 @@ Changes made by the second reader, the same day, after recomputing the page from
    the pool falls when the dollar rises, so part of +0.67 is only that; +0.43 is left (Japan: +0.47 becomes +0.07).
 10. §1: the worked example quoted the mean of the 22 country funds (+11.5%) as the pool; the pool of 31 rose 10.4%.
 11. §6, §10: the drawdowns are from month ends, and the page now says so and gives one daily figure beside it.
+
+Correction, 2026-12-27 (G302), after the page was public:
+
+12. §8 to §10: the run of card 051 read the weekly dollar index before the Federal Reserve had released it. Its scores and its
+    signal book now use the release dates (`2026-12-24_what_gets_in/correct_051.py`). At 10% volatility the book's Sharpe
+    ratio goes from 0.28 to 0.17 (equal weight 0.22), its deepest month-end fall from 16% to 27%, its average in the worst
+    months from +3.0% to +2.3%; 2020 stays its best year and 2010 becomes its worst (-23%). With the old files the code gives
+    the old `results.json` back byte for byte. The recorded correlation, t and p stay as recorded: nothing was tested again.

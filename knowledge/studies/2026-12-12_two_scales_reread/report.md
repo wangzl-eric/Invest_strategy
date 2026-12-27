@@ -1,6 +1,6 @@
 # Recorded strategies on the owner's two scales
 
-*G109, corrected the same evening (G113) · 2026-12-12 · IDEA-086 added and two rows corrected 2026-12-13 · researcher afml-etf-meta · saved daily returns read again: no new backtest, no model re-run, no trial*
+*G109, corrected the same evening (G113) · 2026-12-12 · IDEA-086 added and two rows corrected 2026-12-13 · the dollar-trend row corrected 2026-12-27 (G302) · researcher afml-etf-meta · saved daily returns read again: no new backtest, no model re-run, no trial*
 
 ## Conclusion
 
@@ -70,7 +70,7 @@ Read across a row, never down a column. The same 60/40 earns +1.9% in a window t
    - So one fast crash decides how much of it can be held.
 2. **An ML gate makes a weak rule less weak, not good.** On the two trend rules the gates lift the return from about zero to between +0.2% and +0.9% a year. They do it mostly by dropping short trades, so the book ends up holding stocks: SPY beta goes from −0.11 to between 0.13 and 0.26, and for the 12-month rule from −0.24 to between 0.13 and 0.19. A 60/40 gives you that exposure without a model.
 3. **Letting the model pick the direction was worse than a one-line rule.** All eight G55 books lose against T-bills. The 12-month trend rule beside them makes +0.1%.
-4. **No single signal carries a portfolio.** Of the 22 recorded screens the best at this scale is the dollar trend, +1.2% against +2.0%. Of the seven gates on this page, two keep up with the 60/40. The stock-bond correlation gate ends level with it (+2.0% each) and does no better than the same book without its gate (+2.1%). The trend gate on the stock part (IDEA-086) ends ahead, +2.8% against +2.2% without the gate, and did not pass its test.
+4. **No single signal carries a portfolio.** Of the 22 recorded screens the best at this scale is duration carry on each Treasury ETF, +1.0% against +2.0%. (Until 2026-12-27 this said the dollar trend, +1.2%; that book read the dollar index before its release and makes +0.6% with the right dates.) Of the seven gates on this page, two keep up with the 60/40. The stock-bond correlation gate ends level with it (+2.0% each) and does no better than the same book without its gate (+2.1%). The trend gate on the stock part (IDEA-086) ends ahead, +2.8% against +2.2% without the gate, and did not pass its test.
 
 What I would not repeat: another direction model on the same daily price features, and any ranking of strategies measured over different dates.
 
@@ -271,15 +271,17 @@ What I would not repeat: another direction model on the same daily price feature
 
 Those two passed on 2026-10-28 and 2026-10-24. Until 2026-12-13 this page read a dry run of them made on 2026-11-30, with data to 2025-09-30, because it had overwritten the recorded files. The recorded files are back (goal G4), and both rows now read them, to 2025-04. Duration carry stays at +1.0%. The trend gate goes from +1.3% to +1.1%, and its 60/40 from +2.0% to +1.9%. Both are still behind the 60/40, and nothing else on the page moved.
 
+The dollar-trend row was corrected on 2026-12-27. The recorded run read the weekly dollar index before the Federal Reserve had released it. The row now reads the same rule with the release dates (`2026-12-24_what_gets_in/correct_051.py`): k 0.23 and +0.6% a year, before 0.32 and +1.2%. The run and its FAIL stay as recorded; no other row was read again.
+
 <!-- BEGIN screens -->
 
 | Recorded test | Spec hash | Made on | Days | k | Excess a year | 60/40, same days |
 |---|---|---|---|---|---|---|
-| Dollar trend<br>`dollar_trend_idea051` | `7c5b5f79` | 2026-11-09 | 2006-01 to 2025-03 | 0.32 | +1.2% | +2.0% |
 | Duration carry, each Treasury ETF on its own<br>`duration_carry_ts_idea049` | `ac9aa969` | 2026-10-28 | 2003-01 to 2025-04 | 0.57 | +1.0% | +2.0% |
 | Breakout trend, 18 ETFs<br>`breakout_multi_track_a` | `8ac04a8d` | 2026-10-24 | 2005-01 to 2025-04 | 0.41 | +0.9% | +1.9% |
 | Moving-average trend, 18 ETFs<br>`ewmac_multi_track_a` | `95a8b25d` | 2026-10-24 | 2005-01 to 2025-04 | 0.41 | +0.8% | +1.9% |
 | Commodity carry, 5 futures<br>`commodity_carry_xs_idea053` | `b2237c67` | 2026-11-09 | 2010-07 to 2025-03 | 0.14 | +0.7% | +4.0% |
+| Dollar trend<br>`dollar_trend_idea051` | `7c5b5f79` | 2026-11-09 | 2006-01 to 2025-03 | 0.23 | +0.6% | +2.0% |
 | Treasury auction cycle<br>`auction_cycle_ts_idea074_rs3` | `8d054bd3` | 2026-12-08 | 2002-08 to 2025-09 | 0.51 | +0.5% | +2.1% |
 | 12-month momentum, 18 ETFs<br>`tsmom_12_1_track_a` | `f2314dd5` | 2026-10-24 | 2005-01 to 2025-04 | 0.29 | +0.4% | +1.9% |
 | Volatility spike<br>`vol_spike_idea052` | `c99db7a6` | 2026-11-09 | 2004-01 to 2025-03 | 0.15 | +0.2% | +1.9% |

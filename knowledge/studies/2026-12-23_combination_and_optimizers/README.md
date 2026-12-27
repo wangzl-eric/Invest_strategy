@@ -9,19 +9,47 @@ Saved daily series only, to 2025-09-30: no strategy run, no recorded screen read
    2005-10 to 2025-02, 233 months). A tenth of the risk in IDEA-070 long only gives 0.594 with its paper series and 0.574
    with its whole-share replay; at half, 0.51 and 0.40. SPY as a control gives 0.64 and 0.77: M-010 holds little stock
    risk in twenty strong US stock years. That is no advice to add SPY.
-   Of 45 other saved books 8 clear the bar for a useful newcomer; after M-010 and SPY are taken out one still has t above
-   2, the best of the 45 and a failed screen of its own.
+   Of 45 other saved books 7 clear the bar for a useful newcomer; after M-010 and SPY are taken out none has a t above 2.
+   The best of the 45 is IDEA-051 long-short (t 1.8), below the bar and a failed screen of its own.
 2. **The default stays equal volatility.** Seven other ways of setting weights, 430 comparisons out of sample on five
-   member sets (2004-03 to 2025-09 at most): 6 clearly better (t above 2), 50 clearly worse (t below −2). 44 of the 50 are
-   the five methods that use correlations, nearly all on the set of 37 saved books, most of which failed their own tests.
-   (Figure 5 counts 460 and 51: it adds 30 comparisons of equal volatility with itself, sized as a whole or not.)
+   member sets (2004-03 to 2025-09 at most): 4 clearly better (t above 2), 51 clearly worse (t below −2). 48 of the 51 are
+   the five methods that use correlations, and 43 are on the set of 37 saved books, most of which failed their own tests.
+   (Figure 5 counts 460 and 54: it adds 30 comparisons of equal volatility with itself, sized as a whole or not.)
 3. **Past returns say little about the next years.** From one block of three years to the next, 2001-03 to 2025-02, the
-   ranking by volatility holds (rank correlation 0.85), by correlation about half (0.60), by Sharpe ratio little: 0.26 on
-   average over all 36 months the blocks can start in, 0.10 to 0.39. The optimizer that uses past returns looks best in
+   ranking by volatility holds (rank correlation 0.86), by correlation about half (0.61), by Sharpe ratio little: 0.27 on
+   average over all 36 months the blocks can start in, 0.09 to 0.42. The optimizer that uses past returns looks best in
    hindsight and shrinks most (0.81 to 0.34 on the four members with IDEA-070). It is not the one that loses clearly:
-   better than equal volatility on two of the five sets, worse on three, none of it clear.
+   better than equal volatility on one of the five sets, worse on four, none of it clear.
 4. **The next member** must earn something after the S&P 500 is taken out, have a correlation with M-010 below about 0.2
    and a Sharpe ratio of its own near 0.4 (0.37 at correlation 0.2 for +0.05 at a quarter of the risk).
+
+## Correction, 2026-12-27 (G302): the books of IDEA-017 and IDEA-051
+
+Accounting on saved series: no new test, no new trial, no verdict changed.
+
+- **IDEA-017, long only.** Two funds with one score tied for the one place and neither was bought. The study now reads the
+  repaired days (`2026-12-24_what_gets_in/correct_017.py`).
+- **IDEA-051, both books.** The run read the weekly dollar index before the Federal Reserve had released it. The study now
+  reads the days with the release dates (`2026-12-24_what_gets_in/correct_051.py`). The study of 2026-12-24 already did.
+
+`optimizers.MENDED` names the three files. With the old books the code gives the old `results.json` back in every number
+(`check_recorded.py`, and `check_recorded.py 017 HEAD` with only IDEA-017 mended, run before the last step).
+
+| What | Before | After |
+|---|---|---|
+| IDEA-017 long only: Sharpe, correlation with M-010 and with SPY | 0.74, 0.22, 0.48 | 0.67, 0.38, 0.73 |
+| IDEA-017 long only: t after M-010, after SPY too | 2.6, 1.8 | 2.2, 0.9 |
+| IDEA-051 long-short: Sharpe, t after M-010, after SPY too | 0.30, 2.0, 2.9 | 0.20, 1.1, 1.8 |
+| IDEA-051 long only: Sharpe, t after M-010, after SPY too | 0.61, 2.3, 1.5 | 0.48, 1.4, 0.6 |
+| Saved books above the bar for a newcomer, of 45 | 8 | 7 (IDEA-051 long-short falls below it) |
+| Of these, t of 2 or more after M-010 / after SPY too | 4 / 1 | 3 / 0 |
+| Optimizers against equal volatility, of 430: clearly better / worse | 6 / 50 | 4 / 51 |
+| The same of 460 (figure 5) | 6 / 51 | 4 / 54 |
+| Rank correlation of the Sharpe ratio, mean (lowest, highest) | 0.26 (0.10, 0.39) | 0.27 (0.09, 0.42) |
+
+What changes: the sentence "one book of 45 is still clear, the dollar trend" was an artefact of the early dates; no book is
+clear. What stands: no second strategy at hand clearly improves the base book, and equal volatility stays the default.
+IDEA-051 was never on a list for the pool here. `eda.ipynb` holds neither book.
 
 ## Files
 
@@ -29,6 +57,7 @@ Saved daily series only, to 2025-09-30: no strategy run, no recorded screen read
 |---|---|
 | `study.py` | the mixes, the saved books, the bar for a newcomer; writes `results.json` |
 | `optimizers.py` | eight ways of setting weights, walked forward (called by `study.py`, about 20 s) |
+| `check_recorded.py` | the regression check of the repair: with the old books, the old results in every number |
 | `results.json` | aggregates, and the daily returns above cash of M-010, M-230, M-231 and M-001 at 10% volatility; no vendor price |
 | `build_page.py` | the page; reads only `results.json` |
 | `explore_cells.py`, `eda.ipynb` | the notebook: other members, shares and ways of sizing |
@@ -62,8 +91,8 @@ python knowledge/studies/2026-12-23_combination_and_optimizers/build_page.py
 ## What was tried
 
 751 combinations and 1,005 optimizer variants in the first pass, about 375 more in the check (nearly all repeats). The
-best of so many is partly luck: the best of 45 saved books (IDEA-051 long-short, t 2.9 after M-010 and SPY) has a p-value
-near 0.14 once multiplied by 45, and it failed its own screen.
+best of so many is partly luck, and here even the best of the 45 saved books (IDEA-051 long-short) has a t of only 1.8 after
+M-010 and SPY, before any allowance for the 45 tries; it failed its own screen.
 
 ## Left out
 

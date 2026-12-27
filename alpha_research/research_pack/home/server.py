@@ -35,8 +35,9 @@ from alpha_research.research_pack.home import (
     readclone,
 )
 from alpha_research.research_pack.home import reading as column
-from alpha_research.research_pack.home import reports, state
+from alpha_research.research_pack.home import reports, shapes, state
 from alpha_research.research_pack.home.gitsrc import SGT
+from knowledge.shared import benchmark_lines
 
 PORT = 8765
 FETCH_EVERY = 600  # seconds between fetches of origin/main
@@ -71,6 +72,16 @@ def reports_dir() -> Path:
 report_names = reports.names_in
 
 
+def _lined(blob: bytes) -> bytes:
+    """A page with the benchmark lines on its growth charts (G312). The file is not changed; a line is never a reason
+    to lose the page."""
+    try:
+        return benchmark_lines.on_page(blob)
+    except Exception as exc:  # noqa: BLE001
+        print(f"no benchmark lines on a page: {exc!r}", file=sys.stderr)
+        return blob
+
+
 def _type(name: str) -> str:
     kind = mimetypes.guess_type(name)[0] or "application/octet-stream"
     return kind + ("; charset=utf-8" if kind.startswith("text/") else "")
@@ -94,6 +105,7 @@ class App:
 
         self.home, self.data, self.reports, self.css = home, data, reports, CSS
         self.basket = basket.Desk(home, data)
+        self.returns = shapes.Returns(self.basket)  # 收益分布 (G306)
         self._said: Dict[
             tuple, str
         ] = {}  # a page's own short answer, until main or the file moves
@@ -184,12 +196,23 @@ class App:
             v = self.home.view()
             query = urlsplit(raw).query
             return self._html(self.basket.page(v, self.links("", v), query))
+        if path in (
+            "/returns",
+            "/returns/",
+        ):  # every strategy's return distribution (G306)
+            v = self.home.view()
+            query = urlsplit(raw).query
+            return self._html(self.returns.page(v, self.links("", v), query))
         if topic:
             v = self.home.view()
             th = self.home.thread(v, topic[1], bool(topic[2]))
             if th:
+                links = self.links("", v)
+                folded = page._safe(
+                    "收益分布", lambda: self.returns.card_block(v, th["row"].id, links)
+                )
                 return self._html(
-                    page.topic(v, th, self.links("", v), family=bool(topic[2]))
+                    page.topic(v, th, links, family=bool(topic[2]), extra=folded)
                 )
         elif path.startswith("/repo/"):
             return self._repo(path[len("/repo/") :], "raw=1" in urlsplit(raw).query)
@@ -208,7 +231,7 @@ class App:
                     rel += "index.html"
                 status, kind, body = self._file(self.data / top, rel)
                 if kind.startswith("text/html") and "raw=1" not in urlsplit(raw).query:
-                    body = layer.no_upload(body)
+                    body = layer.no_upload(_lined(body))
                 return status, kind, body
         return self._none()
 
@@ -242,7 +265,7 @@ class App:
 
     @staticmethod
     def _html(text: str) -> Reply:
-        return 200, "text/html; charset=utf-8", text.encode()
+        return 200, "text/html; charset=utf-8", _lined(text.encode())
 
     @staticmethod
     def _none() -> Reply:
@@ -255,6 +278,7 @@ class App:
     def _dressed(self, blob: bytes, rel: str, where: str, sha: str = "") -> bytes:
         """A page with its band and without plotly's upload button (G272). The file is not changed; if the band cannot
         be made, the page goes without one, and the button stays hidden."""
+        blob = _lined(blob)
         try:
             try:
                 sha = sha or self.home.src.sha()
@@ -492,6 +516,7 @@ def serve(port: int = PORT, fetch: bool = True) -> None:
             if sha != warmed[0]:
                 v = app.home.view()
                 app.basket.page(v, app.links("", v), "")
+                app.returns.books(v)
                 warmed[0] = sha
         except (
             Exception

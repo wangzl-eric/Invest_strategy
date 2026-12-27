@@ -32,6 +32,7 @@ registry name, but it must still say what the model is. Made-up data (example pa
 is migrated when it is next changed (pre-commit checks new and changed pages only).
 The chart opens with every curve at the same 10% volatility a year (G275, G276), so pass `cash=` for books that hold cash
 or `BookSpec(..., excess=True)` for returns above cash; `same_vol="not-a-contest"` with its reason is the one exception.
+The benchmark lines the website adds to these charts are registry models too ([benchmark_lines.md](benchmark_lines.md)).
 
 ## 2. The inspired-by line on IDEAS cards
 

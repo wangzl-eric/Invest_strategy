@@ -1,0 +1,66 @@
+schema: second_reader/1
+readings:
+- author: G302 text agent
+  read_by: G302 second reader A3
+  'on': '2026-12-27'
+  words:
+    knowledge/studies/2026-12-16_eda_modular-book/2026-12-16_IDEA-096_底仓拆独立模块_数据探索.html:
+    - 205fd3c23b
+    - 7bb3ab7c92
+    - 94902e21c1
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 所以趋势规则的用处是改变走势、少跌一点，不是多赚
+      answer: 这里的对手是“不择时、一直按平均趋势分拿”的版本。两边同样的日子、同样的 ETF、都调到 10% 波动，我重算夏普 0.595 对 0.587，最深跌 26.4% 对 39.5%。有一处不完全对等：账本扣过交易成本，不择时的版本几乎不换仓，也没有上限；而且平均趋势分是看完整段数据才知道的，所以它是对照，不是能照做的账。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 回撤规则 0（训练期从没触发）
+      answer: 旧底仓一年只有约 2.5% 的波动，存下的收益里最深只跌 7.3%，离 10% 的线很远，所以这条规则贡献 0 是账本太小造成的，不说明规则好坏。像的程度很高也有一半是做法决定的：重建用的就是账本自己的仓位，它只证明拆法没有漏掉东西，不证明能赚钱。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 都调到 10% 波动再比，底仓最深跌 26%，不择时的版本跌 40%，夏普几乎一样（0.60 对 0.59）。
+      answer: 拼得回去不靠某一年：去掉 2008 和 2020 两年，像的程度仍是 0.991 和 0.981，最差的一年是候选的 2009 年，0.82。趋势规则的好处却几乎全在 2008 年：那一年择时赚
+        6.4 个点，去掉它每年是 -0.29 个点；夏普变成 0.59 对 0.86，最深跌 27% 对 30%。页面没有写这一点。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: 2026-12-23 更正：原先写 +9.7%（t 1.2）、“支持”，是把 VIX 晚读了一天
+      answer: 像的程度 0.95 和 25% 两条线是读数据前写好的。看过结果以后才有的是三处：急跌那一行改成当天的 VIX（我重算当天 +23.6%、t 3.0，晚一天 +9.7%、t 1.2），12 月 27
+        日加的 10% 波动比较，和 1.5 倍上限的算账。三处页面都写了日期。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 我读作组内分配的差别经由限额和警报放大，没有单独验证
+      answer: 候选那本每年差 0.87% 的来由是解释，不是量出来的，页面自己也说没验证。要量它，就把组内的仓位换成账本自己的分法、其余不动再拼一次，看差别是不是缩到接近 0；再逐个关掉限额和警报，看哪一个把差别放大。
+- author: G302 repair agent
+  read_by: G302 last reader of 2026-12-28
+  'on': '2026-12-28'
+  words:
+    knowledge/studies/2026-12-16_eda_modular-book/2026-12-16_IDEA-096_底仓拆独立模块_数据探索.html:
+    - 88ec9a0b79
+    - 15e1844eaa
+    - 94902e21c1
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 都调到 10% 波动再比，底仓最深跌 26%，不择时的版本跌 40%，夏普几乎一样（0.60 对 0.59）
+      answer: （全文由前一位读者读过，之后改过的句子由我核对。）日子和基金一样，波动也调成一样。我重算 0.595 对 0.587，26.4% 对 39.5%。不对等的一处：平均趋势分要看完整段数据才知道，所以它只是对照。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 每天的波动里它占四到五成多，平均持仓占得更多
+      answer: 这个比例是拆法决定的，不说明趋势规则好不好。我重算择时占旧底仓每天波动的 43%，占候选的 56%；平均持仓是 53% 和 73%。加起来不是 100%，因为还有限额和别的规则。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 所以趋势规则的用处是改变走势、少跌一点，不是多赚
+      answer: 少跌这一点几乎全靠 2008 年。去掉 2008 年再调到 10% 波动，旧底仓最深跌 27.5%，不择时 29.7%，夏普 0.59 对 0.86，择时每年亏 0.29 个点。页面没有写这一点。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: 只加上趋势打分是 −25.6%，再减到 −13.3% 还靠仓位上限和恐慌时换国债
+      answer: 这一句是后来补的，主管那段写了改过五处和日期。我用存下的每日收益重算：−34.7%，加趋势分 −25.6%，加上限 −20.7%，加换国债 −13.0%，和文字相符。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 就是在押利率一直往下
+      answer: 这是推理，没有量。要量它，得拿利率长期上升的年份，按过去谁赚得多分钱再走一遍；这页的数据到 2021 年底，里面没有那样的年份。
