@@ -6,6 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [EDA: do hurried funds pay commodity hedgers](2026-12-27_eda_hurried-funds/) | 2026-12-27 | active | 2025-09-30 | [eda_plan.md](2026-12-27_eda_hurried-funds/eda_plan.md) | [IDEA-117](../reports/IDEAS.md#idea-117) |
 | [EDA: IDEA-098, bonds of different countries against each other, carry alone, no net duration](2026-12-24_eda_country-bond-carry/) | 2026-12-24 | complete | 2025-09-30 | [2026-12-24_IDEA-098_各国国债互比_数据探索.html](2026-12-24_eda_country-bond-carry/2026-12-24_IDEA-098_各国国债互比_数据探索.html) | [IDEA-098](../reports/IDEAS.md#idea-098) |
 | [EDA: foreign instead of US shares after a dollar fall](2026-12-24_eda_dollar-fall-foreign-stocks/) | 2026-12-24 | complete | 2021-12-31 | [2026-12-24_IDEA-116_美元跌后买外国股票_数据探索.html](2026-12-24_eda_dollar-fall-foreign-stocks/2026-12-24_IDEA-116_美元跌后买外国股票_数据探索.html) | [IDEA-116](../reports/IDEAS.md#idea-116) |
 | [EDA: profitable companies instead of the whole market](2026-12-24_eda_profitable-companies/) | 2026-12-24 | complete | 2025-09-30 | [2026-12-24_IDEA-115_高盈利公司_数据探索.html](2026-12-24_eda_profitable-companies/2026-12-24_IDEA-115_高盈利公司_数据探索.html) | [IDEA-115](../reports/IDEAS.md#idea-115) |
@@ -111,6 +112,23 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## EDA: do hurried funds pay commodity hedgers
+
+`2026-12-27_eda_hurried-funds` · active · data to 2025-09-30
+
+- **Question**: When funds change a commodity position in a hurry, do producers take the other side, is the hurry over when we would hold, do the data suffice, and could the published payment cover a round trip? No later return is read.
+- **Verdict**: —
+- **Next step**: the plan was attacked by a second person and repaired; the lead reads it and pushes it; then the known answers as tests, then the run (no later return, no P7 look)
+
+| Input | From | Check |
+|---|---|---|
+| CFTC Commitments of Traders, disaggregated, futures only: positions and open interest by trader class, weekly | lake `official/positions/cftc_cot/native` | signed-off |
+| CME daily futures chain, 8 of the 20 roots: settles up to each positions day, no later price move | lake `databento/futures_chain/cme/1d` | signed-off |
+| CME daily futures chain, 12 of the 20 roots: settles up to each positions day, no later price move | lake `databento/futures_chain/cme_ext/1d` | signed-off |
+| VIX close, only to mark violent weeks (above 25) for positions; stops with the prices | lake `fred/macro/global/native` | signed-off |
+| publication day of each weekly report, 2010-01-05 to 2025-09-30, release_dates.csv in this folder, collected from the CFTC's own pages (goal G304); 13 of the weeks to 2021 rest on a second source and one has no day | https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm | spot-checked |
+| contract facts: multiplier, tick size, tick value | alpha_research/quant_data/futures/contracts.yaml | unverified |
 
 ## EDA: IDEA-098, bonds of different countries against each other, carry alone, no net duration
 
