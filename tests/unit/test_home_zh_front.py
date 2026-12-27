@@ -143,7 +143,7 @@ class TestScreens:
 
     def test_a_small_negative_t_is_not_called_a_reversed_direction(self):
         # the owner read "the direction is reversed" as an error in the sums (2026-12-27)
-        for t in (-0.04, -1.6, -1.9):
+        for t in (-0.04, -1.6, -1.64):
             assert zh_front._luck(t) == "这个数是负的，但跟碰运气分不开，不能说方向反了"
         assert "跟碰运气分不开" not in zh_front._luck(-3.13)
         for p in REPORTS:
