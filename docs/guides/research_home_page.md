@@ -191,7 +191,9 @@ A card's page is one large sheet with the card itself (name, state and result, r
 walked, its curve and what is strong and weak about it) and under it one sheet for each block: the history, the related
 pages, the exploration's files, the findings and the family. On a computer the blocks stand in two columns, shared by
 height and in their order, on a phone under each other. Where a column is too narrow for one line per book, the chart's
-table turns to one line per number (`book_chart(tall_table=...)`).
+table turns to one line per number (`book_chart(tall_table=...)`). A phone cannot always hold a column per book: the
+chart draws that form with narrow cells, a model id in one piece, and, where it still does not fit, keeps the first
+column in view and writes above the table that it goes on. The same chart stands on `/basket`.
 
 Colour says three things only:
 
