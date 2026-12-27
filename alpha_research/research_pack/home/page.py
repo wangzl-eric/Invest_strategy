@@ -59,9 +59,8 @@ BUCKET_NOTE = {
     "method": "讲方法的卡，用在别的研究里，本身不做试验。",
 }
 
-#: the colours only charts and figures use: c1-c4 lines, k1-k5 bars; and the two the shared look has no name for
+#: the colours only charts and figures use: c1-c4 lines, k1-k5 bars; and the one the shared look has no name for
 _CHART_LIGHT = {
-    "sayline": "#c3d6ef",
     "veil": "rgba(255,255,255,.92)",
     "c1": "#257de0",
     "c2": "#c2650f",
@@ -74,7 +73,6 @@ _CHART_LIGHT = {
     "k5": "#8a94a6",
 }
 _CHART_DARK = {
-    "sayline": "rgba(125,180,255,.35)",
     "veil": "rgba(24,27,31,.88)",
     "c1": "#4da6ff",
     "c2": "#fbbf24",
@@ -525,6 +523,19 @@ _PAGE_CSS = """
   .rh table.rh-fit th { white-space: normal; vertical-align: bottom; }
   .rh table.rh-fit th, .rh table.rh-fit td { padding-left: 5px; padding-right: 5px; }
   .rh table.rh-fit td:first-child { min-width: 8em; }
+  /* six weeks side by side: a date stays on one line, so 本周 keeps to the second line under its week */
+  .rh .rh-cpanel { padding: 12px 10px; }
+  .rh .rh-chart .rh-cols { gap: 3px; }
+  .rh .rh-chart .rh-x { white-space: nowrap; }
+}
+@media (max-width: 360px) {
+  /* the narrowest phones: a table of three books still fits its sheet */
+  .rh table.rh-fit th, .rh table.rh-fit td, .rh .rh-tmain table.rh-fit th, .rh .rh-tmain table.rh-fit td {
+    padding-left: 3px; padding-right: 3px; }
+  .rh table.rh-fit td:first-child, .rh .rh-tmain table.rh-fit td:first-child { min-width: 6em; }
+  /* no room for a date on one line there: it breaks at the dash, and the chart keeps room for three lines */
+  .rh .rh-chart { margin-bottom: 62px; }
+  .rh .rh-chart .rh-x { white-space: normal; }
 }
 """
 
