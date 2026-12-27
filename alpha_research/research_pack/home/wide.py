@@ -23,7 +23,7 @@ CSS = f"""
   .rh .rh-tmain > :is(.rh-ttext, .rh-tfig) {{ float: left; clear: left; width: calc(61% - 12px); }}
   .rh .rh-tmain > :is(.rh-tfacts, .rh-tnote, .rh-tmore) {{ float: right; clear: right; width: calc(39% - 12px); }}
   .rh .rh-tfacts .rh-doors {{ grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-top: 0; }}
-  .rh .rh-tcols {{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }}
+  .rh .rh-tcols {{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--desk-gap-4); }}
   /* what waits on the owner stands side by side, the most urgent at the left; the pipeline follows under it */
   .rh .rh-ov {{ grid-template-columns: minmax(0, 1fr); }}
   .rh .rh-asks, .rh .rh-qs {{ grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }}
@@ -56,9 +56,9 @@ CSS = f"""
 @media (min-width: {MORE}px) {{
   .rh .rh-asks {{ grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }}
   .rh .rh-tcols {{ grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }}
-  .rh .rh-side {{ columns: 400px; column-gap: 24px; }}
+  .rh .rh-side {{ columns: 400px; column-gap: var(--desk-gap-4); }}
   .rh .rh-side h2 {{ break-after: avoid; }}
-  .rh .rh-side :is(li, details, p) {{ break-inside: avoid; }}
+  .rh .rh-side :is(.rh-blk, li, details, p) {{ break-inside: avoid; }}
   .rh .rh-tile {{ display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 14px; align-items: center; }}
   .rh .rh-tile .rh-tlab {{ grid-column: 1 / -1; }}
   /* what a chart says stands beside it */

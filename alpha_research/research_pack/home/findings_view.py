@@ -232,7 +232,7 @@ def _item(
     return (
         f'<li class="rh-fitem" {attrs}><div class="rh-fzh">{head}{html.escape(f["zh"])}</div>'
         f'<div class="rh-fmeta">{_chips(f)}</div>'
-        f'<div class="rh-fsub">{payer}出处：{_source(f, v, links)}{"　·　" + book if book else ""}</div></li>'
+        f'<div class="rh-fsub">{payer}<span class="rh-nb">出处：{_source(f, v, links)}</span>{"　·　" + book if book else ""}</div></li>'
     )
 
 
@@ -288,11 +288,11 @@ CSS = (
     ".rh-fitem{padding:10px 0;border-bottom:1px solid var(--line)}"
     ".rh-fzh{font-size:15px;line-height:1.6}"
     ".rh-fmeta{margin:4px 0}"
-    ".rh-fchip{display:inline-block;margin:0 6px 4px 0;padding:1px 8px;border-radius:10px;font-size:12px;"
+    ".rh-fchip{display:inline-block;margin:0 6px 4px 0;padding:1px 10px;border-radius:999px;font-size:13px;"
     "background:var(--bg2);color:var(--tx2)}"
     ".rh-fchip.rh-use{background:var(--say);color:var(--blue)}"
     ".rh-fchip.rh-evidence{background:transparent;color:var(--tx);border:1px solid var(--line)}"
-    ".rh-fsub{font-size:12px;color:var(--tx3)}.rh-fcard{font-weight:600}"
+    ".rh-fsub{font-size:13px;color:var(--tx2)}.rh-fcard{font-weight:600}"
     ".rh-fsub svg{vertical-align:-6px;margin:0 4px 0 2px}"
     # the filters stay on screen while the list scrolls
     ".rh .rh-fbar{position:sticky;top:0;z-index:15;background:var(--card);border-bottom:1px solid var(--line);"
@@ -305,7 +305,7 @@ CSS = (
     '.rh details.rh-fdd>summary::after{content:"▾";margin-left:5px;color:var(--tx3)}'
     ".rh details.rh-fdd[open]>summary{border-color:var(--tx)}"
     ".rh details.rh-fdd>summary:focus-visible{outline:3px solid var(--blue);outline-offset:1px}"
-    ".rh .rh-fpick:not(:empty){display:inline-block;margin-left:5px;padding:0 6px;border-radius:8px;font-size:11px;"
+    ".rh .rh-fpick:not(:empty){display:inline-block;margin-left:5px;padding:0 6px;border-radius:9px;font-size:13px;"
     "background:var(--blue);color:var(--bg)}"
     ".rh .rh-fpanel{position:absolute;left:0;top:calc(100% + 4px);z-index:30;min-width:230px;max-height:60vh;"
     "overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r);"

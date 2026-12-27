@@ -641,6 +641,7 @@ def chart(c: Cover) -> Tuple[str, bool]:
         same_vol="open" if same else "switch",
         caption="这本账和对照，1 元长成多少（同样 10% 波动）" if same else "这本账，1 元长成多少",
         compact=True,
+        tall_table=680,  # one line per book needs about this much: a half-screen column is narrower
     )
     return frag, "bench" in cols
 
