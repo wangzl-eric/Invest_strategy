@@ -1,5 +1,6 @@
 """``python -m alpha_research.research_pack {build,check} <spec> [--run RUN] | --all``,
-``sync <notebook>``, ``rerun <spec>``, ``signoff <spec> --version N --by owner``,
+``sync <notebook>``, ``rerun <spec>``, ``rerun-all`` (every recorded test once more, records nothing;
+:mod:`alpha_research.research_pack.rerun_all`), ``signoff <spec> --version N --by owner``,
 ``home {serve,build,check,...}`` (the owner's home page, :mod:`alpha_research.research_pack.home`).
 
 ``<spec>`` is a ``signal.yaml`` (quick screen), a ``condition.yaml`` (conditional screen) or
@@ -101,6 +102,23 @@ def main(argv=None) -> int:
         action="store_true",
         help="only the research browser, under the shared data folder (git-ignored): writes no tracked file (G224)",
     )
+    ra = sub.add_parser(
+        "rerun-all",
+        help="every recorded test once more: recorded, again under its rules, and today's rules; records nothing",
+    )
+    ra.add_argument(
+        "--only", nargs="+", metavar="ID", help="test names, review run ids or card ids"
+    )
+    ra.add_argument(
+        "--out", type=Path, help="the only folder written to (default: data/rerun_all)"
+    )
+    ra.add_argument("--workers", type=int, default=1, help="processes (default 1)")
+    ra.add_argument("--fresh", action="store_true", help="ignore finished files")
+    ra.add_argument(
+        "--explain",
+        metavar="ID",
+        help="one test: which rule of the current set moved it",
+    )
     so = sub.add_parser("signoff", help="owner accepts a held re-run (verdict flip)")
     so.add_argument("spec")
     so.add_argument("--version", type=int, required=True)
@@ -133,6 +151,10 @@ def main(argv=None) -> int:
 
         print(json.dumps(rerun(Path(args.spec)), default=str))
         return 0
+    if args.cmd == "rerun-all":
+        from alpha_research.research_pack import rerun_all
+
+        return rerun_all.main(args)
     if args.cmd == "signoff":
         from alpha_research.research_pack.rerun import signoff
 

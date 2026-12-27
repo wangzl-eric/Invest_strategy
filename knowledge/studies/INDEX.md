@@ -6,6 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [G311: every recorded backtest once more with today's method](2026-12-27_rerun_all/) | 2026-12-27 | complete | 2026-06-11 (override) | [2026-12-28_全部策略_按现在的方法重跑_复核.html](2026-12-27_rerun_all/2026-12-28_全部策略_按现在的方法重跑_复核.html) | — |
 | [EDA: IDEA-098, bonds of different countries against each other, carry alone, no net duration](2026-12-24_eda_country-bond-carry/) | 2026-12-24 | complete | 2025-09-30 | [2026-12-24_IDEA-098_各国国债互比_数据探索.html](2026-12-24_eda_country-bond-carry/2026-12-24_IDEA-098_各国国债互比_数据探索.html) | [IDEA-098](../reports/IDEAS.md#idea-098) |
 | [EDA: foreign instead of US shares after a dollar fall](2026-12-24_eda_dollar-fall-foreign-stocks/) | 2026-12-24 | complete | 2021-12-31 | [2026-12-24_IDEA-116_美元跌后买外国股票_数据探索.html](2026-12-24_eda_dollar-fall-foreign-stocks/2026-12-24_IDEA-116_美元跌后买外国股票_数据探索.html) | [IDEA-116](../reports/IDEAS.md#idea-116) |
 | [EDA: profitable companies instead of the whole market](2026-12-24_eda_profitable-companies/) | 2026-12-24 | complete | 2025-09-30 | [2026-12-24_IDEA-115_高盈利公司_数据探索.html](2026-12-24_eda_profitable-companies/2026-12-24_IDEA-115_高盈利公司_数据探索.html) | [IDEA-115](../reports/IDEAS.md#idea-115) |
@@ -111,6 +112,23 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## G311: every recorded backtest once more with today's method
+
+`2026-12-27_rerun_all` · complete · data to 2026-06-11
+
+- **Question**: Do the recorded numbers of the 37 saved tests come back with today's code and data, and which tests would come out differently under today's rules?
+- **Verdict**: All 37 saved tests were computed again (10 other ledger or archive entries were not: 6 study books, 3 early reviews without saved weights, 1 review without a folder); nothing recorded changes. Under the rule set of their time 35 give the recorded outcome and 2 (one June 2026 review saved twice) read KILL instead of REVISE. Under today's rules no test that was not met is met, 2 of the 4 that were met are not (both at the comparison with simple portfolios), and 7 outcomes read differently. Not a new test: a changed line is for the owner to decide.
+- **Next step**: the owner decides whether any changed line is tested again, which is a new counted trial
+- **Cutoff override**: Two reviews recorded in June 2026 (611aceeb, 995752b0) used prices to 2026-06-11 and are repeated on their own window. Every other test stops at its recorded clock, 2025-09-30 at the latest. Nothing past a test's recorded window is read, and no rule, parameter or window is chosen here.
+
+| Input | From | Check |
+|---|---|---|
+| saved inputs and results of 37 recorded tests (24 screens, 7 conditional tests, 6 reviews) | data/signal_runs, data/backtest_runs and the signal ledger, read only | spot-checked — compared number by number with the repeat; three screens on licensed exchange prices are counted and named, never with a number |
+| ETF daily bars of the recorded tests | lake `yfinance/bars/etf_us/1d` | signed-off |
+| macro series of the recorded tests | lake `fred/macro/global/native` | signed-off — DTB3, the cash rate, from 1990-01-03; each value used from its publication day |
+| US Treasury auction results (two of the recorded screens) | lake `official/auctions/us_treasury/native` | signed-off |
+| CME futures settles (three of the recorded screens; words only, no number in the repo) | lake `databento/futures_chain/cme/1d` | signed-off |
 
 ## EDA: IDEA-098, bonds of different countries against each other, carry alone, no net duration
 
