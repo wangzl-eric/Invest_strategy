@@ -373,13 +373,38 @@ def decay(
     }
 
 
+#: a score, or its distance from the day's mean, this small beside the day's largest
+#: score is what floating-point arithmetic leaves of a zero
+ROUNDING = 1e-12
+
+
+def _without_rounding(values: pd.DataFrame, scores: pd.DataFrame) -> pd.DataFrame:
+    """``values`` with the rounding noise of the day's ``scores`` set to exactly 0."""
+    noise = ROUNDING * (1.0 + scores.abs().max(axis=1))
+    return values.mask(values.abs().le(noise, axis=0), 0.0)
+
+
 def positions(
-    scores: pd.DataFrame, scope: str, kind: str = "continuous"
+    scores: pd.DataFrame,
+    scope: str,
+    kind: str = "continuous",
+    *,
+    exact_zero: bool = False,
 ) -> pd.DataFrame:
-    """Unit-gross positions per date: XS scores demeaned (dollar-neutral)."""
-    s = np.sign(scores) if kind == "direction" else scores
+    """Unit-gross positions per date: XS scores demeaned (dollar-neutral).
+
+    ``exact_zero`` (screen rule set 4, DX195): a target that is zero up to rounding is
+    exactly zero. Demeaning leaves about 1e-17 on the middle name of a rank score, and
+    on every name of a day whose scores are all equal; without this the first is never
+    sold in full, and the second is scaled up to a full book of noise.
+    """
+    raw = _without_rounding(scores, scores) if exact_zero else scores
+    raw = np.sign(raw) if kind == "direction" else raw
+    s = raw
     if scope == "cross_sectional":
         s = s.sub(s.mean(axis=1), axis=0)
+        if exact_zero:
+            s = _without_rounding(s, raw)
     gross = s.abs().sum(axis=1)
     return s.div(gross.where(gross > 0), axis=0).fillna(0.0)
 
@@ -417,7 +442,8 @@ def banded_held(
 
     ``exit_zero`` (screen rule set 4, DX195): date x instrument, True where the instrument
     can trade that day. There a target of exactly zero is sold in full, not to the band's
-    edge; every other target keeps the rule above.
+    edge; every other target keeps the rule above. The targets must come from
+    :func:`positions` with ``exact_zero``, or rounding noise passes for a target.
     """
     target = weights.fillna(0.0).to_numpy(dtype=float)
     b = band.reindex(weights.index).to_numpy(dtype=float)
@@ -537,10 +563,18 @@ def portfolio_returns(
 
 
 def long_only_book(
-    scores: pd.DataFrame, scope: str, n_instruments: int
+    scores: pd.DataFrame, scope: str, n_instruments: int, *, exact_zero: bool = False
 ) -> Tuple[str, pd.DataFrame]:
     """The screen's long-only book (name, unit-gross positions): long-flat for a
-    time-series signal (hold what scores > 0), top third for a cross-sectional one."""
+    time-series signal (hold what scores > 0), top third for a cross-sectional one.
+
+    ``exact_zero`` (screen rule set 4): scores that are zero, or equal, up to rounding
+    are treated as zero, or equal, as in :func:`positions`."""
+    if exact_zero:
+        clean = _without_rounding(scores, scores)
+        if scope == "cross_sectional":
+            clean = _without_rounding(clean.sub(clean.mean(axis=1), axis=0), scores)
+        scores = clean
     if scope == "time_series":
         return "long_flat", positions(
             (scores > 0).astype(float).where(scores.notna()), "time_series"
@@ -556,17 +590,19 @@ def empty_book_days(
     """The days a cross-sectional spec's whole target book is empty although it could
     have held one: a switch that is off (screen rule set 4, DX195).
 
-    A book is empty when no score differs from the day's mean (all NaN, or all equal).
+    A book is empty when :func:`positions` (``exact_zero``) gives every name a target of
+    zero: all scores missing, or all equal. Every such day counts, a single one by
+    coincidence too, and whether or not the book is rebalanced on it.
     Counted between the first and the last day with a book, so the warm-up and the days
     after an input ends are not a switch, on days with prices for two instruments or more.
+    What it therefore cannot see: a switch that is on in one stretch only, or that goes
+    off for good. The pre-check asks for those.
     """
-    s = np.sign(scores) if kind == "direction" else scores
-    spread = s.sub(s.mean(axis=1), axis=0).abs().max(axis=1).fillna(0.0)
-    flat = spread <= 1e-12 * (1.0 + s.abs().max(axis=1).fillna(0.0))
-    held_once = ~flat
-    inside = held_once.cummax() & held_once[::-1].cummax()[::-1]
-    priced = prices.reindex(index=s.index, columns=s.columns).notna().sum(axis=1) >= 2
-    return s.index[flat & inside & priced]
+    book = positions(scores, "cross_sectional", kind, exact_zero=True)
+    holds = (book != 0.0).any(axis=1)
+    inside = holds.cummax() & holds[::-1].cummax()[::-1]
+    priced = prices.reindex(index=book.index, columns=book.columns).notna()
+    return book.index[~holds & inside & (priced.sum(axis=1) >= 2)]
 
 
 def perf(r: pd.Series) -> Dict[str, Optional[float]]:
@@ -579,11 +615,16 @@ def perf(r: pd.Series) -> Dict[str, Optional[float]]:
 
 
 def turnover_stats(
-    scores: pd.DataFrame, scope: str, kind: str, rebalance_days: int
+    scores: pd.DataFrame,
+    scope: str,
+    kind: str,
+    rebalance_days: int,
+    *,
+    exact_zero: bool = False,
 ) -> Dict[str, Any]:
     ac1 = scores.apply(lambda c: c.autocorr(1)).mean()
     acr = scores.apply(lambda c: c.autocorr(rebalance_days)).mean()
-    w = held(positions(scores, scope, kind), rebalance_days)
+    w = held(positions(scores, scope, kind, exact_zero=exact_zero), rebalance_days)
     per_day = w.diff().abs().sum(axis=1)
     return {
         "score_autocorr_1d": float(ac1),
@@ -695,9 +736,13 @@ def evaluate(
     scores = scores.reindex(columns=universe)
     adj = label_index(bundle, universe, asset).reindex(scores.index)
     rf = label_rf(bundle, scores.index, asset, days=rules.cash_days)
-    # DX195 (screen rule set 4): a target of zero is sold in full, and a spec with a
-    # switch is also compared with its own score without the switch
+    # DX195 (screen rule set 4): a target of zero (up to rounding) is sold in full, and a
+    # spec with a switch is also compared with its own score without the switch
     full_exit = rules.zero_target == "full_exit"
+
+    def target(s: pd.DataFrame, how: str = "continuous") -> pd.DataFrame:
+        return positions(s, scope, how, exact_zero=full_exit)
+
     switch = getattr(manifest, "switch", None)
     if switch is not None and rules.switch_rule is None:
         raise ValueError(
@@ -744,7 +789,7 @@ def evaluate(
     # portfolios
     self_fin = scope == "cross_sectional"
     sig_pf = portfolio_returns(
-        positions(scores, scope, kind),
+        target(scores, kind),
         r_oo,
         rf,
         rebalance_days=rb,
@@ -771,7 +816,7 @@ def evaluate(
         "equal_weight_long": perf(ew_pf["net"]),
     }
     if scope == "time_series":
-        _, lf = long_only_book(scores, scope, len(universe))
+        _, lf = long_only_book(scores, scope, len(universe), exact_zero=full_exit)
         lf_pf = portfolio_returns(
             lf,
             r_oo,
@@ -789,7 +834,7 @@ def evaluate(
         }
     else:
         k = max(1, len(universe) // 3)
-        _, tk = long_only_book(scores, scope, len(universe))
+        _, tk = long_only_book(scores, scope, len(universe), exact_zero=full_exit)
         tk_pf = portfolio_returns(
             tk,
             r_oo,
@@ -833,7 +878,7 @@ def evaluate(
         b = b.reindex(scores.index)
         b_ic = daily_ic(b, fwd[h], scope)
         b_pf = portfolio_returns(
-            positions(b, scope, kinds.get(name, "continuous")),
+            target(b, kinds.get(name, "continuous")),
             r_oo,
             rf,
             rebalance_days=rb,
@@ -932,15 +977,13 @@ def evaluate(
                 full_exit=full_exit,
             )
 
-        s2 = at_c2(positions(scores, scope, kind), self_fin)
-        lo_name, lo_w = long_only_book(scores, scope, len(universe))
+        s2 = at_c2(target(scores, kind), self_fin)
+        lo_name, lo_w = long_only_book(
+            scores, scope, len(universe), exact_zero=full_exit
+        )
         reg2 = {
             name: at_c2(
-                positions(
-                    base[name].reindex(scores.index),
-                    scope,
-                    kinds.get(name, "continuous"),
-                ),
+                target(base[name].reindex(scores.index), kinds.get(name, "continuous")),
                 self_fin,
             )["net"]
             for name in regressors
@@ -962,11 +1005,11 @@ def evaluate(
                 if k in joint2
             },
         }
-    to = turnover_stats(scores, scope, kind, rb)
+    to = turnover_stats(scores, scope, kind, rb, exact_zero=full_exit)
     if band is not None:
         to["annual_turnover_banded"] = float(
             banded_held(
-                positions(scores, scope, kind),
+                target(scores, kind),
                 rb,
                 band,
                 exit_zero=r_oo.notna() if full_exit else None,

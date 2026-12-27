@@ -24,7 +24,9 @@ Rule set 4 (DX195) adds four things: cash earns and pays 1/252 of the T-bill rat
 session; a spec that declares ``switch.ungated`` must beat that score too, by one joint
 spanning alpha, and a cross-sectional spec whose whole book goes empty without the block
 is refused unrecorded; a target of zero is sold in full inside the no-trade band; and the
-card's own earlier looks and tests enter the family's BH pass at p = 1.
+card's own earlier looks and tests enter the family's BH pass at p = 1 (so the spec must
+name its card as ``IDEA-NNN``). A dry run is not refused: it warns, and lists under
+``would_refuse`` what the recorded screen would refuse.
 
 A recorded screen (``record=True``) first needs a ``clear`` pre-check for the spec as it
 is now (``precheck.json`` beside the spec, UP-15 Check A, DX29); without one it refuses
@@ -64,7 +66,7 @@ from alpha_research.signals.evaluate import (
     label_index,
     require_traded_prices,
 )
-from alpha_research.signals.ledger import SignalLedger, recorded_pass_guard
+from alpha_research.signals.ledger import SignalLedger, card_ids, recorded_pass_guard
 from alpha_research.signals.precheck import Precheck, require_clear
 from alpha_research.signals.registry import compute_scores
 from alpha_research.signals.report import render_verdict
@@ -177,6 +179,20 @@ def require_current_rules(manifest: SignalManifest, cfg=None) -> None:
     )
 
 
+def require_card_named(manifest: SignalManifest, rules) -> None:
+    """Screen rule set 4 (DX195): the card's own earlier tries are found by its name, so
+    a spec without a card, or with one spelled another way, is refused."""
+    if rules.own_tries != "count_only":
+        return
+    try:
+        card_ids(manifest.idea_ids)
+    except ValueError as exc:
+        raise ValueError(
+            f"{manifest.signal_id}: {exc}. Screen rule set {rules.version} counts the "
+            "card's own earlier looks and tests by this name"
+        ) from None
+
+
 def require_switch_declared(
     manifest: SignalManifest,
     rules,
@@ -203,8 +219,11 @@ def require_switch_declared(
             f"{manifest.signal_id}: the whole target book is empty on {len(empty)} days "
             f"between its first and last position (first: {first}). That is a switch: "
             "declare `switch: {ungated: {fn, params}, why: ...}` so the score is also "
-            f"compared with itself without it (screen rule set {rules.version}). If the "
-            "gap is missing data and not a switch, fix it in the signal function"
+            f"compared with itself without it (screen rule set {rules.version}). If data "
+            "are missing on those days, repair them. If the scores are right and simply "
+            "all equal, there is nothing to repair: change no correct score, declare no "
+            "switch that does not exist, and take it to the owner, since the rule has "
+            "no exception for it"
         )
 
 
@@ -261,8 +280,10 @@ def screen(
         guard_error = recorded_pass_guard(
             ledger, manifest.spec_hash(), manifest.signal_id
         )
+    rules = cfg.screen_rules(manifest.gate_rules)
     if record:  # UP-26: before anything is spent, the rule set must be the current one
         require_current_rules(manifest, cfg)
+        require_card_named(manifest, rules)
     if record:  # UP-15 Check A: no trial is spent on a spec the checker did not clear
         cleared = require_clear(manifest, spec_path=spec_path, precheck=precheck)
     cutoff = embargo_cutoff()
@@ -284,9 +305,19 @@ def screen(
     eval_frames: Dict[str, Any] = {}
     with trace.capture() as traced:
         scores = compute_scores(manifest, bundle)
-    rules = cfg.screen_rules(manifest.gate_rules)
+    refusals: List[str] = []
     if record:  # DX195: before anything is recorded
         require_switch_declared(manifest, rules, bundle, scores)
+    else:  # a dry run says what the recorded screen would refuse
+        for check in (
+            lambda: require_card_named(manifest, rules),
+            lambda: require_switch_declared(manifest, rules, bundle, scores),
+        ):
+            try:
+                check()
+            except ValueError as exc:
+                refusals.append(str(exc))
+                log.warning("a recorded screen would refuse this spec: %s", exc)
     result = evaluate(
         manifest,
         bundle,
@@ -311,9 +342,12 @@ def screen(
                 manifest.spec_hash(),
                 p,
                 manifest.n_trials,
-                # DX195: the card's own earlier looks and tests count, at p = 1
+                # DX195: the card's own earlier looks and tests count, at p = 1 (a dry run
+                # of a spec with no card, as in the planted harness, has none to find)
                 count_only_ids=(
-                    manifest.idea_ids if rules.own_tries == "count_only" else None
+                    manifest.idea_ids
+                    if rules.own_tries == "count_only" and (record or manifest.idea_ids)
+                    else None
                 ),
             ),
         }
@@ -365,6 +399,7 @@ def screen(
             ),
             "evidence_tier": manifest.evidence_tier,
             "idea_ids": manifest.idea_ids,
+            **({"would_refuse": refusals} if refusals else {}),
             "precheck": _precheck_receipt(cleared),
             "embargo_cutoff": str(cutoff.date()),
             "screened_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -426,7 +461,7 @@ def screen(
                 eval_frames,
                 research_clock=research_clock,
                 cost_bps=result["cost_bps_one_way"],
-                rules=cfg.screen_rules(manifest.gate_rules),
+                rules=rules,
             )
         )
     except Exception as exc:  # noqa: BLE001 — a display line never fails a screen

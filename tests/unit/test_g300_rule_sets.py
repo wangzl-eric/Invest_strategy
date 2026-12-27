@@ -31,11 +31,15 @@ from alpha_research.signals.evaluate import (
     banded_held,
     empty_book_days,
     evaluate,
+    held,
     label_index,
+    long_only_book,
     portfolio_returns,
+    positions,
     risk_free_daily,
 )
-from alpha_research.signals.ledger import SignalLedger
+from alpha_research.signals.features.price import xs_rank
+from alpha_research.signals.ledger import SignalLedger, card_ids
 from alpha_research.signals.registry import compute_scores
 from alpha_research.signals.report import render_verdict
 from alpha_research.signals.screen import require_switch_declared, screen
@@ -288,6 +292,64 @@ def test_a_zero_target_leaves_nothing():
     assert full["turnover"].sum() == pytest.approx(part["turnover"].sum() + 0.5)
 
 
+@pytest.mark.parametrize("n", [3, 5, 7, 25, 77])
+def test_the_middle_name_of_a_rank_score_is_sold_in_full(n):
+    """Demeaning an odd number of ranks leaves about 1e-17 on the middle name: up to
+    rounding it is a zero target, so nothing of it may stay (the first version kept
+    about a quarter of a slot)."""
+    rng = np.random.default_rng(n)
+    idx = pd.bdate_range("2020-01-02", periods=300)
+    names = [f"N{i:02d}" for i in range(n)]
+    scores = xs_rank(pd.DataFrame(rng.normal(size=(300, n)), idx, names))
+    plain, exact = (
+        positions(scores, "cross_sectional", exact_zero=e) for e in (False, True)
+    )
+    middle = (scores.rank(axis=1) == (n + 1) / 2).to_numpy()
+    assert middle.sum() == 300 and (exact.to_numpy()[middle] == 0.0).all()
+    assert (plain - exact).abs().max().max() < 1e-12  # nothing else moves
+    band = pd.Series(0.25 / n, idx)
+    can = pd.DataFrame(True, idx, names)
+    book = banded_held(exact, 1, band, exit_zero=can)
+    assert (book.to_numpy()[middle] == 0.0).all()
+    assert (banded_held(plain, 1, band).to_numpy()[middle] != 0.0).any()
+
+
+@pytest.mark.parametrize("off", [0.0, 0.1, 0.3, 1 / 3, 0.7, -0.7, 1e-17])
+@pytest.mark.parametrize("kind", ["continuous", "direction"])
+def test_an_off_state_of_any_constant_is_an_empty_book(off, kind):
+    """Six equal scores do not demean to zero for every constant: scaled to unit gross,
+    the leftover was a full book of noise on days counted as empty."""
+    bundle = regime_market()
+    scores = bundle.curve("carry").where(bundle.curve("slope") != 0, off)
+    prices = label_index(bundle, TICKERS, "etf")
+    days = empty_book_days(scores, prices, kind)
+    assert len(days) > 500
+    target = positions(scores, "cross_sectional", kind, exact_zero=True)
+    assert (target.loc[days] == 0.0).all().all()
+    if off == 0.7 and kind == "continuous":  # what sets 1 to 3 do, and keep
+        old = positions(scores, "cross_sectional").loc[days].abs().sum(axis=1)
+        assert (old > 0.99).all()
+
+
+def test_rounding_noise_is_no_position_in_a_time_series_book_either():
+    idx = pd.bdate_range("2020-01-02", periods=2)
+    noise = 0.1 + 0.2 - 0.3  # 5.6e-17: a zero
+    scores = pd.DataFrame({"A": [1.0, noise]}, idx)
+    for kind in ("continuous", "direction"):
+        assert positions(scores, "time_series", kind)["A"].tolist() == [1.0, 1.0]
+        got = positions(scores, "time_series", kind, exact_zero=True)
+        assert got["A"].tolist() == [1.0, 0.0]
+    _, book = long_only_book(scores, "time_series", 1, exact_zero=True)
+    assert book["A"].tolist() == [1.0, 0.0]
+    three = pd.DataFrame([[1e-17, 3e-17, 2e-17]], idx[:1], list("ABC"))
+    _, top = long_only_book(three, "cross_sectional", 3, exact_zero=True)
+    assert (top == 0.0).all().all()  # no top third among equal scores
+    missing = pd.DataFrame({"A": [np.nan], "B": [1.0]}, idx[:1])
+    assert held(positions(missing, "time_series", exact_zero=True), 1).loc[
+        idx[0]
+    ].tolist() == [0.0, 1.0]
+
+
 # ---------------------------------------------------------------------------
 # 4. the card's own earlier tries
 # ---------------------------------------------------------------------------
@@ -327,7 +389,44 @@ def test_another_cards_rows_keep_their_p(ledger):
     got = ledger.bh_adjust("test_family", "new", 0.03, count_only_ids=["IDEA-901"])
     assert got["n_own_count_only"] == 1
     assert got["bh_adjusted_p"] == pytest.approx(0.03 * 4 / 3)
-    assert ledger.specs_naming("test_family", []) == set()
+
+
+NOT_A_CARD = [
+    [],
+    [""],
+    ["idea-901"],
+    ["IDEA_901"],
+    ["IDEA-91"],
+    ["IDEA-0901"],
+    ["901"],
+    ["IDEA-901,IDEA-902"],
+    ["IDEA-901", "x"],
+]
+
+
+@pytest.mark.parametrize("ids", NOT_A_CARD)
+def test_a_card_that_cannot_be_matched_is_refused(ledger, ids):
+    """Another spelling found no earlier try, and the card's looks lowered the bar."""
+    _row(ledger, "own", 1e-6, "IDEA-901")
+    with pytest.raises(ValueError, match="IDEA-NNN"):
+        ledger.bh_adjust("test_family", "new", 0.03, count_only_ids=ids)
+    ledger.bh_adjust("test_family", "new", 0.03)  # the earlier sets read no name
+
+
+def test_a_card_name_is_read_without_its_spaces():
+    assert card_ids([" IDEA-901 ", "IDEA-1201"]) == {"IDEA-901", "IDEA-1201"}
+
+
+@pytest.mark.parametrize("ids", [[], ["idea-901"]])
+def test_a_recorded_screen_without_its_card_is_refused(
+    current_screen_sets, ledger, tmp_path, ids
+):
+    m = _spec(switch=SWITCH, idea_ids=ids)
+    kw = dict(clock=CLOCK, ledger=ledger, root=tmp_path / "runs")
+    with pytest.raises(ValueError, match="must name the card"):
+        screen(m, bundle=regime_market(), precheck=cleared(m), **kw)
+    assert ledger.family_summary("test_family").empty
+    assert not (tmp_path / "runs").exists()
 
 
 # ---------------------------------------------------------------------------
@@ -445,6 +544,17 @@ def test_a_book_that_goes_empty_is_found(cfg):
     assert len(days) > 500 and set(days.month % 2) == {1}
     plain = _spec(signal_fn="tests.unit.signal_fixtures:planted_signal")
     assert len(empty_book_days(compute_scores(plain, market()), prices)) == 0
+    # a switch that is on in one stretch only, or goes off for good, is not seen here:
+    # those days look like a warm-up or an input that ends (the pre-check asks)
+    once = scores.copy()
+    once.iloc[:600] = 0.0
+    once.iloc[600:900] = compute_scores(plain, market()).iloc[600:900]
+    once.iloc[900:] = 0.0
+    assert len(empty_book_days(once, prices)) == 0
+    # one day of equal scores is enough, and it need not be a rebalance day
+    single = compute_scores(plain, market()).copy()
+    single.iloc[701] = 0.0
+    assert list(empty_book_days(single, prices)) == [single.index[701]]
     # all names at the same non-zero score is an empty book too, rounding or not
     assert len(empty_book_days(scores.mask(scores == 0, 0.1), prices)) == len(days)
 
@@ -475,6 +585,19 @@ def test_a_recorded_screen_is_refused_before_anything_is_written(
             precheck=cleared(m),
         )
     assert ledger.family_summary("test_family").empty and not root.exists()
+
+
+def test_a_dry_run_says_what_the_recorded_screen_would_refuse(
+    current_screen_sets, ledger, tmp_path
+):
+    kw = dict(clock=CLOCK, ledger=ledger, root=tmp_path, record=False, stages=False)
+    out = screen(_spec(idea_ids=[]), bundle=regime_market(), **kw)
+    first, second = out["would_refuse"]
+    assert "must name the card" in first and "whole target book is empty" in second
+    out = screen(_spec(switch=SWITCH), bundle=regime_market(), **kw)
+    assert "would_refuse" not in out
+    out = screen(_spec(gate_rules=3, idea_ids=[]), bundle=regime_market(), **kw)
+    assert "would_refuse" not in out  # sets 1 to 3 have neither refusal
 
 
 def test_a_recorded_switch_screen_under_set_4_and_its_replay(
@@ -570,3 +693,22 @@ def test_under_set_5_the_book_starts_on_the_strategys_first_day(cfg):
     assert new.daily_returns.index[0] == px.index[301]
     assert old.daily_returns.index[0] == px.index[1]
     assert new.weights["AAA"].iloc[0] == 1.0
+    # a runner that issues zeros while it warms up starts both books on that day
+    zeros = weights.fillna(0.0)
+    early = review_equal_weight(cfg.review_rules(5), zeros, px, "monthly", {})
+    assert early.daily_returns.index[0] == px.index[1]
+
+
+def test_a_missing_price_on_a_rebalance_day_costs_the_slot_until_the_next():
+    """The rule reads the price of the day; pinned because it is a known side effect."""
+    idx = pd.bdate_range("2011-01-03", periods=120)
+    px = pd.DataFrame(100.0, idx, list("ABCD"))
+    whole = equal_weight_baseline(px, rebalance="monthly", listed_only=True).weights
+    assert (whole == 0.25).all().all()
+    day = whole.index[whole.index.month == 3][-1]
+    px.loc[day, "A"] = np.nan
+    gap = equal_weight_baseline(px, rebalance="monthly", listed_only=True).weights
+    out = gap.index[gap["A"] == 0.0]
+    assert out[0] == px.index[px.index > day][0]  # filled at that close, held after
+    assert 15 < len(out) < 25
+    assert gap.loc[out, "B"].tolist() == pytest.approx([1 / 3] * len(out))

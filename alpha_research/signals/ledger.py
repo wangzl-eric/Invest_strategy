@@ -32,6 +32,7 @@ Session plumbing mirrors :class:`alpha_research.review.ledger.TrialLedger`.
 from __future__ import annotations
 
 import logging
+import re
 from typing import Any, Dict, Iterable, Optional, Set
 
 import numpy as np
@@ -47,6 +48,8 @@ log = logging.getLogger(__name__)
 #: BH pass and n_trials, but not a screen — no card verdict, no pre-check, no research pack.
 EDA_LOOK_VERDICT = "EDA_LOOK"
 PASS_VERDICT = "PASS"
+#: How a card is named in a spec and in a ledger row (IDEAS.md: ``### IDEA-NNN``).
+CARD_ID = re.compile(r"IDEA-(\d{3}|[1-9]\d{3,})")
 
 
 class EvidenceTierChanged(ValueError):
@@ -55,6 +58,21 @@ class EvidenceTierChanged(ValueError):
 
 class RecordedPass(ValueError):
     """A spec with a recorded PASS was about to be screened again as a trial (DX52)."""
+
+
+def card_ids(idea_ids: Iterable[str]) -> Set[str]:
+    """``idea_ids`` as a set; ValueError unless there is one or more and each is spelled
+    ``IDEA-NNN``. Rule 4 of screen rule set 4 finds a card's own earlier tries by this
+    name, so another spelling, two names in one string or no name would find none and
+    let them lower the bar."""
+    ids = [str(i).strip() for i in idea_ids]
+    wrong = [i for i in ids if not CARD_ID.fullmatch(i)]
+    if wrong or not ids:
+        raise ValueError(
+            "idea_ids must name the card, one IDEA-NNN per entry: "
+            + (f"got {wrong}" if wrong else "it is empty")
+        )
+    return set(ids)
 
 
 class SignalLedger:
@@ -143,8 +161,8 @@ class SignalLedger:
 
     def specs_naming(self, family: str, idea_ids: Iterable[str]) -> Set[str]:
         """The specs of ``family`` with a row (a screen or a look) that names one of
-        ``idea_ids``."""
-        wanted = {str(i).strip() for i in idea_ids if str(i).strip()}
+        ``idea_ids``. Refuses ids that could not match a row (:func:`card_ids`)."""
+        wanted = card_ids(idea_ids)
 
         def _op(session: Session) -> Set[str]:
             rows = session.query(SignalLedgerRow).filter_by(family=family).all()
@@ -154,7 +172,7 @@ class SignalLedger:
                 if wanted & {i.strip() for i in (r.idea_ids or "").split(",")}
             }
 
-        return self._run(_op) if wanted else set()
+        return self._run(_op)
 
     def bh_adjust(
         self,
@@ -283,10 +301,12 @@ def recorded_pass_guard(
 
 
 __all__ = [
+    "CARD_ID",
     "EDA_LOOK_VERDICT",
     "EvidenceTierChanged",
     "PASS_VERDICT",
     "RecordedPass",
     "SignalLedger",
+    "card_ids",
     "recorded_pass_guard",
 ]
