@@ -4,9 +4,12 @@ The first part uses made-up numbers, none of them a market price. The second rea
 folder, so it runs without the price lake.
 """
 
+import ast
+import copy
 import importlib.util
 import json
 import math
+import re
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -319,3 +322,39 @@ def test_sixty_forty_alone_and_the_old_book_with_it(found):
     assert block["old_base_book"]["sharpe"] == pytest.approx(0.82, abs=0.005)
     assert block["old_base_book"]["sharpe_after_loan"] == pytest.approx(0.73, abs=0.005)
     assert (block["mixes_after"], found["s8_how_sure"]["mixes_looked_at"]) == (4, 94)
+
+
+# --- the page ---------------------------------------------------------------------------------------------------------
+
+#: figures a sentence of the page may type: the definitions (10% volatility, a 95% range, 1% of the S&P 500, 60/40,
+#: the limit of 1.5, what reads as a middling Sharpe) and the three numbers of the second person's first remark
+TYPED = {"10%", "95%", "1%", "60%", "40%", "1.5", "0.5", "70%", "0.953", "0.833"}
+LEAD_NOTE = re.compile(r'<section id="lead-note">.*?</section>\n?', re.S)
+
+
+def test_the_saved_page_is_the_one_the_builder_makes(files, found):
+    saved = bb.page_file(found).read_text(encoding="utf-8")
+    assert bb.build_page(found, files) == LEAD_NOTE.sub("", saved)
+
+
+def test_a_direction_that_turns_stops_the_page(files, found):
+    turned = copy.deepcopy(found)
+    turned["s1_summary"]["table"]["saved"]["sharpe"] = 0.5
+    with pytest.raises(bb.hb.FalseSentence):
+        bb.build_page(turned, files)
+
+
+def test_no_sentence_types_a_measured_figure():
+    source = (FOLDER / "basket_handbook_page.py").read_text(encoding="utf-8")
+    typed = set()
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            if re.search("[\u4e00-\u9fff]", node.value):
+                typed |= set(re.findall(r"\d+(?:\.\d+)?%|\d+\.\d+", node.value))
+    assert typed <= TYPED, sorted(typed - TYPED)
+
+
+def test_the_page_says_the_words_have_one_reader_until_the_record_is_there(found):
+    page = bb.page_file(found).read_text(encoding="utf-8")
+    record = (FOLDER / "second_reader.yaml").is_file()
+    assert ("这一页的话还没有第二个人读过" in page) is not record

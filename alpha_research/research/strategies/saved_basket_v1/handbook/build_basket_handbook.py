@@ -2,10 +2,12 @@
 
     python alpha_research/research/strategies/saved_basket_v1/handbook/build_basket_handbook.py data
     python alpha_research/research/strategies/saved_basket_v1/handbook/build_basket_handbook.py numbers
+    python alpha_research/research/strategies/saved_basket_v1/handbook/build_basket_handbook.py page
 
 ``data`` runs only where the saved runs and the price lake are (``IBKR_SHARED_ROOT``). It reads the basket page's own
 module, proves that each strategy's holdings give its saved returns back, and writes ``daily.csv.gz``, ``sizes.csv``,
-``exposure.csv.gz`` and ``sources.json``. ``numbers`` reads those four files only and writes ``numbers.json``.
+``exposure.csv.gz`` and ``sources.json``. ``numbers`` reads those four files only and writes ``numbers.json``. ``page`` reads
+those and writes the page (``basket_handbook_page.py``).
 
 Only saved results are read: no backtest, no recorded run, no trial, no simulated or resampled number. The owner's list
 of saved baskets is never opened: the six keys are typed here.
@@ -159,6 +161,9 @@ def exposure(
     """
     columns = [*GROUPS, "gross", "money_with_shy", "money_without_shy", "shorts"]
     out = pd.DataFrame(0.0, index=days, columns=columns)
+    net: Dict[
+        str, np.ndarray
+    ] = {}  # each fund, one strategy's short against another's long
     for key, size in sizes.items():
         w = weights[key]
         for fund in w.columns:
@@ -177,6 +182,9 @@ def exposure(
             risky.sum(axis=1) + shy.sum(axis=1)
         ).to_numpy() * times
         out["shorts"] += -w.clip(upper=0.0).sum(axis=1).to_numpy() * times
+        for fund in w.columns:
+            net[str(fund)] = net.get(str(fund), 0.0) + w[fund].to_numpy() * times
+    out["gross_netted"] = sum(np.abs(x) for x in net.values())
     return out
 
 
@@ -832,6 +840,54 @@ def with_sixty(
     return out
 
 
+def series(files: SimpleNamespace) -> SimpleNamespace:
+    """The daily series the page draws: the four curves at 10%, each basket's parts and what it held."""
+    held = baskets(files)
+    days = held["saved"].daily.index
+    window = files.daily.loc[days]
+    others = {
+        "sixty": page_scale(window["r_m001"] - window["cash"]),
+        "spy": page_scale(window["spy_tr"] - window["cash"]),
+    }
+    return SimpleNamespace(
+        cash=window["cash"],
+        curves=pd.DataFrame(
+            {"saved": held["saved"].daily, "buy_only": held["buy_only"].daily, **others}
+        ),
+        parts={v: bk.parts(h) for v, h in held.items()},
+        exposure={
+            v: files.exposure[[c for c in files.exposure if c.startswith(f"{v}:")]]
+            .loc[days]
+            .rename(columns=lambda c: c.split(":", 1)[1])
+            for v in VERSIONS
+        },
+    )
+
+
+def first_css() -> str:
+    """The first handbook page's style sheet: the two pages look the same."""
+    path = HERE.parents[1] / "base_book_v1" / "handbook" / "handbook_page.py"
+    return _load("base_book_handbook_page", path).CSS
+
+
+def build_page(numbers: dict, files: SimpleNamespace, here: Path = HERE) -> str:
+    module = _load("basket_handbook_page", HERE / "basket_handbook_page.py")
+    record = here / "second_reader.yaml"
+    said = record.read_text(encoding="utf-8") if record.is_file() else None
+    return module.page(numbers, series(files), SimpleNamespace(**globals()), said)
+
+
+def page_file(numbers: dict, here: Path = HERE) -> Path:
+    return here / f"{numbers['made_on']}_存的篮子说明书_复核.html"
+
+
+def page_step(here: Path = HERE) -> None:
+    numbers = json.loads((here / NUMBERS).read_text(encoding="utf-8"))
+    out = page_file(numbers, here)
+    out.write_text(build_page(numbers, read_files(here), here), encoding="utf-8")
+    print(f"wrote {out}")
+
+
 def compute(files: SimpleNamespace, made_on: str) -> dict:
     """Every number of sections 1 to 12, from the four files."""
     daily, sources = files.daily, files.sources
@@ -979,6 +1035,14 @@ def compute(files: SimpleNamespace, made_on: str) -> dict:
         alone = bk.numbers(alone, spy_excess)
         s5[v] = {
             "by_year": {int(y): row.to_dict() for y, row in by_year.iterrows()},
+            "months_of_2020": {
+                str(month): row.to_dict()
+                for month, row in parts[v]
+                .loc["2020"]
+                .groupby(parts[v].loc["2020"].index.to_period("M"))
+                .sum()
+                .iterrows()
+            },
             "strategies": {
                 k: {
                     "part_a_year": parts[v][k].mean() * 252,
@@ -1035,6 +1099,13 @@ def compute(files: SimpleNamespace, made_on: str) -> dict:
             "volatility_in_the_month": (now.std() * bk.YEAR).to_dict(),
         }
     s6["the_month"] = looked
+    s6["march_2020"] = {
+        v: {
+            day: {c: exp[v].at[pd.Timestamp(day), c] for c in ("treasuries", "shy")}
+            for day in ("2020-03-12", "2020-03-13")
+        }
+        for v in VERSIONS
+    }
     k = "IDEA-016.long"
     s6["sizing_of_016"] = {
         str(month): {
@@ -1255,6 +1326,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if step == ["numbers"]:
         numbers()
         print(f"wrote {NUMBERS}")
+        return 0
+    if step == ["page"]:
+        page_step()
         return 0
     print(__doc__)
     return 2

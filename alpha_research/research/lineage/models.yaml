@@ -2549,3 +2549,27 @@
   prs: []
   status: benchmark
   first_seen: 2026-12-28
+
+- id: M-256
+  name: 存下来最好的篮子：六条策略，不带旧底仓
+  short: 存下来最好的篮子
+  kind: book
+  parent: M-228
+  change: 存着的篮子里夏普最高的一个（070、016、017、049 多空、051 多空、086），算上相关性的风险平分定大小，整体一年 10% 波动；017 和 051 用改正后的曲线。事后挑的，样本内
+  card: null
+  studies: []
+  prs: []
+  status: tested
+  first_seen: 2026-12-28
+
+- id: M-257
+  name: 同一个篮子，只买不卖
+  short: 篮子只买不卖版
+  kind: book
+  parent: M-228
+  change: 同 M-256，但 049 和 051 换成只买不卖的版本，账户里真能做
+  card: null
+  studies: []
+  prs: []
+  status: tested
+  first_seen: 2026-12-28
