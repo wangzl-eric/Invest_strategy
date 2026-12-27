@@ -51,7 +51,8 @@ volatility of a basket is counted with the tool's `vol_times` (1.015 as saved, 1
    had held nothing on 92% of those days, so it looked calm (1.7% a year against 12% in the month itself) and got 1.74 times the capital (the tool's own size for it: median 0.32
    and mean 0.49 over all 187 months, most 1.85). On 2018-02-05 the basket held **4.45 times the capital, 2.6 times of it shares** (net; no split by country: many of 070's funds are foreign),
    against an average of 2.2 and 0.5; the limit of our whole book is 1.5. 016 lost 9.0 of the 21.9 points, 017 3.6, 086 3.0, 051 2.8, 070 2.5, 049 1.0.
-   In March 2020 it was 049 (10.4 of 21.3 points): 1.24 times in Treasury funds in the week when everything was sold for cash.
+   In March 2020 it was 049 (10.4 of 21.3 points): this one strategy was held at 1.24 times its own size in the week when everything was sold for cash. The basket as a whole held
+   0.63 times the capital in Treasuries up to 03-12 (SHY short 0.57 beside it) and 1.18 from 03-13: show the change, the evening before the fall is not what was held for most of it.
 5. **What it is good for: it moves differently from shares.** Monthly correlation with the S&P 500 0.40. On monthly returns (the parts and the S&P 500 end their day at different
    hours, so a daily mix would look too calm): basket 1.00, S&P 0.89, 60/40 0.95, half basket and half S&P 1.13; can be bought 0.88 (correlation 0.57), half and half 1.00.
    What is left after shares and Treasuries (simple regression on SPY and IEF): 5.0% a year, t 2.54; can be bought: 2.3%, t 1.49. But it is the best of 94 mixes looked at, so
@@ -156,11 +157,47 @@ No VIX value, no CME or Cboe number (none of the six uses them). The page is Chi
 - The second reader recomputes the sizes on 2018-02-05 and the numbers without 2020 from the saved series (Sonnet).
 - G302 is on main (PR 502, 5d6bd395): 017 long and 051 come corrected through the home page's own reader. The lead's run: 0.939, -21.9%, on 2018-02-05 4.4 times without BIL,
   2.4 of it shares (mine 2.6, with every share fund of 070). The 4.45 above counts 0.03 of cash funds; without them it is 4.42.
-- One more case of the same sizing rule, from the 0.7 question of tonight: the old base book alone reads 0.42 when the tool re-sizes it each month by its own past
-  36 months and 0.52 when it is held at one multiple, 2009-05 to 2025-03 (difference 0.10, one error 0.064: may be luck).
+- One more case of the same sizing rule: the old base book alone, over the months of this page (2009-09 to 2025-03-25), reads 0.40 when the tool re-sizes it each month by
+  its own past 36 months and 0.49 when it is held at one multiple. (0.42 and 0.52, told in the chat, are from 2009-05 on: this page uses its own window only.)
 - "Usual size" of 016 on the page = the median of the size the tool set in each of the 187 months, whether or not the strategy held anything (0.32). Say so in the
   sentence. (The lead's 0.30 is over the months in which it held something and 0.14 counts the other months as 0: do not mix them.)
-- The row 现有池子 of the basket page is the old base book re-sized each month by its past 36 months (0.42 from 2009-05), not the old base book as recorded (0.52).
+- The row 现有池子 of the basket page is the old base book re-sized each month by its past 36 months (0.40 on this page's window), not the old base book as recorded (0.49).
   The owner has met both under one name: where the page names the old base book, one sentence says which of the two it is. Confirmed by the lead's own program
   (0.518 and 0.417).
 - Optimizer comparisons (G281) after the two repairs: 430 made, 4 better, 51 worse.
+
+## 9. After stage 1, 2026-12-28 (data and numbers are built; this part is for the page)
+
+**Two things the page must say because the numbers leave them out.** Sizes and the loan are counted strategy by strategy, without netting one strategy's short against another's
+long (netted: 2.13 instead of 2.21 on average, the same 4.45 on 2018-02-05: one sentence). The loan is charged on what is bought only; nothing is charged for borrowing what is sold
+short (0.33 of the capital on average, 1.65 at most, as saved): under what is missing.
+
+**New section, between 8 and 9: 加上 60/40 会不会更好.** The owner's words, 2026-12-28, by voice:
+> 「我觉得准确率和质量一定是最优先级的。然后，如果你把60-40这个策略当做一个策略，然后和我的这个底仓 combine 会不会更好？」
+
+Two ways, both fixed before any number was seen, for both versions of the basket:
+
+- **half** (各放一半): half of the basket at 10% and half of 60/40 at 10%, added day by day; volatility of the sum with the seven parts as sleeves (`bk._volatility`, 60/40 on the
+  close clock); one constant factor to 10%.
+- **seventh** (当第七条策略): 60/40 above cash as a seventh column in `bk.basket(..., "equal_risk", clocks)`, from the same first common day.
+
+Block `s9_with_sixty` of `numbers.json`, per version and way: Sharpe, a year, deepest fall with dates, worst month, 2020, 2022, without 2020, the spans of section 8, beta real and at 10%,
+Sharpe after the loan (SHY counted and not), money in funds (mean, share above 1.5), gap to 60/40 with one error (`sharpe_gap_error`), correlation of the months of basket and 60/40;
+for the seventh also its average size. The loan of the seventh way needs each strategy's own money in funds: the `data` step writes `money:<strategy>` and `shy:<strategy>`
+(longs per unit of the strategy, without BIL and SGOV; SHY apart) into `exposure.csv.gz`.
+
+Numbers to meet (two programs of mine, the second without the tool's code; difference at most 0.0005):
+
+| | saved, half | saved, seventh | can be bought, half | can be bought, seventh | 60/40 alone |
+|---|---|---|---|---|---|
+| Sharpe | 1.0374 | 1.0156 | 0.9001 | 0.8416 | 0.8643 |
+| after the loan, SHY not counted | 0.9642 | 0.920 | 0.8621 | 0.789 | 0.8614 |
+| after the loan, SHY counted | 0.9484 | 0.894 | 0.8561 | 0.779 | 0.8614 |
+| deepest fall | -0.2087 | -0.2157 | -0.2289 | -0.2253 | -0.2230 |
+| 2022 | -0.1859 | -0.1494 | -0.1881 | -0.1730 | -0.1838 |
+
+What it says: the basket is better with 60/40 than without. But the version that can be bought, half and half and after the loan, earns per unit of risk exactly what 60/40 earns alone
+(0.86 and 0.86), and 2022 is no better. As saved the half and half is 0.10 ahead of 60/40 after the loan, less than one error (0.12), and it needs short positions that may not be held.
+Why so little: 60/40 is in the basket already (086 is a 60/40 with a switch, 049 and 016 hold Treasuries, 070 and 017 shares), so the months of the two move together at 0.70; and the year
+that hurts one hurts the other. One table, one bar chart (Sharpe before and after the loan: basket, 60/40, half, seventh; can-be-bought first), no growth curve, so no new model id.
+Say in section 8 that these four mixes were looked at after the 94, to answer the owner's question. **No further mix.**
