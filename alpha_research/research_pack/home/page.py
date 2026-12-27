@@ -502,7 +502,7 @@ _PAGE_CSS = """
     padding-left: 8px; padding-right: 8px; }
   .rh .rh-p-gal > .rh-panel:has(> .rh-views) > .rh-views { flex: 1 1 100%; }
   .rh #rh-gtog { display: inline-block; }
-  .rh .rh-gtog { display: inline-flex; align-items: center; min-height: 40px; margin: 0 10px 3px 0; padding: 4px 14px 4px 12px;
+  .rh .rh-gtog { display: inline-flex; align-items: center; min-height: 40px; margin: 0 10px 10px 0; padding: 4px 14px 4px 12px;
     border-radius: var(--desk-corner-key); background: var(--desk-sheet); box-shadow: 0 3px 0 var(--desk-well);
     font-size: var(--desk-size-small); font-weight: 600; color: var(--desk-accent-dark); cursor: pointer; }
   .rh .rh-gtog::before { content: "▸"; display: inline-block; width: 14px; color: var(--desk-ink2); }

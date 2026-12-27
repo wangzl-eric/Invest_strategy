@@ -342,7 +342,7 @@ CSS = (
     ".rh details.rh-fmore{margin:8px 0}"
     "@media (max-width:760px){.rh .rh-fwho{display:none}.rh .rh-fdds{position:relative;width:100%}"
     ".rh details.rh-fdd{position:static}.rh .rh-fpanel{right:0;min-width:0}"
-    ".rh .rh-fdds{gap:4px}.rh details.rh-fdd>summary{padding:3px 8px;min-height:40px}.rh button#fclear{min-height:40px}"
+    ".rh .rh-fdds{gap:4px}.rh details.rh-fdd>summary{display:flex;align-items:center;padding:3px 8px;min-height:40px}.rh button#fclear{min-height:40px}"
     ".rh .rh-fpanel label{min-height:40px}.rh .rh-fpick:not(:empty){margin-left:3px;"
     "padding:0 5px}.rh .rh-fbar{border-radius:20px;padding:8px 10px;gap:4px 12px}"
     ".rh .rh-flib .rh-fitem{border-radius:22px;padding:12px 16px 10px}"

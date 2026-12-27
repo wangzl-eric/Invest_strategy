@@ -1411,7 +1411,6 @@ PAGE_CSS = """
 html, body { background: var(--desk-ground); }
 .rh { background: var(--desk-ground); color: var(--desk-ink); }
 .rh .rh-top { background: var(--desk-ground); border-bottom: 0; }
-.rh .rh-panes, .rh .rh-top .rh-in { max-width: none; padding-left: 32px; padding-right: 32px; }
 .rh .rh-panes { padding-top: 14px; padding-bottom: 64px; }
 .rh .rh-shp-page { max-width: var(--desk-most); margin: 0 auto; font-size: var(--desk-size-text); line-height: 1.6; }
 .rh .rh-shp-sheet { min-width: 0; margin: 0 0 var(--desk-gap-4); padding: 28px 32px; border-radius: var(--desk-corner-sheet);
@@ -1499,7 +1498,6 @@ html, body { background: var(--desk-ground); }
   .rh .rh-shp-rhead, .rh button.rh-shp-row { grid-template-columns: minmax(0, 270px) minmax(0, 1fr) 46px; }
 }
 @media (max-width: 760px) {
-  .rh .rh-panes, .rh .rh-top .rh-in { padding-left: 10px; padding-right: 10px; }
   .rh .rh-tabs label, .rh .rh-tabs a { font-size: 13px; padding: 6px 6px 7px; }
   .rh .rh-shp-sheet { padding: 18px 14px; border-radius: 22px; }
   .rh .rh-shp-sheet h1 { font-size: 26px; }
