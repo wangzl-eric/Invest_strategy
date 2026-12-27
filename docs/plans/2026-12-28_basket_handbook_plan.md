@@ -205,6 +205,9 @@ Why so little: 60/40 is in the basket already (086 is a 60/40 with a switch, 049
 that hurts one hurts the other. One table, one bar chart (Sharpe before and after the loan: basket, 60/40, half, seventh; can-be-bought first), no growth curve, so no new model id.
 Say in section 8 that these four mixes were looked at after the 94, to answer the owner's question. **No further mix.**
 
+Later on 2026-12-28: two more were added, half and half with the S&P 500 in both versions (1.03 and 0.88), because section 1 item 5 told Sharpe ratios of another
+measure (monthly). The page now has one measure, and six mixes were looked at after the 94 (`MIXES_AFTER = 6`).
+
 **What the second person confirmed and what they objected to (2026-12-28).** Confirmed to four decimals, both versions: Sharpe, a year, deepest fall, worst month, 2020, 2022, without 2020, the
 spans, both betas, the loan both ways, the sizes of February 2018, 4.42 times the capital and 2.58 net shares on 2018-02-05, the old base book. To be said on the page, one sentence each:
 

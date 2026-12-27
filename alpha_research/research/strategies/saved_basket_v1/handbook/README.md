@@ -32,6 +32,11 @@ pytest tests/unit/test_saved_basket_handbook.py
   `second_reader.yaml` exists.
 - The four publication lags of section 12 and the three figures of the second person's first remark are typed in the
   page module, not read from `numbers.json`.
+- The sentence of section 12 on what each strategy's own trades were charged (constant `COSTS`) is typed too, from
+  the saved runs.
+- 2026-12-28: the author corrected every sentence the numbers did not carry. Not recomputed by a second person yet:
+  points by strategy, the days above four times the capital, the basket without 016, half and half with the S&P 500,
+  the regression on SPY and IEF, the lags and costs of section 12.
 - Short borrow fees and the cost of re-sizing the strategies each month are not charged.
 - 017 and 051 are drawn from their corrected curves (`knowledge/studies/2026-12-24_what_gets_in/`); their recorded
   verdicts stay.
