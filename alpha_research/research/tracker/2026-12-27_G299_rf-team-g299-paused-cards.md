@@ -3,21 +3,26 @@
   stated way back. They are the lead's own research rankings, not the owner's words. No new look, no run, no ledger row,
   no data after what was already read.
   - Stay paused, with the condition written on the card: IDEA-009 (when the trend part of the base book is rebuilt: test
-    it with and without its own long shares); IDEA-058 and IDEA-061 (only as one joint commodity question with IDEA-105,
-    for which no date is set); IDEA-103 (no work of its own: the yardstick when the next market-state rule for
+    it with and without its own long shares); IDEA-058 and IDEA-061 (the joint commodity question with IDEA-105 is
+    opened or dropped when the look without returns on IDEA-061 has its answer); IDEA-103 (no work of its own: the yardstick when the next market-state rule for
     Treasuries is tested; none is planned now).
-  - IDEA-061: the owner's word of 2026-12-22 not to run it was changed on 2026-12-27 (DX205) for a look that reads no
-    return (goal G304, under way). The card's text says so; any return or test needs the owner's word again.
+  - IDEA-061: on 2026-12-27 the owner said that it may be looked at (DX205), which changes the word of 2026-12-22 not to
+    run it. A look without returns has been under way since then (goal G304): on which day the reports are public, how
+    often the signal speaks, who pays. If it holds, the owner is asked before any return is read; if not, the card closes.
+  - IDEA-075: dropped for good by the owner on 2026-12-27 (DX205). Nothing is left to test, the Fed-day form included; the
+    exploration is kept (DX179).
   - Close: IDEA-039 (the case that could tell true from false is not expected back in our data); IDEA-104 (weak on four
     markets not seen before, t 1.03; where the idea was found it shows only before 1982, in the US and Germany; the
-    plan's own rule said narrow); IDEA-106 (its derived card IDEA-107 is closed).
-  - IDEA-106: the lead's second reason, that the card has no question of its own left, is NOT written: the card's own
-    record recommends the gap as a cut inside uptrends (section 8, ranked first in section 9) and it was never carded.
-    The lead confirms or rewords the close before the merge.
+    plan's own rule said narrow); IDEA-106 (reason below).
+  - IDEA-106, the reason the lead confirmed (it replaces the one in commit 95cb5a64): surveys do turn before the economy,
+    but shares had usually fallen already when the rule came on (four of the five times before a real slowdown, by 6.6% to
+    36.3%), and over all months stocks were not paid for the cut (t -0.17). The one version left, acting only in an uptrend,
+    is not carried forward: an idea only after its result was seen, on the same months, weak once the tries are counted
+    (t 1.64, 0.227), and the research direction of 2026-12-24 stops new switches for the base book. It can come back as a
+    new card with data nobody has used.
   - Failure reviews of IDEA-104 and IDEA-106 deepened in section 9 of their eda.md, from saved files only.
   - Left open by these closes: the rising-rate or inflation state is recorded only on IDEA-104 (IDEA-099, which pointed
-    to it, is closed); the uptrend version of IDEA-106 was the plan's failure check (t 1.64), was ranked first in its failure
-    review and was never carded.
+    to it, is closed).
   - The stale next_step of the older IDEA-058 study (2026-11-30) is left as it is: changing that folder makes the home
     page read it as the card's latest EDA and show the card as closed.
 - Files: knowledge/reports/IDEAS.md; eda.md and study.yaml of the studies of these cards, their walkthrough notebooks,
@@ -27,4 +32,8 @@
 - After a second reading (same day): the changes above on IDEA-061 and IDEA-106; a mislabelled comparison in section 9
   of IDEA-104 (with the insurance against the plain 60/40, not with and without the switch); the caveat on 2015-16 in
   the Chinese line of IDEA-009; the old data list of the closed IDEA-039; the member list on IDEA-105.
+- After the lead's answers (same day, later): the texts above on IDEA-061, IDEA-075 and IDEA-106; the event for the joint
+  commodity question on IDEA-058, IDEA-061 and IDEA-105; the lead's boxes on the pages of IDEA-104 and IDEA-103 written
+  anew, the old restart sentence replaced in the boxes of the three other IDEA-103 pages, the decision added to the box of
+  IDEA-106; the seven old entries of changed pages taken out of the guards' known list; dated notes on the direction page of 2026-12-24 and on the page of `2026-12-24_what_gets_in`.
 - Status: COMPLETE

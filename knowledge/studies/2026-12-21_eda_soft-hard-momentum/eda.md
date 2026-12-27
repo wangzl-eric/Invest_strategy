@@ -146,9 +146,15 @@ Reason: the survey lead over activity holds in real time (links who and trace), 
 months where the 10-month trend still says hold (P7-3 t 1.64, p 0.050, BH 0.227; recorded as 1.97 and 0.11), so the narrower test is the gap as a cut inside uptrends, as a new card in the
 same family, not the card's spec as written.
 Concluded: 2026-12-21
-Lead decision: close (lead, 2026-12-27). The card derived from this EDA, IDEA-107, is closed.
+Lead decision: close (lead, 2026-12-27). Surveys do turn before the economy, but shares had usually fallen already: of
+the five times the rule came on before a real slowdown, the US stock fund was already 6.6% to 36.3% below its high in
+four. Over all months stocks were not paid for the cut (t -0.17). One version is left and is not carried forward: act
+only in an uptrend. It was a check written before the data, became an idea only after its result was seen, and reads the
+same months; the evidence is weak once the tries are counted (t 1.64, p 0.050, 0.227 after counting). The research
+direction (`docs/plans/2026-12-24_research_direction/`) stops new switches for the base book. The idea can come back as
+a new card with data nobody has used.
 
-Not covered by that, as the record stands (2026-12-27): section 8 above recommended the gap as a cut inside
+The version not carried forward, in detail (2026-12-27): the recommendation above names the gap as a cut inside
 uptrends, and section 9 ranks it first. The one derived card accepted on 2026-12-21 was IDEA-107, which took the
 second-ranked split, so the uptrend version was never carded. It was the plan's failure check, written before any
 data and counted as one of the three looks (P7-3: the sign the plan asked for, t 1.64, p 0.050, BH 0.227). Making
@@ -237,7 +243,7 @@ portfolio was built, so no comparison at equal volatility is claimed.
    trend rule alone and with the constant fraction at equal volatility. Against it: P7-3 is one look, the plan's failure
    test, so it is derived after results; it names nobody who must trade; the only unread returns are 2022-01 to 2025-09,
    45 months without a recession; and 74% of the state's months have the trend up (`results/panels.json`, P8), so it
-   would keep most of the soft patches. It was never carded.
+   would keep most of the soft patches. It was never carded and is not carried forward (lead, 2026-12-27).
 2. **Recession-type gaps only** (ranked second). The state needs $S_t < 0$ as well as $G_t < 0$. This became IDEA-107,
    closed on 2026-12-23 without a data run. Correction, 2026-12-27: the 71 months this section named are the full length
    of the eight spells that began with $S > 0$; month by month the condition drops 36 of the 128 months to 2021 and leaves
