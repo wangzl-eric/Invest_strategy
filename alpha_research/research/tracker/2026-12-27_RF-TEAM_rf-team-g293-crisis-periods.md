@@ -20,3 +20,15 @@
   `alpha_research/research_pack/home/basket.py`, `tests/unit/test_basket_periods.py` (new), `tests/unit/test_basket_page.py`,
   `docs/guides/research_home_page.md`
 - Status: COMPLETE (pull request open, not merged).
+
+### 2026-12-27 — RF-TEAM: G293: three faults an independent read found in 危机时期 (researcher session strategy-basket)
+- A screen of futures marked only its long-short book as one. Its long-only books read as books of funds, so the S&P
+  beside them was taken from open to open and their holdings were split into fund classes. Every saved book of a futures
+  screen or review now carries the mark (`Item.futures`), which the page reads instead of the words.
+- In the storm table a fund without a price was named with its number of days, an exact count of days near a high VIX. It
+  is now named with no number there; in the other tables the count stays.
+- The test of one opened fall gave the same figures as a plain sum of the days. Its days are now large enough that it
+  does not.
+- Known and left: a condition test of a futures book is not marked (no such run is saved).
+- Files: `alpha_research/research_pack/home/basket.py`, `tests/unit/test_basket_page.py`, `docs/guides/research_home_page.md`
+- Status: COMPLETE (pull request open, not merged).

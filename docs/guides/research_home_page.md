@@ -753,29 +753,29 @@ free to leave for that reason, and the shelf says so.
   is named at its head. **危机时期** (G293, the owner's question of 2026-12-27) shows how the basket came through bad
   stretches beside 旧底仓 and the S&P 500 at the same 10% volatility. It is a display: nothing passes or fails by it. It is
   worked out when its fold is opened (`?part=crisis`, a read), with one sentence at its head made from the numbers. The
-  stretches are those of `alpha_research/portfolio/bad_times.py` and the holdings those of `portfolio/held.py` (G309: the
-  rules stand there, none here); what the page computes itself is in `portfolio/basket_periods.py`. A stretch the basket
-  does not cover whole is left out and said so, never cut. The S&P beside the basket is on the basket's clock: open to
-  open where every ticked book is a screen's, else close to close. **股灾**: every fall of SPY (total return) of 10% or
-  more from the highest close of the last 252 sessions, from that high to the lowest close before a new such high (a rule,
-  not a typed list of dates; the last one may be 还没走完). Each fall has its sessions, the basket, 旧底仓, the S&P at 10%,
-  SPY itself and IEF, and opens to each strategy's part in points (money-weighted, adding up to the basket's figure) and
-  what each held going in. **股、债、美元一起跌的月份**: whole months with SPY, IEF and the broad dollar index (DTWEXBGS,
-  month end against month end, the dollar by the day its value could first be read) all down; it says how many months
-  shares and Treasuries fell together, so the two blocks can be told apart. **恐慌指数高过 25 的日子，前后各 10 个交易日**:
-  their share of the basket's days, in whole tenths only (约三成: a finer figure beside the number of days would give
-  away a VIX date); a year's pace (252 times the mean day) and volatility inside and outside; and the old base book's
-  own whole record split at 2009-09, sized after the fact, with the S&P over the same days. **经济衰退**: NBER's
-  months (FRED USREC; announced much later, used only to look back), whole-stretch totals, never yearly rates; a
-  recession the basket does not cover is shown from the strategies' own records, each sized after the fact over its own
-  record, with the S&P on its clock over the same days. **Holdings** are said by class of fund, as parts of the strategy's
-  own money, before the basket's share and before the scaling to 10%, only where the run's saved holdings give back its
-  saved daily series to 1e-9; otherwise 持仓没有存下来，对不上，所以不写, and a book of futures has no classes. VIX
-  values, the days above 25 and the holdings are read when the page is served; none is kept in the repository. 全部数字 holds every table and
-  the list of kept baskets. 这些数怎么来的 holds the simple
-  hurdle (它自己每份风险至少要赚 x 才值得放，它赚 y), the paper figure where the replay is lower, the sizes chosen with the
-  whole period known (事后定大小), the volatility the basket really had, how each number is made and the count of baskets
-  looked at. From the sixth basket on, that count also stands beside the answer.
+  stretches are those of `alpha_research/portfolio/bad_times.py` and the holdings those of `portfolio/held.py` (G309:
+  the rules stand there, none here); what the page computes itself is in `portfolio/basket_periods.py`. A stretch the
+  basket does not cover whole is left out and said so, never cut. The S&P beside the basket is on the basket's clock:
+  open to open where every ticked book is a screen's (not of futures, which settle at the close), else close to close.
+  **股灾**: every fall of SPY (total return) of 10% or more from the highest close of the last 252 sessions, from that
+  high to the lowest close before a new such high (a rule, not a typed list of dates; the last one may be 还没走完). Each
+  fall has its sessions, the basket, 旧底仓, the S&P at 10%, SPY itself and IEF, and opens to each strategy's part in
+  points (money-weighted, adding up to the basket's figure) and what each held going in. **股、债、美元一起跌的月份**: whole months
+  with SPY, IEF and the broad dollar index (DTWEXBGS, month end against month end, the dollar by the day its value could
+  first be read) all down; it says how many months shares and Treasuries fell together, so the two blocks can be told
+  apart. **恐慌指数高过 25 的日子，前后各 10 个交易日**: their share of the basket's days, in whole tenths only (约三成: a finer figure
+  beside the number of days would give away a VIX date, so a fund without a price on some of them is named with no
+  count); a year's pace (252 times the mean day) and volatility inside and outside; and the old base book's own whole
+  record split at 2009-09, sized after the fact, with the S&P over the same days. **经济衰退**: NBER's months (FRED USREC;
+  announced much later, used only to look back), whole-stretch totals, never yearly rates; a recession the basket does
+  not cover is shown from the strategies' own records, each sized after the fact over its own record, with the S&P on
+  its clock over the same days. **Holdings** are said by class of fund, as parts of the strategy's own money, before the
+  basket's share and before the scaling to 10%, only where the run's saved holdings give back its saved daily series to
+  1e-9; otherwise 持仓没有存下来，对不上，所以不写, and a book of futures has no classes. VIX values, the days above 25 and the holdings
+  are read when the page is served; none is kept in the repository. 全部数字 holds every table and the list of kept baskets.
+  这些数怎么来的 holds the simple hurdle (它自己每份风险至少要赚 x 才值得放，它赚 y), the paper figure where the replay is lower, the sizes
+  chosen with the whole period known (事后定大小), the volatility the basket really had, how each number is made and the
+  count of baskets looked at. From the sixth basket on, that count also stands beside the answer.
 
 **What it computes** (`alpha_research/portfolio/basket.py`, pure functions):
 

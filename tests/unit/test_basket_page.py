@@ -3532,7 +3532,7 @@ def toy_days(n, start="2020-01-06"):
     return pd.bdate_range(start, periods=n)
 
 
-def toy_book(name, daily, clock="close", what="账"):
+def toy_book(name, daily, clock="close", what="账", futures=False):
     """What the block reads of a book: its names, its days and the hour they end at."""
     return SimpleNamespace(
         key=name,
@@ -3544,6 +3544,7 @@ def toy_book(name, daily, clock="close", what="账"):
         traded=False,
         saved=None,
         kind="",
+        futures=futures,
     )
 
 
@@ -3654,7 +3655,12 @@ def test_by_hand_each_share_fall_in_a_row_with_its_headline():
 
 
 def test_by_hand_one_fall_opened_the_points_and_what_was_held():
-    d, spy, ief, books, r, lines = falls_world()
+    d, spy, ief, _, _, lines = falls_world()
+    # bigger days in the first fall, so that what each strategy made of it is not the plain sum of its days
+    a = put(zeros(d), [2, 3, 4, 9], [0.20, -0.10, -0.05, -0.03])
+    b = put(zeros(d), [2, 3, 4], [-0.10, -0.10, -0.05])
+    r = toy_result({"甲": a, "乙": b}, [toy_book("甲", a), toy_book("乙", b)])
+    lines["篮子"] = r.held.daily
     rows_a = pd.DataFrame(0.0, index=d, columns=["SPY", "TLT", "GLD"])
     rows_a.iloc[2] = [0.5, 0.25, 0.0]  # what 甲 held at the close of 01-07
     rows_a.iloc[8] = [0.0, 0.0, 1.2]  # and at the close of 01-15
@@ -3664,11 +3670,12 @@ def test_by_hand_one_fall_opened_the_points_and_what_was_held():
         r, old, lambda item: held.get(item.key), toy_market(spy, ief), lines
     )
     first = one_fall(html, d[1])
-    # 甲's money: 2% - 1.01 * 1% - 1.01 * 0.98 * 0.5% = +0.495; 乙's: -1% - 1.01% - 0.495% = -2.505; sum -2.0098
+    # the basket's days: +10%, -20%, -10%, together 1.1 x 0.8 x 0.9 - 1 = -20.8%. 甲's money: 20% - 1.1 x 10% - 1.1 x 0.8
+    # x 5% = +4.6 points; 乙's: -10% - 11% - 4.4% = -25.4. A plain sum of the days would say +5.0 and -25.0.
     assert first == [
         ["策略", "开始时持仓", "占几点"],
-        ["甲", "股票 50%、中长期美债 25%、现金 25%", "+0.5 点"],
-        ["乙", basket.NOT_SAVED, "-2.5 点"],
+        ["甲", "股票 50%、中长期美债 25%、现金 25%", "+4.6 点"],
+        ["乙", basket.NOT_SAVED, "-25.4 点"],
         ["旧底仓（对照，不在篮子里）", basket.NOT_SAVED, "—"],
     ]
     second = one_fall(html, d[7])
@@ -3704,7 +3711,7 @@ def test_by_hand_the_days_a_holding_had_no_price_are_said():
 def test_by_hand_a_futures_book_is_not_split_into_these_classes():
     d = toy_days(2)
     rows = pd.DataFrame({"ES": [1.0, 1.0]}, index=d)
-    item = toy_book("甲", zeros(d), what="多空，期货")
+    item = toy_book("甲", zeros(d), what="多空，期货", futures=True)
     assert basket._holding(lambda i: toy_held(rows), item, d) == basket.FUTURES_HELD
     assert basket._holding(lambda i: None, item, d) == basket.NOT_SAVED
 
@@ -3892,6 +3899,41 @@ def test_by_hand_the_storm_share_is_only_said_in_tenths():
     # of 40 days: 2.5%, 5%, 30%, 47.5%, 92.5% and 95%
     said = [basket._about_share(k, 40) for k in (1, 2, 12, 19, 37, 38)]
     assert said == ["不到半成", "约一成", "约三成", "约五成", "约九成", "几乎全部"]
+
+
+def test_the_days_without_a_price_are_not_counted_among_the_stormy_ones():
+    d, vix, a = storm_world()
+    r = toy_result({"甲": a}, [toy_book("甲", a)])
+    inside = d[20:41]
+    rows = pd.DataFrame({"GLD": 1.0}, index=d)
+    unpriced = pd.DataFrame(False, index=d, columns=["GLD"])
+    unpriced.loc[inside[:2], "GLD"] = True
+    h = hd.Held(True, 0.0, "", weights=rows, unpriced=unpriced, over_the_day=True)
+    market = toy_market(pd.Series(0.0, index=d))
+    html = basket._fearful(
+        r, None, lambda i: h, market, {"篮子": r.held.daily}, vix, None
+    )
+    said = seen(html)
+    assert "GLD 有的日子没有价格，按 0 记" in said and "天没有价格" not in said
+    # elsewhere the same days are counted
+    assert "GLD 有 2 天没有价格" in basket._holding(lambda i: h, r.chosen[0], inside)
+
+
+@pytest.mark.parametrize("asset_class", ["futures", "etf"])
+def test_every_saved_book_of_a_futures_screen_is_marked_as_one(world, asset_class):
+    reader = curves.Reader(world.data)
+    run = screen(
+        world.data, "sig_911", asset_class=asset_class, top_25=TOP, signal=BOTH
+    )
+    cover = reader.signal_run(run, "IDEA-911")
+    books = basket.saved_books(cover, reader, "k", "n", "rest")
+    futures = asset_class == "futures"
+    assert [(i.key, i.futures) for i in books] == [
+        ("k.long", futures),
+        ("k.ls", futures),
+    ]
+    # a screen of futures settles at the close; any other screen books from one open to the next
+    assert [basket._by_open(i) for i in books] == [not futures] * 2
 
 
 def test_a_storm_the_basket_holds_in_part_is_left_out_of_both_sides():
@@ -4094,7 +4136,7 @@ def test_the_s_and_p_beside_a_basket_of_screens_is_on_their_clock(monkeypatch):
     # one strategy of another clock, or one of futures, and it is the page's own line again
     for other in (
         toy_book("丙", zeros(d), clock="close"),
-        toy_book("丙", zeros(d), clock="open", what="多空，期货"),
+        toy_book("丙", zeros(d), clock="open", what="只做多", futures=True),
     ):
         r.chosen = [r.chosen[0], other]
         beside, said = basket._sp_beside(r, None)

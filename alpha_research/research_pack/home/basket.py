@@ -169,6 +169,8 @@ class Item:
         Path
     ] = None  # the file its run saved its days in, what ``held`` rebuilds it from
     kind: str = ""  # of that run: review, screen, condition or late
+    #: a book of futures: it books close to close and has no classes of fund
+    futures: bool = False
 
     @property
     def traded(self) -> bool:
@@ -486,6 +488,7 @@ def saved_books(
                 held,
                 tier,
                 funded=ties,
+                futures=futures,
                 saved=reader.data / c.path,
                 kind=c.kind,
                 **replay,
@@ -539,6 +542,7 @@ def saved_books(
                 tier,
                 unpaid=left is None,
                 funded=_funded(told, book),
+                futures=futures,
                 banded=bool(told.get("no_trade_band")),
                 saved=file,
                 kind=c.kind,
@@ -2255,7 +2259,7 @@ def _open_market(reader: curves.Reader) -> Optional[pd.Series]:
 
 def _by_open(item: Item) -> bool:
     """A screen's book earns from one open to the next; a screen of futures settles at the close."""
-    return item.clock == "open" and "期货" not in item.what
+    return item.clock == "open" and not item.futures
 
 
 def _sp_beside(r: Result, reader: curves.Reader) -> Tuple[Optional[pd.Series], str]:
@@ -2292,13 +2296,19 @@ def _held_words(held: Dict[str, Tuple[float, float]]) -> str:
 
 
 def _holding(
-    stood: Stood, item: Item, days: pd.DatetimeIndex, before: bool = False
+    stood: Stood,
+    item: Item,
+    days: pd.DatetimeIndex,
+    before: bool = False,
+    counted: bool = True,
 ) -> str:
-    """A book's holdings over ``days``, the average of them; ``before``: what it held the day before them."""
+    """A book's holdings over ``days``, the average of them; ``before``: what it held the day before them. ``counted``:
+    number the days without a price (never where the days are those around a high VIX).
+    """
     h = stood(item)
     if h is None or not h.proof:
         return NOT_SAVED
-    if "期货" in item.what:
+    if item.futures:
         return FUTURES_HELD
     have = h.weights.index
     mine = have[have.isin(days)]
@@ -2313,8 +2323,9 @@ def _holding(
         )
     said = _held_words(bp.by_class(h.weights.loc[mine]))
     gap = h.without_a_price(mine)
-    if gap:
-        said += "".join(f"<small>{k} 有 {v} 天没有价格，按 0 记</small>" for k, v in gap.items())
+    for k, v in gap.items():
+        some = f"有 {v} 天" if counted else "有的日子"
+        said += f"<small>{k} {some}没有价格，按 0 记</small>"
     return said
 
 
@@ -2332,10 +2343,11 @@ def _averages(
     stood: Stood,
     days: pd.DatetimeIndex,
     other: pd.DatetimeIndex,
+    counted: bool = True,
 ) -> str:
     """What each book held on average through ``days`` and through ``other``, the basket's other days."""
     rows = [
-        [esc(name), _holding(stood, item, days), _holding(stood, item, other)]
+        [esc(name)] + [_holding(stood, item, x, counted=counted) for x in (days, other)]
         for name, item in _holders(r, old)
     ]
     said = "<p>每条策略平均拿着什么（占它自己的钱，还没乘篮子给它的份额，也没调到 10% 波动；持仓要能算回它存下来的每日收益才写）：</p>"
@@ -2638,7 +2650,7 @@ def _fearful(
         f"{title}<p>{said}</p>"
         + page._table(["一年的速度", "这些日子", "其余日子"], paced, 1, fit=True)
         + page._table(["波动", "这些日子", "其余日子"], rough, 1, fit=True)
-        + _averages(r, old, stood, inside, outside)
+        + _averages(r, old, stood, inside, outside, counted=False)
         + _old_split(old, d, storms, mkt)
     )
 
