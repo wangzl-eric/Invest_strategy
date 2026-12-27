@@ -186,18 +186,27 @@ Sharpe after the loan (SHY counted and not), money in funds (mean, share above 1
 for the seventh also its average size. The loan of the seventh way needs each strategy's own money in funds: the `data` step writes `money:<strategy>` and `shy:<strategy>`
 (longs per unit of the strategy, without BIL and SGOV; SHY apart) into `exposure.csv.gz`.
 
-Numbers to meet (two programs of mine, the second without the tool's code; difference at most 0.0005):
+Numbers to meet (difference at most 0.0005). Two programs of mine, the second without the tool's code, and a second person (Sonnet, 2026-12-28, own program, from the saved run files, without
+having seen a result) all give them:
 
 | | saved, half | saved, seventh | can be bought, half | can be bought, seventh | 60/40 alone |
 |---|---|---|---|---|---|
 | Sharpe | 1.0374 | 1.0156 | 0.9001 | 0.8416 | 0.8643 |
-| after the loan, SHY not counted | 0.9642 | 0.920 | 0.8621 | 0.789 | 0.8614 |
-| after the loan, SHY counted | 0.9484 | 0.894 | 0.8561 | 0.779 | 0.8614 |
+| after the loan, SHY not counted | 0.9642 | 0.9200 | 0.8621 | 0.7894 | 0.8614 |
+| after the loan, SHY counted | 0.9484 | 0.8944 | 0.8561 | 0.7794 | 0.8614 |
 | deepest fall | -0.2087 | -0.2157 | -0.2289 | -0.2253 | -0.2230 |
 | 2022 | -0.1859 | -0.1494 | -0.1881 | -0.1730 | -0.1838 |
 
 What it says: the basket is better with 60/40 than without. But the version that can be bought, half and half and after the loan, earns per unit of risk exactly what 60/40 earns alone
-(0.86 and 0.86), and 2022 is no better. As saved the half and half is 0.10 ahead of 60/40 after the loan, less than one error (0.12), and it needs short positions that may not be held.
+(0.86 and 0.86), and 2022 is no better. As saved the half and half is 0.10 ahead of 60/40 after the loan, less than one error (0.12 by the tool's formula, 0.14 by the second person's), and it needs short positions that may not be held.
 Why so little: 60/40 is in the basket already (086 is a 60/40 with a switch, 049 and 016 hold Treasuries, 070 and 017 shares), so the months of the two move together at 0.70; and the year
 that hurts one hurts the other. One table, one bar chart (Sharpe before and after the loan: basket, 60/40, half, seventh; can-be-bought first), no growth curve, so no new model id.
 Say in section 8 that these four mixes were looked at after the 94, to answer the owner's question. **No further mix.**
+
+**What the second person confirmed and what they objected to (2026-12-28).** Confirmed to four decimals, both versions: Sharpe, a year, deepest fall, worst month, 2020, 2022, without 2020, the
+spans, both betas, the loan both ways, the sizes of February 2018, 4.42 times the capital and 2.58 net shares on 2018-02-05, the old base book. To be said on the page, one sentence each:
+
+- The five screens had taken off only 70% of the bill rate; the basket page takes off the rest, so these numbers are after the full rate (with the files as saved the Sharpe would read 0.953 and 0.833).
+- The last factor to 10% knows the whole period. It does not change a Sharpe ratio; it does change the deepest fall, the money held and the loan.
+- Re-sizing the strategies every month is free in these numbers, and what is sold short earns the bill rate and pays no fee: real costs would be higher.
+- A fall is counted from the day after the top (2018-01-29); the top itself was 2018-01-26.
