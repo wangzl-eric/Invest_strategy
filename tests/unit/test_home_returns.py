@@ -620,11 +620,12 @@ def test_the_least_alike_is_called_opposite_when_it_moves_the_other_way():
     assert "走得最不像的是 不太像的" in shapes.table_says(books_)
 
 
-def test_the_cards_page_leads_to_the_returns(shelf):
+def test_the_cards_page_leads_to_the_returns(app):
     """The page can be reached from 卡片, not only by its address; a saved copy names the live server's address."""
     head = re.compile(r'<h2>卡片</h2><p class="rh-sub">(.*?)</p>', re.S)
-    here = head.search(page.fragment(shelf.v, shelf.app.links("", shelf.v))).group(1)
+    v = app.home.view()
+    here = head.search(page.fragment(v, app.links("", v))).group(1)
     assert '<a href="/returns">收益分布</a>' in here
     kept = page.Links(base="http://localhost:8765")
-    away = head.search(page.fragment(shelf.v, kept, live=False)).group(1)
+    away = head.search(page.fragment(v, kept, live=False)).group(1)
     assert '<a href="http://localhost:8765/returns"' in away
