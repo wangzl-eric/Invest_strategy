@@ -12,22 +12,59 @@ readings:
     E-09:
       question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
         it is not?'
-      quote: "下面每个成员都先放到每年 10% 的波动，再按风险分份额"
-      answer: "波动一样，成本不全一样：070 和筛选存下的组合只扣了约七成现金利息，页面写了。对 017 的新账，扣足利息后夏普再低约 0.05，扣掉底仓和标普的 t 约从 0.8 变成 0.5，都不改变结论。"
+      quote: 下面每个成员都先放到每年 10% 的波动，再按风险分份额
+      answer: 波动一样，成本不全一样：070 和筛选存下的组合只扣了约七成现金利息，页面写了。对 017 的新账，扣足利息后夏普再低约 0.05，扣掉底仓和标普的 t 约从 0.8 变成 0.5，都不改变结论。
     E-10:
       question: Which number would come out like this whatever the market did, because of how it is built or picked?
-      quote: "它是 45 个里最好的一个"
-      answer: "45 个里挑最好的，总会有一个看着明显；页面自己算出全凭运气也有约 14% 的机会，写明不能当真。017 改正以后不影响这一个。"
+      quote: 它是 45 个里最好的一个
+      answer: 45 个里挑最好的，总会有一个看着明显；页面自己算出全凭运气也有约 14% 的机会，写明不能当真。017 改正以后不影响这一个。
     E-11:
       question: What is left of the main result without its best year or episode? Give the number.
-      quote: "最好的三个月（加起来 +30%）撑起来的"
-      answer: "页面给了 070 多空在最差 23 个月里靠三个月撑起 +30%，也给了每年的差。加一成 070 到底仓以后去掉最好一年剩多少没有直接给出；19 年平均每年只差 +0.2 和 −0.1 个百分点，本来就没有要去掉的好处。"
+      quote: 最好的三个月（加起来 +30%）撑起来的
+      answer: 页面给了 070 多空在最差 23 个月里靠三个月撑起 +30%，也给了每年的差。加一成 070 到底仓以后去掉最好一年剩多少没有直接给出；19 年平均每年只差 +0.2 和 −0.1 个百分点，本来就没有要去掉的好处。
     E-12:
       question: Which choice (period, group, version, line) was made after seeing the result, and does the page
         say so?
-      quote: "070 和底仓都是在这同一段历史里挑出来的，以后多半比这里差"
-      answer: "070 和底仓是看过这段历史以后留下的，页面写了。12 月 27 日改的 017 也是事后改账，写了日期；图 4 的点和 37 本账的比较仍是旧账，页面同样写明没有重算。"
+      quote: 070 和底仓都是在这同一段历史里挑出来的，以后多半比这里差
+      answer: 070 和底仓是看过这段历史以后留下的，页面写了。12 月 27 日改的 017 也是事后改账，写了日期；图 4 的点和 37 本账的比较仍是旧账，页面同样写明没有重算。
     E-13:
       question: Which sentence explains instead of measuring, and which data would show it?
-      quote: "成员只有两三个时，换估法没有意义"
-      answer: "这是从一篇 30 只股票的论文推过来的，不是在我们自己的账上量的。要查清，就用同一批月份，在两到四个成员上换几种相关性的估法，比之后的波动。"
+      quote: 成员只有两三个时，换估法没有意义
+      answer: 这是从一篇 30 只股票的论文推过来的，不是在我们自己的账上量的。要查清，就用同一批月份，在两到四个成员上换几种相关性的估法，比之后的波动。
+- author: G302 text agent
+  read_by: G302 second reader B1
+  'on': '2026-12-27'
+  words:
+    knowledge/studies/2026-12-23_combination_and_optimizers/2026-12-23_组合和优化器_参考资料.html:
+    - 6a573df08d
+    - 2913e749f6
+    - 86ae9542d8
+    knowledge/studies/2026-12-23_combination_and_optimizers/findings.yaml:
+    - 2420788f99
+    - 311b94fcaf
+    - da39a3ee5e
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 070 纸面和筛选存下来的组合，扣的现金利息只有国库券利率的约七成
+      answer: 波动、月份都一样，利息不完全一样：底仓扣全额，筛选存下的账只扣约七成。扣足以后只做多的账只会更低，070 从 0.24 变 0.22，所以“没有一本还明显”不会翻过来。45 本账没有逐本按全额重算，这一点我也没有补。优化器那边，两种分法同样的月份、同样的成本，是公平的。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 45 个里 t 值最高的是美元趋势（051）多空，也只有 1.8
+      answer: 45 本里挑最高的，不管行情怎样都会有一本站在最前。我用自己的程序从存下的分数重做 051 和 017，得到 1.81 和 0.93，和页面一样；45 本里最高也不到 2，说明连运气该给的都没多出来。表
+        5 的 0.25、0.37、0.54 是公式，也和行情无关，页面写了。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 更差的 54 次里，43 次来自大组
+      answer: 这一页的主要结果靠一组成员撑着。去掉 37 个成员的大组，另外四组 344 次比较里，明显更好 4 次，明显更差只剩 8 次。所以站得住的是“换分法分不出好坏”，不是“别的分法更差”。大组里波动最小的一种，从
+        2011 年起仍然每年少 4.5 个点，t −2.6。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: 按公布的日子重做以后，多空那本的夏普从 0.30 变成 0.20
+      answer: 两本账都是看过旧结果以后才改的，改动会让 6 次对 50 次变成 4 次对 51 次；页面写了日期、原来的数和原因，没有说成新检验。并列的两只各买一半也是事后定的做法，页面写明了。“以前写过”那一句是概括旧页的意思，不是旧页的原话。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 靠的是那些年美股特别好
+      answer: 这是解释。每年选份额、高 0.16 这个数是量出来的，原因不是。想看是不是只因为这段美股好，可以把同一条选份额的规则放到 2005 年以前，或者换成别国的大盘再算。
