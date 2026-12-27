@@ -1244,7 +1244,7 @@ def _js(links: page.Links) -> str:
         if (at.getAttribute('data-drawn')) return;
         at.setAttribute('data-drawn', '1');
         var fig = JSON.parse(at.getAttribute('data-shp-fig')), layout = fig.layout;
-        layout.font = {family: "-apple-system,'PingFang SC','Hiragino Sans GB',sans-serif", size: 12, color: ink};
+        layout.font = {family: "-apple-system,'PingFang SC','Hiragino Sans GB',sans-serif", size: 13, color: ink};
         ['xaxis', 'yaxis'].forEach(function (k) {
           if (!layout[k]) return;
           layout[k].gridcolor = grid; layout[k].linecolor = grid; layout[k].zerolinecolor = grid;
@@ -1358,10 +1358,11 @@ PAGE_JS = """
 
 #: the block and the pictures, on either page
 CSS = """
-.rh .rh-shp-blk { margin: 0 0 14px; padding: 6px 10px; border-radius: 24px; background: var(--desk-ground); color: var(--desk-ink); }
+.rh .rh-shp-blk { margin: 0 0 var(--desk-gap-4); color: var(--desk-ink); }
 .rh .rh-shp-blk > details { margin: 0; border: 0; background: none; }
-.rh .rh-shp-blk > details > summary { padding: 10px 10px; cursor: pointer; font-size: var(--desk-size-head); font-weight: 600;
-  color: var(--desk-ink); }
+.rh .rh-shp-blk > details > summary { padding: 10px 20px; font-size: var(--desk-size-head); color: var(--desk-ink);
+  background: var(--desk-sheet); box-shadow: 0 3px 0 var(--desk-well); margin-bottom: 3px; }
+.rh .rh-shp-blk > details > summary:hover { background: var(--desk-accent-soft); }
 .rh .rh-shp-blk > details > summary span { margin-left: 12px; font-size: var(--desk-size-small); font-weight: 400;
   color: var(--desk-ink2); }
 .rh .rh-shp-one { margin: 0 0 var(--desk-gap-5); min-width: 0; font-size: var(--desk-size-text); line-height: 1.6;
@@ -1384,7 +1385,6 @@ CSS = """
 .rh p.rh-shp-how { color: var(--desk-ink2); }
 .rh p.rh-shp-says { color: var(--desk-ink); font-weight: 600; }
 .rh details.rh-shp-more { margin: 2px 0 0; border: 0; background: none; }
-.rh details.rh-shp-more > summary { padding: 2px 0; cursor: pointer; font-size: 13px; color: var(--desk-accent); }
 .rh p.rh-shp-key { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 4px; font-size: 13px; color: var(--desk-ink2); }
 .rh .rh-shp-key i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; }
 .rh .rh-shp-key i.rh-shp-bar { background: #257de0; }
@@ -1398,7 +1398,7 @@ CSS = """
 .rh .rh-shp-key i.rh-shp-dash { width: 18px; height: 0; border-top: 2px dashed #8a94a6; vertical-align: 3px; }
 .rh .rh-shp-all { padding: 0 6px; font-size: var(--desk-size-small); }
 @media (max-width: 640px) {
-  .rh .rh-shp-blk { padding: 4px 4px; border-radius: 18px; }
+  .rh .rh-shp-blk > details > summary { padding: 10px 14px; }
   .rh .rh-shp-blk > details > summary span { display: block; margin-left: 0; }
   .rh .rh-shp-fig { padding: 12px 8px; border-radius: 16px; }
   .rh .rh-shp-facts { gap: 8px 20px; }
@@ -1411,7 +1411,6 @@ PAGE_CSS = """
 html, body { background: var(--desk-ground); }
 .rh { background: var(--desk-ground); color: var(--desk-ink); }
 .rh .rh-top { background: var(--desk-ground); border-bottom: 0; }
-.rh .rh-panes, .rh .rh-top .rh-in { max-width: none; padding-left: 32px; padding-right: 32px; }
 .rh .rh-panes { padding-top: 14px; padding-bottom: 64px; }
 .rh .rh-shp-page { max-width: var(--desk-most); margin: 0 auto; font-size: var(--desk-size-text); line-height: 1.6; }
 .rh .rh-shp-sheet { min-width: 0; margin: 0 0 var(--desk-gap-4); padding: 28px 32px; border-radius: var(--desk-corner-sheet);
@@ -1425,8 +1424,9 @@ html, body { background: var(--desk-ground); }
   font-size: var(--desk-size-small); }
 .rh .rh-shp-page section[id] { scroll-margin-top: 110px; }
 .rh details.rh-shp-fold { margin: 0; border: 0; background: none; }
-.rh details.rh-shp-fold > summary { padding: 0; cursor: pointer; }
+.rh details.rh-shp-fold > summary { min-height: 0; padding: 0; background: transparent; color: var(--desk-ink); }
 .rh details.rh-shp-fold > summary h2 { display: inline; }
+.rh details.rh-shp-fold > summary:hover h2 { color: var(--desk-accent-dark); }
 .rh .rh-shp-page button { font: inherit; color: inherit; cursor: pointer; }
 .rh .rh-shp-page :focus-visible { outline: 3px solid var(--desk-accent); outline-offset: 1px; }
 
@@ -1498,13 +1498,14 @@ html, body { background: var(--desk-ground); }
   .rh .rh-shp-rhead, .rh button.rh-shp-row { grid-template-columns: minmax(0, 270px) minmax(0, 1fr) 46px; }
 }
 @media (max-width: 760px) {
-  .rh .rh-panes, .rh .rh-top .rh-in { padding-left: 10px; padding-right: 10px; }
   .rh .rh-tabs label, .rh .rh-tabs a { font-size: 13px; padding: 6px 6px 7px; }
   .rh .rh-shp-sheet { padding: 18px 14px; border-radius: 22px; }
   .rh .rh-shp-sheet h1 { font-size: 26px; }
   .rh .rh-shp-rhead, .rh button.rh-shp-row { grid-template-columns: minmax(0, 116px) minmax(0, 1fr) 38px; column-gap: 6px; }
   .rh .rh-shp-name { font-size: 13px; }
   .rh button.rh-shp-row { min-height: 40px; }
+  .rh .rh-shp-jump a { display: inline-flex; align-items: center; min-height: 40px; }
+  .rh details.rh-shp-fold > summary { min-height: 40px; padding: 8px 0; }
   .rh .rh-shp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rh .rh-shp-table, .rh .rh-shp-table tbody { display: block; }
   .rh .rh-shp-table thead { display: none; }

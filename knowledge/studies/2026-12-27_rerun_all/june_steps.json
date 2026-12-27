@@ -1,0 +1,53 @@
+{
+ "review": "611aceeb",
+ "steps": [
+  {
+   "step": "the record",
+   "net_sharpe": -0.9719,
+   "days": 3568
+  },
+  {
+   "step": "today's prices, from the first saved day",
+   "net_sharpe": -0.9559,
+   "days": 3568
+  },
+  {
+   "step": "the full price history",
+   "net_sharpe": -0.4363,
+   "days": 6839
+  },
+  {
+   "step": "excess over cash",
+   "net_sharpe": -0.4363,
+   "days": 6839
+  },
+  {
+   "step": "fills at the next open",
+   "net_sharpe": -0.2838,
+   "days": 6840
+  },
+  {
+   "step": "whole shares with a band",
+   "net_sharpe": -0.2784,
+   "days": 6820
+  },
+  {
+   "step": "the minimum holding rule, withdrawn since",
+   "net_sharpe": -0.1485,
+   "days": 6820
+  }
+ ],
+ "longer_history": {
+  "from": "1999-04-06",
+  "before": {
+   "to": "2011-12-30",
+   "net_sharpe": -0.0301,
+   "days": 3208
+  },
+  "since": {
+   "from": "2012-04-03",
+   "net_sharpe": -0.9559,
+   "days": 3568
+  }
+ }
+}

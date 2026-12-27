@@ -1,0 +1,1205 @@
+{
+ "schema": "rerun_rows/1",
+ "run_commit": "aba020dd",
+ "left_out": [
+  "review 0f63c0e1: no saved target weights, so there is nothing to compare or rebuild",
+  "review 869aeb07: no saved target weights, so there is nothing to compare or rebuild",
+  "review ee3a7b06: no saved target weights, so there is nothing to compare or rebuild",
+  "experiment row 1 (a569ee6c): no saved run folder",
+  "experiment row 6 (late:G138): a study run, not a formal review",
+  "experiment row 7 (late:G144:R1): a study run, not a formal review",
+  "experiment row 8 (late:G144:R2): a study run, not a formal review",
+  "experiment row 9 (late:G144:R4): a study run, not a formal review",
+  "experiment row 10 (late:G144:R3): a study run, not a formal review",
+  "experiment row 11 (late:G144:R5): a study run, not a formal review"
+ ],
+ "rows": [
+  {
+   "test": "20d2ae78",
+   "kind": "review",
+   "card": null,
+   "date": "2026-11-07",
+   "vendor": false,
+   "from_saved_data": false,
+   "then": "KILL",
+   "again": "KILL",
+   "today": {
+    "status": "fail",
+    "failed_gates": [
+     "psr",
+     "dsr",
+     "minbtl",
+     "cost_survival",
+     "spanning_alpha",
+     "kill: standalone_sharpe",
+     "kill: cost_3x_sharpe"
+    ]
+   },
+   "outcome_differs": false,
+   "data_to": "2025-03-25",
+   "rule_set_then": 1,
+   "rule_set_now": 5,
+   "numbers_moved": 31,
+   "comparable": false,
+   "sharpe": {
+    "recorded": -0.298602,
+    "again": -0.079753,
+    "now": -0.298602
+   },
+   "drawdown": {
+    "recorded": -0.41884,
+    "again": -0.297733,
+    "now": -0.41884
+   }
+  },
+  {
+   "test": "611aceeb",
+   "kind": "review",
+   "card": null,
+   "date": "2026-06-15",
+   "vendor": false,
+   "from_saved_data": false,
+   "then": "REVISE",
+   "again": "KILL",
+   "today": {
+    "status": "fail",
+    "failed_gates": [
+     "psr",
+     "dsr",
+     "minbtl",
+     "cost_survival",
+     "spanning_alpha",
+     "kill: standalone_sharpe",
+     "kill: max_drawdown",
+     "kill: cost_3x_sharpe"
+    ]
+   },
+   "outcome_differs": true,
+   "data_to": "2026-06-11",
+   "rule_set_then": 1,
+   "rule_set_now": 5,
+   "numbers_moved": 35,
+   "comparable": false,
+   "sharpe": {
+    "recorded": -0.971903,
+    "again": -0.148529,
+    "now": -0.968793
+   },
+   "drawdown": {
+    "recorded": -0.77795,
+    "again": -0.296607,
+    "now": -0.775604
+   }
+  },
+  {
+   "test": "995752b0",
+   "kind": "review",
+   "card": null,
+   "date": "2026-06-15",
+   "vendor": false,
+   "from_saved_data": false,
+   "then": "REVISE",
+   "again": "KILL",
+   "today": {
+    "status": "fail",
+    "failed_gates": [
+     "psr",
+     "dsr",
+     "minbtl",
+     "cost_survival",
+     "spanning_alpha",
+     "kill: standalone_sharpe",
+     "kill: max_drawdown",
+     "kill: cost_3x_sharpe"
+    ]
+   },
+   "outcome_differs": true,
+   "data_to": "2026-06-11",
+   "rule_set_then": 1,
+   "rule_set_now": 5,
+   "numbers_moved": 35,
+   "comparable": false,
+   "sharpe": {
+    "recorded": -0.971903,
+    "again": -0.148529,
+    "now": -0.968793
+   },
+   "drawdown": {
+    "recorded": -0.77795,
+    "again": -0.296607,
+    "now": -0.775604
+   }
+  },
+  {
+   "test": "auction_cycle_ts_idea074_rs3",
+   "kind": "screen",
+   "card": "IDEA-074",
+   "date": "2026-12-08",
+   "vendor": false,
+   "from_saved_data": false,
+   "then": "FAIL",
+   "again": "FAIL",
+   "today": {
+    "status": "fail",
+    "failed_gates": [
+     "baselines",
+     "half_life"
+    ]
+   },
+   "outcome_differs": false,
+   "data_to": "2025-09-30",
+   "rule_set_then": 3,
+   "rule_set_now": 4,
+   "numbers_moved": 0,
+   "sharpe": {
+    "recorded": 0.187075,
+    "again": 0.187075,
+    "now": 0.140919
+   },
+   "drawdown": {
+    "recorded": -0.479974,
+    "again": -0.479974,
+    "now": -0.451826
+   }
+  },
+  {
+   "test": "bab_equity_xs_idea008",
+   "kind": "screen",
+   "card": "IDEA-008",
+   "date": "2026-11-03",
+   "vendor": false,
+   "from_saved_data": false,
+   "then": "FAIL",
+   "again": "FAIL",
+   "today": {
+    "status": "fail",
+    "failed_gates": [
+     "fdr",
+     "baselines",
+     "half_life",
+     "nonoverlap"
+    ]
+   },
+   "outcome_differs": false,
+   "data_to": "2025-03-25",
+   "rule_set_then": 1,
+   "rule_set_now": 4,
+   "numbers_moved": 2,
+   "sharpe": {
+    "recorded": -0.215189,
+    "again": -0.215189,
+    "now": -0.186963
+   },
+   "drawdown": {
+    "recorded": -0.604086,
+    "again": -0.604086,
+    "now": -0.569131
+   }
+  },
+  {
+   "test": "breakout_multi_track_a",
+   "kind": "screen",
+   "card": "IDEA-037",
+   "date": "2026-10-24",
+   "vendor": false,
+   "from_saved_data": false,
+   "then": "FAIL",
+   "again": "FAIL",
+   "today": {
+    "status": "fail",
+    "failed_gates": [
+     "fdr",
+     "baselines"
+    ]
+   },
+   "outcome_differs": false,
+   "data_to": "2025-04-24",
+   "rule_set_then": 1,
+   "rule_set_now": 4,
+   "numbers_moved": 0,
+   "sharpe": {
+    "recorded": 0.238862,
+    "again": 0.238862,
+    "now": 0.259637
+   },
+   "drawdown": {
+    "recorded": -0.240419,
+    "again": -0.240419,
+    "now": -0.233381
+   }
+  },
+  {
+   "test": "cc1feaca",
+   "kind": "review",
+   "card": "IDEA-037",
+   "date": "2026-11-04",
+   "vendor": false,
+   "from_saved_data": false,
+   "then": "FORCED",
+   "again": "FORCED",
+   "today": {
+    "status": "fail",
+    "failed_gates": [
+     "dsr",
+     "minbtl",
+     "kill: is_oos_ratio"
+    ]
+   },
+   "outcome_differs": false,
+   "data_to": "2025-03-25",
+   "rule_set_then": 1,
+   "rule_set_now": 5,
+   "numbers_moved": 0,
+   "sharpe": {
+    "recorded": 0.475401,
+    "again": 0.475401,
+    "now": 0.475401
+   },
+   "drawdown": {
+    "recorded": -0.256517,
+    "again": -0.256517,
+    "now": -0.256517
+   }
+  },
+  {
+   "test": "commodity_carry_xs_idea053",
+   "kind": "screen",
+   "card": "IDEA-053",
+   "date": "2026-11-08",
+   "vendor": true,
+   "from_saved_data": false,
+   "then": "FAIL",
+   "again": "FAIL",
+   "today": {
+    "status": "fail"
+   },
+   "outcome_differs": false,
+   "same_numbers": true
+  },
+  {
+   "test": "cond_rv_stress_gate_equity_rp",
+   "kind": "condition",
+   "card": "IDEA-047",
+   "date": "2026-10-24",
+   "vendor": false,
+   "from_saved_data": false,
+   "then": "FAIL",
+   "again": "FAIL",
+   "today": {
+    "status": "fail",
+    "failed_gates": [
+     "fdr"
+    ]
+   },
+   "outcome_differs": false,
+   "data_to": "2025-04-25",
+   "rule_set_then": null,
+   "rule_set_now": null,
+   "numbers_moved": 0,
+   "primary": {
+    "name": "crisis_month_mean",
+    "value": 0.001142
+   },
+   "sharpe": {
+    "recorded": 0.235341,
+    "again": 0.235341,
+    "now": 0.235341
+   },
+   "drawdown": {
+    "recorded": -0.253205,
+    "again": -0.253205,
+    "now": -0.253205
+   }
+  },
+  {
+   "test": "cond_sbcorr_gate_6040_bond_leg",
+   "kind": "condition",
+   "card": "IDEA-001",
+   "date": "2026-10-26",
+   "vendor": false,
+   "from_saved_data": false,
+   "then": "FAIL",
+   "again": "FAIL",
+   "today": {
+    "status": "fail",
+    "failed_gates": [
+     "fdr"
+    ]
+   },
+   "outcome_differs": false,
+   "data_to": "2025-04-27",
+   "rule_set_then": null,
+   "rule_set_now": null,
+   "numbers_moved": 0,
+   "primary": {
+    "name": "crisis_month_mean",
+    "value": 0.00147
+   },
+   "sharpe": {
+    "recorded": 0.607128,
+    "again": 0.607128,
+    "now": 0.607128
+   },
+   "drawdown": {
+    "recorded": -0.296223,
+    "again": -0.296223,
+    "now": -0.296223
+   }
+  },
+  {
+   "test": "cond_thresh_disp_gate_track_a_rp",
+   "kind": "condition",
+   "card": "IDEA-036",
+   "date": "2026-11-05",
+   "vendor": false,
+   "from_saved_data": false,
+   "then": "FAIL",
+   "again": "FAIL",
+   "today": {
+    "status": "fail",
+    "failed_gates": [
+     "fdr",
+     "improves"
+    ]
+   },
+   "outcome_differs": false,
+   "data_to": "2025-03-25",
+   "rule_set_then": null,
+   "rule_set_now": null,
+   "numbers_moved": 0,
+   "primary": {
+    "name": "sharpe",
+    "value": -0.003151
+   },
+   "sharpe": {
+    "recorded": 0.132044,
+    "again": 0.132044,
+    "now": 0.132044
+   },
+   "drawdown": {
+    "recorded": -0.312042,
+    "again": -0.312042,
+    "now": -0.312042
+   }
+  },
+  {
+   "test": "cond_trend_gate_6040_equity_leg",
+   "kind": "condition",
+   "card": "IDEA-086",
+   "date": "2026-12-11",
+   "vendor": false,
+   "from_saved_data": false,
+   "then": "FAIL",
+   "again": "FAIL",
+   "today": {
+    "status": "fail",
+    "failed_gates": [
+     "fdr"
+    ]
+   },
+   "outcome_differs": false,
+   "data_to": "2025-09-30",
+   "rule_set_then": null,
+   "rule_set_now": null,
+   "numbers_moved": 0,
+   "primary": {
+    "name": "crisis_month_mean",
+    "value": 0.004941
+   },
+   "sharpe": {
+    "recorded": 0.689853,
+    "again": 0.689853,
+    "now": 0.689853
+   },
+   "drawdown": {
+    "recorded": -0.228147,
+    "again": -0.228147,
+    "now": -0.228147
+   }
+  },
+  {
+   "test": "cond_trend_gate_equity_rp",
+   "kind": "condition",
+   "card": "IDEA-037",
+   "date": "2026-10-24",
+   "vendor": false,
+   "from_saved_data": false,
+   "then": "PASS",
+   "again": "PASS",
+   "today": {
+    "status": "pass"
+   },
+   "outcome_differs": false,
+   "data_to": "2025-04-24",
+   "rule_set_then": null,
+   "rule_set_now": null,
+   "numbers_moved": 0,
+   "primary": {
+    "name": "crisis_month_mean",
+    "value": 0.006998
+   },
+   "sharpe": {
+    "recorded": 0.275036,
+    "again": 0.275036,
+    "now": 0.275036
+   },
+   "drawdown": {
+    "recorded": -0.221346,
+    "again": -0.221346,
+    "now": -0.221346
+   }
+  },
+  {
+   "test": "cond_vix_term_gate_equity_rp",
+   "kind": "condition",
+   "card": "IDEA-047",
+   "date": "2026-10-24",
+   "vendor": false,
+   "from_saved_data": false,
+   "then": "FAIL",
+   "again": "FAIL",
+   "today": {
+    "status": "fail",
+    "failed_gates": [
+     "fdr"
+    ]
+   },
+   "outcome_differs": false,
+   "data_to": "2025-04-25",
+   "rule_set_then": null,
+   "rule_set_now": null,
+   "numbers_moved": 0,
+   "primary": {
+    "name": "crisis_month_mean",
+    "value": 0.002665
+   },
+   "sharpe": {
+    "recorded": 0.283059,
+    "again": 0.283059,
+    "now": 0.283059
+   },
+   "drawdown": {
+    "recorded": -0.183829,
+    "again": -0.183829,
+    "now": -0.183829
+   }
+  },
+  {
+   "test": "cond_vol_blend_track_a_rp",
+   "kind": "condition",
+   "card": "IDEA-048",
+   "date": "2026-11-07",
+   "vendor": false,
+   "from_saved_data": false,
+   "then": "FAIL",
+   "again": "FAIL",
+   "today": {
+    "status": "fail",
+    "failed_gates": [
+     "fdr",
+     "improves"
+    ]
+   },
+   "outcome_differs": false,
+   "data_to": "2025-03-25",
+   "rule_set_then": null,
+   "rule_set_now": null,
+   "numbers_moved": 0,
+   "primary": {
+    "name": "sharpe",
+    "value": -0.081701
+   },
+   "sharpe": {
+    "recorded": 0.023612,
+    "again": 0.023612,
+    "now": 0.023612
+   },
+   "drawdown": {
+    "recorded": -0.33633,
+    "again": -0.33633,
+    "now": -0.33633
+   }
+  },
+  {
+   "test": "credit_equity_wedge_idea017",
+   "kind": "screen",
+   "card": "IDEA-017",
+   "date": "2026-11-09",
+   "vendor": false,
+   "from_saved_data": true,
+   "then": "FAIL",
+   "again": "FAIL",
+   "today": {
+    "status": "refused"
+   },
+   "outcome_differs": true,
+   "data_to": "2025-03-25",
+   "rule_set_then": 1,
+   "rule_set_now": 4,
+   "numbers_moved": 0,
+   "sharpe": {
+    "recorded": -0.024563,
+    "again": -0.024563,
+    "now": null
+   },
+   "drawdown": {
+    "recorded": -0.572384,
+    "again": -0.572384,
+    "now": null
+   }
+  },
+  {
+   "test": "currency_carry_xs_idea067",
+   "kind": "screen",
+   "card": "IDEA-067",
+   "date": "2026-12-22",
+   "vendor": true,
+   "from_saved_data": true,
+   "then": "PASS",
+   "again": "PASS",
+   "today": {
+    "status": "pass"
+   },
+   "outcome_differs": false,
+   "same_numbers": true
+  },
+  {
+   "test": "d8cba4eb",
+   "kind": "review",
+   "card": "IDEA-037",
+   "date": "2026-11-04",
+   "vendor": false,
+   "from_saved_data": false,
+   "then": "FORCED",
+   "again": "FORCED",
+   "today": {
+    "status": "fail",
+    "failed_gates": [
+     "dsr",
+     "minbtl",
+     "kill: is_oos_ratio"
+    ]
+   },
+   "outcome_differs": false,
+   "data_to": "2025-03-25",
+   "rule_set_then": 1,
+   "rule_set_now": 5,
+   "numbers_moved": 0,
+   "sharpe": {
+    "recorded": 0.519499,
+    "again": 0.519499,
+    "now": 0.519499
+   },
+   "drawdown": {
+    "recorded": -0.258946,
+    "again": -0.258946,
+    "now": -0.258946
+   }
+  },
+  {
+   "test": "dbc75d7c",
+   "kind": "review",
+   "card": null,
+   "date": "2026-11-07",
+   "vendor": false,
+   "from_saved_data": false,
+   "then": "KILL",
+   "again": "KILL",
+   "today": {
+    "status": "fail",
+    "failed_gates": [
+     "dsr",
+     "minbtl",
+     "spanning_alpha"
+    ]
+   },
+   "outcome_differs": true,
+   "data_to": "2025-03-25",
+   "rule_set_then": 1,
+   "rule_set_now": 5,
+   "numbers_moved": 33,
+   "sharpe": {
+    "recorded": 0.746705,
+    "again": 0.746353,
+    "now": 0.746705
+   },
+   "drawdown": {
+    "recorded": -0.231036,
+    "again": -0.231111,
+    "now": -0.231036
+   }
+  },
+  {
+   "test": "dollar_trend_idea051",
+   "kind": "screen",
+   "card": "IDEA-051",
+   "date": "2026-11-08",
+   "vendor": false,
+   "from_saved_data": true,
+   "then": "FAIL",
+   "again": "FAIL",
+   "today": {
+    "status": "fail",
+    "failed_gates": [
+     "fdr",
+     "half_life",
+     "nonoverlap"
+    ]
+   },
+   "outcome_differs": false,
+   "data_to": "2025-03-25",
+   "rule_set_then": 1,
+   "rule_set_now": 4,
+   "numbers_moved": 0,
+   "sharpe": {
+    "recorded": 0.266867,
+    "again": 0.266867,
+    "now": 0.277988
+   },
+   "drawdown": {
+    "recorded": -0.19155,
+    "again": -0.19155,
+    "now": -0.197182
+   }
+  },
+  {
+   "test": "duration_carry_ts_idea049",
+   "kind": "screen",
+   "card": "IDEA-049",
+   "date": "2026-10-28",
+   "vendor": false,
+   "from_saved_data": false,
+   "then": "PASS",
+   "again": "PASS",
+   "today": {
+    "status": "fail",
+    "failed_gates": [
+     "baselines"
+    ]
+   },
+   "outcome_differs": true,
+   "data_to": "2025-04-28",
+   "rule_set_then": 1,
+   "rule_set_now": 4,
+   "numbers_moved": 0,
+   "sharpe": {
+    "recorded": 0.326568,
+    "again": 0.326568,
+    "now": 0.340381
+   },
+   "drawdown": {
+    "recorded": -0.320547,
+    "again": -0.320547,
+    "now": -0.37376
+   }
+  },
+  {
+   "test": "duration_carry_xs_idea049",
+   "kind": "screen",
+   "card": "IDEA-049",
+   "date": "2026-10-28",
+   "vendor": false,
+   "from_saved_data": false,
+   "then": "FAIL",
+   "again": "FAIL",
+   "today": {
+    "status": "fail",
+    "failed_gates": [
+     "fdr",
+     "baselines",
+     "half_life",
+     "nonoverlap"
+    ]
+   },
+   "outcome_differs": false,
+   "data_to": "2025-04-28",
+   "rule_set_then": 1,
+   "rule_set_now": 4,
+   "numbers_moved": 0,
+   "sharpe": {
+    "recorded": -0.289697,
+    "again": -0.289697,
+    "now": -0.285633
+   },
+   "drawdown": {
+    "recorded": -0.546428,
+    "again": -0.546428,
+    "now": -0.536594
+   }
+  },
+  {
+   "test": "ewmac_multi_track_a",
+   "kind": "screen",
+   "card": "IDEA-037",
+   "date": "2026-10-24",
+   "vendor": false,
+   "from_saved_data": false,
+   "then": "FAIL",
+   "again": "FAIL",
+   "today": {
+    "status": "fail",
+    "failed_gates": [
+     "fdr",
+     "baselines"
+    ]
+   },
+   "outcome_differs": false,
+   "data_to": "2025-04-24",
+   "rule_set_then": 1,
+   "rule_set_now": 4,
+   "numbers_moved": 0,
+   "sharpe": {
+    "recorded": 0.206302,
+    "again": 0.206302,
+    "now": 0.203663
+   },
+   "drawdown": {
+    "recorded": -0.234268,
+    "again": -0.234268,
+    "now": -0.226223
+   }
+  },
+  {
+   "test": "issuance_mix_xs_idea005",
+   "kind": "screen",
+   "card": "IDEA-005",
+   "date": "2026-11-04",
+   "vendor": false,
+   "from_saved_data": false,
+   "then": "FAIL",
+   "again": "FAIL",
+   "today": {
+    "status": "fail",
+    "failed_gates": [
+     "fdr",
+     "baselines",
+     "half_life",
+     "nonoverlap"
+    ]
+   },
+   "outcome_differs": false,
+   "data_to": "2025-03-25",
+   "rule_set_then": 1,
+   "rule_set_now": 4,
+   "numbers_moved": 113,
+   "sharpe": {
+    "recorded": -0.162719,
+    "again": -0.152387,
+    "now": -0.086297
+   },
+   "drawdown": {
+    "recorded": -0.491059,
+    "again": -0.479323,
+    "now": -0.442253
+   }
+  },
+  {
+   "test": "lt_reversal_country_idea062",
+   "kind": "screen",
+   "card": "IDEA-062",
+   "date": "2026-11-18",
+   "vendor": false,
+   "from_saved_data": false,
+   "then": "FAIL",
+   "again": "FAIL",
+   "today": {
+    "status": "fail",
+    "failed_gates": [
+     "fdr",
+     "baselines",
+     "half_life",
+     "nonoverlap"
+    ]
+   },
+   "outcome_differs": false,
+   "data_to": "2025-03-25",
+   "rule_set_then": 1,
+   "rule_set_now": 4,
+   "numbers_moved": 0,
+   "sharpe": {
+    "recorded": -0.300131,
+    "again": -0.300131,
+    "now": -0.303182
+   },
+   "drawdown": {
+    "recorded": -0.729593,
+    "again": -0.729593,
+    "now": -0.743225
+   }
+  },
+  {
+   "test": "momentum_after_gain_xs_idea070",
+   "kind": "screen",
+   "card": "IDEA-070",
+   "date": "2026-12-22",
+   "vendor": false,
+   "from_saved_data": true,
+   "then": "PASS",
+   "again": "PASS",
+   "today": {
+    "status": "fail",
+    "failed_gates": [
+     "baselines"
+    ]
+   },
+   "outcome_differs": true,
+   "data_to": "2025-09-30",
+   "rule_set_then": 3,
+   "rule_set_now": 4,
+   "numbers_moved": 0,
+   "sharpe": {
+    "recorded": 0.201397,
+    "again": 0.201397,
+    "now": 0.181284
+   },
+   "drawdown": {
+    "recorded": -0.380883,
+    "again": -0.380883,
+    "now": -0.366092
+   }
+  },
+  {
+   "test": "oil_beta_diffusion_idea055",
+   "kind": "screen",
+   "card": "IDEA-055",
+   "date": "2026-11-09",
+   "vendor": false,
+   "from_saved_data": false,
+   "then": "FAIL",
+   "again": "FAIL",
+   "today": {
+    "status": "refused"
+   },
+   "outcome_differs": true,
+   "data_to": "2025-03-25",
+   "rule_set_then": 1,
+   "rule_set_now": 4,
+   "numbers_moved": 4,
+   "sharpe": {
+    "recorded": -0.253467,
+    "again": -0.253467,
+    "now": null
+   },
+   "drawdown": {
+    "recorded": -0.605325,
+    "again": -0.605325,
+    "now": null
+   }
+  },
+  {
+   "test": "oil_shock_idea054",
+   "kind": "screen",
+   "card": "IDEA-054",
+   "date": "2026-11-09",
+   "vendor": false,
+   "from_saved_data": false,
+   "then": "FAIL",
+   "again": "FAIL",
+   "today": {
+    "status": "fail",
+    "failed_gates": [
+     "fdr",
+     "baselines",
+     "half_life",
+     "nonoverlap"
+    ]
+   },
+   "outcome_differs": false,
+   "data_to": "2025-03-25",
+   "rule_set_then": 1,
+   "rule_set_now": 4,
+   "numbers_moved": 0,
+   "sharpe": {
+    "recorded": -0.071803,
+    "again": -0.071803,
+    "now": -0.043136
+   },
+   "drawdown": {
+    "recorded": -0.407585,
+    "again": -0.407585,
+    "now": -0.3863
+   }
+  },
+  {
+   "test": "policy_path_zq_idea050",
+   "kind": "screen",
+   "card": "IDEA-050",
+   "date": "2026-10-28",
+   "vendor": true,
+   "from_saved_data": false,
+   "then": "FAIL",
+   "again": "FAIL",
+   "today": {
+    "status": "fail"
+   },
+   "outcome_differs": false,
+   "same_numbers": true
+  },
+  {
+   "test": "rebalance_flow_6040_idea006",
+   "kind": "screen",
+   "card": "IDEA-006",
+   "date": "2026-11-03",
+   "vendor": false,
+   "from_saved_data": false,
+   "then": "FAIL",
+   "again": "FAIL",
+   "today": {
+    "status": "fail",
+    "failed_gates": [
+     "fdr",
+     "baselines",
+     "half_life"
+    ]
+   },
+   "outcome_differs": false,
+   "data_to": "2025-03-25",
+   "rule_set_then": 1,
+   "rule_set_now": 4,
+   "numbers_moved": 0,
+   "sharpe": {
+    "recorded": -0.120982,
+    "again": -0.120982,
+    "now": 0.035402
+   },
+   "drawdown": {
+    "recorded": -0.418753,
+    "again": -0.418753,
+    "now": -0.29746
+   }
+  },
+  {
+   "test": "reserve_drain_idea016",
+   "kind": "screen",
+   "card": "IDEA-016",
+   "date": "2026-11-05",
+   "vendor": false,
+   "from_saved_data": false,
+   "then": "FAIL",
+   "again": "FAIL",
+   "today": {
+    "status": "fail",
+    "failed_gates": [
+     "fdr",
+     "baselines"
+    ]
+   },
+   "outcome_differs": false,
+   "data_to": "2025-03-25",
+   "rule_set_then": 1,
+   "rule_set_now": 4,
+   "numbers_moved": 91,
+   "sharpe": {
+    "recorded": 0.07845,
+    "again": 0.07845,
+    "now": 0.096905
+   },
+   "drawdown": {
+    "recorded": -0.456977,
+    "again": -0.456977,
+    "now": -0.45086
+   }
+  },
+  {
+   "test": "seasonality_xs_idea056",
+   "kind": "screen",
+   "card": "IDEA-056",
+   "date": "2026-11-10",
+   "vendor": false,
+   "from_saved_data": false,
+   "then": "FAIL",
+   "again": "FAIL",
+   "today": {
+    "status": "fail",
+    "failed_gates": [
+     "fdr",
+     "baselines",
+     "half_life",
+     "nonoverlap"
+    ]
+   },
+   "outcome_differs": false,
+   "data_to": "2025-03-25",
+   "rule_set_then": 1,
+   "rule_set_now": 4,
+   "numbers_moved": 0,
+   "sharpe": {
+    "recorded": -0.204686,
+    "again": -0.204686,
+    "now": -0.146724
+   },
+   "drawdown": {
+    "recorded": -0.603083,
+    "again": -0.603083,
+    "now": -0.525181
+   }
+  },
+  {
+   "test": "stock_bond_corr_regime_idea001",
+   "kind": "screen",
+   "card": "IDEA-001",
+   "date": "2026-10-26",
+   "vendor": false,
+   "from_saved_data": false,
+   "then": "FAIL",
+   "again": "FAIL",
+   "today": {
+    "status": "fail",
+    "failed_gates": [
+     "fdr",
+     "baselines",
+     "nonoverlap"
+    ]
+   },
+   "outcome_differs": false,
+   "data_to": "2025-04-26",
+   "rule_set_then": 1,
+   "rule_set_now": 4,
+   "numbers_moved": 0,
+   "sharpe": {
+    "recorded": -0.211344,
+    "again": -0.211344,
+    "now": -0.206734
+   },
+   "drawdown": {
+    "recorded": -0.471763,
+    "again": -0.471763,
+    "now": -0.479663
+   }
+  },
+  {
+   "test": "stock_bond_hmm_regime_idea001",
+   "kind": "screen",
+   "card": "IDEA-001",
+   "date": "2026-10-26",
+   "vendor": false,
+   "from_saved_data": false,
+   "then": "FAIL",
+   "again": "FAIL",
+   "today": {
+    "status": "fail",
+    "failed_gates": [
+     "fdr",
+     "baselines",
+     "half_life",
+     "nonoverlap"
+    ]
+   },
+   "outcome_differs": false,
+   "data_to": "2025-04-26",
+   "rule_set_then": 1,
+   "rule_set_now": 4,
+   "numbers_moved": 0,
+   "sharpe": {
+    "recorded": -0.218463,
+    "again": -0.218463,
+    "now": -0.202033
+   },
+   "drawdown": {
+    "recorded": -0.530119,
+    "again": -0.530119,
+    "now": -0.518675
+   }
+  },
+  {
+   "test": "trend_saturation_track_a_idea040",
+   "kind": "screen",
+   "card": "IDEA-040",
+   "date": "2026-11-05",
+   "vendor": false,
+   "from_saved_data": false,
+   "then": "FAIL",
+   "again": "FAIL",
+   "today": {
+    "status": "fail",
+    "failed_gates": [
+     "fdr",
+     "baselines",
+     "half_life",
+     "nonoverlap"
+    ]
+   },
+   "outcome_differs": false,
+   "data_to": "2025-05-06",
+   "rule_set_then": 1,
+   "rule_set_now": 4,
+   "numbers_moved": 0,
+   "sharpe": {
+    "recorded": -0.229005,
+    "again": -0.229005,
+    "now": -0.197898
+   },
+   "drawdown": {
+    "recorded": -0.536008,
+    "again": -0.536008,
+    "now": -0.523773
+   }
+  },
+  {
+   "test": "tsmom_12_1_track_a",
+   "kind": "screen",
+   "card": "IDEA-037",
+   "date": "2026-10-24",
+   "vendor": false,
+   "from_saved_data": false,
+   "then": "FAIL",
+   "again": "FAIL",
+   "today": {
+    "status": "fail",
+    "failed_gates": [
+     "fdr",
+     "baselines",
+     "nonoverlap"
+    ]
+   },
+   "outcome_differs": false,
+   "data_to": "2025-04-24",
+   "rule_set_then": 1,
+   "rule_set_now": 4,
+   "numbers_moved": 0,
+   "sharpe": {
+    "recorded": 0.166511,
+    "again": 0.166511,
+    "now": 0.11928
+   },
+   "drawdown": {
+    "recorded": -0.349534,
+    "again": -0.349534,
+    "now": -0.364292
+   }
+  },
+  {
+   "test": "vol_spike_idea052",
+   "kind": "screen",
+   "card": "IDEA-052",
+   "date": "2026-11-08",
+   "vendor": false,
+   "from_saved_data": false,
+   "then": "FAIL",
+   "again": "FAIL",
+   "today": {
+    "status": "fail",
+    "failed_gates": [
+     "fdr",
+     "baselines",
+     "nonoverlap"
+    ]
+   },
+   "outcome_differs": false,
+   "data_to": "2025-03-25",
+   "rule_set_then": 1,
+   "rule_set_now": 4,
+   "numbers_moved": 0,
+   "sharpe": {
+    "recorded": 0.088392,
+    "again": 0.088392,
+    "now": 0.113612
+   },
+   "drawdown": {
+    "recorded": -0.328163,
+    "again": -0.328163,
+    "now": -0.325047
+   }
+  }
+ ]
+}

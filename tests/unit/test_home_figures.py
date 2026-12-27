@@ -367,6 +367,23 @@ def test_many_lying_bars_have_their_short_names_beside_them():
     assert ">一个很长很长的类别名字<" in long  # no room beside: above the bar, in full
 
 
+def test_names_beside_bars_stand_a_line_apart():
+    """Six names in the cover's 111 units lay on each other (G272): such a drawing is taller, and says so."""
+    six = figures.svg(_classes(["美国行业", "国家和地区", "美国大盘", "商品", "利率", "信用"]))
+    names = [
+        b for b in _boxes(six) if b[4] in ("美国行业", "国家和地区", "美国大盘", "商品", "利率", "信用")
+    ]
+    assert len(names) == 6
+    base = sorted(b[3] for b in names)
+    assert min(y - x for x, y in zip(base, base[1:])) >= figures.GLYPH
+    assert (
+        'class="tall"' in six
+        and int(re.search(r'viewBox="0 0 260 (\d+)"', six)[1]) > 111
+    )
+    few = figures.svg(_classes(["商品", "利率", "信用"]))
+    assert 'class="tall"' not in few and 'viewBox="0 0 260 111"' in few
+
+
 def test_a_colour_key_takes_the_registry_s_short_name():
     assert figures.brief("M-010 旧底仓：很长的说明", {"M-010": "旧底仓"}) == "旧底仓"
 
