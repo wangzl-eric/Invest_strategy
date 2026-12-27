@@ -249,6 +249,18 @@ def test_the_closing_line_of_061_comes_from_the_slow_form_to_2021():
     assert got == {"same_pair": 0.3, "episodes_a_year": 20.0, "left_out": "metals"}
 
 
+def test_the_slow_form_gets_the_same_table_as_the_fast_one():
+    ctx = SimpleNamespace(z="z", q="q", turned="t", classes="four", markets=["CL"])
+    together = {"all 20": ["CL"]}
+    assert tables.forms(ctx) == {
+        "funds": ("z", "four", "lowest"),
+        "funds, all 20 together": ("z", together, "lowest"),
+        "producers turned round": ("t", "four", "lowest"),
+        tables.SLOW: ("q", "four", "highest"),
+        f"{tables.SLOW}, all 20 together": ("q", together, "highest"),
+    }
+
+
 def test_likeness_by_year_and_for_the_whole_period():
     days = pd.DatetimeIndex(["2019-01-08", "2020-01-07"]).as_unit("ns")
     z = wide(days, A=[1], B=[2], C=[3])

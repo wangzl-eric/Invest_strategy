@@ -350,6 +350,28 @@ def test_the_context_hands_out_weeks_and_no_price_panel(world):
         assert value.index.max() == D("2021-12-28"), name
 
 
+def test_no_later_week_of_prices_reaches_a_table(world):
+    """The tables of the price side, on periods that end on 2019-12-03, a week with three pairs.
+    The weeks after it are taken away, then filled with absurd numbers: whoever looks one week
+    ahead loses a pair or moves a number."""
+    stop = D("2019-12-03")
+    assert (world.pairs["week"] == stop).sum() == 3
+    until = {name: weeks[weeks <= stop] for name, weeks in world.windows.items()}
+
+    def told(later=None):
+        prices = {name: table.copy() for name, table in vars(world.price).items()}
+        if later is not None:
+            for table in prices.values():
+                table.loc[table.index > stop] = later
+        seen = {**vars(world), "windows": until, "price": SimpleNamespace(**prices)}
+        return checks.price_tables.all_tables(SimpleNamespace(**seen))
+
+    as_it_is = told()
+    for later in (np.nan, -1e6):
+        for name, table in told(later).items():
+            pd.testing.assert_frame_equal(table, as_it_is[name], obj=name)
+
+
 def test_later_changes_of_violent_weeks_stop_with_2021(world):
     shown = context.public(world)
     absurd = SimpleNamespace(**vars(shown))

@@ -132,13 +132,15 @@ def missing_sessions(ctx) -> pd.DataFrame:
 
 
 def forms(ctx) -> dict:
-    """The main version, the two other versions of the plan and the slow form."""
+    """The main version, the two other versions of the plan, and the slow form with "the same table"
+    (plan 5.2): by class and for all 20 markets together."""
     together = {"all 20": ctx.markets}
     return {
         FAST: (ctx.z, ctx.classes, "lowest"),
         "funds, all 20 together": (ctx.z, together, "lowest"),
         "producers turned round": (ctx.turned, ctx.classes, "lowest"),
         SLOW: (ctx.q, ctx.classes, "highest"),
+        f"{SLOW}, all 20 together": (ctx.q, together, "highest"),
     }
 
 
