@@ -30,4 +30,6 @@
 - Files: `alpha_research/portfolio/return_shape.py`, `alpha_research/research_pack/home/shapes.py`,
   `tests/unit/test_return_shape.py`, `tests/unit/test_home_returns.py`, `docs/guides/research_home_page.md`
 - After the last second reading: a count of big losses 37% to 60% above the bell curve's now reads 多一些 and no longer 差不多 (five long-only books); on `/returns` the long-short curve of IDEA-070 carries 只能比较 and is not counted under 通过.
+- The head of 卡片 links to `/returns` (a page without a way to it is not found); the friends' edition builds its own head and
+  has no such link.
 - Status: COMPLETE on the branch; not pushed, no PR

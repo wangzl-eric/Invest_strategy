@@ -3217,7 +3217,14 @@ def fragment(v: state.View, links: Links, live: bool = True) -> str:
         "".join(
             [
                 _pane("over", lost + _today(v, links, live)),
-                _pane("gal", lost + _cards(v, links, live), "卡片", "每个想法一张卡"),
+                _pane(
+                    "gal",
+                    lost + _cards(v, links, live),
+                    "卡片",
+                    # the way to 收益分布 (G306); the friends' edition builds its own head and has no such page
+                    "每个想法一张卡。每条策略的收益分布、夏普和跟底仓的相关性，放在一页看："
+                    + a(links.base + "/returns", "收益分布"),
+                ),
                 _pane("team", lost + team, "团队在做什么"),
                 _pane("rules", _safe("原则", lambda: _rules(v, links)), "规则"),
             ]

@@ -41,7 +41,7 @@ checks (on `main`, nothing tracked edited, no commit of its own) still hold.
 | `/reading` | 研报探索: what was learned from research reports, from files kept on this computer only (G298, below) |
 | `/reading/file/<path>` | the original PDF of one note's report (G298) |
 | `/basket` | 策略篮子: tick saved strategies and see them held together (G278, below) |
-| `/returns` | 收益分布: every saved strategy's daily returns, its t and its Sharpe ratio (G306, below) |
+| `/returns` | 收益分布: every saved strategy's daily returns, its t and its Sharpe ratio (G306, below); linked from the head of 卡片 |
 | `/research_browser/index.html` | the research browser, at its old address |
 | `/repo/<path>` | a committed report page or notebook, read from `origin/main`, with the band (below); a page left out of git for its size (an episode page) comes from the folder of the same name in the reports folder, so a committed page links to it with a relative link (G274) |
 | `/reports/<name>` | a page of the owner's reports folder (`RESEARCH_REPORTS_DIR`), sub-folders too, with the band |
