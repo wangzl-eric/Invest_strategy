@@ -42,13 +42,12 @@ CSS = f"""
   .rh .rh-p-pipe table.rh-cards td {{ min-width: 0; }}
   .rh .rh-p-pipe details[data-k="pipe-pool"] table.rh-stack tr {{ grid-template-columns: minmax(0, 1fr) 7em 12em; }}
   /* blocks that follow each other stand in columns */
-  .rh :is(.rh-p-rules, .rh-p-themes, .rh-p-src) > .rh-panel {{ columns: 520px; column-gap: 32px; }}
-  .rh :is(.rh-p-themes, .rh-p-src) > .rh-panel {{ columns: 700px; }}
-  .rh :is(.rh-p-rules, .rh-p-themes, .rh-p-src) > .rh-panel > .rh-phead {{ column-span: all; }}
-  .rh .rh-p-rules > .rh-panel > h3 {{ column-span: all; }}
+  .rh :is(.rh-p-themes, .rh-p-src) > .rh-panel {{ columns: 700px; column-gap: 32px; }}
+  .rh :is(.rh-p-themes, .rh-p-src) > .rh-panel > .rh-phead {{ column-span: all; }}
   .rh .rh-p-src > .rh-panel > h3 {{ break-after: avoid; }}
   .rh :is(.rh-p-themes, .rh-p-src) > .rh-panel > * {{ break-inside: avoid; }}
-  .rh .rh-p-rules .rh-rule {{ break-inside: avoid; margin-top: 0; padding-bottom: 8px; }}
+  .rh .rh-rules {{ columns: 520px; column-gap: var(--desk-gap-4); }} /* a charter's principles, two columns of cards */
+  .rh .rh-rules > .rh-rule {{ break-inside: avoid; }}
   .rh ul.rh-mlist {{ columns: 480px; column-gap: 32px; }}
   .rh ul.rh-flist {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(520px, 1fr)); column-gap: 36px; }}
   .rh .rh-side ul.rh-flist {{ display: block; }}

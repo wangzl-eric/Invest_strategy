@@ -232,6 +232,39 @@ _PAGE_CSS = """
 .rh .rh-v-list > details > .rh-body { padding: 12px 0 0; }
 .rh .rh-v-themes > .rh-scroll { background: var(--desk-sheet); border-radius: var(--desk-corner-sheet); padding: 16px 28px 20px; }
 
+/* 团队 and 规则 (G272): the title on the desk, what a tab says first in one large line, and each thing that runs now, or
+   each principle of a charter, on a white card of its own; folded blocks are white keys side by side */
+.rh .rh-p-team > .rh-panel, .rh .rh-p-rules > .rh-panel { background: transparent; border-radius: 0; padding: 8px 0 0; }
+.rh .rh-p-team > .rh-panel > .rh-phead h2, .rh .rh-p-rules > .rh-panel > .rh-phead h2 { font-size: var(--desk-size-title); }
+.rh .rh-p-team > .rh-panel > p.rh-lead { font-size: var(--desk-size-head); line-height: 1.55; margin: 0 0 16px; }
+.rh .rh-p-team > .rh-panel > .rh-scroll table.rh-stack { display: block; }
+.rh .rh-p-team > .rh-panel > .rh-scroll tbody { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(460px, 100%), 1fr)); }
+.rh .rh-p-team > .rh-panel > .rh-scroll tr { display: grid; grid-template-columns: max-content minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 10px 14px;
+  align-items: center; padding: 16px 22px 14px; border: 0; background: var(--desk-sheet); border-radius: var(--desk-corner-card); }
+.rh .rh-p-team > .rh-panel > .rh-scroll tr.rh-h { display: none; }
+.rh .rh-p-team > .rh-panel > .rh-scroll td, .rh .rh-p-team > .rh-panel > .rh-scroll tr:hover td { padding: 0; border: 0; background: transparent; }
+.rh .rh-p-team > .rh-panel > .rh-scroll td:first-child { grid-column: 1 / -1; align-self: start; }
+.rh .rh-p-team > .rh-panel > details, .rh .rh-p-rules > .rh-panel > details { display: inline-block; vertical-align: top; margin: 0 8px 8px 0; }
+.rh .rh-p-team > .rh-panel > details[open], .rh .rh-p-rules > .rh-panel > details[open] { display: block; margin-right: 0; }
+.rh .rh-p-team > .rh-panel > details > summary, .rh .rh-p-rules > .rh-panel > details > summary { background: var(--desk-sheet);
+  box-shadow: 0 3px 0 var(--desk-well); margin-bottom: 3px; }
+.rh .rh-p-team > .rh-panel > details > summary:hover, .rh .rh-p-rules > .rh-panel > details > summary:hover { background: var(--desk-accent-soft); }
+.rh .rh-p-team > .rh-panel > details > .rh-body, .rh .rh-p-rules > .rh-panel > details > .rh-body { margin-top: 8px; padding: 18px 28px 22px;
+  background: var(--desk-sheet); border-radius: var(--desk-corner-sheet); }
+.rh .rh-p-rules > .rh-panel > h3 { font-size: var(--desk-size-head); margin: 8px 0 4px; }
+.rh .rh-p-rules > .rh-panel > p.rh-mute { margin: 0 0 12px; }
+.rh .rh-rules > .rh-rule { margin: 0 0 8px; padding: 18px 24px 16px; background: var(--desk-sheet); border-radius: var(--desk-corner-card); }
+.rh .rh-rules > .rh-rule > b { display: block; font-size: var(--desk-size-name); font-weight: 600; line-height: 1.55; }
+.rh .rh-rules > .rh-rule p { font-size: var(--desk-size-small); }
+
+/* the search for a card: each card it finds on a white card of its own */
+.rh .rh-panel.rh-found { background: transparent; border-radius: 0; padding: 0; }
+.rh ul.rh-hits { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(460px, 100%), 1fr)); }
+.rh ul.rh-hits li { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 14px 20px;
+  background: var(--desk-sheet); border-radius: var(--desk-corner-card); }
+.rh p.rh-hits { padding: 18px 24px; background: var(--desk-sheet); border-radius: var(--desk-corner-card); }
+.rh .rh-found > p.rh-lead { font-size: var(--desk-size-head); margin: 0; }
+
 /* the search for one card, on top of every page the server draws */
 .rh .rh-thead > .rh-find { float: right; margin: 0 0 4px 12px; }
 
@@ -337,7 +370,7 @@ _PAGE_CSS = """
 .rh .rh-cpanel h3 { margin: 0 0 2px; font-size: var(--desk-size-small); }
 .rh .rh-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--tx2); margin: 6px 0; }
 .rh .rh-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
-.rh .rh-chart { position: relative; height: 210px; margin: 10px 0 34px 32px; }
+.rh .rh-chart { position: relative; height: 210px; margin: 10px 0 44px 32px; } /* 44px: a week under a bar takes two lines */
 .rh .rh-chart .rh-gl { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line2); }
 .rh .rh-chart .rh-gl span { position: absolute; left: -32px; top: -9px; width: 27px; text-align: right; font-size: 13px; color: var(--tx2); }
 .rh .rh-chart .rh-cols { position: absolute; inset: 0; display: flex; gap: 8px; align-items: flex-end; border-bottom: 1px solid var(--line); }
@@ -455,6 +488,10 @@ _PAGE_CSS = """
   .rh .rh-today > .rh-panel:first-child { padding: 4px 0 0; }
   .rh .rh-today > .rh-panel:first-child .rh-phead h2, .rh .rh-p-gal > .rh-panel > .rh-phead h2 { font-size: 24px; }
   .rh li.rh-wait, .rh .rh-ask { border-radius: 22px; padding: 14px 16px 12px; }
+  .rh .rh-p-team > .rh-panel > .rh-phead h2, .rh .rh-p-rules > .rh-panel > .rh-phead h2 { font-size: 24px; }
+  .rh .rh-p-team > .rh-panel > p.rh-lead, .rh .rh-found > p.rh-lead { font-size: var(--desk-size-name); }
+  .rh .rh-p-team > .rh-panel > .rh-scroll tr, .rh .rh-rules > .rh-rule, .rh ul.rh-hits li, .rh p.rh-hits { border-radius: 22px; padding: 14px 16px 12px; }
+  .rh .rh-p-team > .rh-panel > details > .rh-body, .rh .rh-p-rules > .rh-panel > details > .rh-body { border-radius: 24px; padding: 14px 16px 16px; }
   .rh ul.rh-run li { grid-template-columns: 1fr; gap: 4px; }
   .rh ul.rh-run .rh-pages { justify-content: flex-start; }
   .rh .rh-views { display: flex; }
@@ -1668,7 +1705,7 @@ def _week_line(v: state.View) -> str:
         limit = f"上限 {cap} 次{over}" if cap is not None else "上限不知道"
         trials = f"本周做了 {led['trials']} 次试验，{limit}。"
     merged = f"本周合并了 {week['total']} 个改动（PR）" + (f"，{share}" if share else "")
-    return f"<p>{trials}{merged}。</p>"
+    return f'<p class="lead">{trials}{merged}。</p>'
 
 
 def _stages(v: state.View) -> str:
@@ -2102,6 +2139,11 @@ def _team(v: state.View, links: Links) -> str:
     return out
 
 
+def _rule_cards(cards: Sequence[str]) -> str:
+    """Principles of a charter, each on a card of its own; on a wide page they stand in two columns (G272)."""
+    return f'<div class="rules">{"".join(cards)}</div>' if cards else ""
+
+
 def _rules(v: state.View, links: Links) -> str:
     out = "<h3>研究章程：怎么得到一个结果</h3>" + _research_charter(v, links)
     if v.reporting:  # nothing to show while the file is not on the main branch
@@ -2205,12 +2247,17 @@ def _research_charter(v: state.View, links: Links) -> str:
         if since
         else f'<p class="mute small">{esc(_status_zh(v.in_force))}。{original}。</p>'
     ]
-    for i in [k for k in v.blocks if re.fullmatch(r"P\d+", k)]:
-        out.append(
-            f'<div class="rule"><b>{i[1:]}．{said(i)}</b>{stale(i)}'
-            f'<p><span class="mute">为什么</span>　{said(i, "why")}</p>'
-            f'<p><span class="mute">案例</span>　{said(i, "case")}</p></div>'
+    out.append(
+        _rule_cards(
+            [
+                f'<div class="rule"><b>{i[1:]}．{said(i)}</b>{stale(i)}'
+                f'<p><span class="mute">为什么</span>　{said(i, "why")}</p>'
+                f'<p><span class="mute">案例</span>　{said(i, "case")}</p></div>'
+                for i in v.blocks
+                if re.fullmatch(r"P\d+", i)
+            ]
         )
+    )
 
     def undecided(i: str) -> str:
         return (
@@ -2305,11 +2352,13 @@ def _reporting_charter(v: state.View, links: Links) -> str:
         f'<p><span class="tag rec">{status}</span> '
         f'<span class="mute small">目前只有英文原文，没有翻译。{a(links.repo(state.charter.REPORTING), "REPORTING.md")}</span></p>'
     ]
+    cards = []
     for i in [k for k in v.reporting if re.fullmatch(r"R\d+", k)]:
         lines = v.reporting[i].text.splitlines()
         title = re.sub(r"^\*\*|\*\*$", "", lines[0])
         rest = "".join(_reporting_line(x) for x in lines[1:])
-        out.append(f'<div class="rule"><b>{esc(title)}</b>{rest}</div>')
+        cards.append(f'<div class="rule"><b>{esc(title)}</b>{rest}</div>')
+    out.append(_rule_cards(cards))
     groups: Dict[str, List[str]] = {}
     for i in v.reporting:
         if not re.fullmatch(r"R\d+", i):
@@ -3404,14 +3453,14 @@ def found(v: state.View, links: Links, said: str, hits: Sequence[pipeline.Row]) 
         for r in hits
     )
     told = (
-        f"<p>“{esc(said)}”对得上 {len(hits)} 张卡：</p><ul>{listed}</ul>"
+        f'<p class="lead">“{esc(said)}”对得上 {len(hits)} 张卡：</p><ul class="hits">{listed}</ul>'
         if hits
-        else f"<p>没有找到“{esc(said)}”。卡号（如 70、IDEA-070）或名字里的几个字都可以。</p>"
+        else f'<p class="hits">没有找到“{esc(said)}”。卡号（如 70、IDEA-070）或名字里的几个字都可以。</p>'
     )
     body = (
         f'<div class="thead"><div class="idl">{a(links.base + "/", "← 研究主页")}</div>'
         f"<h1>找卡：{esc(said)}</h1></div>"
-        f'<section class="panel">{told}</section>'
+        f'<section class="panel found">{told}</section>'
     )
     stamp = f"读取时间 {v.now:%Y-%m-%d %H:%M:%S}；刷新页面就重新读一遍"
     top = _top(

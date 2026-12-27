@@ -180,8 +180,12 @@ accent, air instead of lines, details folded. The whole description is section 1
 corner is a variable of `DESK` in `knowledge/shared/page_look.py` (`DESK_DARK` in the dashboard's frame); the parts every
 page shares (header, sheets, keys, folds, tables, chips, inputs, notes, focus ring) are `page_look.desk_parts()`. Change
 a colour there, not in a rule of `page.CSS`; `page.CSS` keeps only its layout, and its short names (`--tx`, `--line`, …)
-are read from the same variables. Steps 1 and 2 (G272) gave it to 今天, 卡片, the shared parts and each card's page;
-发现库, 研报探索, 团队, 规则, the served reports and the page builders follow in later steps.
+are read from the same variables. Steps 1 to 3 (G272) gave it to the shared parts, 今天, 卡片, each card's page, 团队,
+规则, 发现库, 研报探索 and the card search; the served reports and the page builders follow in later steps.
+
+On 团队, 规则, 发现库 and 研报探索 the title of a section stands on the desk and each thing under it (what runs now, a
+principle of a charter, a finding, a lesson, an idea, a report) on a white card of its own; a folded block that stands on
+the desk is a white key. On a computer 团队's running work and a charter's principles stand in two columns.
 
 A card's page is one large sheet with the card itself (name, state and result, reason, its two reports, the steps it
 walked, its curve and what is strong and weak about it) and under it one sheet for each block: the history, the related
