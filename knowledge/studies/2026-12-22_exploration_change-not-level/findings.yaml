@@ -18,7 +18,7 @@ findings:
     when: during_stress
     evidence: also_2022_2025
     use: risk_warning
-  - zh: "美元趋势组合收益为正，但信号排序和之后收益的相关接近零：换仓部分总和的六成来自最好的 5 个月，最好和最差各去掉 5 个月后仍剩大部分。"
+  - zh: "美元趋势组合收益为正，但信号排序和之后收益的相关接近零：换仓部分的钱几乎都来自最好的 5 个月，去掉它们就所剩无几；最好和最差各去掉 5 个月后还剩大半（12 月 27 日更正：旧账把美元指数看早了几天）。"
     where: "数据探索页 第 8 节、表 6"
     product: [equity, credit, fx]
     driver: [volatility, flows]

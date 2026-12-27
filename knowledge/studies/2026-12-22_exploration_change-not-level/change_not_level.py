@@ -11,6 +11,7 @@ IBKR_SHARED_ROOT set to the main checkout.
 
 import glob
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -35,6 +36,11 @@ ROOT = Path(shared_root())
 RUNS = ROOT / "data/signal_runs"
 POOL_RUNS = ROOT / "data/backtest_runs"
 SPY_FILE = ROOT / "data_lake/clean/yfinance/bars/etf_us/1d/symbol=SPY/part-000.parquet"
+#: IDEA-051 read the weekly dollar index before its release; its scores and book with the right days (G302, 2026-12-27).
+#: The gross return of the rebuilt book is held against the corrected file, as every other book against its saved one.
+MENDED = {"dollar_trend_idea051": "2026-12-24_what_gets_in"}
+#: screened after this study was made: left out, so that a second run reads the same 22 books
+LATER = {"currency_carry_xs_idea067", "momentum_after_gain_xs_idea070"}
 
 EPISODES = {
     "2008-06..2009-02": ("2008-06-01", "2009-02-28"),
@@ -63,9 +69,18 @@ def book(name):
     assert run.name == m.spec_hash(), f"{name}: spec changed since the run"
     r = pd.read_parquet(run / "stages/04_eval/open_to_open.parquet")
     rf = pd.read_parquet(run / "stages/04_eval/risk_free_daily.parquet").iloc[:, 0]
-    sc = pd.read_parquet(run / "scores.parquet").reindex(
-        columns=list(m.target_universe)
-    )
+    sc = pd.read_parquet(run / "scores.parquet")
+    rec = pd.read_parquet(run / "stages/05_portfolio/portfolio_signal.parquet")
+    if name in MENDED:
+        folder = REPO / "knowledge/studies" / MENDED[name]
+        sys.path.insert(0, str(folder))
+        import correct_051
+
+        sc = correct_051.scores_twice(run)[1]
+        rec = pd.read_csv(
+            folder / correct_051.OUT["signal"], index_col=0, parse_dates=True
+        )
+    sc = sc.reindex(columns=list(m.target_universe))
     rules = screen_rules_for(m)
     w0 = positions(sc, m.scope, m.kind).reindex(columns=r.columns).fillna(0.0)
     if rules.no_trade_band:
@@ -73,7 +88,6 @@ def book(name):
     else:
         w = held(w0, m.rebalance_days)
     ret = r if m.scope == "cross_sectional" else r.sub(rf, axis=0)
-    rec = pd.read_parquet(run / "stages/05_portfolio/portfolio_signal.parquet")
     W, R = w.shift(2).loc[rec.index], ret.loc[rec.index]
     err = float(((W * R).sum(axis=1) - rec["gross"]).abs().max())
     start = W.abs().sum(axis=1).gt(1e-12).idxmax()
@@ -311,7 +325,7 @@ def measures(W, R, s, wbar, cost, spy):
 
 def signal_books(spy):
     names = sorted(
-        {Path(p).parts[-3] for p in glob.glob(str(RUNS / "*/*/scores.parquet"))}
+        {Path(p).parts[-3] for p in glob.glob(str(RUNS / "*/*/scores.parquet"))} - LATER
     )
     out = []
     for name in names:

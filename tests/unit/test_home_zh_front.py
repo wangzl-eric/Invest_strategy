@@ -155,6 +155,11 @@ class TestScreens:
         assert "（12 月 27 日改正） | 0.58% | 5.60% | 0.10 |" in text
         assert "| 3.47% |" not in text
         assert "top_1 是只买分数最高的 1 只（旧账，记错了" in text
+        # IDEA-051: both books again, with the days the dollar index was really published
+        text = front(report_of("dollar_trend_idea051")).text
+        assert "（12 月 27 日改正） | 2.80% | 15.84% | 0.18 |" in text
+        assert "（12 月 27 日改正） | 3.71% | 9.38% | 0.40 |" in text
+        assert "| 4.23% |" not in text and "| 4.51% |" not in text
         assert not zh_front._rebooked(
             report_of("bab_equity_xs_idea008").read_text(encoding="utf-8")
         )

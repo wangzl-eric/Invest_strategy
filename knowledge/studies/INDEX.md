@@ -197,7 +197,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-23_combination_and_optimizers` · complete · data to 2025-09-30
 
 - **Question**: Does any saved strategy improve M-010 when it gets part of the risk, and is there a way of setting weights that beats equal volatility out of sample?
-- **Verdict**: Descriptive, no verdict changes: no second strategy at hand clearly improves M-010 (0.59; a tenth of IDEA-070 gives 0.594 on paper, 0.574 replayed); no optimizer beats equal volatility reliably (430 comparisons: 4 better, 61 worse); past returns say little about who earns next (rank correlation 0.27, 0.10 to 0.42 by start month).
+- **Verdict**: Descriptive, no verdict changes: no second strategy at hand clearly improves M-010 (0.59; a tenth of IDEA-070 gives 0.594 on paper, 0.574 replayed); no optimizer beats equal volatility reliably (430 comparisons: 4 better, 51 worse); past returns say little about who earns next (rank correlation 0.27, 0.09 to 0.42 by start month).
 - **Next step**: look for a member that earns after the S&P 500 is taken out, correlation with M-010 below 0.2, own Sharpe near 0.4
 
 | Input | From | Check |
@@ -302,7 +302,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-23_exploration_equity-funds-ranked` · complete · data to 2025-09-30
 
 - **Question**: How alike are the 31 equity funds, when do best and worst drift apart, what did the six cards' signals look like and do they agree, and which groups move with the economy?
-- **Verdict**: Description only, no look spent, no recorded spec run again. The 13 oldest country funds share 72% of their monthly moves (1996-04 to 2025-09, 354 months); best third minus worst third of the same month fell from 10.4 points (1996-2000) to 6.1 (2010 on) and is wider when the VIX is high (7.5 against 5.4, since 2001); Brazil is in the top third in 40% and in the bottom third in 41% of months, 36% and 36% after dividing by its own swing. The dollar sorts the groups (US large minus pool +0.67, 236 months; +0.43 once the pool's own move is taken out of both), the Philadelphia Fed survey does not (at most 0.09). Only three of the six cards rank funds (IDEA-055, 056, 062); their rankings agree 49% to 53% of the time; IDEA-062 is close to a standing position, IDEA-056 is the same calendar every year, IDEA-055 turns over with the sign of the oil move. All six recorded screens were FAIL.
+- **Verdict**: Description only, no look spent, no recorded spec run again. The 13 oldest country funds share 72% of their monthly moves (1996-04 to 2025-09, 354 months); best third minus worst third of the same month fell from 10.4 points (1996-2000) to 6.1 (2010 on) and is wider when the VIX is high (7.5 against 5.4, since 2001); Brazil is in the top third in 40% and in the bottom third in 41% of months, 36% and 36% after dividing by its own swing. The dollar sorts the groups (US large minus pool +0.67, 236 months; +0.43 once the pool's own move is taken out of both), the Philadelphia Fed survey does not (at most 0.09). Only three of the six cards rank funds (IDEA-055, 056, 062); their rankings agree 49% to 53% of the time; IDEA-062 is close to a standing position, IDEA-056 is the same calendar every year, IDEA-055 turns over with the sign of the oil move. All six recorded screens were FAIL. Corrected 2026-12-27: card 051's scores and book use the dollar index's release dates (Sharpe at 10% volatility 0.17, not 0.28).
 - **Next step**: None planned. Three ideas are written down, untested: split the dollar relation into currency translation and local shares; resource-country shares against inflation surprises; rank after dividing by each fund's own volatility.
 
 | Input | From | Check |
@@ -365,7 +365,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-22_exploration_change-not-level` · complete · data to 2025-09-30
 
 - **Question**: For each recorded book that kept its daily positions, how much of the gross return comes from the fixed average position and how much from changing it, and when does each part pay?
-- **Verdict**: Diagnostic, no verdict changes: trend books earn their average from the fixed tilt and their crash-month gains from the changes; only the auction-cycle and dollar-trend books have changes with t near 2.
+- **Verdict**: Diagnostic, no verdict changes: trend books earn their average from the fixed tilt and their crash-month gains from the changes; only the auction-cycle book has changes with t near 2 (corrected 2026-12-27: the dollar-trend book had 2.2 with the dollar index read before its release and has 1.3 with the release dates).
 - **Next step**: no card of its own (lead, 2026-12-24): the idea joins the next question of IDEA-009, the base book's trend part with and without its own long shares, against simply holding fewer shares
 
 | Input | From | Check |
@@ -801,7 +801,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Do the six premia modules, written in orthogonal form with TREND, STRESS and DD as overlays, rebuild the recorded base book and the G137 candidate exactly when each book's own construction and limits are applied, and what allocator ladder is then tested?
 - **Verdict**: R0 passes for both books: built from the five premia families with each book's own sizes, trend score, limits and tiers, no weight fitted, daily R² 0.992 (recorded) and 0.983 (candidate) against a pre-committed 0.95. The chain holds on train except F2 (rising rates), which 2006-2021 does not show, and F4 (fast crash): on the day of a VIX jump the trend module did help (corrected 2026-12-23; the first reading took the VIX a day late).
-- **Next step**: Lead decision narrow (2026-12-22): the ladder R1-R5 ran on 2026-12-16 and promoted no rung. On 2026-12-27 the owner settled that the whole base book is held at 10% volatility (DX203); a cap on the Treasury borrowing is still open. The step proposed here was: the ladder R1-R5 of the plan as counted trials, R1 first, walk-forward 2010-2021 inside train.
+- **Next step**: Lead decision narrow (2026-12-22): the ladder R1-R5 ran on 2026-12-16 and promoted no rung. On 2026-12-27 the owner settled both open definitions: the whole base book is held at 10% volatility (DX203, DX206), and the borrowed Treasuries get no cap of their own (DX210); both go into the design of the next base book. The step proposed here was: the ladder R1-R5 of the plan as counted trials, R1 first, walk-forward 2010-2021 inside train.
 
 | Input | From | Check |
 |---|---|---|
@@ -827,7 +827,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Does any rung above inverse volatility (R1) - equal risk contribution (R2), its shrunk Sharpe tilt (R3), a continuous drawdown floor (R4) or regime timing (R5) - beat it across the five families of ex-ante module streams, under the plan of G142 eda_plan.md sections 5 and 7?
 - **Verdict**: No rung promoted; R1 stays the base. R2 vs R1 Sharpe -0.024 (-0.7 SE); R3 vs R2 -0.001; R4 vs R3 -0.062 (-1.4 SE, placebo failed); R5 vs R4 +0.071 (+1.1 SE, worse drawdown). R5's timing beat all 200 placebo copies on the fast path without the VIX switch (+0.123 vs 95th pct +0.056) but adds only +0.008 over R2 in the full book: it mostly learns to cut credit in equity drawdowns and vol spikes, which the VIX switch already does. R1 test years: Sharpe 0.56, +1.7% a year, max drawdown -5.8%, DSR 0.73 at five trials. The 1.5x gross limit binds in 96-98% of months (books near 3% vol).
-- **Next step**: For the owner and the lead: decide whether the 10% target is measured after the trend score and whether the duration module's leverage is capped, before any further rung (R3, R5).
+- **Next step**: None on this ladder. The two questions it left (whether the 10% target is measured after the trend score, whether the duration module's leverage is capped) were settled by the owner on 2026-12-27: the whole base book is held at 10% volatility (DX203, DX206) and the borrowed Treasuries get no cap of their own (DX210). Both go into the design of the next base book.
 
 | Input | From | Check |
 |---|---|---|

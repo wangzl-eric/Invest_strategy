@@ -792,7 +792,8 @@ curve that a study computed again: only those books, with no replay, the rest of
 one run are read, or the run stays out. First use: IDEA-051 (its dollar index was read a few days early). Second:
 IDEA-017 (2026-12-27, G302: the two credit funds share one score, and the saved best-one book bought neither). Every book of
 the run that should stay on the page is named, also one the fault did not touch. The sentence on the card
-(`home/strengths.py`) reads the corrected long-only book too.
+(`home/strengths.py`) reads the corrected long-only book too. The card's cover (`home/curves.py`) draws the corrected `signal`
+book when it differs from the saved one, and says so beside its numbers with the Sharpe ratio recorded then (G302).
 
 **What moved on 2026-12-24 (G293).** Old: one size for each strategy, read from all the years at once, from 2005-09. New: sizes
 month by month from what was known, so the first 36 months only set the first sizes and the walk starts in 2008-09; 事后定大小

@@ -1,18 +1,24 @@
-### 2026-12-27 — G302: IDEA-096, one of its two open definitions is settled (researcher session lead)
-- The owner said on 2026-12-27, by voice, that the whole base book is to be held at 10% volatility (Notion DX203). The lead
-  reads this as the answer to the first open definition: positions are scaled back up after the trend score has cut them (about
-  2.5% volatility is left today). The next base book is designed that way; the record of the old one and its 1.5x limit stay.
-- Still the owner's: whether the borrowing on Treasuries gets a cap of its own. The card keeps its decision of 2026-12-22
-  (narrow) and its question, now with this one point. No spec, no run, no trial, no new look; no verdict or status changed.
+### 2026-12-27 — G302: IDEA-096, both open definitions are settled (researcher session lead)
+- The owner answered both on 2026-12-27. The whole base book is held at 10% volatility and every comparison is made at 10%
+  volatility (Notion DX203, DX206, by voice and in chat). The Treasuries bought with borrowed money get no cap of their own;
+  the limit of 1.5 times on the whole book stays (DX210: "不设上限", the owner's reply to the daily email, 11:21).
+- The lead reads the first answer so: positions are scaled back up after the trend score has cut them (about 2.5% volatility
+  is left today). Both are rules for the design of the next base book. The old book, its record and every config value stay.
+  The card keeps its decision of 2026-12-22 (narrow) and asks nothing any more. No spec, no run, no trial, no new look; no
+  verdict or status changed.
+- For that design: the 1.5 limit may bind before 10% volatility is reached. The recorded book holds about half its money in
+  risky funds after the trend score; four times that is about 2. The design must say what happens then.
 - An earlier text of this branch said the owner had left both definitions as they were. That was wrong: it read a general batch
   approval as an answer to this question. It is gone from every file; it stays in the message of commit de91f743.
+- The lead's boxes on both pages are written anew. One sentence in the boxes of the ladder page and of the module page of
+  2026-12-16 that still called the two points open now gives the answers.
 - Files: `knowledge/studies/2026-12-16_eda_modular-book/` (`eda.md`, `eda.ipynb` rebuilt, `study.yaml`, `build_page.py`, the
   page), `knowledge/studies/2026-12-16_eda_signal-decomposition/` (`study.yaml`, `page_template.html`, the page),
-  `knowledge/studies/INDEX.md`, `knowledge/reports/IDEAS.md`, `alpha_research/research/card_reasons_zh.yaml`.
-  Docs updated: none needed (no process change).
-- Open: a second reader (E-10) for the two pages; the author cannot be that reader. The lead's boxes on them still name both
-  questions as open; only the lead changes a box.
-- Status: IN PROGRESS
+  `knowledge/studies/2026-12-16_ladder-r1-r2-r4/` (`build_page.py`, `study.yaml`, the page),
+  `knowledge/studies/2026-12-16_module-profiles/modules.html`, `knowledge/studies/INDEX.md`, `knowledge/reports/IDEAS.md`,
+  `alpha_research/research/card_reasons_zh.yaml`. Docs updated: none needed (no process change).
+- Open: a second reader (E-10) for the pages; the author cannot be that reader.
+- Status: COMPLETE
 
 ### 2026-12-27 — G302: IDEA-017's minus sign, and equal scores in long-only screen books (researcher session lead)
 - The minus sign (rank IC -0.104, t -1.60) is not a calculation error and does not mean the rule works the other way round:
@@ -49,3 +55,32 @@
   Docs updated: `docs/guides/mistake_guards.md`, `docs/guides/research_home_page.md`.
 - Open: the owner's decision on equal scores; a second reader (E-10) for the pages whose words changed.
 - Status: IN PROGRESS
+
+### 2026-12-27 — G302: IDEA-051's books with the release dates, in every study that read the old ones (researcher session lead)
+- The run of IDEA-051 read the weekly dollar index before the Federal Reserve had released it. The basket page and the study of
+  2026-12-24 already took the corrected days. The combination study of 2026-12-23 did not; it does now. This is accounting on
+  corrected saved inputs, disclosed as such: no recorded run, no screen, no look, no trial, no ledger row, no verdict changed.
+- First the old booking: with the old books the same code gives the old `results.json` back in every number
+  (`check_recorded.py`); `correct_051.py` gives the saved book back exactly with the old dates and its committed files again
+  with the right ones.
+- What changes there: IDEA-051 long-short, Sharpe 0.30 to 0.20, t after the base book and SPY 2.9 to 1.8, and below the bar for
+  a newcomer; long only 0.61 to 0.48, t 1.5 to 0.6. "One book of 45 is still clear" was an artefact of the early dates: none is.
+  430 comparisons of optimizers with equal volatility: 4 better and 51 worse (6 and 50 before both corrections). The advice
+  (equal volatility) and the row for the pool stand.
+- IDEA-051's own report keeps the recorded table and shows both corrected rows with their date; its cover on the home page
+  draws the corrected book and says what was recorded.
+- Three older studies still showed the old book as if it were valid and are repaired the same way: in the exploration of
+  2026-12-22 its changes earn 0.22 (t 1.3), not 0.31 (t 2.2), so one book of 20 has t near 2, not two; in the exploration of
+  2026-12-23 on equity funds its Sharpe at 10% volatility is 0.17, not 0.28, below equal weight; in the re-read of
+  2026-12-12 its row is +0.6% a year, not +1.2%, and the best recorded screen there is duration carry.
+- Left as they are, with the reason: recorded verdicts, IC, t and p of IDEA-051 (a failed test is not run again); the frozen EDA
+  plan of IDEA-116, which names the old book only as the origin of the idea; the basket guide's row "M-010 + 017 long only", which
+  says it was made with the old book; the page of the 2026-12-22 exploration on the owner's computer, which must be built again
+  there because it holds exchange data.
+- Files: `knowledge/studies/2026-12-23_combination_and_optimizers/`, `knowledge/studies/2026-12-24_what_gets_in/correct_051.py`,
+  `knowledge/studies/2026-12-22_exploration_change-not-level/`, `knowledge/studies/2026-12-23_exploration_equity-funds-ranked/`,
+  `knowledge/studies/2026-12-12_two_scales_reread/`, `alpha_research/research/signals/dollar_trend_idea051/` (`report.md`, the
+  page), `alpha_research/research_pack/home/` (`curves.py`, `page.py`, `zh_front.py`), two test files.
+  Docs updated: `docs/guides/research_home_page.md`.
+- Open: a second reader (E-10) for the pages whose words changed.
+- Status: COMPLETE

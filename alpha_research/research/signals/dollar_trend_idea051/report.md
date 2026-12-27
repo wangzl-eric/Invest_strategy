@@ -100,6 +100,8 @@ Traded at the next open, 5 bp per unit of turnover.
 | equal_weight_long | 4.80% | 15.85% | 0.30 |
 | long_flat (net) | 4.51% | 8.49% | 0.53 |
 
+Correction, 2026-12-27: both books were booked with the dollar index known one day after its date, but the Federal Reserve releases a week of values at once, on the Monday after. With the release dates signal earns 2.80%, 15.84%, 0.18 in this table and long_flat 3.71%, 9.38%, 0.40; the first purchase moves from 2006-04-06 to 2006-05-08. The run, its files, the pictures and the numbers above this table (the ic and the 6.58% of the joint spanning) are as recorded and still use the early dates: a failed test is not run again. No gate reads this table, so the FAIL is unchanged. Corrected days: `knowledge/studies/2026-12-24_what_gets_in/correct_051.py`.
+
 ![cumulative](report_assets/cumulative.png)
 
 每条线都调到一年 10% 波动，好坏才比得了。倍数：signal ×0.63；equal_weight ×0.63；long_flat ×1.18。

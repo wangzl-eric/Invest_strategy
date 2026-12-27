@@ -3619,6 +3619,7 @@ def _topic_curve(
             origin,
         )
     late = f"图和数字从第一次有持仓的那天算起（{c.traded_from}），之前没有交易。" if c.traded_from else ""
+    late += f"{c.mended}。" if c.mended else ""
     if not c.model:
         # the shared chart refuses a curve without a lineage id; a new run is drawn as its cover until it has one (G277)
         return (

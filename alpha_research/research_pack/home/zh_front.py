@@ -167,6 +167,13 @@ CORRECTIONS = {
     "高收益债基金 HYG 到 2007 年 4 月才有价格，在那以前给它的一半是空着的，没有收益。从 2007 年 4 月两只都有价格算起，一年赚 6.42%，夏普 0.57，旧账是 0.58。"
     "上面的图还是当时存下的旧账。门槛没有用到这本账，不达标的结论不变。",
     (
+        "dollar_trend_idea051",
+        "2026-12-27",
+    ): "这两本账原来当成美元指数第二天就知道，其实美联储每周一才公布上一周的数，看早了几天。"
+    "旧账是：按信号买卖一年赚 4.23%，波动 15.85%，夏普 0.27；只买不卖空一年赚 4.51%，波动 8.49%，夏普 0.53。"
+    "表里这两行已经换成按公布日重做的数：夏普 0.18 和 0.40。"
+    "上面的图、排序准不准的数字和“每年 6.58%”还是当时记下的，用的是看早了的日子；没过的检验不再重跑。门槛没有用到这张表，不达标的结论不变。",
+    (
         "lt_reversal_country_idea062",
         "2026-12-24",
     ): "表里把第一次买入以前的日子都当成零收益，占全部日子的 17%，所以收益和波动都偏小。"
@@ -585,10 +592,10 @@ _HELD_ALL = re.compile(
     r"held at equal weight all the time earn (\S+%) a year at (\S+%) volatility, Sharpe ([\d.]+)\.(?!\d)"
 )
 
-#: the correction of a report whose best-k book was booked wrong: the two rows of the table with the fault mended
+#: the correction of a report whose books were booked wrong: the two rows of the table with the fault mended
 _REBOOKED = re.compile(
-    r"^Correction, 20\d\d-(\d\d)-(\d\d): .*?\b(top_\d+) earns (\S+%), (\S+%), (\S+) in this table and "
-    r"(top_minus_ew_net) (\S+%), (\S+%), (-?[\d.]+);",
+    r"^Correction, 20\d\d-(\d\d)-(\d\d): .*?\b(top_\d+|signal) earns (\S+%), (\S+%), (\S+) in this table and "
+    r"(top_minus_ew_net|long_flat) (\S+%), (\S+%), (-?[\d.]+);",
     re.M,
 )
 
@@ -601,7 +608,7 @@ def _rebooked(report: str) -> Dict[str, Tuple[str, str, str, str]]:
     day = f"{int(m[1])} 月 {int(m[2])} 日"
     return {
         f"{m[3]} (net)": (m[4], m[5], m[6], day),
-        m[7]: (m[8], m[9], m[10], day),
+        m[7] + ("" if m[7].endswith("_net") else " (net)"): (m[8], m[9], m[10], day),
     }
 
 
@@ -697,15 +704,15 @@ def _legend(report: str, name: str, folder: str = "") -> str:
         held = "equal_weight 是等权拿着，也跟着同一个开关停"
     elif folder in PART_OF_DAYS:
         held = f"equal_weight 是等权拿着，但{PART_OF_DAYS[folder]}"
-    words = ["signal 是按信号买卖", held]
+    again = {row: "（旧账，记错了，见下面的补充）" for row in _rebooked(report)}
+    words = [f"signal 是按信号买卖{again.get('signal (net)', '')}", held]
     for row in rows:
-        book = row[0].replace(" (net)", "")
+        book, old = row[0].replace(" (net)", ""), again.get(row[0], "")
         top = re.fullmatch(r"top_(\d+)", book)
         if top:
-            old = "（旧账，记错了，见下面的补充）" if row[0] in _rebooked(report) else ""
             words.append(f"{book} 是只买分数最高的 {top[1]} 只{old}")
         elif book == "long_flat":
-            words.append("long_flat 是只买不卖空，看跌就拿现金")
+            words.append(f"long_flat 是只买不卖空，看跌就拿现金{old}")
     return f"图里的英文：{'；'.join(words)}。"
 
 

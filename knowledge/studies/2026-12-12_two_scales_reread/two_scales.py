@@ -19,7 +19,9 @@ Where the returns come from (the source table in report.md says when each was ma
 
 Usage (repo root, inside a worktree of this repo):
     python knowledge/studies/2026-12-12_two_scales_reread/two_scales.py
-writes both charts, data/two_scales.json, data/streams.csv.gz and the tables between the markers in report.md
+writes both charts, data/two_scales.json, data/streams.csv.gz and the tables between the markers in report.md;
+    ... two_scales.py --renew dollar_trend_idea051
+reads one recorded test again (after its book was mended) and changes its row only
 """
 
 from __future__ import annotations
@@ -27,6 +29,7 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -82,6 +85,16 @@ TESTS = {
     "cond_thresh_disp_gate_track_a_rp": "Dispersion gate on the 18-ETF risk-parity book",
     "cond_vol_blend_track_a_rp": "Volatility-blend gate on the 18-ETF risk-parity book",
     "cond_trend_gate_6040_equity_leg": "Trend gate on a 60/40's stock part (IDEA-086)",
+}
+
+
+#: IDEA-051's recorded book read the weekly dollar index a few days before its release: its corrected days are read
+#: (2026-12-27, G302; made by correct_051.py of the study named here)
+MENDED = {
+    "dollar_trend_idea051": STUDIES
+    / "2026-12-24_what_gets_in"
+    / "results"
+    / "idea051_corrected_long_short.csv.gz"
 }
 
 
@@ -250,7 +263,7 @@ def load_groups() -> list[dict]:
     ]
 
 
-def load_tests(cash: pd.Series) -> list[dict]:
+def load_tests(cash: pd.Series, mended: dict[str, Path] = MENDED) -> list[dict]:
     """The recorded screens' own books (net excess return plus cash) and the condition tests' gated and ungated
     books (native replay, net). ``made`` is when the files on disk were written, ``recorded`` the ledger's date.
     """
@@ -268,6 +281,8 @@ def load_tests(cash: pd.Series) -> list[dict]:
             x = pd.read_parquet(
                 d / "stages" / "05_portfolio" / "portfolio_signal.parquet"
             )["net"].dropna()
+            if sid in mended:
+                x = pd.read_csv(mended[sid], index_col=0, parse_dates=True)["net"]
             it, un = x + cash.reindex(x.index, method="ffill").fillna(0.0), None
         out.append(
             {"id": sid, "hash": d.name[:8], "made": ev["screened_at"], "it": it}
@@ -672,7 +687,46 @@ def _plain(v):
     return round(v, 6) if isinstance(v, float) else v
 
 
+def renew(ids: list[str]) -> int:
+    """Reads these recorded tests again and puts only their rows into data/two_scales.json and the report's tables.
+    With the saved book each must give its old row back first, so nothing but the mended book can move a number.
+    """
+    path = DATA / "two_scales.json"
+    doc = json.loads(path.read_text())
+    base = baselines()
+    rate = D.load_fred(["DTB3"], start="1990-01-01", clock=CUT)["DTB3"] / 100 / 252
+    rows = {t["id"]: t for t in doc["recorded_tests"]}
+    for mended in ({}, MENDED):
+        for t in load_tests(rate, mended):
+            if t["id"] not in ids:
+                continue
+            it = on_shared_days(t["it"], base)
+            cash = rate.reindex(it.index, method="ffill")
+            got = _plain(read(it, cash, base["SPY"].reindex(it.index)))
+            old = rows[t["id"]]["it"]
+            if not mended:
+                far = max(
+                    abs(got[a] - old[a]) for a in ("sharpe", "vol", "spy_beta")
+                ) + sum(
+                    abs(got[a][b] - old[a][b])
+                    for a in ("dd10", "vol10")
+                    for b in ("k", "excess", "worst")
+                )
+                print(f"{t['id']}: saved book against the old row, furthest {far:.1e}")
+                assert far < 2e-5, "the old row does not come back"
+            else:
+                print(f"{t['id']}: {old['dd10']} -> {got['dd10']}")
+                days = rows[t["id"]]["days"]
+                assert days["n"] == len(it), "not the same days"
+                rows[t["id"]]["it"] = got
+    path.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
+    fill_report({"screens": table_tests(doc["recorded_tests"], gates=False)})
+    return 0
+
+
 def main() -> int:
+    if sys.argv[1:2] == ["--renew"]:
+        return renew(sys.argv[2:])
     base = baselines()
     rate = D.load_fred(["DTB3"], start="1990-01-01", clock=CUT)["DTB3"] / 100 / 252
 
