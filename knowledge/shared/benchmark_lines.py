@@ -272,9 +272,9 @@ def _notes(element: str, added: Sequence[Mapping[str, Any]], betas: bool) -> str
 def _chart(text: str, m: "re.Match[str]", listed: Mapping[str, Any]) -> str:
     """``text`` with the one chart that opens at ``m`` given its lines, or ``text`` itself."""
     cid = m[1]
-    end = text.find("</script></div>", m.start())
-    at = text.find("var D=", m.start(), end)
-    if end < 0 or at < 0 or bc.MARKER not in m[0]:
+    at = text.find("var D=", m.start())
+    end = text.find("</script>", at)  # the numbers escape "</", so this ends the script
+    if at < 0 or not text.startswith("</script></div>", end) or bc.MARKER not in m[0]:
         return text
     data, _ = json.JSONDecoder().raw_decode(text, at + 6)
     part = text[m.start() : end]
@@ -301,10 +301,14 @@ def _chart(text: str, m: "re.Match[str]", listed: Mapping[str, Any]) -> str:
     if not added and "market" not in data:
         return text
 
-    # the script's own tag is kept: some pages hold a chart back as text/plain and run it when it comes into view
+    # the script's own tag and whatever the page wrapped around the drawing code are kept: some pages hold a chart back
+    # as text/plain or run it only once Plotly has arrived
     tag = part.rfind("<script", 0, at - m.start())
-    opening = part[tag : part.index(">", tag) + 1]
-    body = part[:tag]
+    code = part.index(">", tag) + 1
+    body, opening, old = part[:tag], part[tag:code], part[code:]
+    head, tail = old.find("var BookChartCore"), old.rfind("})();")
+    if head < 0 or tail < 0:
+        return text
     notes = _notes(cid, added, "market" in data)
     if added:
         key = bc._line_key(data)
@@ -329,7 +333,9 @@ def _chart(text: str, m: "re.Match[str]", listed: Mapping[str, Any]) -> str:
     body, n = place.subn(lambda p: p[0] + notes, body, count=1)
     if not n:
         return text
-    script = opening + bc.chart_script(data, cid)[len("<script>") :]
+    new = bc.chart_script(data, cid)[len("<script>") : -len("</script>")].rstrip("\n")
+    wrapped = old[:head].removesuffix("\n") + new + old[tail + len("})();") :]
+    script = opening + wrapped + "</script>"
     return text[: m.start()] + body + script + text[end + len("</script>") :]
 
 

@@ -417,6 +417,18 @@ def test_the_lines_are_the_handbook_s_own_on_its_days():
         assert float(np.abs(ours - saved[column].to_numpy()).max()) < 1e-9
 
 
+def test_a_script_the_page_wrapped_stays_wrapped(tmp_path, lake):
+    wait = "addEventListener('plotly-ready',function(){"
+    held = chart().replace("<script>", "<script>" + wait, 1)
+    held = held.replace("</script></div>", "\n});</script></div>")
+    new = bl.on_page(page(held)).decode()
+    assert "ref_m002" in new and f"<script>{wait}\nvar BookChartCore" in new
+    assert "\n});</script></div>" in new
+    script = tmp_path / "page.js"
+    script.write_text(scripts(new.encode()), encoding="utf-8")
+    subprocess.run(["node", "--check", str(script)], check=True, capture_output=True)
+
+
 def test_a_chart_held_back_as_text_keeps_its_tag(lake):
     tag = '<script type="text/plain" class="late">'
     held = page(chart().replace("<script>", tag))
