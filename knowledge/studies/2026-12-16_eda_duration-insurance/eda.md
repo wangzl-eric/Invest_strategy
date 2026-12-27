@@ -120,7 +120,7 @@ By independent group (payout, summed over the group's bears):
 
 **Reading.**
 - Both overlays paid out in all 9 groups.
-- The 1965-81 regime alone paid +246% (A) and +414% (B), against +4% to +43% per group after it.
+- The 1965-81 regime alone paid +246% (A) and +414% (B), against +4% to +27% (A) and +2% to +43% (B) per group after it.
 - Outside 1965-81, A and B won back 60% and 60% of their premium, so outside the secular regime the insurance cost a net 2.1% (A) and 2.7% (B) a year at 10% volatility (42 years).
 - The split-vote variants cost less (ratio ex-secular 0.73 and 0.65) but paid out in only 7 of 9 groups.
 
@@ -241,7 +241,7 @@ Lead decision: parked as the baseline for G160, not spec (lead, 2026-12-16, DX54
 **It worked where the book's loss came from bonds:**
 - 1977-81: plain -18.4%, A +0.1%, B +19.5%. Not independent evidence (disclosed).
 - 1973-74: plain -34.9%, A -32.8%, B -30.8%.
-- Each bear group after 1981 (sleeve payouts of +4% to +43%).
+- Each bear group after 1981 (sleeve payouts of +4% to +27% for A, +2% to +43% for B).
 
 **It cost where the book's loss came from stocks and bonds were the hedge:**
 - 2008: -22.8% against -18.6%, with the score flat in 7 of 18 months from 2007-10.

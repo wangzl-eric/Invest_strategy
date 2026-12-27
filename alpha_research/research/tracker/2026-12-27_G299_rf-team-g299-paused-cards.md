@@ -36,4 +36,12 @@
   commodity question on IDEA-058, IDEA-061 and IDEA-105; the lead's boxes on the pages of IDEA-104 and IDEA-103 written
   anew, the old restart sentence replaced in the boxes of the three other IDEA-103 pages, the decision added to the box of
   IDEA-106; the seven old entries of changed pages taken out of the guards' known list; dated notes on the direction page of 2026-12-24 and on the page of `2026-12-24_what_gets_in`.
+- After a second reader checked the changed pages (same day): 13 sentences were wrong and are corrected in the page, its build
+  script and the study files, each against the saved results; nothing was run again. On the pages of IDEA-103: the payouts after 1965-81
+  (+2% to +43%, not +4%); t 3.1 after the correction of 2026-12-24 (recorded 3.2); which daily variant trades least and which
+  ones come close to no insurance; "exactly like doing nothing" and "the first that hardly loses" of the bond-state page;
+  the jumps abroad without a sign (only their size was saved); the random control of the triple-barrier page, which was run
+  for the logistic filter only; 2008 at the same volatility in that page's lead box. IDEA-106: the condition drops 36 of 128 months, not 71.
+  `2026-12-24_what_gets_in`: t 3.1 for IDEA-097. The line that says when an English original was last changed now also counts a
+  dated pause or drop (`mdhtml.py`, test added; pages of IDEA-058, IDEA-061 and IDEA-075).
 - Status: COMPLETE

@@ -441,9 +441,10 @@ def render(
     return page, missing + renderer.missing
 
 
-#: a dated note put into a report after it was written: "Correction, 2026-12-23", "(note, 2026-12-23)", "2026-12-23 补记"
+#: a dated note put into a report after it was written: "Correction, 2026-12-23", "(note, 2026-12-23)",
+#: "2026-12-23 补记", "Paused (lead, 2026-12-27)", "dropped the card for good on 2026-12-27"
 _LATER = re.compile(
-    r"(?:correct(?:ion|ed)|note|updated?|added|re-?read|更正|改正|补记|补充)[^\n]{0,40}?(20\d\d-\d\d-\d\d)"
+    r"(?:correct(?:ion|ed)|note|updated?|added|re-?read|paused|dropped|更正|改正|补记|补充)[^\n]{0,40}?(20\d\d-\d\d-\d\d)"
     r"|(20\d\d-\d\d-\d\d)[^\n]{0,12}?(?:correct(?:ion|ed)|note|update|更正|改正|补记|补充)",
     re.I,
 )
