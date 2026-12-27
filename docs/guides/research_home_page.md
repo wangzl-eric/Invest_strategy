@@ -527,7 +527,7 @@ and restart at once (the commands above).
 reason that no longer fits because the ledger moved, stands in red in the table of 来源 with the card's id, and so does a
 page or notebook that could not be read. `test_a_new_card_reaches_the_page_by_itself` walks a made-up card through all stages.
 
-- **At the same volatility (G275, 2026-12-23; DX160, DX162).** Both lines are the daily return above cash, each times one
+- **At the same volatility (G275, 2026-12-23; DX160, DX162; since DX206, 2026-12-27, the one yardstick: the deepest fall stands beside it and is no target).** Both lines are the daily return above cash, each times one
   number that brings it to 10% volatility a year, so the two carry the same risk and the steeper line has the higher
   Sharpe. Until then the covers drew the saved returns as they were: 14 of the 24 with a line to beat compared two books at
   different volatility, up to 3.5 times apart. A screen's saved series are above cash already; a condition test uses the bill
