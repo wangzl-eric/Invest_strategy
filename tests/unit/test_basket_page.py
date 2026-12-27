@@ -3183,9 +3183,9 @@ def test_by_hand_the_note_says_which_column_was_counted_with_monthly_correlation
 def test_a_basket_of_books_booked_at_the_open_with_a_replay_says_so_for_that_column(
     world,
 ):
-    r = worked(
-        world, LONG, SHORT
-    )  # both booked at the open; LONG's replay is an account valued at the close
+    # both booked at the open; LONG's replay is an account valued at the close
+    replayed(world.data, "signal_runs/sig_902/h1", top_25=TOP - 0.10 / 252)
+    r = worked(world, LONG, SHORT)
     assert r.held.vol_times == 1.0 and abs(r.sold_times - 1) > 0.001
     rows = block(deep(world, LONG, SHORT), "去掉它以后")
     assert rows[1][0] == "都留着（现在的篮子） 整股那列：波动用每月的相关算"
