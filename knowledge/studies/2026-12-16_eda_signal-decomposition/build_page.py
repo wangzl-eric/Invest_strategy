@@ -73,7 +73,7 @@ CN = {
     "VOLT": "波动率择时（波动高时少持）",
     "DD": "回撤规则（-10%减半，-20%清仓）",
     "recorded": "现在的底仓（风险平价＋趋势，约2.5%波动）",
-    "candidate": "候选（股票平均约占本金{stocks}，放大前是10%；限额在趋势分数之后，加VIX线）",
+    "candidate": "候选（股票平均约占本金{stocks}：先按10%来定，压低风险后再整体放大；限额在趋势分数之后，加VIX线）",
     "SPY": "SPY 买入持有",
     "60/40": "60/40（SPY 60% + IEF 40%）",
 }
@@ -385,7 +385,7 @@ def main() -> None:
                 num(s["r2_monthly"]),
                 pct(s["tracking_error"]),
                 f"{pct(s['attribution']['residual']['mean'], 2)}（占账本 {pct(s['residual_mean_share'], 0)}）",
-                "达到同一条线（事后，不改结论）" if ok else "还是不达标：限额在残差里",
+                "达到同一条线（事后，不改结论）" if ok else "还是不达标：重建里没有限额",
             ]
         )
     t6 = []
@@ -395,7 +395,7 @@ def main() -> None:
             t6.append(
                 [
                     CN[b] if k == "EQ" else "",
-                    CN.get(k, "残差（限额、未被解释的部分）"),
+                    CN.get(k, "残差（账本减重建，对不上的部分）"),
                     pct(v["mean"], 2),
                     pct(v["share_of_mean"], 0),
                     pct(v["share_of_variance"], 0),
@@ -435,6 +435,12 @@ def main() -> None:
         ]
         for k, v in lad.items()
     ]
+    # what the last three limits take from the book, and how much of the residual is there before them (G302)
+    capped = lad["stocks at most 40% of the risk"]["book_mean"]
+    last = lad["and half at -10%, out at -20%"]["book_mean"]
+    gap = sr["candidate"]["attribution"]["residual"]["mean"]
+    if not gap < last - capped < 0:
+        raise SystemExit("the limits take more than the whole residual")
     corrections = [
         [
             "账本层面的波动目标",
@@ -677,6 +683,11 @@ def main() -> None:
         "CAND_SR2": num(sr["candidate"]["r2_daily"]),
         "CAND_NL": num(lad["no limit"]["r2_stress_on_scored_credit"]),
         "CAND_GAP": pct(sr["candidate"]["attribution"]["residual"]["mean"], 2),
+        "LIM_FROM": pct(capped, 2),
+        "LIM_TO": pct(last, 2),
+        "LIM_COST": num(100 * (capped - last)),
+        "GAP_SIZE": num(100 * -gap),
+        "GAP_BEFORE": num(100 * (last - capped - gap)),
         "SCORE_ALARM": pct(dia["credit_score_on_alarm_days"], 0),
         "TT_SR": num(pr["sharpe"]),
         "TT_2008": pct(pr["2008"]),

@@ -16,7 +16,8 @@ saved one unchanged; the basket page reads all books of a corrected run from her
 day; for the long-short book the sum of its weights, about zero), to the last day of the saved run.
 
 HYG has scores before it has a price (first day of return 2007-04-12), so on earlier dates a half in HYG is empty and
-earns nothing. The repaired book first buys on 2003-10-03 (half in LQD); the old booking first bought on 2004-02-04.
+earns nothing. The repaired book first buys at the open of 2003-10-02 (half in LQD), so its first day with a
+return is 2003-10-03; the old booking has its first on 2004-02-04.
 """
 
 from __future__ import annotations

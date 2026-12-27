@@ -203,6 +203,11 @@ def main() -> None:
     K = E["candidate_K"]
     sfac = E["candidate_stock_factor_mean"]
     nid = [0]
+    # how far the credit module was scaled up, at the month-ends the text names (G302: the peak was not before 2020-03)
+    up = mh.loc["CREDIT"].sum(axis=1)
+    if up.idxmax().strftime("%Y-%m") != "2018-08":
+        raise SystemExit("the credit module was not largest in August 2018")
+    feb = up[up.index.strftime("%Y-%m") == "2020-02"].iloc[0]
 
     def chart(
         cols: dict,
@@ -463,7 +468,7 @@ def main() -> None:
             "好公司的债、信用差一些的公司的债、新兴市场的美元债，三只基金。",
             f"公司可能还不上钱，最差的时候银行和保险被迫卖，敢买的人有报酬。每年比现金多赚 {p(F['CREDIT']['excess'], 1, False)}，夏普 {n(F['CREDIT']['sharpe'])}。",
             f"和股票一起跌。2020 年 3 月一个月 {p(F['CREDIT']['2020-03'])}，2008 年 {p(F['CREDIT']['2008'])}。",
-            f"按波动定大小，对它是危险的：平静时放大到 {n(MULT['CREDIT']['median'], 1)} 倍，最高 {n(MULT['CREDIT']['max'], 1)} 倍，崩的时候正好拿得最多。如果大小一直不变，夏普是 {n(FX['CREDIT']['sharpe'])}。",
+            f"按波动定大小，对它是危险的：平静时会放大，中间的数是 {n(MULT['CREDIT']['median'], 1)} 倍，2018 年 8 月最高，{n(MULT['CREDIT']['max'], 1)} 倍；2020 年 3 月大跌开始时是 {n(feb, 1)} 倍，不是最高，但仍比平时多。如果大小一直不变，夏普是 {n(FX['CREDIT']['sharpe'])}。",
         ),
         "COMMOD": (
             "原油、铜、农产品、综合商品四只基金。",
@@ -480,7 +485,7 @@ def main() -> None:
         "TREND": (
             f"每只基金有一个 0 到 1 的趋势分，涨得稳就高，跌就低，按分数拿，剩下的放现金。平均只有 {n(O['TREND']['score_mean'])}，{p(O['TREND']['zero_share'], 0, False)} 的时间是 0。",
             f"它不是用来赚钱的，是保险。加减本身每年 {p(F['TREND']['excess'], 2)}，2008 年 {p(F['TREND']['2008'])}。",
-            "大跌以后的快速反弹里亏得最多；几天就跌完的崩盘，它也来不及反应。",
+            f"大跌以后的快速反弹里亏得最多。事先还担心几天就跌完的崩盘它来不及反应，这些年没有看到：2015 年 8 月、2018 年底、2020 年 3 月它都小赚（{p(F['TREND']['2015-08'])}、{p(F['TREND']['2018 Q4'])}、{p(F['TREND']['2020-03'])}）。",
             f"平时花得很少（每年 {p(O['TREND']['calm_years_mean'], 2)}），四次大跌一共补回 {p(O['TREND']['falls_sum'])}。",
         ),
         "STRESS": (
@@ -865,7 +870,7 @@ def main() -> None:
 </ol>
 <h3>0.2 候选：有四处不同</h3>
 <ol>
-<li><b>股票单独多拿。</b>放大之前平均占 10% 的钱，风险压到 40% 以下。</li>
+<li><b>股票单独多拿。</b>先按平均占 10% 的钱来定，再把它的风险压到 40% 以下（平均乘 {n(sfac)}）；整体放大、设上限以后，平均约占 {p(cand['EQ']['capital_mean'], 0, False)}。</li>
 <li><b>整体放大 {K:.2f} 倍。</b>这个倍数是看过整段历史以后定的。趋势分之前平均 {n(bind['candidate']['gross_before_score'])} 倍，之后 {n(bind['candidate']['gross_after_score'])} 倍。</li>
 <li><b>上限放在趋势分之后。</b>{p(bind['candidate']['etf_cap_share'], 0, False)} 的月份有基金碰到 25%，{p(bind['candidate']['gross_cap_share'], 0, False)} 的月份碰到 1.5 倍。<b>也就是说，候选账实际上大多由仓位上限决定，不由它自己的规则决定。</b></li>
 <li><b>恐慌时把信用债换成国债</b>，拿 20 天。一共 {O['STRESS']['on_days']} 个交易日在用。</li>

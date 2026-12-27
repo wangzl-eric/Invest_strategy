@@ -19,8 +19,8 @@ position and return), both divided by the book's own volatility, so they add to 
   +0.25; changes -0.05 to +0.06).
 - Their changes earn +1.40% to +3.24% a month in the worst 10% of SPY months and
   -0.34% to -0.21% in the others; without 2008-06..2009-02 and
-  2020-02-20..04-30 still +1.10% to +1.60%. They give back in the 2009 rebound
-  (-25.3% to -14.5% that year). After all trading cost the changes are worth
+  2020-02-20..04-30 still +1.10% to +1.60%. They give back in 2009
+  (-25.3% to -14.5% over the calendar year: they still earned until early March and lost more than that in the rebound). After all trading cost the changes are worth
   -0.73% to +0.19% a year.
 - Weak points: in five sell-offs taken one by one the 12-1 momentum book's changes are positive twice, and without the 2022
   one their sum is negative. With the tilt scaled to each day's gross (the alternative definition), the trend books' changes

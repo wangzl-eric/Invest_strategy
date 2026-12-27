@@ -12,7 +12,7 @@
 - Second readers (2026-12-27) found eleven wrong sentences, ten about IDEA-096 and one in the study of 2026-12-24. Each was
   checked against the record, all were true, all are repaired: gold went from about 640 to about 1,800 dollars, not from 430
   (that is late 2004); the trend rule held about 38% of a premium on average, not 45% (44% weighted by the book's own sizes);
-  the candidate held 23% of its money in shares, 10% is before scaling; "no single step makes the book better" is replaced by
+  the candidate held 23% of its money in shares, 10% is only the setting it starts from; "no single step makes the book better" is replaced by
   what was tested (no way of splitting the money clearly beats the simplest; the trend step earns no more but its deepest fall
   at 10% volatility is 26%, not 40%); at 10% volatility the gap to 60/40 shrinks by 11% to 17%, not by more than half; the
   training years hold eight spells of stress, not about five; the card's tests (1) and (2) were run on 2026-12-16; IDEA-097's
@@ -48,7 +48,8 @@
   table 4 and the comparison of 37 books were computed again (430 comparisons of optimizers with equal volatility: from 6
   better and 50 worse to 4 and 61). With the old book the same code gives the old `results.json` back in every number.
 - HYG has no price before 2007-04-12, so its half of the place earned nothing until then. From that day, above cash: 6.42%,
-  11.29%, 0.57 repaired, 4.83%, 8.34%, 0.58 as recorded. The repaired book first buys on 2003-10-03, the old one on 2004-02-04.
+  11.29%, 0.57 repaired, 4.83%, 8.34%, 0.58 as recorded. The first day with a return is 2003-10-03
+  in the repaired book and 2004-02-04 in the old one; each was bought at the open of the session before.
 - The Chinese front of every screen no longer calls a small negative t "reversed" (IDEA-005, 008, 017, 036, 040, 048, 051 and
   055), and IDEA-017's table shows the repaired rows with their date.
 - The tie counter sees only exactly equal scores. IDEA-055 has one date of 216 (2010-08-11) with all scores zero up to rounding.
@@ -94,4 +95,36 @@
   page), `alpha_research/research_pack/home/` (`curves.py`, `page.py`, `zh_front.py`), two test files.
   Docs updated: `docs/guides/research_home_page.md`.
 - Open: a second reader (E-10) for the pages whose words changed.
+- Status: COMPLETE
+
+### 2026-12-27 — G302: eleven more wrong sentences found by the second readers, all checked and repaired (researcher session lead)
+- Checked against the saved files first. Ten are repaired as the readers say; on the third they are right about the sentence and
+  the split is told a little differently (below). No run, no look, no trial, no verdict or status changed.
+- Credit module sized by volatility: its largest multiple, 4.2, was in August 2018. It was 3.6 at the end of January 2020 and 2.8
+  when March 2020 began, still above its usual 2.4. The texts said it was largest just before that fall (module page, ladder page,
+  the leads' boxes of both and of the allocator review).
+- The candidate book earns 2.85% a year less than its rebuild from ten signals. That is the residual, not what the limits cost.
+  From the step with the 40% stock-risk cap the last three rules take 1.17 points (5.55% to 4.38%); 1.68 points are there before
+  them, about 1.4 of it the 1.5% a year above cash that the book pays on borrowed money and the rebuild does not. The limits
+  do take the rebuild's daily R² from 0.98 to 0.68.
+- Ladder page, table 5d: all four columns are the targets before the VIX switch. The loss of 2% to 3% in March 2020 did not
+  happen: the switch held the credit part in Treasuries from 2020-02-28 to 2020-04-28, and rungs R1 to R3 made 0.8% to 0.9%.
+- Trend module: the feared weakness in fast crashes was not seen (2015-08 +0.4%, 2018 Q4 +0.3%, 2020-03 +1.0%); it loses in fast
+  rebounds. So two feared conditions of the card did not show in the training years (F2 and F4), not one.
+- The candidate's 10% in shares is the setting; then the stock risk is cut to 40% (factor 0.75 on average), the book is scaled up
+  and limited, and it ends at 23%. The +4.1% a year and the Sharpe 0.38 against 0.77 belong to the average of the six premia.
+- IDEA-051: the first purchase moves from the open of 2006-04-05 to the open of 2006-05-05; the report gave the days of the first
+  return. The same slip in this branch's words on IDEA-017 is repaired. The corrections of 2026-12-24 (IDEA-001, 008, 017, 062)
+  still call the day of the first return "the first trade"; one session, no number depends on it.
+- Exploration of 2026-12-22: the changes of the three trend books lost 14% to 25% over the calendar year 2009, not in the rebound
+  alone; they still earned until early March.
+- Files: `knowledge/studies/2026-12-16_eda_modular-book/`, `knowledge/studies/2026-12-16_eda_signal-decomposition/` (both: `eda.md`,
+  `eda.ipynb` text cells, builder, the page), `knowledge/studies/2026-12-16_ladder-r1-r2-r4/`,
+  `knowledge/studies/2026-12-16_module-profiles/` (builder, the page), `knowledge/studies/2026-12-16_allocator_literature/allocator_review.html`,
+  `knowledge/studies/2026-12-22_exploration_change-not-level/` (`findings.yaml`, `README.md`, `build_page.py`),
+  `knowledge/studies/2026-12-24_what_gets_in/correct_017.py` (docstring), `knowledge/reports/IDEAS.md`, the reports and pages of
+  IDEA-017 and IDEA-051. Docs updated: none needed (no process change).
+- The builder of the 2026-12-22 exploration was run at 19:22 and also wrote its copy in the owner's report folder, which was not
+  intended: that copy now has the corrected numbers and no lead's box. The box must be put back.
+- Open: a second reader (E-10) for every page whose words changed.
 - Status: COMPLETE

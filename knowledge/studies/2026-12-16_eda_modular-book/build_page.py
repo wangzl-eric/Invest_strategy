@@ -218,12 +218,12 @@ def main() -> None:
         [
             "C4 收益",
             "训练期溢价被支付",
-            f"溢价合计每年 {pct(c['C4']['bundle']['excess'])}（t {c['C4']['bundle']['t']:.1f}）；六个里五个为正，商品 {pct(c['C4']['COMMOD']['excess'])}",
+            f"六个溢价平均（各占六分之一）每年 {pct(c['C4']['bundle']['excess'])}（t {c['C4']['bundle']['t']:.1f}）；六个里五个为正，商品 {pct(c['C4']['COMMOD']['excess'])}",
             "成立",
         ],
         [
             "F1 股债同跌",
-            "股债正相关时溢价之间相关更高、合计夏普更低",
+            "股债正相关时溢价之间相关更高、六个平均的夏普更低",
             f"平均相关 {c['F1']['corr_on']:.2f} 对 {c['F1']['corr_off']:.2f}；夏普 {c['F1']['bundle_sharpe_on']:.2f} 对 {c['F1']['bundle_sharpe_off']:.2f}",
             "发生了",
         ],
@@ -295,7 +295,7 @@ def main() -> None:
 <p><b>拼得回去，两本账都达标。</b>把底仓拆成股票、国债、信用、商品、黄金几块，再按原来的仓位和规则拼起来，没有为了拼得像去调任何权重。每天的涨跌和原来几乎一样：像的程度（R²，1 是完全一样）现在的底仓 <b>{rr['r0']['r2']:.3f}</b>，候选 <b>{rc['r0']['r2']:.3f}</b>（线是 0.95，计划里先写好）。和原来差多少：每年 {100 * rr['r0']['te']:.2f}% 和 {100 * rc['r0']['te']:.2f}%。</p>
 <p><b>收益从哪来</b>：现在的底仓每年 {pct(rr['r0']['book_mean'], 2)} 里，五块（一直按平均仓位拿着）{pct(rr['attribution']['A1 families at their average trend score']['mean'], 2)}，趋势择时 {pct(rr['attribution']['A2 + TREND timing']['mean'], 2)}，回撤规则 0（训练期从没触发）。候选 {pct(rc['r0']['book_mean'], 2)} 里，五块 {pct(rc['attribution']['A1 families at their average trend score']['mean'], 2)}，限额 {pct(rc['attribution']['A3 + 25% per ETF and 1.5x gross after the score']['mean'], 2)}，压力切换 {pct(rc['attribution']['A4 + STRESS (deep VIX line)']['mean'], 2)}，回撤规则 {pct(rc['attribution']['A5 + DD tiers = R0']['mean'], 2)}。</p>
 <p><b>趋势择时几乎不改变平均收益，却决定了每天的走势</b>：一直按平均趋势分持有（不择时）的版本，像的程度只有 {rr['steps_r2']['A1 families at their average trend score']:.2f} 和 {rc['steps_r2']['A1 families at their average trend score']:.2f}，加上择时就到 {rr['steps_r2']['A2 + TREND timing']:.2f}（底仓）。回撤也一样：不择时的版本最深回撤底仓 −10.3%（账本 −7.3%），候选 −34.7%（账本 −13.3%），平均收益却差不多（图 1、图 2 下面的表）。都调到 10% 波动再比，底仓最深跌 {100 * -tr['book']['max_dd']:.0f}%，不择时的版本跌 {100 * -tr['without_timing']['max_dd']:.0f}%，夏普几乎一样（{tr['book']['sharpe']:.2f} 对 {tr['without_timing']['sharpe']:.2f}）。所以趋势规则的用处是改变走势、少跌一点，不是多赚；它要单独算一块。</p>
-<p><b>赚钱的道理在这段时间成立，只有一个例外</b>：利率全面上升时国债会亏，2006 到 2021 年看不到（表 4）。如果按这段时间谁赚得多就多给谁钱（第 3 级，R3），就是在押利率一直往下。</p>
+<p><b>赚钱的道理在这段时间成立。事先担心的情况里，有两种没有看到</b>（表 4）：一是利率全面上升时国债会亏；二是急跌时趋势规则来不及保护，波动突然升高的那些天它反而帮了忙（这一条 12 月 23 日更正过）。没有看到，不等于以后不会发生。如果按这段时间谁赚得多就多给谁钱（第 3 级，R3），就是在押利率一直往下。</p>
 <h2>2. 计划（读数据之前写好）</h2>
 <ul>
 <li><b>有哪几块</b>：股票；国债（普通国债和通胀保值国债，两者相关 0.70，合成一块，不把它减去普通国债的部分，因为那样就变成买一个卖一个了）；信用；商品；黄金白银。趋势、压力切换、回撤规则是叠加在上面的规则；按波动调仓的规则没有用。</li>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="82ca56ac7691a8076e06382b41eedbf5ae644eb7ac7d46b0dbe6f073bf1c5a9d">
+<meta name="source-sha256" content="df81dbaae5c4c6c9c3d954381b9619a0fa50693547338e4ab2fc4d69f2a144c0">
 <meta name="source-file" content="report.md">
 <meta name="front-sha256" content="38159de695ef9812abee2fc8ce717dd967fd8a129350cbc2f4f2c6f6e0000bab">
 <title>IDEA-017 利差窄时弃信用选股：一条规则过一遍门槛</title>
@@ -465,7 +465,7 @@ body>#zh-front{padding-top:20px}
 </tbody>
 </table>
 <p>Correction, 2026-12-24: the rows above count the days before the first trade (2003-10-03; 33% of the sample) as days with zero return, which makes returns and volatility too small. From the first trade: equal_weight_long 5.79% a year, volatility 9.68%, Sharpe 0.60; signal -0.24%, 7.83%, -0.03. top_1 first trades on 2004-02-04 and from then earns 5.28%, 8.45%, 0.63. The gates do not use this table, so the verdict is unchanged.</p>
-<p>Correction, 2026-12-27: top_1 was booked wrong. HYG and LQD always have the same score; when they tied for the one place the book bought neither, and it stood empty on 155 of 258 rebalance dates. With half of the place for each, top_1 earns 4.44%, 8.92%, 0.50 in this table and top_minus_ew_net 0.58%, 5.60%, 0.10; from 2004-02-04, the first purchase of the old booking, top_1 earns 6.67%, 10.99%, 0.61 (the repaired book first buys on 2003-10-03: half in LQD). HYG has no price before 2007-04-12, so until then its half earned nothing; from that day, when both funds trade, top_1 earns 6.42%, 11.29%, 0.57, and with the old booking 4.83%, 8.34%, 0.58. The run, its files and the picture below are as recorded. No gate reads this book, so the FAIL is unchanged. Corrected days: <code>knowledge/studies/2026-12-24_what_gets_in/correct_017.py</code>.</p>
+<p>Correction, 2026-12-27: top_1 was booked wrong. HYG and LQD always have the same score; when they tied for the one place the book bought neither, and it stood empty on 155 of 258 rebalance dates. With half of the place for each, top_1 earns 4.44%, 8.92%, 0.50 in this table and top_minus_ew_net 0.58%, 5.60%, 0.10; from 2004-02-04, the first day with a return in the old booking, top_1 earns 6.67%, 10.99%, 0.61 (the repaired book buys half in LQD at the open of 2003-10-02; its first day with a return is 2003-10-03). HYG has no price before 2007-04-12, so until then its half earned nothing; from that day, when both funds trade, top_1 earns 6.42%, 11.29%, 0.57, and with the old booking 4.83%, 8.34%, 0.58. The run, its files and the picture below are as recorded. No gate reads this book, so the FAIL is unchanged. Corrected days: <code>knowledge/studies/2026-12-24_what_gets_in/correct_017.py</code>.</p>
 <p><a href="#zh-fig-1">（图：cumulative，见上面）</a></p>
 <p>每条线都调到一年 10% 波动，好坏才比得了。倍数：signal ×1.56；equal_weight ×1.26；top_1 ×1.46。</p>
 <details><summary>原样：每条线冒的险不一样大，线高不等于更好</summary>

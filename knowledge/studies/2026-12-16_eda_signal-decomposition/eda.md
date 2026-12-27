@@ -29,8 +29,11 @@ constant. Without VOLT, **the six premia plus the trend cut at the book's own av
 R² 0.903** (monthly 0.901). The residual is −0.13% a year, 9% of the book's 1.51%. This reading is post hoc.
 
 The candidate is rebuilt at R² 0.978 before its limits, once STRESS acts on credit **after** the trend score: on alarm days the
-book still held only 29% of its credit. The 25% per-ETF and 1.5x gross limits, applied after the score, take R² to 0.68 and
-2.85% a year of premia away from it.
+book still held only 29% of its credit. The 25% per-ETF and 1.5x gross limits, applied after the score, take R² to 0.68. With them the
+book earns 2.85% a year less than the rebuild. That is the whole residual and not the price of the limits: counted from the step
+with the 40% stock-risk cap, the per-ETF limit, the gross limit and the tiers take 1.17% (5.55% to 4.38%); the other 1.68% is
+there before them, mostly the 1.5% a year above cash that the book pays on borrowed money (1.93 times the capital on average, so
+about 1.4%) and the rebuild does not. (Corrected 2026-12-27: the text gave the whole residual to the limits.)
 
 ## 2. Key evidence
 
@@ -102,14 +105,14 @@ VOLT is negative, where Moreira and Muir report positive. DD is slightly negativ
 | recorded | planned (plan 4.5a) | 0.213 | −0.979 | 2.25% | +1.64% (book 1.51%) | **FAIL** |
 | candidate | planned | −0.822 | −1.105 | 9.00% | +2.97% (book 4.38%) | **FAIL** |
 | recorded | post hoc: premia + trend cut | 0.903 | 0.901 | 0.79% | −0.13% (9%) | would meet the line; not a verdict |
-| candidate | post hoc: + STRESS on scored credit | 0.678 | 0.716 | — | −2.85% (65%) | the limits |
+| candidate | post hoc: + STRESS on scored credit | 0.678 | 0.716 | — | −2.85% (65%) | below the line: the rebuild has no limits |
 
 Statistical (4.5b): R² 0.895 (recorded) and 0.779 (candidate), with or without a constant; constants −0.1% a year (t −0.4)
 and −0.2% (t −0.2). Residual Sharpe −0.11 and −0.05.
 
 Attribution of the post hoc rebuild, a year: recorded 1.51% = EQ 0.97 + TERM 0.76 + TIPS 0.92 + CREDIT 1.20 + COMMOD −0.30 +
 GOLD 0.38 + TREND −2.28 − residual 0.13. Candidate 4.38% = EQ 5.04 + TERM 2.79 + TIPS 3.36 + CREDIT 4.42 + COMMOD −1.04 + GOLD
-1.39 + TREND −9.40 + STRESS 0.67 + limits −2.85.
+1.39 + TREND −9.40 + STRESS 0.67 − residual 2.85.
 
 ## 7. Failure review
 
@@ -136,7 +139,7 @@ mean was larger than the recorded book's own mean.
    reached 0.903 post hoc). Premia held at their average trend score. TREND as timing only. STRESS acting on scored credit.
    TERM and TIPS merged or TIPS orthogonalised. DD as a book-level rule on the combined NAV. VOLT a separate candidate
    module, at weight zero for both books. Data: none new.
-2. **Treat the limits as the allocator's constraints, not signals** (the candidate's residual is them). The allocator of G140
+2. **Treat the limits as the allocator's constraints, not signals** (they take the candidate's R² from 0.96 to 0.68). The allocator of G140
    must carry the 25% per-ETF and 1.5x gross limits explicitly. Rough prior: R² near 0.98 when the rebuild applies them to
    rebuilt weights.
 3. **Trend timing as its own question**: in training it is about zero (Sharpe −0.09), positive only on commodities (0.38).

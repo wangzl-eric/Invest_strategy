@@ -31,7 +31,7 @@ The candidate's 4.38% splits into:
 - DD: −0.18%;
 - residual: −0.17%.
 
-The economic chain holds on training data, with one exception (F2, below). The ladder R1 to R5 ran on 2026-12-16 and promoted no rung; the lead narrowed the card on 2026-12-22. As first written, its start waited for that
+The economic chain holds on training data, with two exceptions (F2 and F4, below; F4 since its correction on 2026-12-23). The ladder R1 to R5 ran on 2026-12-16 and promoted no rung; the lead narrowed the card on 2026-12-22. As first written, its start waited for that
 decision.
 
 ## 2. Key evidence
@@ -103,8 +103,8 @@ a guard that stops on empty targets. Nothing else changed. Both runs and a note 
 | C1 who | 2008-09 to 2008-11: EQ −15.7%, CREDIT −23.2%, COMMOD −24.2%, TERM +18.8% (TIPS −17.6%, GOLD −3.9%) | supported (TIPS also lost: real-rate duration did not hedge in the 2008 deflation scare) |
 | C2 pressure | on `equity_drawdown` days, a year: EQ −16.0% vs +7.2%; CREDIT −1.5% vs +7.8%; TERM +25.8% vs +3.8% | supported |
 | C3 trace | mean trend score of the 18 ETFs: 0.26 on drawdown month-ends vs 0.38 on others (27 month-ends) | supported |
-| C4 returns | premia bundle +4.1% a year (Newey-West t 2.6); five of six premia positive, COMMOD −2.0% (t −0.8) | supported |
-| F1 stocks and bonds together | on `stock_bond_corr_positive` days (403): average premia correlation 0.31 vs 0.17; bundle Sharpe 0.38 vs 0.77 | supported: the failure is visible |
+| C4 returns | the average of the six premia (one sixth each) +4.1% a year (Newey-West t 2.6); five of six premia positive, COMMOD −2.0% (t −0.8) | supported |
+| F1 stocks and bonds together | on `stock_bond_corr_positive` days (403): average premia correlation 0.31 vs 0.17; Sharpe of the six averaged 0.38 vs 0.77 | supported: the failure is visible |
 | F2 rates rise | on `rates_rising` days (346), a year: TERM +12.3%, TIPS +18.1%, CREDIT +14.2%, all above the other days | **refuted on train**: the proxy marks a rise already done (10-year yield up 0.5 point over 63 days), after which bonds rebounded in 2006-2021; the failure condition is real but not visible in these years |
 | F3 bear rebound | TREND on `bear_rebound` days (129): −22.4% a year (t −2.6) vs −1.7% on other days | supported: the failure is visible |
 | F4 fast crash | TREND on the days the VIX itself jumps (308): +23.6% a year (t 3.0). First written as +9.7% (t 1.2): that read the VIX a day late, so it measured the day after (`f4_own_date.py`, corrected 2026-12-23) | **not supported** (corrected 2026-12-23): on the day of a jump the trend module did help |
@@ -137,7 +137,7 @@ row for IDEA-096).
 ## 8. Conclusion
 
 Recommendation: spec
-Reason: R0 passes for both books (daily R² 0.992 and 0.983 against a pre-committed 0.95, residual mean 5% and 4% of the book's mean), so the modules with each book's own sizes and rules are the books. The chain holds on training data except F2, whose failure (rising rates) the training years do not show. The next step is the ladder of plan section 5 as counted trials, one per rung, R1 first, with the promotion rule, placebos and walk-forward written there; the lead decides when it starts.
+Reason: R0 passes for both books (daily R² 0.992 and 0.983 against a pre-committed 0.95, residual mean 5% and 4% of the book's mean), so the modules with each book's own sizes and rules are the books. The chain holds on training data except F2, whose failure (rising rates) the training years do not show, and F4 (fast crash), where the trend module helped on the day of a VIX jump (F4 added 2026-12-27, from its correction of 2026-12-23). The next step is the ladder of plan section 5 as counted trials, one per rung, R1 first, with the promotion rule, placebos and walk-forward written there; the lead decides when it starts.
 Concluded: 2026-12-16
 Lead decision: narrow (lead, 2026-12-22). The modules are the way the base book is described, weighted by inverse volatility (R1). The ladder ran on 2026-12-16 and promoted no rung, so there is no spec and no further rung. Two definitions were left to the owner that day, whether the 10% target is measured after the trend score and whether the duration module's leverage is capped; the owner settled both on 2026-12-27 (next paragraph).
 
