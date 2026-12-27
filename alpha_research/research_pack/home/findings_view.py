@@ -125,7 +125,8 @@ def market_line(v: "state.View", links: "page.Links") -> str:
     note = "只在这台电脑上" if all(here) else "标着“本机”的只在这台电脑上" if any(here) else ""
     blocks = "".join(
         f'<a href="{html.escape(x["href"])}"><b>{html.escape(x["name"])}</b>'
-        f'<span>{x["day"]}{"　本机" if x["local"] and not all(here) else ""}</span></a>'
+        # the mark moves to the next line whole, never one character of it
+        f'<span>{x["day"]}{"　<span class=nb>本机</span>" if x["local"] and not all(here) else ""}</span></a>'
         for x in pages
     )
     return (
