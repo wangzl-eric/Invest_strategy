@@ -22,6 +22,10 @@ The book holds about **five to six independent bets**. Of the ten signals, five 
 variance and six explain 90%; the entropy of the eigenvalues gives 6.5 effective bets out of 10 (participation ratio 4.9). The
 six premia alone need three components for 80% (4.5 effective bets out of 6): TERM and TIPS correlate at 0.70.
 
+The ten signals are those of both books together: neither book times volatility and only the candidate has STRESS. The
+recorded book itself acts through the six premia and TREND (its drawdown tiers never fired): 4.4 effective bets, 5.3
+with TREND as timing only. (Added 2026-12-27: "five to six" is the figure for the ten signals, not for that book.)
+
 The pre-registered reconstruction test **fails for both books** (daily R² 0.21 for the recorded book, −0.82 for the candidate,
 line 0.90). The cause is the plan's mapping, not the signals. The plan put VOLT (volatility timing) into both books at full
 weight, but neither book times volatility: the recorded book's 1.5x gross limit binds, and the candidate multiplies by a

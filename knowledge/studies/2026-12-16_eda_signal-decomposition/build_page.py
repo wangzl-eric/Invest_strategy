@@ -132,6 +132,19 @@ def fig_div(fig: go.Figure, fid: str, title: str, note: str = "") -> str:
     )
 
 
+def entropy_bets(x: pd.DataFrame) -> float:
+    """Effective bets of signals: exp of the entropy of their correlation matrix's eigenvalue shares (signals.eig_view)."""
+    lam = np.linalg.eigvalsh(x.dropna().corr().to_numpy())
+    share = lam[lam > 0] / lam.sum()
+    return float(np.exp(-np.sum(share * np.log(share))))
+
+
+def trend_timing(f: pd.DataFrame, dia: dict) -> pd.Series:
+    """The trend step's timing part, mean of the six premia, as in diagnose.py: the cut minus holding the average score."""
+    score = {n: dia["trend_split"][n]["mean_score_notional"] for n in PREMIA}
+    return sum(f[f"T|{n}"] - (score[n] - 1) * f[n] for n in PREMIA) / len(PREMIA)
+
+
 def main() -> None:
     dec = json.loads((RES / "decomposition.json").read_text())
     dia = json.loads((RES / "diagnosis.json").read_text())
@@ -668,6 +681,10 @@ def main() -> None:
         "MEUCCI": num(pca["meucci_equal_risk"], 1),
         "P_PCA80": str(dec["pca_premia_only"]["for_80"]),
         "P_BETS": num(dec["pca_premia_only"]["entropy_bets"], 1),
+        "R_BETS": num(entropy_bets(f[[*PREMIA, "TREND"]]), 1),
+        "R_A_BETS": num(
+            entropy_bets(f[list(PREMIA)].assign(TT=trend_timing(f, dia))), 1
+        ),
         "A_PCA80": str(alt["for_80"]),
         "A_PCA90": str(alt["for_90"]),
         "A_BETS": num(alt["entropy_bets"], 1),

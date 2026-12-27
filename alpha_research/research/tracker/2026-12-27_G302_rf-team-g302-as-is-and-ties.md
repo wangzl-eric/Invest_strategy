@@ -141,3 +141,15 @@
 - The page builder of `mdhtml.py` no longer takes a later day from a page's name (test added; guide updated). Ten other
   signal and exploration pages still show a day one to three days late: not changed, each has a second reading on file.
 - Status: COMPLETE
+
+### 2026-12-27 — G302: the sentences a further pair of second readers found wrong are repaired (repair agent)
+- Allocator review: 0.03 is the timing gain of the study closest to our question, not the best in the literature (the
+  page's own table has a larger one before costs). Same sentence in `review.md`.
+- Signal-decomposition page: most of the shortfall before the limits is interest the limited book mostly no longer pays;
+  "about six bets" is the figure for the ten signals of both books, and the recorded book's own count is now stated and
+  computed by the builder from saved files. `eda.md` says the same.
+- Ladder page: why 60/40 is ahead no longer splits the gap into shares, which depended on the order of the calculation.
+- The lead's box on the allocator, ladder, module-profile and modular-book pages now counts its own repairs correctly
+  (the modular-book one was found while searching).
+- No run, no look, no trial, no verdict changed. The changed pages wait for a second reader.
+- Status: COMPLETE
