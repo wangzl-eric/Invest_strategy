@@ -49,9 +49,9 @@ Decide a new case from the principles. Write a new rule only when no principle d
 *Why:* The person who carries the loss decides what can cause it. Everything else must not wait for an answer, or research stops.
 *Case:* The daily futures flow features passed their checks, with warnings, for 12 roots and not for three. The owner signed off the 12, and the code refuses the other three.
 
-**P10. Each number and each rule has one source; when it changes, every place resting on it is corrected or reread that day; and what matters has a check.**
-*Why:* A number that cannot be traced to its run cannot be checked. Two copies of a rule drift apart, and an unchecked rule lasts only while remembered.
-*Case:* One instruction file told new specs to declare review rule set 2 while the config's current set was 4; the code would have refused a spec written from it.
+**P10. A script can rebuild every number from scratch, and each rule has one source; when either changes, every place resting on it is corrected or reread that day; programs check the calculations and rules that matter; each past miscalculation leaves an automatic test.**
+*Why:* A number nobody can rebuild cannot be checked; two copies of a rule drift apart. First scripts and tests, then an AI reader, never instead of them.
+*Case:* One instruction file gave new specs review rule set 2; the config's current set was 4.
 
 ## Glossary
 
@@ -106,7 +106,7 @@ Decide a new case from the principles. Write a new rule only when no principle d
 
 ## Book (BK)
 
-- **BK-1** Risk targets. Two, side by side: the portfolio's volatility [cfg: objective.target_portfolio_vol], which sizes the book inside the gross limit [cfg: risk_limits.max_gross_leverage], and the book's maximum drawdown [no key: book.max_drawdown], reported in every book result. The drawdown tiers [cfg: risk_limits.drawdown_tiers] cut size when crossed. Whether both targets can hold, and what the drawdown line should do, is not settled. *(D12, DX108, DX159, DX160 · check: the allocator uses the volatility and the gross limit · open: O5)*
+- **BK-1** Risk target. One: the volatility [cfg: objective.target_portfolio_vol]. Every result is judged at it, and it sizes the book inside the gross limit [cfg: risk_limits.max_gross_leverage]. The maximum drawdown is reported beside every result; it is not a target. The drawdown tiers [cfg: risk_limits.drawdown_tiers] cut size when crossed. Paper trading may set its own size later. *(D12, DX108, DX159, DX160, DX206 · check: the allocator uses the volatility and the gross limit)*
 - **BK-2** Overlays. An overlay (a hedge, a timing switch) is judged on Sharpe, drawdown and tail together, against holding less at the same risk. The Sharpe-gain line [no key: book.overlay_min_sharpe_gain] no longer decides alone. The lines for drawdown and tail are not set; until the owner sets them, an overlay is reported on all three and enters the book only on the owner's word. Recorded verdicts stay. *(DX159 · **no check**)*
 - **BK-3** Signals are combined simply inside a strategy (equal weight, or shrunk to it) and by equal risk with a shrunk covariance across strategies, inside the risk limits [cfg: risk_limits]. Mean-variance is a challenger, never the default. *(D12, D13, DX142 · check: allocator and portfolio code; the review of a losing strategy has none)*
 
