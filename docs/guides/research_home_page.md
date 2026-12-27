@@ -763,8 +763,9 @@ free to leave for that reason, and the shelf says so.
   what each held going in. **股、债、美元一起跌的月份**: whole months with SPY, IEF and the broad dollar index (DTWEXBGS,
   month end against month end, the dollar by the day its value could first be read) all down; it says how many months
   shares and Treasuries fell together, so the two blocks can be told apart. **恐慌指数高过 25 的日子，前后各 10 个交易日**:
-  their share of the basket's days; a year's pace (252 times the mean day) and volatility inside and outside; and the old
-  base book's own whole record split at 2009-09, sized after the fact, with the S&P over the same days. **经济衰退**: NBER's
+  their share of the basket's days, in whole tenths only (约三成: a finer figure beside the number of days would give
+  away a VIX date); a year's pace (252 times the mean day) and volatility inside and outside; and the old base book's
+  own whole record split at 2009-09, sized after the fact, with the S&P over the same days. **经济衰退**: NBER's
   months (FRED USREC; announced much later, used only to look back), whole-stretch totals, never yearly rates; a
   recession the basket does not cover is shown from the strategies' own records, each sized after the fact over its own
   record, with the S&P on its clock over the same days. **Holdings** are said by class of fund, as parts of the strategy's

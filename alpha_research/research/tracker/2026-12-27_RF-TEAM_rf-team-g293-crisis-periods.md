@@ -11,9 +11,12 @@
   `alpha_research/portfolio/basket_periods.py` keeps the three small calculations the page needs (holdings by class, a
   year's pace and volatility, whether a fall is still open); the parts of a stretch that add up to its return
   (`money_weighted`) moved into `basket.py`, used by the deepest falls too.
+- The share of days near a VIX above 25 is said in whole tenths only (约三成), with no day counts inside or outside:
+  beside the number of days a finer figure gives away a VIX date (lead's rule, 2026-12-27).
 - How it was checked: a test with the answer worked out by hand on made-up days for every kind of number (DX204); page
-  tests on made-up funds and FRED series.
+  tests on made-up funds and FRED series; the home page and G309 test files on Python 3.12 and 3.10; the page looked at
+  on the real saved series at 1440 and 375.
 - Files: `alpha_research/portfolio/basket_periods.py` (new), `alpha_research/portfolio/basket.py`,
   `alpha_research/research_pack/home/basket.py`, `tests/unit/test_basket_periods.py` (new), `tests/unit/test_basket_page.py`,
   `docs/guides/research_home_page.md`
-- Status: IN PROGRESS.
+- Status: COMPLETE (pull request open, not merged).
