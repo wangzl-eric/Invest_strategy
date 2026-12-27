@@ -455,13 +455,8 @@ def _noindex(text: str) -> str:
 
 
 TABS = (("gal", "策略卡片"), ("find", "发现库"), ("rules", "原则"))
-# the live page's rules cover the tabs "gal" and "rules"; "find" gets the same three
-_FIND_TAB = (
-    "<style>.rh #rh-t-find:checked ~ .rh-top label[for=rh-t-find]{color:var(--blue)}"
-    ".rh #rh-t-find:checked ~ .rh-top label[for=rh-t-find]::after{content:'';position:absolute;left:8px;right:8px;"
-    "bottom:0;height:2px;background:var(--blue);border-radius:2px 2px 0 0}"
-    ".rh #rh-t-find:checked ~ .rh-panes .rh-p-find{display:block}</style>"
-)
+# the live page's rules cover the tabs "gal" and "rules"; "find" gets the same
+_FIND_TAB = f"<style>{page.tab_css('find')}</style>"
 
 
 def _shell(title: str, inner: str, script: str = "", head: str = "") -> str:

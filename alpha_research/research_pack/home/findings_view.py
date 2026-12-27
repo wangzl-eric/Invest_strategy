@@ -273,10 +273,12 @@ def card_block(card: str, v: "state.View", links: "page.Links") -> str:
 
 
 MARKET_CSS = (
-    ".rh-mhead{margin:0 0 8px}"
-    ".rh-market{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}"
-    ".rh-market a{display:block;padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg2)}"
-    ".rh-market b{display:block;font-size:13px;font-weight:600}.rh-market span{font-size:11px;color:var(--tx3)}"
+    ".rh .rh-mhead{margin:0 0 8px}"
+    ".rh .rh-market{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}"
+    ".rh .rh-market a{display:block;padding:8px 14px;border-radius:12px;background:var(--card);"
+    "box-shadow:0 3px 0 var(--line);margin-bottom:3px}"
+    ".rh .rh-market a:hover{background:var(--say);text-decoration:none}"
+    ".rh .rh-market b{display:block;font-size:14px;font-weight:600}.rh .rh-market span{font-size:13px;color:var(--tx2)}"
 )
 
 CSS = (

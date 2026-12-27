@@ -74,9 +74,10 @@ def wide_css(root: str = "html") -> str:
     )
 
 
-# The look of the strategy basket page (G293, look B, the owner's choice on 2026-12-24): a white sheet on a tinted desk,
-# with round slots cut through it. Its colours, corners, type sizes and spacing stand here once, as CSS variables. Text
-# has a contrast of at least 4.5 to 1 against what it stands on, and nothing is smaller than 13 px.
+# The look of the strategy basket page (G293, look B, the owner's choice on 2026-12-24), since 2026-12-26 the look of
+# every page (DX202): a white sheet on a tinted desk, with round slots cut through it. Its colours, corners, type sizes
+# and spacing stand here once, as CSS variables; :func:`desk_parts` draws what the pages share with them. Text has a
+# contrast of at least 4.5 to 1 against what it stands on, and nothing is smaller than 13 px.
 DESK = {
     "--desk-ground": "#dbe4ee",
     "--desk-sheet": "#ffffff",
@@ -85,14 +86,22 @@ DESK = {
     "--desk-accent": LINK,
     "--desk-accent-dark": "#0c3a75",
     "--desk-accent-soft": "#eef4fc",
+    "--desk-fill": "#f1f4f8",  # a soft ground on a sheet: table heads, a block inside a tile
+    "--desk-line": "#dbe4ee",  # a hairline between the rows of a table or a list
     "--desk-well": "#c4d0de",  # a slot's edge and a key that is not pressed
     "--desk-edge": "#b0c0d2",  # the dots of a scale
     "--desk-slot": "#dbe4ee",  # a slot has the desk's colour: it is cut through the sheet
     "--desk-warn": "#7a4100",
+    "--desk-you": "#ffefcc",  # behind what waits on the owner
+    "--desk-good": "#17703f",  # 通过
+    "--desk-good-soft": "#e8f1ec",  # not see-through: a chip reads the same on the desk and on a sheet
+    "--desk-bad": "#ad2f27",  # 没通过
+    "--desk-bad-soft": "#f8ecec",
     "--desk-basket": "#1f5fbf",
     "--desk-basket-trail": "#a6c1e8",
     "--desk-pool": "#d97706",
     "--desk-corner-sheet": "36px",
+    "--desk-corner-card": "28px",  # a row or a tile that stands on the desk
     "--desk-corner-key": "12px",
     "--desk-corner-round": "999px",
     "--desk-size-answer": "34px",
@@ -113,6 +122,10 @@ DESK = {
     "--desk-figure-font": "'Avenir Next',ui-rounded,-apple-system,'PingFang SC',sans-serif",
     "--desk-most": f"{MOST}px",
     "--desk-side": SIDE,
+    "--desk-font": (
+        '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", '
+        '"Microsoft YaHei", sans-serif'
+    ),
 }
 #: the colours that change on a dark ground (the dashboard's frame); every other variable stays
 DESK_DARK = {
@@ -123,10 +136,17 @@ DESK_DARK = {
     "--desk-accent": "#7db4ff",
     "--desk-accent-dark": "#a9ccff",
     "--desk-accent-soft": "rgba(125,180,255,.12)",
+    "--desk-fill": "#101216",
+    "--desk-line": "#262a31",
     "--desk-well": "#2a2e35",
     "--desk-edge": "#3a404a",
     "--desk-slot": "#101216",
     "--desk-warn": "#ffc46b",
+    "--desk-you": "#3a2c10",
+    "--desk-good": "#6fce97",
+    "--desk-good-soft": "#263832",
+    "--desk-bad": "#ff938a",
+    "--desk-bad-soft": "#3d2e30",
     "--desk-basket": "#7db4ff",
     "--desk-basket-trail": "#34507a",
     "--desk-pool": "#f59e0b",
@@ -140,6 +160,124 @@ def desk_css(root: str = ":root", dark: str = ".rh.rh-dark") -> str:
         f"{at} {{ " + " ".join(f"{k}: {v};" for k, v in said.items()) + " }\n"
         for at, said in rules
     )
+
+
+#: the rules of :func:`desk_parts`; ``ROOT`` stands for the selector the variables are on
+_PARTS = """
+ROOT { background: var(--desk-ground); color: var(--desk-ink); font: var(--desk-size-text)/1.6 var(--desk-font);
+  -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+ROOT a { color: var(--desk-accent); text-decoration: none; }
+ROOT a:hover { color: var(--desk-accent-dark); text-decoration: underline; }
+ROOT h1, ROOT h2, ROOT h3, ROOT h4 { color: var(--desk-ink); font-weight: 600; letter-spacing: -0.01em; margin: 0;
+  line-height: 1.35; }
+ROOT h3 { font-size: var(--desk-size-name); margin: 20px 0 8px; }
+ROOT code { color: var(--desk-ink2); font-size: max(13px, 0.9em); }
+ROOT small { color: var(--desk-ink2); font-size: 13px; font-weight: 500; margin-left: 3px; }
+ROOT :focus-visible { outline: 3px solid var(--desk-accent); outline-offset: 2px; }
+
+/* the header on the desk: the title, the live mark, the tabs as round keys and the search for a card */
+ROOT .rh-top { background: var(--desk-ground); border-bottom: 0; }
+ROOT .rh-brand, ROOT .rh-brand a { color: var(--desk-ink); font-size: var(--desk-size-name); font-weight: 600;
+  white-space: nowrap; }
+ROOT .rh-live { font-size: 13px; color: var(--desk-ink2); white-space: nowrap; }
+ROOT .rh-live i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--desk-good);
+  margin-right: 6px; vertical-align: 1px; }
+ROOT .rh-live.rh-off i { background: var(--desk-ink2); }
+ROOT .rh-stamp { font-size: 13px; color: var(--desk-ink2); }
+ROOT .rh-tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-bottom: 8px; }
+ROOT .rh-tabs label, ROOT .rh-tabs a { display: inline-block; padding: 7px 14px; border-radius: var(--desk-corner-round);
+  font-size: var(--desk-size-small); font-weight: 500; color: var(--desk-ink2); cursor: pointer; white-space: nowrap; }
+ROOT .rh-tabs label:hover, ROOT .rh-tabs a:hover { color: var(--desk-ink); background: var(--desk-accent-soft);
+  text-decoration: none; }
+ROOT .rh-tabs a[aria-current] { background: var(--desk-sheet); color: var(--desk-accent); }
+ROOT .rh-tabs a:focus-visible { outline-offset: -3px; }
+ROOT .rh-tabs .rh-cnt { color: var(--desk-ink2); font-weight: 400; margin-left: 4px; }
+ROOT .rh-find { margin: 0; }
+
+/* inputs */
+ROOT input[type=search], ROOT input[type=text], ROOT select { font: var(--desk-size-small)/1.5 var(--desk-font);
+  min-height: 34px; color: var(--desk-ink); background: var(--desk-sheet); border: 1px solid var(--desk-well);
+  border-radius: var(--desk-corner-round); padding: 4px 14px; }
+ROOT select { padding: 4px 10px; }
+ROOT .rh-find input { width: 13em; max-width: 100%; min-height: 28px; padding: 4px 10px; font-size: 13px;
+  line-height: 1.2; }
+
+/* sheets on the desk, and the tiles that stand on it */
+ROOT .rh-panel, ROOT .rh-thead { background: var(--desk-sheet); border: 0; border-radius: var(--desk-corner-sheet); }
+ROOT .rh-panel { padding: 26px 32px 28px; margin-bottom: var(--desk-gap-4); min-width: 0; }
+ROOT .rh-phead { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+ROOT .rh-phead h2 { font-size: var(--desk-size-head); }
+ROOT .rh-phead .rh-sub { font-size: var(--desk-size-small); color: var(--desk-ink2); margin: 0; }
+ROOT .rh-sc { background: var(--desk-sheet); border: 0; border-radius: var(--desk-corner-card); }
+
+/* one kind of key, with an edge under it; what a page is there to do is the blue one */
+ROOT button.rh-copy, ROOT a.rh-mini, ROOT span.rh-mini { display: inline-flex; align-items: center; min-height: 34px;
+  border: 0; border-radius: var(--desk-corner-key); font: 600 var(--desk-size-small)/1.5 var(--desk-font);
+  white-space: nowrap; }
+ROOT button.rh-copy { padding: 6px 16px; cursor: pointer; background: var(--desk-accent); color: var(--desk-sheet);
+  box-shadow: 0 3px 0 var(--desk-accent-dark); margin-bottom: 3px; }
+ROOT button.rh-copy:hover { background: var(--desk-accent-dark); }
+ROOT a.rh-mini { padding: 4px 12px 4px 8px; background: var(--desk-sheet); color: var(--desk-accent);
+  box-shadow: 0 3px 0 var(--desk-well); margin-bottom: 3px; }
+ROOT a.rh-mini:hover { background: var(--desk-accent-soft); text-decoration: none; }
+ROOT span.rh-mini.rh-none { padding: 4px 12px; font-weight: 400; color: var(--desk-ink2);
+  border: 1px dashed var(--desk-edge); margin-bottom: 3px; }
+
+/* a folded block opens with a soft key */
+ROOT details { margin: 10px 0; }
+ROOT summary { display: inline-block; max-width: 100%; vertical-align: top; min-height: 34px; padding: 6px 14px 6px 12px;
+  border-radius: var(--desk-corner-key); background: var(--desk-accent-soft); color: var(--desk-accent-dark);
+  font-size: var(--desk-size-small); font-weight: 600; line-height: 1.55; cursor: pointer; list-style: none; }
+ROOT summary::-webkit-details-marker { display: none; }
+ROOT summary::before { content: "▸"; display: inline-block; width: 14px; color: var(--desk-ink2); }
+ROOT li summary { font-weight: 400; }  /* a fold of one line of a list is a small, light one */
+ROOT details[open] > summary::before { content: "▾"; }
+ROOT summary:hover { background: var(--desk-well); }
+ROOT details > .rh-body { padding: 10px 2px 4px; }
+
+/* tables */
+ROOT table { width: 100%; border-collapse: collapse; font-size: var(--desk-size-small); }
+ROOT th { color: var(--desk-ink2); font-weight: 500; font-size: 13px; text-align: left; padding: 8px 10px;
+  border-bottom: 1px solid var(--desk-well); white-space: nowrap; background: var(--desk-fill); }
+ROOT td { padding: 8px 10px; border-bottom: 1px solid var(--desk-line); vertical-align: top; }
+ROOT tr:hover td { background: var(--desk-accent-soft); }
+
+/* chips: a state is round, a result (通过, 没通过, 还没检验) a small square; colour only where it means something */
+ROOT .rh-pill, ROOT .rh-tag { display: inline-flex; align-items: center; font-size: 13px; line-height: 20px;
+  padding: 0 10px; border-radius: var(--desk-corner-round); border: 1px solid transparent; white-space: nowrap; }
+ROOT .rh-pill { font-weight: 600; color: var(--desk-ink2); background: var(--desk-fill); }
+ROOT .rh-tag { color: var(--desk-accent-dark); background: var(--desk-accent-soft); margin-right: 4px; }
+ROOT .rh-tag.rh-rec { color: var(--desk-ink); border-color: var(--desk-ink2); }
+ROOT .rh-pill.rh-blocked { color: var(--desk-ink); border-color: var(--desk-ink2); }
+ROOT .rh-pill.rh-owner { color: var(--desk-warn); background: var(--desk-you); }
+ROOT .rh-pill.rh-pass, ROOT .rh-pill.rh-fail, ROOT .rh-pill.rh-open { border-radius: 6px; }
+ROOT .rh-pill.rh-pass { color: var(--desk-good); background: var(--desk-good-soft); }
+ROOT .rh-pill.rh-fail { color: var(--desk-bad); background: var(--desk-bad-soft); }
+ROOT .rh-pill.rh-open { background: transparent; border: 1px dashed var(--desk-ink2); }
+
+/* notes: 怎么看 and 说明什么, plain words under what they explain */
+ROOT .rh-read { font-size: var(--desk-size-small); color: var(--desk-ink2); margin: 10px 0 4px; }
+ROOT .rh-read b { color: var(--desk-ink); font-weight: 600; }
+ROOT .rh-mute { color: var(--desk-ink2); }
+ROOT .rh-small { font-size: var(--desk-size-small); }
+ROOT .rh-warn { color: var(--desk-ink); font-weight: 600; }
+
+@media (max-width: 760px) {
+  ROOT .rh-tabs { flex-wrap: wrap; overflow: visible; }
+  ROOT .rh-tabs label, ROOT .rh-tabs a { font-size: 13px; padding: 6px 6px 7px; }  /* seven entries on one row */
+  ROOT .rh-panel, ROOT .rh-thead { border-radius: 24px; }
+  ROOT .rh-panel { padding: 18px 16px 20px; }
+}
+"""
+
+
+def desk_parts(root: str = ".rh") -> str:
+    """The parts every page shares, drawn with the variables of :data:`DESK`, which must stand on ``root``
+    (:func:`desk_css`): the desk and its header (title, live mark, tabs as round keys, the card search), sheets and tiles,
+    keys, folded blocks, tables, chips, inputs, notes and the focus ring. A page keeps its own layout. ``root`` stands
+    before every selector; the class names are the home server's (``rh-``), a page without them gets the rules on
+    elements."""
+    return _PARTS.replace("ROOT", root)
 
 
 class Look(NamedTuple):
