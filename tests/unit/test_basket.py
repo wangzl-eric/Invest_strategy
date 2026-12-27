@@ -1,5 +1,6 @@
 """The strategy basket's calculation (G278, G293). Every series here is made up: random or typed by hand, no market data."""
 
+import math
 from types import SimpleNamespace
 
 import numpy as np
@@ -648,3 +649,159 @@ def test_the_months_a_newcomer_had_nothing_to_be_sized_by_are_counted(four):
     late[late.index.to_period("M") < MONTHS[40]] = 0.0
     assert bk.against_pool("b", {"a": four["a"], "b": late}).idle == 5
     assert bk.against_pool("b", {"a": four["a"], "b": four["b"]}).idle == 0
+
+
+# ---------------------------------------------------------------- a closer look (G293 follow-up)
+def test_the_parts_of_a_basket_add_up_to_it_day_by_day(three):
+    for method in bk.WEIGHTINGS:
+        held = bk.basket(three, method)
+        parts = bk.parts(held)
+        assert list(parts.columns) == ["a", "b", "c"]
+        pd.testing.assert_series_equal(parts.sum(axis=1), held.daily, check_names=False)
+
+
+def test_without_one_strategy_is_the_basket_of_the_others_over_the_same_days(three):
+    held = bk.basket(three, "equal_vol")
+    rest = bk.without(three, "equal_vol")
+    assert list(rest) == ["a", "b", "c"]
+    for name, got in rest.items():
+        assert got.daily.index.equals(held.daily.index)
+        pd.testing.assert_series_equal(
+            got.daily, bk.basket(three.drop(columns=name), "equal_vol").daily
+        )
+    assert bk.without(three[["a"]], "equal_vol") == {}
+
+
+def test_by_hand_without_the_latest_starter_the_row_keeps_the_baskets_days(four):
+    # c begins on Thursday 1 April 2010, a and b on Friday 1 January 2010: the basket of the three is sized on April 2010
+    # to March 2013 and shown from Monday 1 April 2013. Its row without c keeps those days; a and b put together by
+    # themselves are sized on 2010 to 2012 and shown from Tuesday 1 January 2013, so their numbers need not agree
+    late = four["c"][four["c"].index >= "2010-04-01"]
+    frame = bk.align({"a": four["a"], "b": four["b"], "c": late})
+    assert bk.basket(frame).daily.index[0] == pd.Timestamp("2013-04-01")
+    assert bk.without(frame, "equal_vol")["c"].daily.index[0] == pd.Timestamp(
+        "2013-04-01"
+    )
+    alone = bk.basket(bk.align({"a": four["a"], "b": four["b"]}))
+    assert alone.daily.index[0] == pd.Timestamp("2013-01-01")
+
+
+def test_a_strategy_whose_removal_leaves_nothing_to_hold_says_why(three):
+    frame = three[["a"]].assign(b=-three["a"], c=three["c"])
+    rest = bk.without(frame, "equal_vol")
+    assert isinstance(rest["c"], bk.BasketError) and "互相抵消" in str(rest["c"])
+    assert not isinstance(rest["a"], bk.BasketError)
+
+
+def test_a_calendar_year_is_its_days_compounded():
+    days = pd.DatetimeIndex(["2020-12-30", "2020-12-31", "2021-01-04", "2021-01-05"])
+    got = bk.yearly(pd.DataFrame({"x": [0.10, -0.10, 0.02, 0.03]}, index=days))["x"]
+    assert list(got.index) == [2020, 2021]
+    assert (got[2020], got[2021]) == pytest.approx((1.1 * 0.9 - 1, 1.02 * 1.03 - 1))
+
+
+def test_the_deepest_falls_run_from_a_high_back_to_it_and_their_parts_add_up():
+    days = pd.bdate_range("2021-01-04", periods=7)
+    # made up: the money goes 0.90, 0.81, 1.053 (back), 1.053, 1.00035, 1.0103535, 1.0103535 (not back)
+    daily = pd.DataFrame(
+        {
+            "x": [-0.10, 0.0, 0.30, 0.0, -0.05, 0.01, 0.0],
+            "y": [0.0, -0.10, 0.0, 0.0, 0.0, 0.0, 0.0],
+        },
+        index=days,
+    )
+    first, second = bk.deepest_falls(daily, 3)
+    assert first.depth == pytest.approx(
+        -0.19
+    )  # the money before the first day is the high
+    assert (first.start, first.first, first.bottom, first.back) == (
+        days[0],
+        days[0],
+        days[1],
+        days[2],
+    )
+    # the second day's loss is taken on the 0.90 left, so it is 9 points, not 10
+    assert dict(first.shares) == pytest.approx({"x": -0.10, "y": -0.09})
+    assert (
+        first.from_the_first_day
+    )  # it fell from the money it started with, on the first day
+    assert second.depth == pytest.approx(-0.05) and not second.from_the_first_day
+    assert (second.start, second.first, second.bottom, second.back) == (
+        days[3],
+        days[4],
+        days[4],
+        None,
+    )
+    assert dict(second.shares) == pytest.approx({"x": -0.05, "y": 0.0})
+    assert [f.depth for f in bk.deepest_falls(daily, 1)] == [first.depth]
+    assert bk.deepest_falls(daily.abs(), 3) == []  # it never fell
+
+
+def test_by_hand_a_fall_after_a_first_day_gain_starts_at_that_high():
+    days = pd.bdate_range("2021-01-04", periods=2)
+    (fall,) = bk.deepest_falls(pd.DataFrame({"x": [0.05, -0.10]}, index=days), 3)
+    assert (fall.start, fall.from_the_first_day) == (days[0], False)
+    assert fall.depth == pytest.approx(-0.10)
+
+
+def test_a_month_counts_only_when_shares_and_bonds_both_lost_money():
+    days = pd.bdate_range("2021-01-01", "2021-03-31")
+    month = days.month
+    stocks = pd.Series(
+        np.where(month < 3, -0.001, 0.001), index=days
+    )  # shares lose in January and February
+    bonds = pd.Series(
+        np.where(month == 2, -0.001, 0.001), index=days
+    )  # bonds in February only
+    assert [str(p) for p in bk.both_fell(days, stocks, bonds)] == ["2021-02"]
+    assert [
+        str(p) for p in bk.both_fell(days[month != 2], stocks, bonds)
+    ] == []  # only the days given
+
+
+def test_by_hand_a_month_held_only_in_part_does_not_count():
+    calendar = pd.bdate_range("2021-01-01", "2021-03-31")
+    days = calendar[(calendar >= "2021-01-15") & (calendar <= "2021-03-15")]
+    down = pd.Series(
+        -0.001, index=calendar
+    )  # both fall every day, so also over the parts of January and March held
+    assert [str(p) for p in bk.whole_months(days, calendar)] == ["2021-02"]
+    assert [str(p) for p in bk.whole_months(calendar, calendar)] == [
+        "2021-01",
+        "2021-02",
+        "2021-03",
+    ]
+    assert [str(p) for p in bk.both_fell(days, down, down)] == ["2021-02"]
+
+
+def test_by_hand_a_calendar_that_stops_mid_month_does_not_finish_that_month():
+    # the funds' files end on Monday 15 March 2021: March is not over, however far the days reach in them
+    calendar = pd.bdate_range("2021-01-01", "2021-03-15")
+    assert [str(p) for p in bk.whole_months(calendar, calendar)] == [
+        "2021-01",
+        "2021-02",
+    ]
+
+
+def months_of(values, year="2021"):
+    """Daily returns that are ``values`` month by month: each month's one move on its first day."""
+    days = pd.bdate_range(f"{year}-01-01", periods=25 * len(values))
+    starts = days.to_series().groupby(days.to_period("M")).first().iloc[: len(values)]
+    out = pd.Series(0.0, index=days[days <= starts.iloc[-1]])
+    out.loc[starts] = values
+    return out
+
+
+def test_by_hand_the_error_of_a_gap_between_two_sharpe_ratios():
+    # by hand: both books have monthly standard deviation s = 2% x sqrt(1/3), so each month's return over s is +-1.732 or
+    # 0 and their difference +1.732, -1.732, +1.732, -1.732. Its mean is 0; with one Newey-West lag (4 months) the sum of
+    # squares 12, plus twice half of -9, is 3, so the error of the mean is sqrt(3)/4 and, times sqrt(12), 1.5
+    a = months_of([0.02, 0.0, 0.02, 0.0])
+    b = months_of([0.0, 0.02, 0.0, 0.02])
+    assert bk.sharpe_gap_error(a, b) == pytest.approx(1.5)
+    assert bk.sharpe_gap_error(b, a) == pytest.approx(1.5)
+    # the same book, or one twice as large, has no gap to be unsure of
+    assert bk.sharpe_gap_error(a, a) == 0.0
+    assert bk.sharpe_gap_error(a, 2 * a) == pytest.approx(0.0, abs=1e-12)
+    # a book that never moves has no Sharpe ratio to compare
+    assert math.isnan(bk.sharpe_gap_error(a, 0 * a))
