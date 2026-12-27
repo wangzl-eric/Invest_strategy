@@ -721,6 +721,11 @@ years the two share, with the whole-share replay where one is saved and it cover
    the period more than 1 point deeper (`SLACK`).
 3. **收益不拖累:** each unit of risk earns at least as much with it.
 
+**A book with a gate is read beside the method without it** (G293, 2026-12-28). A condition test saves both books of one
+run. Under a gated book of the group (加了门控的账) a second line, 不加门控时：, gives the three ticks of the book without the gate,
+against the same pool, above the same bill rate and from its own replay; where only one of the two has a replay the line
+says which basis it is read on. A tick both have is not the gate's doing. The ranking is unchanged.
+
 A card stands in the group when one of its books has all three. The book that takes most off the deepest fall stands for the
 card, the largest such gain first. The line under the group says how it was picked and that a card is not passed by it:
 从 N 份账里按同一段历史挑出来的，有运气成分；卡片还是没通过，放进策略池前要单独检验一次 (N: the books that could be judged;
@@ -752,13 +757,16 @@ free to leave for that reason, and the shelf says so.
   words say so (夏普，按整股买卖), as the tables below start from paper, and how many of the books have no replay and stand
   in it with their paper returns (（3 条按纸面）); a knob off the end of its rail carries an arrow;
 - up to a few short remarks: few months to compare, a book that can only be compared (with its reason when the headline
-  speaks of more than one newcomer), paper much better than the replay, two books of one idea ticked together;
+  speaks of more than one newcomer), paper much better than the replay, two books of one idea ticked together. Where the
+  pool is one strategy, the first remark says why its figure here is not the one its own record has (G293, 2026-12-28):
+  the page sizes it again every month from its past 36 months, and the same saved series held at one size over the same
+  months has the second figure, worked out when the page is served;
 - the chart, with its own start-month control (its caption says that every line stands at 10% volatility; the names
   over it are buttons at every width: a click hides a line in both panels, a second brings it back, hiding the last one
   shows all (G301), and the labels at the lines' ends and the fill follow the lines shown), and two thin
   bars, 钱怎么分 and 风险怎么分; the switch 算上相关性 from three strategies on; 恢复成现有池子, which restores the way of
   sharing too, and 存下这个篮子, with a link to the baskets saved before;
-- three closed blocks at the end. **拆开看这个篮子** (G293 follow-up, 2026-12-27) takes apart whatever basket is on the
+- four closed blocks at the end. **拆开看这个篮子** (G293 follow-up, 2026-12-27) takes apart whatever basket is on the
   page; it is worked out only while it is open (`?part=deep`, a read), so ticking stays fast while it is closed. It has
   four parts, each with one sentence on what to look at: **去掉它以后** (the basket without each strategy in turn, over the
   same days and by the same rule: Sharpe, also in whole shares where a saved replay covers the years, and deepest fall,
@@ -776,11 +784,36 @@ free to leave for that reason, and the shelf says so.
   and 旧底仓 did in them). Everything stands on the saved books at 10% volatility, like the chart (a review's book is
   already whole shares, the rest are paper, and the small print names them; 旧底仓 is scaled to 10% over the basket's
   own window, so its numbers change a little from basket to basket); a book whose numbers may not leave this computer
-  is named at its head. 全部数字 holds every table and
-  the list of kept baskets. 这些数怎么来的 holds the simple
-  hurdle (它自己每份风险至少要赚 x 才值得放，它赚 y), the paper figure where the replay is lower, the sizes chosen with the
-  whole period known (事后定大小), the volatility the basket really had, how each number is made and the count of baskets
-  looked at. From the sixth basket on, that count also stands beside the answer.
+  is named at its head. **危机时期** (G293, the owner's question of 2026-12-27) shows how the basket came through bad
+  stretches beside 旧底仓 and the S&P 500 at the same 10% volatility. It is a display: nothing passes or fails by it. It is
+  worked out when its fold is opened (`?part=crisis`, a read), with one sentence at its head made from the numbers. The
+  stretches are those of `alpha_research/portfolio/bad_times.py` and the holdings those of `portfolio/held.py` (G309:
+  the rules stand there, none here); what the page computes itself is in `portfolio/basket_periods.py`. A stretch the
+  basket does not cover whole is left out and said so, never cut. The S&P beside the basket is on the basket's clock:
+  open to open where every ticked book is a screen's (not of futures, which settle at the close), else close to close.
+  **股灾**: every fall of SPY (total return) of 10% or more from the highest close of the last 252 sessions, from that
+  high to the lowest close before a new such high (a rule, not a typed list of dates; the last one may be 还没走完). Each
+  fall has its sessions, the basket, 旧底仓, the S&P at 10%, SPY itself and IEF, and opens to each strategy's part in
+  points (money-weighted, adding up to the basket's figure) and what each held going in. **股、债、美元一起跌的月份**: whole months
+  with SPY, IEF and the broad dollar index (DTWEXBGS, month end against month end, the dollar by the day its value could
+  first be read) all down; it says how many months shares and Treasuries fell together, so the two blocks can be told
+  apart. **恐慌指数高过 25 的日子，前后各 10 个交易日**: their share of the basket's days, in whole tenths only (约三成: a finer figure
+  beside the number of days would give away a VIX date, so a fund without a price on some of them is named with no
+  count); a year's pace (252 times the mean day) and volatility inside and outside; and the old base book's own whole
+  record split at 2009-09, sized after the fact, with the S&P over the same days. **经济衰退**: NBER's months (FRED USREC;
+  announced much later, used only to look back), whole-stretch totals, never yearly rates; a recession the basket does
+  not cover is shown from the strategies' own records, each sized after the fact over its own record, with the S&P on
+  its clock over the same days. **Holdings** are said by class of fund, as parts of the strategy's own money, before the
+  basket's share and before the scaling to 10%, only where the run's saved holdings give back its saved daily series to
+  1e-9; otherwise 持仓没有存下来，对不上，所以不写, and a book of futures has no classes. VIX values, the days above 25 and the holdings
+  are read when the page is served; none is kept in the repository. 全部数字 holds every table and the list of kept baskets. Its
+  first table gives two betas to the S&P 500 (owner, 2026-12-27): against the S&P as it is, and against the S&P held at the
+  same 10% volatility, month by month, by the same arithmetic as the shared chart's table below it, so that the two read
+  alike; the S&P's own is 1. Beside the S&P's own first
+  stands the money it holds at that volatility, the reason it is not 1.
+  这些数怎么来的 holds the simple hurdle (它自己每份风险至少要赚 x 才值得放，它赚 y), the paper figure where the replay is lower, the sizes
+  chosen with the whole period known (事后定大小), the volatility the basket really had, how each number is made and the
+  count of baskets looked at. From the sixth basket on, that count also stands beside the answer.
 
 **What it computes** (`alpha_research/portfolio/basket.py`, pure functions):
 
@@ -824,11 +857,17 @@ free to leave for that reason, and the shelf says so.
   of the mean of that difference times sqrt(12); the page shows two of them (the same convention as 值不值得加). A fall runs from a high to the first
   day back at it, and each strategy's part of a day is weighed by the money held that day, so the parts add up to the
   fall exactly. A fall that began with the first day shown has no high in these days, and the table says so. A month counts only when the basket holds all of it and both SPY and IEF lost money over it.
-- **All of the bill rate.** A screen takes only 70% of it (DTB3 / 360 a session; known issue G6, PR #199 is with the owner)
-  off the books that owe it, which are all but the long-short one of a cross-sectional signal and the books of a futures run;
-  reviews, conditions, M-020 and SPY give up all of it. The page takes the rest off, worked out from the run's own saved
-  scores, so that all stand on one footing. A screen's Sharpe is therefore a little lower here than in its own report. When
-  the saved scores do not give the saved book back, the result says so by name.
+- **Bad stretches** (`share_falls`, `seen_falls`, `held_by_class`, `held_over`, `all_fell`, `near_fear`, `recessions`,
+  `money_weighted`). Every window holds the days after the close of its first date up to the close of its last. Weights
+  are read the way the engine reads them (a row with nothing keeps the last target; an empty cell in a row is nothing held),
+  and what was held through a day is the target of the close of the session before.
+- **All of the bill rate.** A screen recorded from screen rule set 4 on takes all of it itself (DTB3 / 252 a session), and
+  nothing more comes off. A screen recorded before takes only 70% (DTB3 / 360; G6) off the books that owe it, which are all
+  but the long-short one of a cross-sectional signal and the books of a futures run; reviews, conditions, M-020 and SPY give
+  up all of it. The page takes the rest off such a screen, worked out from the run's own saved scores, so that all stand on
+  one footing, and its Sharpe is therefore a little lower here than in its own report. When the saved scores do not give the
+  saved book back, the result says so by name. Under screen rule set 3 the paper book also keeps a little of a fund whose
+  target is zero (the no-trade band), and the page says so by name beside a replay; from set 4 on a zero is sold in full.
 - **Days here, months in the study of the weightings.** The page 「组合和优化器」 (G281) mixes the same saved books, and the
   Sharpe ratios it compares are by months; this page counts days, as a card's cover does. The paragraph in the closed block
   says so, with the pool's ratio over the same years both ways (`sharpe_by_months`, full months only), and links to that page.
@@ -888,8 +927,8 @@ has no marks; it says so where one of its strategies has a corrected curve now, 
 
 **Speed.** The chart library is a file of its own (`/assets/plotly-<version>.min.js`, kept by the browser for a year), and a
 tick or the switch changes the results in place (`?part=1`) without reloading the page (the start date redraws the chart
-in the browser), and 拆开看这个篮子 is asked for by itself (`?part=deep`) when its fold is opened, for the basket then
-ticked, and again at each tick while it is open. The server keeps each
+in the browser), and 拆开看这个篮子 and 危机时期 are asked for by themselves (`?part=deep`, `?part=crisis`) when their folds are opened,
+for the basket then ticked, and again at each tick while they are open. The server keeps each
 read by its file's stamp, and after it fetches a new commit it builds this page once in the background, so the owner's first
 visit is not the slow one (that build records no look). Without the script the
 form still works: tick, then 算一下 (no chart).
