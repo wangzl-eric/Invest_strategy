@@ -603,7 +603,7 @@ return {startIndex:startIndex,stats:stats,born:born,atVol:atVol,rebased:rebased,
 _DRAW_JS = r"""
 (function(){
 var D=__DATA__,ID='__ID__',C=BookChartCore,NARROW=window.innerWidth<700;
-var FONT={family:'-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',size:12.5,color:'#191919'};
+var FONT={family:'-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',size:13,color:'#191919'};
 /* no upload button: plotly.js 4 shows one by default and licensed prices stay on this machine */
 var CFG={responsive:true,displaylogo:false,showSendToCloud:false,displayModeBar:NARROW?false:'hover',modeBarButtonsToRemove:['lasso2d','select2d','autoScale2d']};
 var H=!!D.holdings,K=!!D.compact,V=!!(D.same_vol&&D.same_vol.open),ONLY=!!(D.same_vol&&D.same_vol.only),TV=D.same_vol?(100*D.same_vol.target).toFixed(0)+'%':'';
@@ -634,13 +634,15 @@ function holdTraces(x,ks){var h=D.holdings,items=HV==='sleeve'?h.layers:h.ticker
   return out;}
 /* the compact table: what is asked first stands first; on a narrow screen a row per number, a column per book */
 function shortTable(SH,i){
+  /* a column too narrow for one line per book takes the phone's form: one line per number (tall_table) */
+  var box=document.getElementById(ID+'_tab').clientWidth,TALL=NARROW||(box>0&&box<(D.tall_table||0));
   var head=['夏普','最大回撤','每年','每年波动','卡玛','最差月份','累计','t'].concat(BH),books=listed(function(b,n){
     var s0=C.born(b.y,D.cash,i,b.sharpe),q=C.stats(D.dates,SH[n].y,V?null:D.cash,i+s0,V?'excess':b.sharpe,b.vt);
     return {name:'<span class="bc-sw" style="background:'+b.line.color+'"></span>'+b.name+(s0?'（'+D.dates[i+s0+1]+' 才开始，数字从那天算）':''),
       cells:[isFinite(q.sharpe)?q.sharpe.toFixed(2)+(b.sharpe==='raw'?'*':''):'—',pct(q.max_dd),pct(q.cagr),(100*q.vol).toFixed(1)+'%',
         isNaN(q.calmar)?'—':q.calmar.toFixed(2),pct(q.worst_month),pct(q.total),isFinite(q.sharpe_t)?q.sharpe_t.toFixed(1):'—'].concat(betaCells(b,i))};});
-  var rows=NARROW?head.map(function(h,k){return [h].concat(books.map(function(b){return b.cells[k];}));}):books.map(function(b){return [b.name].concat(b.cells);});
-  var top=NARROW?[''].concat(books.map(function(b){return b.name;})):['账本'].concat(head);
+  var rows=TALL?head.map(function(h,k){return [h].concat(books.map(function(b){return b.cells[k];}));}):books.map(function(b){return [b.name].concat(b.cells);});
+  var top=TALL?[''].concat(books.map(function(b){return b.name;})):['账本'].concat(head);
   return '<table class="bc-table"><thead><tr>'+top.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr></thead><tbody>'
     +rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+c+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table>';}
 function draw(s,kept){
@@ -654,7 +656,7 @@ function draw(s,kept){
   var shapes=[],ann=[];
   (D.marks||[]).forEach(function(m){if(m[0]<=x[0])return;
     shapes.push({type:'line',x0:m[0],x1:m[0],xref:'x',yref:'paper',y0:0,y1:1,line:{color:'#d6455d',dash:'dash',width:1.4}});
-    ann.push({x:m[0],xref:'x',yref:'paper',y:1.0,yanchor:'bottom',text:m[1],showarrow:false,xanchor:'left',font:{color:'#d6455d',size:12}});});
+    ann.push({x:m[0],xref:'x',yref:'paper',y:1.0,yanchor:'bottom',text:m[1],showarrow:false,xanchor:'left',font:{color:'#d6455d',size:13}});});
   if(H&&HM==='stack')shapes.push({type:'line',xref:'paper',x0:0,x1:1,yref:'y3',y0:100,y1:100,line:{color:'#999',dash:'dot',width:1}});
   var L={font:FONT,height:H?(NARROW?1000:840):(NARROW?600:640),margin:{l:NARROW?(K?38:46):62,r:H&&!NARROW?240:10,t:30,b:30},hovermode:'x unified',showlegend:!K||H,
     legend:{orientation:'h',x:0,y:H&&NARROW?-0.24:-0.06,yanchor:'top'},shapes:shapes,annotations:ann,
@@ -665,7 +667,8 @@ function draw(s,kept){
     L.legend2=NARROW?{orientation:'h',x:0,y:-0.05,yanchor:'top',maxheight:0.16,title:{text:'持仓：'}}:{x:1.01,xanchor:'left',y:0.3,yanchor:'top',maxheight:0.36,title:{text:HV==='sleeve'?'持仓类别':'持仓基金'}};}
   if(K){ /* the page's own words name the panels and the lines, so a narrow screen keeps its width for the curves */
     [['yaxis',V?'1 元长成多少（超过现金的部分）':'1 元长成多少'],['yaxis2','从高点跌了多少']].forEach(function(p){L[p[0]].title={text:''};
-      ann.push({xref:'paper',x:0,xanchor:'left',yref:'paper',y:L[p[0]].domain[1],yanchor:'bottom',text:p[1],showarrow:false,font:{size:12,color:'#5f5f5f'}});});}
+      ann.push({xref:'paper',x:0,xanchor:'left',yref:'paper',y:L[p[0]].domain[1],yanchor:'bottom',text:p[1],showarrow:false,font:{size:13,color:'#5f5f5f'}});});
+    if(NARROW){L.xaxis.ticklabelstandoff=6;L.margin.b=36;}} /* a phone: the first year stays clear of the lowest loss */
   Plotly.react(ID+'_fig',tr,L,CFG);
   var MU=document.getElementById(ID+'_mult');
   if(MU&&D.same_vol)MU.textContent=V?'每条线都调到一年 '+TV+' 波动，好坏才比得了。倍数：'+listed(function(b,n){return b.name+' ×'+SH[n].k.toFixed(2);}).join('；')+'。'
@@ -895,6 +898,7 @@ def book_chart(
     caption: str = "",
     include_style: bool = True,
     compact: bool = False,
+    tall_table: int = 0,
 ) -> str:
     """The HTML fragment: start-date control, the figure (three panels, two without holdings) and the table under it.
 
@@ -919,7 +923,8 @@ def book_chart(
     ``compact`` (G284, the card page of the research home page): above the figure only the start and the volatility buttons,
     under it one sentence; the multiples and the definitions fold under 「这些数怎么算的」; the lines are named in ordinary
     text, the panels in a heading each, and on a phone the table has a row per number. With two books or more and no
-    holdings each name is a button that hides its line in both panels and brings it back.
+    holdings each name is a button that hides its line in both panels and brings it back. ``tall_table``: with
+    ``compact``, a column narrower than this many pixels takes that phone form of the table too (0: the window decides).
     Plotly.js is not included: put :func:`plotly_script` once in the page.
     """
     if same_vol not in (None, "switch", "open", "only", "off", "not-a-contest"):
@@ -962,6 +967,8 @@ def book_chart(
     )
     if compact:
         data["compact"] = True
+        if tall_table:
+            data["tall_table"] = tall_table
     first, last = data["dates"][0], data["dates"][-1]
     # text, not a date field: a date field is drawn in the browser's own order (month first), and this reads year first
     start_box = (

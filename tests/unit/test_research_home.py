@@ -3198,7 +3198,19 @@ def test_no_text_of_the_pages_is_under_13_px():
     steps = [(int(width), float(size)) for width, size in re.findall(step, css)]
     assert steps == sorted(steps) and len(steps) >= 3
     css = re.sub(step, "", css)
+    # the big chart of a card's page is drawn at several widths, one shown by the width of its box: a drawing is never
+    # shown narrower than it was drawn (its labels are 13 units), and the narrowest fits a 360 px phone (302 px there)
+    swap = r"@container \(max-width: ([\d.]+)px\) \{\s*(?:\.rh \.rh-at\w+ \{ display: (?:none|block); \}\s*){2}\}"
+    below = [float(x) for x in re.findall(swap, css)]
+    css = re.sub(swap, "", css)
     assert "@container" not in css  # every step was read above
+    drawn_at = [
+        int(w)
+        for w in re.findall(
+            r"<i>(\d+)</i>", page._both_widths(lambda w, h: f"<i>{w}</i>")
+        )
+    ]
+    assert [round(x) for x in below] == drawn_at[:-1] and drawn_at[-1] <= 302
     tile = re.search(r"\.rh-gal \{[^}]*minmax\(min\((\d+)px", css)
     edge = re.search(r"\.rh-sc \.rh-cv \{ margin: (\d+)px (\d+)px 0; ", css)
     cover = int(tile[1]) - 2 * int(edge[2])  # the drawing's width in the narrowest tile
