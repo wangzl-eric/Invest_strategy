@@ -133,8 +133,8 @@ without anyone touching the page:
   card that did not pass is never only 检验达标: the tile says 检验达标 with 但… under it (`page._result`), and the caption
   under the chart and the backtest door say 检验达标，但…，所以没通过 (`page._blocked_pass`; the reason in at most 12
   characters).
-- The key stands under the board's heading, and again on 策略卡片, with a fold that says what each word means
-  (`page._labels`).
+- The key is a fold above the cards on 卡片 (and on the friends' edition's covers): the two labels, then what each word
+  means (`page._labels`).
 - **等你决定 never stands alone.** Beside it: one sentence on what is to be chosen and the reply that settles it, on the
   tile and on the card page (`page._choice`), from the question in the lead's file that names the card, else from the card's
   `ask:` with its `reply:`. The card's page also shows the whole question under the reason (`page._whole_question`), which
@@ -169,11 +169,16 @@ What a person writes once, all optional, in `card_reasons_zh.yaml` beside `zh` a
 
 A theme's Chinese name is `zh:` in its `theme.yaml`; a model's short name is `short:` in the lineage registry (at most 12 characters).
 
-## The look (G272 step 2, 2026-12-24, DX183)
+## The look (look B, since 2026-12-26, DX202)
 
-The home page, card pages, 发现库 and 策略篮子 are light: white paper, thin rules, the system font with PingFang SC,
-numbers in DIN Alternate. The page a reader comes from is white too (reports keep their own white pages). The colours are
-tokens at the top of `page.CSS`; change a colour there, not in a rule.
+The look of the basket page is the look of every page: a tinted desk with white sheets on it, large round corners, one
+accent, air instead of lines, details folded. The whole description is section 1 of
+[`docs/plans/2026-12-23_research_pages_redesign.md`](../plans/2026-12-23_research_pages_redesign.md). Every colour, size and
+corner is a variable of `DESK` in `knowledge/shared/page_look.py` (`DESK_DARK` in the dashboard's frame); the parts every
+page shares (header, sheets, keys, folds, tables, chips, inputs, notes, focus ring) are `page_look.desk_parts()`. Change
+a colour there, not in a rule of `page.CSS`; `page.CSS` keeps only its layout, and its short names (`--tx`, `--line`, …)
+are read from the same variables. Step 1 (G272) gave it to 今天, 卡片 and the shared parts; card pages, 发现库, 研报探索,
+团队, 规则, the served reports and the page builders follow in later steps.
 
 Colour says three things only:
 
@@ -181,12 +186,19 @@ Colour says three things only:
 - **green**: a passed gate (the word 通过 on a card);
 - **red**: a failed gate (the word 没通过).
 
-Every other status is plain words in a thin frame; 卡住 has a stronger frame. Charts keep their own colours, which the
-text under them names (blue the book, grey the baseline, orange the pool).
+Every other status is a plain word in a round chip; 卡住 has a dark outline. A result is a small square, a state is
+round. Charts keep their own colours, which the text under them names (blue the book, grey the baseline, orange the
+pool). Nothing a reader reads on 今天 and 卡片 is smaller than 13 px, chart labels included.
+
+**Tests hold the look** (`tests/unit/test_research_home.py`, `test_home_figures.py`): the style sheets write no colour of
+their own (the book chart's white card apart), no size under 13 px, every class on the page has a rule, the results and
+等你决定 keep their own look, a day on a cover stays whole, every number and name of a small chart shows in full, and no
+page is wider than a window of 320, 375 or 1440 px (this last one is skipped where no headless browser is installed, as
+in CI). Step 3 adds 发现库 and 研报探索 to the sheets the tests read.
 
 **Dark is for the dashboard's frame.** `/embed` sits in the dark IBKR Analytics app, so it is served with the dark set
-(`.rh.rh-dark`, the same tokens, the dashboard's grounds). A page opened by a click inside that frame (a card, 发现库,
-策略篮子) turns dark by a small script (`page._FRAMED`); the static copy and the friends' edition have none.
+(`.rh.rh-dark`, the same names, `DESK_DARK`). A page opened by a click inside that frame (a card, 发现库, 策略篮子) turns
+dark by a small script (`page._FRAMED`); the static copy and the friends' edition have none.
 
 **Nothing is cut.** No `line-clamp`, no `…`, no scrolling inside a panel: a long name wraps and the page scrolls. A test
 holds it (`test_no_sentence_is_cut`).
@@ -226,10 +238,12 @@ other.
 - **卡片**, one list of cards in three views: **封面** (the gallery, one card per IDEAS card, method cards left out; see
   "Strategy cards" below), **清单** (each card's reason and date, the stage counts (table 4) and the pool (table 2); a
   state has one name and one count on every page, `page.group`, read off the card's pill: 推进中 (等你决定, 可以入池 and
-  在做), 已在策略池, 排队, 停着, 已结束, 方法卡) and **主题** (the themes table, table 3). Above the views stands the key to the two labels, the state and the result, with
-  a fold that says what each word means. A card's state is one of 等你决定 (an open question names it, or its own reason
+  在做), 已在策略池, 排队, 停着, 已结束, 方法卡) and **主题** (the themes table, table 3). Above the views stand two folds
+  side by side (`page._folds`): the key to the two labels, the state and the result, which says what each word means, and,
+  on 封面 only, the market explorations. On a phone the search and filters of 封面 are folded too. A cover is at least
+  272 px wide, and the labels of its chart stay between 13 and 16 px however wide it is (`@container` steps in `page.CSS`). A card's state is one of 等你决定 (an open question names it, or its own reason
   waits for the owner), 在做 (someone works on it, or the lead is checking it), 可以入池 (passed, not in the pool yet),
-  已在策略池, 停着, 排队 and 已结束; each is a word in a thin frame, so colour never carries the meaning alone.
+  已在策略池, 停着, 排队 and 已结束; each is a word in a round chip, so colour never carries the meaning alone.
 - **团队**: the week's trials (with the weekly cap when the lead's plan file gives one) and merged PRs, then the queue's
   table with the status as a pill. Two folds follow: **精力分布** (figure 1, trials and predictive looks, table 1; figure 2,
   merged PRs by kind, stacked; hover or keyboard focus on a bar gives its week, kind and value) and **数据从哪来** (the
@@ -664,8 +678,8 @@ ticks strategies like a cart; the answer, the numbers and the curve follow at on
 Plan and reasons: [`docs/plans/2026-12-23_strategy_basket.md`](../plans/2026-12-23_strategy_basket.md).
 
 **Look B** (the owner chose it on 2026-12-24, 「用 B」): a desk with one white sheet. On the left the shelf of strategies,
-on the right the answer. Its colours, sizes and corners are named once in `knowledge/shared/page_look.py`, so that the rest of
-the site can take the same look later.
+on the right the answer. Its colours, sizes and corners are named once in `knowledge/shared/page_look.py`; since 2026-12-26 (DX202) the
+rest of the site takes the same look, step by step (see "The look" above).
 
 | On the shelf, in this order | From |
 |---|---|
@@ -984,7 +998,7 @@ concluded by 2026-12-22 were filled in once, from their conclusions, chain table
 and nothing recomputed.
 
 **Market explorations (G259, 2026-12-22).** An exploration of a whole market belongs to no card, so no card page leads to it.
-The page lists them itself, in one line above the strategy cards and in the block 「整个市场的探索」 at the top of `/findings`:
+The page lists them itself, in a fold above the strategy cards and in the block 「整个市场的探索」 at the top of `/findings`:
 every `日期_短名_数据探索.html` without a card number under `knowledge/studies/`, then those that exist only in the owner's reports
 folder, marked 「只在这台电脑上」 (a page with exchange numbers is never committed). The file name is all that puts a page there.
 The study of such a page names it in its `findings.yaml` (`page: <file name>`), so its findings open the page; it also keeps a
