@@ -75,22 +75,54 @@ readings:
     E-09:
       question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
         it is not?'
-      quote: "两边都扣掉全部现金利息（3 个月国库券），各自调到每年 10% 波动"
-      answer: "同样扣利息、同样波动，月份也取共同的。底仓用整股评审，其他账用纸面版本，纸面偏有利，页面写了。017 改正后还是纸面账，没有按整股回放。"
+      quote: 两边都扣掉全部现金利息（3 个月国库券），各自调到每年 10% 波动
+      answer: 同样扣利息、同样波动，月份也取共同的。底仓用整股评审，其他账用纸面版本，纸面偏有利，页面写了。017 改正后还是纸面账，没有按整股回放。
     E-10:
       question: Which number would come out like this whatever the market did, because of how it is built or picked?
-      quote: "事后挑出最高的五本"
-      answer: "随便什么行情都会有五本排在前面，所以这五个正数不能当证据，页面写了。五本里 t 最高 1.6；017 改正后从第一本变成第五本，更说明名次靠不住。"
+      quote: 事后挑出最高的五本
+      answer: 随便什么行情都会有五本排在前面，所以这五个正数不能当证据，页面写了。五本里 t 最高 1.6；017 改正后从第一本变成第五本，更说明名次靠不住。
     E-11:
       question: What is left of the main result without its best year or episode? Give the number.
-      quote: "−0.5（−0.4）"
-      answer: "五本去掉最好 5 个月以后，每年是 −0.4、+0.8、+0.9、+0.2、−0.5 个点。我另写程序重算 017 这一行，全段 0.57（t 0.40），去掉最好 5 个月 −0.52（t −0.41），对得上。037 和 070 去掉最好一年剩多少仍然没给，是缺口。"
+      quote: −0.5（−0.4）
+      answer: 五本去掉最好 5 个月以后，每年是 −0.4、+0.8、+0.9、+0.2、−0.5 个点。我另写程序重算 017 这一行，全段 0.57（t 0.40），去掉最好 5 个月 −0.52（t −0.41），对得上。037
+        和 070 去掉最好一年剩多少仍然没给，是缺口。
     E-12:
       question: Which choice (period, group, version, line) was made after seeing the result, and does the page
         say so?
-      quote: "现在并列的各买一半"
-      answer: "改 017 的账是看到空仓以后定的，页面写了日期、改前改后和 155 次空仓。改完它和标普的相关从 0.48 变成 0.73，所以跟着股债走的本数从 15 变成 16，页面用的是 16。分类本身也是看到结果以后做的，写了。"
+      quote: 现在并列的各买一半
+      answer: 改 017 的账是看到空仓以后定的，页面写了日期、改前改后和 155 次空仓。改完它和标普的相关从 0.48 变成 0.73，所以跟着股债走的本数从 15 变成 16，页面用的是 16。分类本身也是看到结果以后做的，写了。
     E-13:
       question: Which sentence explains instead of measuring, and which data would show it?
-      quote: "市场紧张时必须卖信用债的人。还没量过。"
-      answer: "这是说法，页面自己也写了还没量过。要看债券基金每天的赎回和公司债成交，才知道卖的人是不是被迫的。"
+      quote: 市场紧张时必须卖信用债的人。还没量过。
+      answer: 这是说法，页面自己也写了还没量过。要看债券基金每天的赎回和公司债成交，才知道卖的人是不是被迫的。
+- author: G302 text agent
+  read_by: G302 second reader B2
+  'on': '2026-12-27'
+  words:
+    knowledge/studies/2026-12-24_what_gets_in/2026-12-24_全部策略_哪类更容易进_复核.html:
+    - db5cf783df
+    - 1d2284f256
+    - 3aa5bb6f3b
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: "没进的账和 070 都用纸面版本比，没有按整股再画一遍。"
+      answer: "同样的日子、同样扣掉全部利息、同样 10% 波动，页面也写了底仓是整股、别的是纸面。差多少看 070 就知道：我用自己的程序算，纸面扣掉三样每年 −2.8 个点（t −2.1），整股 −3.9 个点（t −2.5），差 1.1 个点。所以没进的几本，正数也要打折看。"
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: "五本没有一本的 t 到 2。"
+      answer: "从 17 本里挑最高的五本，什么行情都会挑出正数，页面说了。跟着股债走的本数也受做法影响：这些账多数只做多股票和债券基金，相关高是自然的。我从存下的账重算，20 本里 16 本的相关到 0.6，和页面一样。"
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: "006 一个月只拿几天，10% 波动是放大以后的样子。"
+      answer: "我重算去掉最好 5 个月以后每年剩多少：006 是 −0.4（全段 +2.9），049 是 +0.8，086 是 +0.9，051 是 +0.2，017 是 −0.5。排第一的 006 全靠这 5 个月。页面没给 070 的，我算出来是 −3.4 个点，t −2.5。"
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: "但换成“全落在任意两类里”，就是大约 12%。"
+      answer: "来源的分类是看到结果以后定的，页面写了，还给了两种机会。我按每类的测试次数 5、5、7、4、6、3、1 重算，是 0.4% 和 11.8%，对得上。这次读之前改的只有 097 的第一个 t：3.2 改成 3.1，和卡片 12 月更正后的 3.1 一致，结论不变。"
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: "赚的是股票风险的钱，把股票对冲掉就亏。"
+      answer: "前半句是解释，页面这里只有文字，没有数，因为那张卡用交易所数据。要看清楚，得把这本账的收益对标普做回归，再看剩下的部分在大跌以外的月份是不是还亏。同类的解释还有“跟趋势的基金让一点价”，页面自己写了没量过。"
