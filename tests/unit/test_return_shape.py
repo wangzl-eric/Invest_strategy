@@ -572,3 +572,98 @@ def test_the_old_base_book_known_answer():
     assert round(d.skew, 2) == -0.44
     assert round(d.excess_kurtosis, 2) == 15.31
     assert shape.cut_months == 1  # March 2025 stops on the 25th
+
+
+# ----------------------------------------------------------------------------- beside the base book
+def _by_month(values, start="2020-01"):
+    """A daily series whose calendar months are exactly ``values``: all of a month's return is on its first day."""
+    months = pd.period_range(start, periods=len(values), freq="M")
+    days = pd.bdate_range(months[0].start_time, months[-1].end_time)
+    out = pd.Series(0.0, index=days)
+    for month, value in zip(months, values):
+        out.loc[days[days.to_period("M") == month][0]] = value
+    return out
+
+
+def test_sharpe_of_four_days_by_hand():
+    # days 3%, 1%, 1%, -1%: mean 1%, sd (ddof 1) = sqrt((4 + 0 + 0 + 4) / 3) %
+    daily = _series([0.03, 0.01, 0.01, -0.01])
+    assert rs.sharpe(daily) == pytest.approx(math.sqrt(3 / 8) * math.sqrt(252))
+
+
+def test_sharpe_is_nothing_without_two_days_that_differ():
+    assert rs.sharpe(_series([0.01])) is None
+    assert rs.sharpe(_series([0.01, 0.01, 0.01])) is None
+    assert rs.sharpe(_series([])) is None
+
+
+def test_the_correlation_is_read_on_calendar_months():
+    x = [0.01, -0.01, 0.01, -0.01] * 3
+    a = _by_month(x)
+    assert rs.month_correlation(a, a)[0] == pytest.approx(1.0)
+    assert rs.month_correlation(a, -a)[0] == pytest.approx(-1.0)
+    # up, up, down, down against up, down, up, down: the products cancel
+    b = _by_month([0.01, 0.01, -0.01, -0.01] * 3)
+    corr, months = rs.month_correlation(a, b)
+    assert corr == pytest.approx(0.0, abs=1e-12) and months == 12
+
+
+def test_the_same_month_counts_although_the_days_inside_it_differ():
+    x = [0.02, -0.01, 0.03, 0.0, -0.02, 0.01] * 2
+    a = _by_month(x)
+    later = a.shift(3).fillna(0.0)  # each month's return three days on
+    assert rs.month_correlation(a, later)[0] == pytest.approx(1.0)
+
+
+def test_the_correlation_needs_twelve_months_and_two_series_that_move():
+    a = _by_month([0.01, -0.01] * 5 + [0.01])  # eleven months
+    assert rs.month_correlation(a, a) == (None, 11)
+    flat = _by_month([0.0] * 12)
+    assert rs.month_correlation(_by_month([0.01, -0.01] * 6), flat) == (None, 12)
+    assert rs.month_correlation(a, a.iloc[:0]) == (None, 0)
+
+
+def test_beside_cuts_both_to_the_days_both_span():
+    base = _by_month([0.01, -0.01] * 9, start="2019-01")
+    mine = _by_month([0.02, -0.01] * 9, start="2019-07")
+    out = rs.beside(mine, base)
+    assert (out.first, out.last) == (mine.index[0], base.index[-1])
+    assert out.months == 12 and out.corr == pytest.approx(1.0)
+    assert out.sharpe == pytest.approx(rs.sharpe(mine.loc[: base.index[-1]]))
+    assert out.base_sharpe == pytest.approx(rs.sharpe(base.loc[mine.index[0] :]))
+    assert rs.beside(mine, base.iloc[:0]) is None
+    assert rs.beside(mine, _by_month([0.01] * 3, start="2030-01")) is None
+
+
+@pytest.mark.parametrize("own_mean, raises", [(0.0006, True), (-0.0001, False)])
+def test_a_small_addition_raises_the_mix_iff_it_is_above_the_line(own_mean, raises):
+    # two made-up series: the base, and another that moves half with it
+    up = np.array([1.0, 1.0, -1.0, -1.0] * 250)
+    other = np.array([1.0, -1.0, 1.0, -1.0] * 250)
+    base = _series(0.0004 + 0.008 * up)
+    mine = _series(own_mean + 0.006 * up + 0.010 * other)
+    corr = float(np.corrcoef(mine, base)[0, 1])
+    side = rs.above_line(rs.sharpe(mine), corr, rs.sharpe(base))
+    mixed = rs.sharpe(0.999 * base + 0.001 * mine)
+    assert (side > 0) == raises and (mixed > rs.sharpe(base)) == raises
+
+
+def test_the_error_of_a_sharpe_ratio_is_one_over_the_root_of_the_years():
+    first, last = pd.Timestamp("2000-01-01"), pd.Timestamp("2016-01-01")
+    assert rs.sharpe_error(first, last) == pytest.approx(0.25, rel=1e-3)
+
+
+def test_one_window_for_many_series_takes_the_most_series_times_days():
+    t = pd.Timestamp
+    end = t("2020-01-01")
+    spans = [(t(f"{y}-01-01"), end) for y in (2000, 2005, 2010, 2018)]
+    spans.append((t("2001-01-01"), t("2015-01-01")))  # ends too early to be in any
+    # 2000: 1 x 20 years; 2005: 2 x 15; 2010: 3 x 10, the same: the longer one; 2018: 4 x 2
+    window = rs.common_window(spans, t("2000-01-01"), end)
+    assert window == (t("2005-01-01"), end)
+    assert [rs.covers(s, window) for s in spans] == [True, True, False, False, False]
+    # never before the base book's first day
+    assert rs.common_window(spans[:1], t("2008-01-01"), end) == (t("2008-01-01"), end)
+    assert rs.common_window(spans[-1:], t("2000-01-01"), end) is None
+    # a few days short at either end is still the whole window
+    assert rs.covers((t("2005-01-04"), t("2019-12-30")), window)

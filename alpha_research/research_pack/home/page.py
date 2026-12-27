@@ -3382,6 +3382,7 @@ def topic(
     links: Links,
     base_css: str = "",
     family: bool = False,
+    extra: str = "",
 ) -> str:
     row: pipeline.Row = th["row"]
     reached = pipeline.STAGES.index(row.stage)
@@ -3514,6 +3515,7 @@ def topic(
     stamp = f"读取时间 {v.now:%Y-%m-%d %H:%M:%S}；刷新页面就重新读一遍"
     body = scope(
         head
+        + extra  # a full-width block the server hands in (收益分布, G306)
         + f'<div class="tcols"><div>{"".join(tl)}</div><div class="side">{"".join(side)}</div></div>'
     )
     return _shell(

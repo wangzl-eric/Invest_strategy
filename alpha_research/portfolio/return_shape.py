@@ -26,7 +26,7 @@ from a bell curve, and how much closer the whole months are.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Optional, Tuple, Union
+from typing import Optional, Sequence, Tuple, Union
 
 import numpy as np
 import pandas as pd
@@ -366,6 +366,107 @@ def return_shape(
     )
 
 
+# ----------------------------------------------------------------------------- beside the base book
+def sharpe(daily: pd.Series) -> Optional[float]:
+    """The mean day over the sd of the days (ddof 1), times sqrt(252), of a return above cash; None where it has none."""
+    x = daily.dropna()
+    if len(x) < 2 or not x.std(ddof=1) > TOL:
+        return None
+    return float(x.mean() / x.std(ddof=1) * YEAR**0.5)
+
+
+@dataclass(frozen=True)
+class Beside:
+    """A strategy beside the old base book, both cut to the days between which both have data."""
+
+    sharpe: Optional[float]  # of the strategy, on those days
+    base_sharpe: Optional[float]  # of the base book, on the same days
+    corr: Optional[float]  # of their calendar months; None below MIN_MONTHS months
+    months: int
+    first: pd.Timestamp
+    last: pd.Timestamp
+
+
+def month_correlation(a: pd.Series, b: pd.Series) -> Tuple[Optional[float], int]:
+    """The correlation of two daily series read on calendar months, and the number of months. Each is cut to the days
+    both series span, and a month is its days compounded. Months, because a screen's day runs from open to open and a
+    review's from close to close (``alpha_research.portfolio.basket``, two clocks). None below :data:`MIN_MONTHS`.
+    """
+    a, b = a.dropna(), b.dropna()
+    if a.empty or b.empty:
+        return None, 0
+    lo, hi = max(a.index[0], b.index[0]), min(a.index[-1], b.index[-1])
+
+    def months(x: pd.Series) -> pd.Series:
+        x = x.loc[lo:hi]
+        return (1 + x).groupby(x.index.to_period("M")).prod() - 1
+
+    left, right = months(a).align(months(b), join="inner")
+    if len(left) < MIN_MONTHS or not (left.std() > TOL and right.std() > TOL):
+        return None, len(left)
+    return float(np.corrcoef(left, right)[0, 1]), len(left)
+
+
+def beside(daily: pd.Series, base: pd.Series) -> Optional[Beside]:
+    """Sharpe and correlation of ``daily`` with the old base book ``base``, on the days both span; None without any."""
+    daily, base = daily.dropna(), base.dropna()
+    if daily.empty or base.empty:
+        return None
+    lo, hi = max(daily.index[0], base.index[0]), min(daily.index[-1], base.index[-1])
+    mine, its = daily.loc[lo:hi], base.loc[lo:hi]
+    if mine.empty or its.empty:
+        return None
+    corr, months = month_correlation(mine, its)
+    return Beside(sharpe(mine), sharpe(its), corr, months, lo, hi)
+
+
+def above_line(own: float, corr: float, base: float) -> float:
+    """By how much a Sharpe ratio is above the line ``corr x base``. Above 0, a small helping of the strategy raises
+    the Sharpe ratio of the mix with the base book; below 0 it does not. The derivative of the mix's Sharpe ratio at a
+    share of 0 is (sd of the strategy / sd of the base) x (own - corr x base): exact where all three are read on the
+    same returns.
+    """
+    return own - corr * base
+
+
+def sharpe_error(first: pd.Timestamp, last: pd.Timestamp) -> float:
+    """About how far a Sharpe ratio of the past is off: 1 / sqrt(years)."""
+    return 1.0 / (max((last - first).days, 1) / 365.25) ** 0.5
+
+
+def common_window(
+    spans: Sequence[Tuple[pd.Timestamp, pd.Timestamp]],
+    first: pd.Timestamp,
+    last: pd.Timestamp,
+    slack: int = 5,
+) -> Optional[Tuple[pd.Timestamp, pd.Timestamp]]:
+    """One stretch of days for many series: it ends at ``last``, starts at one of their first days (never before
+    ``first``), and is the one with the most series x days inside. ``spans``: each series' first and last day. A series
+    is inside when it lacks at most ``slack`` calendar days at either end. None where no series reaches ``last``.
+    """
+    late = pd.Timedelta(days=slack)
+    alive = [max(a, first) for a, b in spans if b >= last - late]
+    if not alive:
+        return None
+
+    def worth(start: pd.Timestamp) -> Tuple[int, int]:
+        inside = sum(a <= start + late for a in alive)
+        days = (last - start).days
+        return inside * days, days
+
+    return max(sorted(set(alive)), key=worth), last
+
+
+def covers(
+    span: Tuple[pd.Timestamp, pd.Timestamp],
+    window: Tuple[pd.Timestamp, pd.Timestamp],
+    slack: int = 5,
+) -> bool:
+    """Whether a series with this first and last day has the whole of ``window``, to ``slack`` calendar days."""
+    late = pd.Timedelta(days=slack)
+    return span[0] <= window[0] + late and span[1] >= window[1] - late
+
+
 # ----------------------------------------------------------------------------- the sentences
 def _expected(days: float) -> str:
     """'该有 3.3 天': a count the bell curve expects, in words."""
@@ -410,6 +511,12 @@ def tail_how() -> str:
     return "怎么看：这张只放大左边亏得多的日子，蓝色柱子是真实的天数，橙色线是钟形曲线该有的天数。" "最左边的柱子是开口的，装着亏超过 4% 的全部日子。"
 
 
+def many_big_losses(daily: Spread) -> bool:
+    """At least twice the bell curve's days below -2%, and at least 3 days more: "far more" in the words below."""
+    two = daily.tails[0]
+    return two.count >= 2 * two.bell and two.count - two.bell >= 3
+
+
 def tail_says(daily: Spread) -> str:
     two, three = daily.tails
     worst = (
@@ -423,7 +530,7 @@ def tail_says(daily: Spread) -> str:
     )
     if two.count == 0:
         said = f"一天亏超过 2% 的日子一天也没有（钟形曲线说{_expected(two.bell)}）。"
-    elif two.count >= 2 * two.bell and two.count - two.bell >= 3:
+    elif many_big_losses(daily):
         said = f"大跌的日子比钟形曲线说的多得多：{both}拿钟形曲线估大跌，会估得太少。"
     elif two.count <= two.bell / 2 and two.bell - two.count >= 3:
         said = f"大跌的日子比钟形曲线说的少：{both}"

@@ -41,6 +41,7 @@ checks (on `main`, nothing tracked edited, no commit of its own) still hold.
 | `/reading` | 研报探索: what was learned from research reports, from files kept on this computer only (G298, below) |
 | `/reading/file/<path>` | the original PDF of one note's report (G298) |
 | `/basket` | 策略篮子: tick saved strategies and see them held together (G278, below) |
+| `/returns` | 收益分布: every saved strategy's daily returns, its t and its Sharpe ratio (G306, below) |
 | `/research_browser/index.html` | the research browser, at its old address |
 | `/repo/<path>` | a committed report page or notebook, read from `origin/main`, with the band (below); a page left out of git for its size (an episode page) comes from the folder of the same name in the reports folder, so a committed page links to it with a relative link (G274) |
 | `/reports/<name>` | a page of the owner's reports folder (`RESEARCH_REPORTS_DIR`), sub-folders too, with the band |
@@ -838,6 +839,35 @@ form still works: tick, then 算一下 (no chart).
 
 **Taking a picture of it.** Pictures of `/basket` are taken from a server of one's own with `RESEARCH_BASKETS_FILE` set to a scratch file,
 never from the live page: opening that one counts as a look of the owner's.
+
+### 收益分布: the shape of every strategy's returns (G306, owner by voice, 2026-12-27)
+
+`/returns`, and a folded block 收益分布 on the page of every card that has a saved daily series. Display only: no
+strategy is run again, nothing is written, no gate or verdict hangs on a number here, nothing is simulated or resampled.
+Every number is worked out when the page is served, so a new card appears by itself and no number of a strategy stands
+in code. It is not in the friends' edition, which builds its own pages and has neither the address nor the block.
+
+- **Which series.** The saved books the strategy basket offers (`basket.Desk.cards`: the run on each card's cover, 只买
+  and 有买有卖 apart) and the base book. A card without one says nothing. Yardsticks: S&P 500 and 60/40 from the base
+  book study's file (after costs, above cash, to 2025-09-30).
+- **Definitions** are in `alpha_research/portfolio/return_shape.py`: each series times one number so that its daily
+  volatility is 10% a year (`average a year`, t, the pictures; the basket page scales from months and can differ by a
+  few per cent); Newey-West standard error; the red line at 1.645 standard errors, a two-sided 10% level, a drawing and
+  not a rule; t beside the t of what is left after S&P 500 (`statistics.spanning_alpha`, the lake's SPY, cut to the
+  strategy's days). A screen's books are dated open to open and the S&P 500 close to close; the page says so beside them.
+- **夏普 and correlations** (owner: they matter): above cash and after costs; with the old base book (M-010) on the days
+  both have; correlations from calendar months, the same months both sides.
+- **The page.** What to look at and how many strategies would pass the line by luck alone; one row a strategy against
+  one red line, in the order of t; Sharpe against the correlation with the old base book, with the line
+  Sharpe = correlation x the base book's Sharpe (above it a small addition raises the mix's Sharpe), all dots on one
+  stretch of days, chosen by `return_shape.common_window`, those without it named; a table that sorts; small pictures.
+  A click opens one strategy's pictures: days with the bell curve, the big losses, the two bell curves of the average,
+  months. `?open=<key>` opens one directly, and `/topic/IDEA-NNN#shp` opens a card's block.
+- **On a card's page** the pictures are asked for when the block is opened (`/returns?part=card&card=IDEA-NNN`), so the
+  page itself is not slower.
+- **Code and tests.** `home/shapes.py` (reading and drawing), one route in `server.py`, the `extra` block of
+  `page.topic`; `tests/unit/test_home_returns.py` and `tests/unit/test_return_shape.py`. The server makes the books
+  when it starts and when main moves.
 
 ### Mounting it in the IBKR Analytics app
 
