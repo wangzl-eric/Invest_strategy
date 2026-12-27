@@ -66,6 +66,22 @@ def test_exposure_of_two_strategies_over_three_days():
     assert out["shorts"].tolist() == [0.5, 0.5, 0.0]
 
 
+def test_the_limits_count_nets_one_fund_and_leaves_cash_out():
+    out = bb.exposure(*two_books())
+    both = pd.concat({v: out for v in VERSIONS}, axis=1)
+    both.columns = [f"{v}:{c}" for v, c in both.columns]
+    got = bb.with_the_limits_count(both)
+    # day 1: SPY 2 - 0.5 and SHY 0.5; day 2: SPY 1 - 0.5 and HYG 0.5, a's BIL left out; day 3: b's SHY 3, BIL left out
+    assert got["saved:held"].tolist() == [2.0, 1.0, 3.0]
+    assert got["buy_only:money_netted"].tolist() == [2.0, 1.0, 3.0]
+    # a fund short after netting is held (the limit counts it) but no money is spent on it: SPY -1, IEF 1
+    short = both.iloc[:1] * 0.0
+    for v in VERSIONS:
+        short[[f"{v}:shares", f"{v}:treasuries", f"{v}:gross_netted"]] = -1.0, 1.0, 2.0
+    got = bb.with_the_limits_count(short)
+    assert (got["saved:held"].iloc[0], got["saved:money_netted"].iloc[0]) == (2.0, 1.0)
+
+
 def test_a_fund_in_no_list_stops_the_build():
     weights, sizes, days = two_books()
     weights["a"]["ZZZZ"] = 0.0
@@ -465,28 +481,72 @@ def test_the_most_crowded_days_by_hand():
     days = pd.date_range("2001-01-01", periods=5)
     x = pd.Series([1.0, 4.5, 3.0, 5.0, 4.0], index=days)
     out = bb.days_above(x, 4.0)  # 4.0 itself is not above
-    assert out == {"level": 4.0, "days": 2, "first": days[1], "last": days[3]}
+    assert (out["days"], out["first"], out["last"]) == (2, days[1], days[3])
+    assert not out["in_a_row"]  # the 3.0 between them is below
+    assert bb.days_above(x.iloc[3:], 3.5)["in_a_row"]
     none = bb.days_above(x, 6.0)
-    assert (none["days"], none["first"], none["last"]) == (0, None, None)
+    assert (none["days"], none["first"], none["in_a_row"]) == (0, None, False)
 
 
-def test_the_deepest_fall_was_in_the_most_crowded_months(ruled, found):
-    """Counted again here from the daily files: the days above four times, and 016's part of what was more than usual."""
+def test_the_sizes_are_the_limits_own_count(ruled, found):
+    """Counted again here: bought and sold, one fund netted, cash funds left out; the day of most is in the deepest fall."""
     files = ruled.files
-    gross = files.exposure["saved:gross"].dropna()
-    above = gross[gross > 4.0]
-    told = found["s3_holdings"]["exposure"]["saved"]["crowded"]
+    told = found["s3_holdings"]["exposure"]
+    held = {}
+    for v, mean, above, most in (
+        ("saved", 1.8671, 0.7722, 4.1385),
+        ("buy_only", 1.3773, 0.3438, 3.3364),
+    ):
+        x = files.exposure[f"{v}:gross_netted"] - files.exposure[f"{v}:cash"]
+        held[v] = x = x.dropna()
+        assert told[v]["columns"]["held"]["mean"] == pytest.approx(x.mean())
+        assert x.mean() == pytest.approx(mean, abs=1e-4)
+        assert told[v]["above_1.5"] == pytest.approx((x > 1.5).mean())
+        assert (x > 1.5).mean() == pytest.approx(above, abs=1e-4)
+        assert (str(x.idxmax())[:10], round(x.max(), 4)) == ("2018-02-01", most)
+        assert told[v]["day_of_most"] == "2018-02-01"
+    above = held["saved"][held["saved"] > 4.0]
+    row = told["saved"]["crowded"]
     ends = (str(above.index[0])[:10], str(above.index[-1])[:10])
-    assert (told["days"], told["first"], told["last"]) == (len(above), *ends)
+    assert (row["days"], row["first"], row["last"]) == (len(above), *ends)
+    assert (len(above), *ends) == (20, "2018-01-11", "2018-02-08")
+    assert row["in_a_row"] and (held["saved"].loc[ends[0] : ends[1]] > 4.0).all()
     fall = found["s6_falls"]["falls"]["saved"][0]
-    assert told["first"] <= fall["first"] <= told["last"]
+    assert fall["first"] <= told["saved"]["day_of_most"] <= fall["bottom"]
+
+
+def test_the_loan_when_a_short_is_first_set_against_a_long(found):
+    saved, buy = found["s11_loan"]["saved"], found["s11_loan"]["buy_only"]
+    assert saved["netted"]["mean"] == pytest.approx(1.5985, abs=1e-4)
+    assert saved["with_shy"]["mean"] == pytest.approx(1.6383, abs=1e-4)
+    assert saved["netted"]["sharpe_after"] == pytest.approx(0.7840, abs=1e-4)
+    assert buy["netted"]["sharpe_after"] == pytest.approx(
+        buy["with_shy"]["sharpe_after"]
+    )
+
+
+def test_what_016_added_on_the_day_and_what_070_keeps_when_off(ruled, found):
+    files = ruled.files
+    days = files.exposure["saved:held"].dropna().index
     size = files.sizes.query("version == 'saved' and strategy == 'IDEA-016.long'")
     size = size.set_index("month")["size"]
-    book = files.exposure.loc[gross.index, "book:IDEA-016.long"]
+    book = files.exposure.loc[days, "book:IDEA-016.long"]
     mine = book * size.reindex(book.index.strftime("%Y-%m")).to_numpy()
     row = found["s3_holdings"]["strategies"]["saved"]["IDEA-016.long"]
     assert row["gross_mean"] == pytest.approx(mine.mean())
     assert row["gross_on_2018-02-05"] == pytest.approx(mine.loc["2018-02-05"])
+    off = files.exposure.loc[days, "book:IDEA-070.long"]
+    off = off[off < 0.5]  # its card: the switch leaves a little over two tenths
+    assert 0.2 < off.min() and off.max() < 0.3 and 0.23 < off.mean() < 0.26
+
+
+def test_the_baskets_own_worst_month(found):
+    own = found["s7_bad_times"]["own_worst_month"]
+    row = found["s1_summary"]["table"]["saved"]
+    assert (own["month"], own["saved"]) == (row["worst_month_is"], row["worst_month"])
+    assert own["month"] == "2018-02" and own["month"] not in str(
+        found["s7_bad_times"]["spy_ten_worst"]
+    )
 
 
 def test_without_016(found):
@@ -501,9 +561,8 @@ def test_without_016(found):
 
 # --- the page ---------------------------------------------------------------------------------------------------------
 
-#: figures a sentence of the page may type: the definitions (10% volatility, a 95% range, 1% of the S&P 500, 60/40,
-#: the limit of 1.5) and the 70% of the second person's first remark
-TYPED = {"10%", "95%", "1%", "60%", "40%", "1.5", "70%"}
+#: figures a sentence of the page may type: the definitions (10% volatility, a 95% range, 1% of the S&P 500, 60/40)
+TYPED = {"10%", "95%", "1%", "60%", "40%"}
 LEAD_NOTE = re.compile(r'<section id="lead-note">.*?</section>\n?', re.S)
 
 
@@ -554,6 +613,15 @@ def test_no_sentence_types_a_measured_figure():
             if re.search("[\u4e00-\u9fff]", node.value):
                 typed |= set(re.findall(r"\d+(?:\.\d+)?%|\d+\.\d+", node.value))
     assert typed <= TYPED, sorted(typed - TYPED)
+
+
+def test_the_page_never_says_a_version_can_be_held_as_it_is(found):
+    """2026-12-28: "really holdable" was wrong: without shorts it is still above the limit of 1.5 on a third of the days."""
+    page = bb.page_file(found).read_text(encoding="utf-8")
+    assert "真能" not in page and "就能做" not in page
+    for v in VERSIONS:
+        assert found["s3_holdings"]["exposure"][v]["above_1.5"] > 0.25
+    assert "两版放到 10% 波动，都常常超过我们整本账 1.5 倍的上限" in page
 
 
 def test_the_page_says_the_words_have_one_reader_until_the_record_is_there(found):

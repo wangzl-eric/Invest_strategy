@@ -558,9 +558,26 @@ def data(here: Path = HERE) -> None:
 # --- the numbers step -------------------------------------------------------------------------------------------------
 
 
+def with_the_limits_count(exposure: pd.DataFrame) -> pd.DataFrame:
+    """Two more columns for each version, from the saved ones.
+
+    ``held``: what the limit of the whole account counts (``allocator.py``): bought and sold, one fund netted over the
+    strategies, cash funds left out. The one count of size on the page. ``money_netted``: what is bought when one
+    strategy's short is first set against another's long; SHY counted, cash funds left out.
+    """
+    out = exposure.copy()
+    for v in VERSIONS:
+        gross, cash = exposure[f"{v}:gross_netted"], exposure[f"{v}:cash"]
+        need((cash.dropna() > -1e-12).all(), f"{v}: a cash fund sold short")
+        net = sum(exposure[f"{v}:{g}"] for g in GROUPS)  # a group is bought less sold
+        out[f"{v}:held"] = gross - cash
+        out[f"{v}:money_netted"] = (gross + net) / 2 - cash
+    return out
+
+
 def read_files(here: Path = HERE) -> SimpleNamespace:
     daily = hb.read_daily(here / "daily.csv.gz")
-    exp = hb.read_daily(here / "exposure.csv.gz")
+    exp = with_the_limits_count(hb.read_daily(here / "exposure.csv.gz"))
     sizes = pd.read_csv(here / "sizes.csv")
     sources = json.loads((here / "sources.json").read_text(encoding="utf-8"))
     return SimpleNamespace(daily=daily, exposure=exp, sizes=sizes, sources=sources)
@@ -770,10 +787,17 @@ def fall_row(f: bk.Fall, days: pd.DatetimeIndex) -> dict:
 
 
 def days_above(x: pd.Series, level: float) -> dict:
-    """How many days ``x`` is above ``level``, the first and the last of them."""
+    """How many days ``x`` is above ``level``, the first and the last of them, and whether none between is missing."""
     found = x.index[x > level]
     ends = (found[0], found[-1]) if len(found) else (None, None)
-    return {"level": level, "days": len(found), "first": ends[0], "last": ends[1]}
+    between = len(x.loc[ends[0] : ends[1]]) if len(found) else 0
+    return {
+        "level": level,
+        "days": len(found),
+        "first": ends[0],
+        "last": ends[1],
+        "in_a_row": len(found) == between > 0,
+    }
 
 
 def held_on(
@@ -799,8 +823,8 @@ def held_on(
 
 
 def summary_of_exposure(e: pd.DataFrame) -> dict:
-    ex_cash = e["gross"] - e["cash"]
-    out = {
+    """``held`` (see :func:`with_the_limits_count`) is the count of size every sentence uses."""
+    return {
         "columns": {
             c: {
                 "mean": e[c].mean(),
@@ -812,17 +836,12 @@ def summary_of_exposure(e: pd.DataFrame) -> dict:
             for c in e
         },
         "on": {d: e.loc[d].to_dict() for d in EXPOSURE_DAYS},
-        "day_of_most_gross": e["gross"].idxmax(),
-        "gross_above_1.5": (e["gross"] > hb.PARAMS["gross_cap"]).mean(),
-        "gross_above_1": (e["gross"] > 1).mean(),
-        "gross_without_cash_funds": {
-            "mean": ex_cash.mean(),
-            "on_2018-02-05": ex_cash.loc["2018-02-05"],
-            "above_1.5": (ex_cash > hb.PARAMS["gross_cap"]).mean(),
-        },
-        "gross_mean_by_year": e["gross"].groupby(e.index.year).mean().to_dict(),
+        "day_of_most": e["held"].idxmax(),
+        "above_1.5": (e["held"] > hb.PARAMS["gross_cap"]).mean(),
+        "above_1": (e["held"] > 1).mean(),
+        "mean_by_year": e["held"].groupby(e.index.year).mean().to_dict(),
+        "crowded": days_above(e["held"], CROWDED),
     }
-    return out
 
 
 # --- the basket together with 60/40 (plan, section 9) -----------------------------------------------------------------
@@ -896,7 +915,7 @@ def mix_row(
         "beta_at_10": row["beta"] / table.at["spy", "beta"],
         "sharpe_after_loan": {k: v["sharpe_after"] for k, v in loans.items()},
         "money": {
-            k: {"mean": v["mean"], "share_above_1.5": v["share_above"]}
+            k: {c: v[c] for c in ("mean", "borrowed_mean", "cost_a_year")}
             for k, v in loans.items()
         },
         "gap_to_sixty": mine - sixty["sharpe"],
@@ -1102,6 +1121,7 @@ def compute(files: SimpleNamespace, made_on: str) -> dict:
             for label, column in (
                 ("without_shy", "money_without_shy"),
                 ("with_shy", "money_with_shy"),
+                ("netted", "money_netted"),
             )
         }
         for v in VERSIONS
@@ -1194,7 +1214,6 @@ def compute(files: SimpleNamespace, made_on: str) -> dict:
             for k in keys
         }
         s3["exposure"][v] = summary_of_exposure(exp[v])
-        s3["exposure"][v]["crowded"] = days_above(exp[v]["gross"], CROWDED)
     s3["gross_limit"] = hb.PARAMS["gross_cap"]
 
     # --- 4
@@ -1332,6 +1351,11 @@ def compute(files: SimpleNamespace, made_on: str) -> dict:
             "total": rows.sum().to_dict(),
             "lost": (rows < 0).sum().to_dict(),
         }
+
+    worst = months[
+        "saved"
+    ].idxmin()  # the basket's own worst month, and the others in it
+    s7["own_worst_month"] = {"month": str(worst), **months.loc[worst].to_dict()}
 
     # --- 8
     from alpha_research.backtests.stats.spanning import newey_west_lags

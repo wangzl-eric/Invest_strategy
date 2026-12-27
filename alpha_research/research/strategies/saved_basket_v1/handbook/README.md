@@ -14,10 +14,17 @@ its trading hours with the day before of the second and the night with the day o
 set against each other on both days.
 
 The basket page reads a basket on two clocks another way (each strategy's days, the correlations of their months:
-`_volatility` in `alpha_research/portfolio/basket.py`), and 60/40 by its days. Its "10%" line of the saved basket swings
-10.68% on the ruler of 60/40, the buy-only one 9.91%. So the page's sizes are the basket page's times 0.936 and 1.009, and
+`_volatility` in `alpha_research/portfolio/basket.py`), and 60/40 by its days. By days, with the shared half day added,
+its "10%" line of the saved basket swings 10.68% and the buy-only one 9.91%. So the page's sizes are the basket page's times 0.936 and 1.009, and
 its Sharpe ratios 0.88 and 0.81 where the basket page says 0.94 and 0.80. Section 1 shows both and says why.
 `sizes.csv` and `exposure.csv.gz` hold the basket page's sizes; `on_one_ruler` rescales them on reading.
+
+## One count of sizes
+
+"How many times the capital" is counted as the 1.5 limit of the whole account counts it (`allocator.py`): bought plus
+sold, one fund netted over the six strategies, cash funds (BIL, SGOV) left out. Column `held`, made by
+`with_the_limits_count`. The loan of section 11 is counted strategy by strategy, longs only, not netted; the page says
+what netting would change (`netted` in `numbers.json`).
 
 ## Rebuild
 
@@ -43,8 +50,10 @@ pytest tests/unit/test_saved_basket_handbook.py
 
 - The numbers were recomputed by a second person; the page's words have had no second reader. The page says so until
   `second_reader.yaml` exists.
-- The four publication lags of section 12 and the 70% of the second person's first remark are typed in the page module,
-  not read from `numbers.json`.
+- Typed in the page module, not read from `numbers.json`: the publication lags of section 12 (`LAGS`, read from the
+  runs' own stage data), "divided by 360, about 252 sessions, so about 70%", and what the cards say in words. Of these
+  "a little over 20%" for 070 while its switch is off is tested from the files; "two thirds, one third" for 017 was read
+  from the saved run (67.2% and 32.8% of days) and cannot be tested from the files here.
 - The sentence of section 12 on what each strategy's own trades were charged (constant `COSTS`) is typed too, from
   the saved runs.
 - A second person's own program gives the numbers on the one ruler: both baskets, the falls and the points by strategy,

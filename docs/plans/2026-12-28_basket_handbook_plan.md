@@ -2,7 +2,7 @@
 
 Author: base-book researcher session (G307). Builder: a Sonnet helper, from this plan. The research lead merges.
 
-**The numbers of parts 1, 2, 8 and 9 are on the basket page's ruler. Part 10 replaces them on the page.**
+**The numbers of parts 1, 2, 8 and 9 are on the basket page's ruler. Part 10 replaces them on the page. The sizes of parts 2, 8 and 9 are replaced by part 11, and so is the name "the version that can be bought": the page calls it buy only (只买不卖).**
 
 **What the owner asked (by voice, 2026-12-28):**
 > 「然后关于我存的那个篮子，你能看一下吗？就是那个最好的那个篮子，然后也做一个类似的说明书，可以吗？」
@@ -222,7 +222,7 @@ spans, both betas, the loan both ways, the sizes of February 2018, 4.42 times th
 
 **Found** by the second person's program, written before they had seen mine. The basket tool measures the volatility of a basket whose strategies trade at different hours with each
 strategy's daily volatility and the correlations of their months (`_volatility` in `alpha_research/portfolio/basket.py`). 60/40 and the S&P 500 alone are measured by their days. So the
-basket and its rival stood on two rulers. On the ruler of 60/40 the saved basket's "10%" line swings 10.68% a year, the one that can be bought 9.91%.
+basket and its rival stood on two rulers. By days, with the half day added that open and close trades share, the saved basket's "10%" line swings 10.68% a year, the buy-only one 9.91%.
 
 **The one ruler, by days.** O = the sum of the strategies that trade at the open, C = the sum of those that trade at the close. A day of O runs from the open before to this open: it shares the
 trading hours with C's day before and the night with C's day of the same date. Variance a day = var(O) + var(C) + 2 cov(O_t, C_t) + 2 cov(O_t, C_t-1). On one clock this is the plain
@@ -249,3 +249,30 @@ loan both are. Read from longer stretches the picture is the same (5 days 0.88 a
 Treasuries both fell. The first handbook dates them by the days of publication, up to eight days later (five months: 2009-10, 2020-10, 2021-01, 2022-01, 2022-12), and says so on its page.
 
 The basket tool itself is not changed here: a change of its ruler changes what a result means, so it is the owner's word.
+
+## 11. After the second person read every sentence, 2026-12-28 (what the page shows)
+
+**One count of sizes.** The page had counted sizes strategy by strategy (2.07 times the capital on average). The limit of 1.5 counts another way: bought plus sold, one fund netted over
+the six strategies, cash funds left out (`allocator.py`). The page now has that one count everywhere:
+
+| | basket as saved | buy only |
+|---|---|---|
+| average | 1.87 | 1.38 |
+| most | 4.14 on 2018-02-01 | 3.34 on 2018-02-01 |
+| days above 1.5 | 77% | 34% |
+
+Above 4 on 20 sessions in a row, 2018-01-11 to 2018-02-08. Of the 2.27 above the average on 2018-02-05, strategy 016 is 1.48. The loan stays counted strategy by strategy; netted first,
+the saved basket's Sharpe after the loan is 0.784 instead of 0.780.
+
+**The name.** "The version that can be bought" was wrong: it needs no short positions, but at 10% volatility it too is above the 1.5 limit on a third of the days. It is called buy only
+(只买不卖), and the page says at the top that neither version may be held as it is.
+
+**Sentences that said too much, now corrected** (each checked against the card or the run):
+
+- 070: its switch adds nothing to plain momentum (card, 2026-12-23); it keeps a little over 20% while the switch is off.
+- 016: failed because it was no better than equal weights or inverse volatility, and its link with later returns faded in the second half.
+- 017: two gauges, not one; the recorded run bought nothing whenever its two credit funds tied.
+- 086: the switch moves shares only, the 40% of Treasuries stays; it trades at the next open, only its account is valued at the close.
+- Whole shares were replayed for 070, 049 and 086 only.
+- Half and half with 60/40 as saved is 0.14 ahead of 60/40 before the loan (one error 0.12) and 0.06 after it.
+- The basket's own worst month is 2018-02 (-13.3%), a month in which the S&P 500 at the same volatility lost 2.2%.

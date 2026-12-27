@@ -6,7 +6,7 @@
   recorded run, no trial; four 60/40 mixes fixed before any number was seen and two with the S&P 500 added later
   (plan, section 9), after the 94 mixes the basket was picked from.
 - One ruler for every book (plan, section 10): the basket tool measures a basket on two clocks by the correlations of
-  months and 60/40 by its days; on the ruler of 60/40 the saved basket's "10%" line swings 10.68%. The page puts every
+  months and 60/40 by its days; by days, with the shared half day added, the saved basket's "10%" line swings 10.68%. The page puts every
   book at 10% by days: Sharpe 0.88 as saved and 0.81 buy only, against 0.86 for 60/40 (the basket page says 0.94 and
   0.80; the page shows both). So the basket is level with 60/40, not a little better. Found by the second person's own
   program; two programs agree. The tool is not changed: its ruler is the owner's word.
@@ -15,6 +15,9 @@
   what the basket is worth beside 60/40 rests on 2020 and 2017; 049 reads five Treasury yields, not two.
 - The months in which shares, Treasuries and the dollar all fell are dated by the dollar index's own days: six, not the
   five of the first handbook, which dates them by publication and says so.
+- After the second person had read every sentence (plan, section 11): sizes are counted one way on the whole page, the way
+  of the 1.5 limit (1.87 times the capital on average as saved, 1.38 buy only; above 1.5 on 77% and 34% of days), so
+  neither version may be held as it is; the words on 070, 016, 017, 086, whole shares and the half and half corrected.
 - `knowledge/shared/book_chart.py`: `BookSpec.vol_how`, the words of the chart's note on how a mix of hours was measured
   (the default says what it said before).
 - PR 506.
