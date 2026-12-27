@@ -13,3 +13,10 @@
   alpha_research/research/cards_zh.yaml, alpha_research/research/card_reasons_zh.yaml, .gitignore
 - Status: [IN PROGRESS] the lead reads the plan and pushes it; then the known answers as tests, then the run.
 - Lead's release before any data run: plan accepted as it stands, questions 2 and 6 without a stopping line, worked examples to become tests first.
+- The calculation is written and committed before any data run, in three pieces: the definitions as pure functions with the plan's worked
+  examples as tests; the readers, which cut positions at 2025-09-30 and everything made from a price at 2021-12-31; the eleven rows, the
+  tables, the end word and the closing line of IDEA-061. No position and no price was read for it.
+- Tests fail when a rule is broken: a price after a positions day reaching a number, a late report traded anyway, a class with two markets
+  speaking, this week inside its own scale, a number made from a price in a file for the repo. One way out was found and closed: the shared
+  walkthrough notebook shows every .csv and .json of a study, its git-ignored data/ folder included, so the local tables end in .tsv.
+- Next: the run on this Mac (rows, then outputs.py), then the write-up.
