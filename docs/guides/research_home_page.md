@@ -50,6 +50,8 @@ checks (on `main`, nothing tracked edited, no commit of its own) still hold.
 *2026-12-23.* Every saved page the home server sends gets one band and one style on the way out: the pages of the reports
 folder (`/reports/…`, sub-folders too), committed report pages and rendered notebooks (`/repo/…`). The file on disk is
 never changed, and `?raw=1` sends it as it is. Rendered Markdown, tables, plain text and other files are not touched.
+The server also adds the benchmark lines and two beta columns to every shared growth chart on the way out (G307,
+[benchmark_lines.md](benchmark_lines.md)).
 
 The band shows:
 
