@@ -237,7 +237,7 @@ _PAGE_CSS = """
 
 /* the strategy gallery: one card per idea card, its cover the curve of its recorded run */
 .rh .rh-gtools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 14px 0; }
-.rh .rh-gtog { display: none; }
+.rh .rh-gtog, .rh #rh-gtog { display: none; }
 .rh .rh-gtools input[type=search] { width: 310px; max-width: 100%; }
 .rh .rh-gtools label { font-size: var(--desk-size-small); color: var(--tx2); }
 .rh .rh-swt { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: var(--desk-size-small); color: var(--tx2);
@@ -460,6 +460,7 @@ _PAGE_CSS = """
   .rh .rh-views { display: flex; }
   .rh .rh-views label { flex: 1 1 auto; text-align: center; padding-left: 8px; padding-right: 8px; }
   .rh .rh-p-gal > .rh-panel:has(> .rh-views) > .rh-views { flex: 1 1 100%; }
+  .rh #rh-gtog { display: inline-block; }
   .rh .rh-gtog { display: inline-flex; align-items: center; min-height: 34px; margin: 0 10px 3px 0; padding: 4px 14px 4px 12px;
     border-radius: var(--desk-corner-key); background: var(--desk-sheet); box-shadow: 0 3px 0 var(--desk-well);
     font-size: var(--desk-size-small); font-weight: 600; color: var(--desk-accent-dark); cursor: pointer; }
@@ -527,6 +528,7 @@ SCRIPT = """
     var f = { q: val('rh-q'), res: val('rh-fres'), st: val('rh-fst'), fam: val('rh-ffam'), sort: val('rh-fsort') };
     var cv = document.getElementById('rh-fcurve'), curve = !!(cv && cv.checked);
     var sbx = document.getElementById('rh-sbx'), shown = sbx ? sbx.checked : true;
+    var gt = document.getElementById('rh-gtog'), tools = !!(gt && gt.checked);
     var view = box.querySelector('input[name=rh-view]:checked'), viewId = view ? view.id : '';
     return function () {
       var v2 = viewId && document.getElementById(viewId); if (v2) v2.checked = true;
@@ -536,6 +538,7 @@ SCRIPT = """
       });
       var s2 = document.getElementById('rh-sbx'); if (s2) s2.checked = shown;
       var c2 = document.getElementById('rh-fcurve'); if (c2) c2.checked = curve;
+      var g2 = document.getElementById('rh-gtog'); if (g2) g2.checked = tools;
       filter();
     };
   }

@@ -3756,6 +3756,25 @@ def test_the_board_filters_by_result_and_by_state_apart(gallery_home):
         assert f'data-out="{page.result_key(r)}"' in board
 
 
+def test_a_refresh_keeps_every_control_of_the_board(gallery_home):
+    """The page reads itself again every minute. A search, a choice or the opened phone row must survive that: the
+    phone key did not, so the row closed under the reader's finger (second reader, 2026-12-27).
+    """
+    board = page._gallery(gallery_home.view(NOW), page.Links())
+    keep = page.SCRIPT[
+        page.SCRIPT.index("function keep()") : page.SCRIPT.index("function tick()")
+    ]
+    tags = re.findall(r"<(?:input|select)\b[^>]*>", board)
+    ids = {m[1] for m in (re.search(r'\bid="([\w-]+)"', x) for x in tags) if m}
+    assert {"rh-q", "rh-fres", "rh-fst", "rh-ffam", "rh-fsort", "rh-gtog"} <= ids
+    for i in sorted(ids):  # read before the new page is put in, and set again after
+        assert (
+            keep.count(f"'{i}'") >= 2
+        ), f"{i} is lost when the page reads itself again"
+    # where the phone key has no label on the screen, the Tab key must not stop at it either
+    assert ".rh .rh-gtog, .rh #rh-gtog { display: none; }" in page.CSS
+
+
 def test_home_check_refuses_an_old_word_and_names_the_new_one(tmp_path):
     files = {
         "alpha_research/research/cards_zh.yaml": "IDEA-205: 第二张卡，检验过线了\n",
