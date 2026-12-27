@@ -127,7 +127,7 @@ judged under, and keeps it for life:
   and needs its own pre-check.
 
 **Screen rule set 4 is the current set for screens and review rule set 5 the current set for reviews
-(owner decision DX195, 2026-12-24; both in force from the merge of the G300 PR).** A new `signal.yaml`
+(owner decisions DX195, 2026-12-24, and DX212, 2026-12-27; both in force from the merge of the G300 PR).** A new `signal.yaml`
 declares `gate_rules: 4` and a new pool `manifest.yaml` `gate_rules: 5`. Before that merge the current
 sets are screen 3 (DX95, from its config PR of 2026-12-07) and review 4 (DX131, from the G124 PR).
 Screen rule set 2 was current from 2026-12-01 to the set-3 config PR; review rule set 2 (DX51) from
