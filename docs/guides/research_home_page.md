@@ -732,7 +732,26 @@ free to leave for that reason, and the shelf says so.
   shows all (G301), and the labels at the lines' ends and the fill follow the lines shown), and two thin
   bars, 钱怎么分 and 风险怎么分; the switch 算上相关性 from three strategies on; 恢复成现有池子, which restores the way of
   sharing too, and 存下这个篮子, with a link to the baskets saved before;
-- two closed blocks at the end. 全部数字 holds every table and the list of kept baskets. 这些数怎么来的 holds the simple
+- three closed blocks at the end. **拆开看这个篮子** (G293 follow-up, 2026-12-27) takes apart whatever basket is on the
+  page; it is worked out only while it is open (`?part=deep`, a read), so ticking stays fast while it is closed. It has
+  four parts, each with one sentence on what to look at: **去掉它以后** (the basket without each strategy in turn, over the
+  same days and by the same rule: Sharpe, also in whole shares where a saved replay covers the years, and deepest fall,
+  each gap in Sharpe with two errors beside it. A row is marked 夏普掉得最多 or 夏普反而更高 only where its paper gap is
+  0.05 or more and, where whole shares are counted, they say the same: the same row falls most there too, or stands
+  higher there too. A row whose books have no replay counts its paper figure in the whole-share column; a row that
+  cannot be counted in whole shares gets no mark. A book that may only be compared says so; these baskets are not
+  counted in 看过几个篮子; the sentence names the first of the days every row uses and says that unticking a strategy
+  may move them; and the basket's own row says when a column's volatility is counted with monthly correlations, naming
+  the column where it is only one of the two: books booked at different hours on paper, or in whole shares a replayed
+  account, valued at the close, beside books booked at the open), **每一年** (each calendar year beside 旧底仓, losing
+  years marked), **最深的三次下跌** (from the high to the low and back, and each strategy's part in points, which add up
+  to the fall; a fall already under way on the first day says 已经在跌 under that date)
+  and **股票和国债一起跌的月份** (whole months with SPY and IEF total return both below zero: how many, and what the basket
+  and 旧底仓 did in them). Everything stands on the saved books at 10% volatility, like the chart (a review's book is
+  already whole shares, the rest are paper, and the small print names them; 旧底仓 is scaled to 10% over the basket's
+  own window, so its numbers change a little from basket to basket); a book whose numbers may not leave this computer
+  is named at its head. 全部数字 holds every table and
+  the list of kept baskets. 这些数怎么来的 holds the simple
   hurdle (它自己每份风险至少要赚 x 才值得放，它赚 y), the paper figure where the replay is lower, the sizes chosen with the
   whole period known (事后定大小), the volatility the basket really had, how each number is made and the count of baskets
   looked at. From the sixth basket on, that count also stands beside the answer.
@@ -773,6 +792,12 @@ free to leave for that reason, and the shelf says so.
 - **Correlations** by month: all months, SPY's worst tenth, and after the part that moves with SPY is taken out; by day too,
   for reference. A screen's day runs open to open and a review's close to close, so daily correlations between the two are too
   low. In SPY's worst months the page counts first in how many of them both lost money.
+- **A closer look** (`without`, `sharpe_gap_error`, `yearly`, `parts` with `deepest_falls`, `both_fell`). Without a
+  strategy: the others sized by the same rule over the same days; a set that cannot be held says why. How sure a gap in
+  Sharpe is: each month's return over its own book's volatility, one book's minus the other's, and the Newey-West error
+  of the mean of that difference times sqrt(12); the page shows two of them (the same convention as 值不值得加). A fall runs from a high to the first
+  day back at it, and each strategy's part of a day is weighed by the money held that day, so the parts add up to the
+  fall exactly. A fall that began with the first day shown has no high in these days, and the table says so. A month counts only when the basket holds all of it and both SPY and IEF lost money over it.
 - **All of the bill rate.** A screen takes only 70% of it (DTB3 / 360 a session; known issue G6, PR #199 is with the owner)
   off the books that owe it, which are all but the long-short one of a cross-sectional signal and the books of a futures run;
   reviews, conditions, M-020 and SPY give up all of it. The page takes the rest off, worked out from the run's own saved
@@ -831,7 +856,9 @@ another curve now (a corrected one, or a new run), the list says 存的时候用
 has no marks; it says so where one of its strategies has a corrected curve now, since that page had none.
 
 **Speed.** The chart library is a file of its own (`/assets/plotly-<version>.min.js`, kept by the browser for a year), and a
-tick, the switch or the start date changes the results in place (`?part=1`) without reloading the page. The server keeps each
+tick or the switch changes the results in place (`?part=1`) without reloading the page (the start date redraws the chart
+in the browser), and 拆开看这个篮子 is asked for by itself (`?part=deep`) when its fold is opened, for the basket then
+ticked, and again at each tick while it is open. The server keeps each
 read by its file's stamp, and after it fetches a new commit it builds this page once in the background, so the owner's first
 visit is not the slow one (that build records no look). Without the script the
 form still works: tick, then 算一下 (no chart).
