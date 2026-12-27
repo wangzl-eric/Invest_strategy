@@ -28,11 +28,16 @@ All after costs, above cash, at 10% a year, 2009-09-01 to 2025-03-25. The build 
 | | basket as saved | can be bought | 60/40 | S&P 500 |
 |---|---|---|---|---|
 | Sharpe | 0.94 | 0.80 | 0.86 | 0.78 |
+| Sharpe, small account in whole shares (the basket page's replay) | 0.87 | 0.74 | | |
 | a year | 9.3% | 7.9% | 8.5% | 7.5% |
 | deepest fall | -21.9% | -22.8% | -22.3% | -20.9% |
 | worst month | -14.2% | -11.6% | -7.8% | -6.8% |
 | beta, real S&P / at 10% | 0.26 / 0.44 | 0.36 / 0.61 | 0.60 / 1.03 | 0.58 / 1 |
 | Sharpe after the loan's spread (1.5 points, SHY counted / not) | 0.82 / 0.85 | 0.74 / 0.75 | no loan | no loan |
+
+When the owner kept the basket the page showed 0.84 in whole shares and 0.91 on paper; the page says in one sentence that those were the old curves.
+The basket mixes strategies that trade at the open with one that trades at the close, so its plain daily volatility reads too low: every Sharpe ratio and
+volatility of a basket is counted with the tool's `vol_times` (1.015 as saved, 1.100 buy only). Without it the Sharpe ratios would read 0.953 and 0.883; do not quote those.
 
 1. **Hardly better than 60/40.** 0.94 against 0.86; one error of such a Sharpe over 15.6 years is about 0.25. The version that can be bought, after the loan, is below both
    60/40 and the S&P 500.
@@ -44,7 +49,7 @@ All after costs, above cash, at 10% a year, 2009-09-01 to 2025-03-25. The build 
 4. **The two deepest falls as saved took ten and eight trading days**: 2018-01-29 to 02-09 -21.9% (S&P 500 at the same volatility -5%), 2020-03-10 to 03-19 -21.3%.
    In February 2018 the reason is the way sizes are set, not bad luck. The tool gives more money to a strategy that moved little over the past 36 months. Strategy 016
    had held nothing on 92% of those days, so it looked calm (1.7% a year against 12% in the month itself) and got 1.74 times the capital (the tool's own size for it: median 0.32
-   and mean 0.49 over all 187 months, most 1.85). On 2018-02-05 the basket held **4.45 times the capital, 2.6 times of it shares** (1.65 US, 0.94 abroad),
+   and mean 0.49 over all 187 months, most 1.85). On 2018-02-05 the basket held **4.45 times the capital, 2.6 times of it shares** (net; no split by country: many of 070's funds are foreign),
    against an average of 2.2 and 0.5; the limit of our whole book is 1.5. 016 lost 9.0 of the 21.9 points, 017 3.6, 086 3.0, 051 2.8, 070 2.5, 049 1.0.
    In March 2020 it was 049 (10.4 of 21.3 points): 1.24 times in Treasury funds in the week when everything was sold for cash.
 5. **What it is good for: it moves differently from shares.** Monthly correlation with the S&P 500 0.40. On monthly returns (the parts and the S&P 500 end their day at different
@@ -70,7 +75,8 @@ New folder `alpha_research/research/strategies/saved_basket_v1/handbook/`:
 - `build_basket_handbook.py`: steps `data` (reads the desk and the proved holdings on this Mac, writes the two csv files), `numbers` (csv files -> `numbers.json`), `page`.
 - `basket_handbook_page.py`: the words and charts.
 - `daily.csv.gz`: day; the eight strategy returns above cash (six as saved, 049.long, 051.long); `r_m001`, `spy_tr`, `cash`, M-010 (`replay`), copied from the first
-  handbook's file; written with `mtime=0`. `exposure.csv.gz`: day x (version, group): US shares, shares abroad, Treasuries, SHY, credit, cash funds; plus gross, money in funds, shorts,
+  handbook's file; written with `mtime=0`. `exposure.csv.gz`: day x (version, group): shares (one group for every share fund), Treasuries without SHY, SHY, credit (HYG, LQD, EMB), cash funds (BIL, SGOV);
+  a fund in no list stops the build with its name; plus gross, money in funds, shorts,
   and each strategy's own size (times held, gross of its book).
 - `numbers.json`, `README.md`, `second_reader.yaml` (by a second person, after the page is final), page `2026-12-28_存的篮子说明书_复核.html`.
 
