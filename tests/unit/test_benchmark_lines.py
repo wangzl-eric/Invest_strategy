@@ -223,19 +223,66 @@ def test_what_is_skipped(lake):
     # the model is there already, and SPY alone is there under another id
     there = chart({"M-001": made_returns(3)[1:], "M-010": SPY[1:]})
     assert refs(bl.on_page(page(there))) == {"ref_m253": True}
-    # no contest: the betas, no lines
-    parts = chart(same_vol="not-a-contest", not_a_contest="两条线是同一份收益的两个部分")
-    new = bl.on_page(page(parts))
-    assert refs(new) == {} and "market" in data_of(new)[0]
-    assert "贝塔：标普" in new.decode() and "细点线" not in new.decode()
+    # no 10% switch (no contest): the page is left byte for byte
+    parts = page(chart(same_vol="not-a-contest", not_a_contest="两条线是同一份收益的两个部分"))
     raw = page(chart(cash=None).replace('"sharpe":"excess"', '"sharpe":"raw"'))
     made_up = page(chart(), title="【假数据·不是研究结果】")
     one = page(chart({"M-010": made_returns(3)[1:]}))
     example = page(chart().replace("M-010 测试用的账", "示例账"))
-    early = made_returns(3, days=pd.bdate_range("2019-01-01", "2021-12-31"))[1:]
-    before = page(chart({"M-010": early, "M-020": early * 0.5}, cash=CASH * 0))
-    for blob in (raw, made_up, one, example, before):
+    for blob in (parts, raw, made_up, one, example):
         assert bl.on_page(blob) is blob
+
+
+@pytest.mark.parametrize(
+    "days, words",
+    [
+        (("2019-01-01", "2021-12-31"), "价格从 2020-01-01 才有，这张图从 2019-01-"),
+        (("2021-01-01", "2022-03-31"), "价格只到 2022-01-05，这张图画到 2022-03-31"),
+    ],
+)
+def test_prices_that_do_not_cover_the_chart_are_said_not_drawn(lake, days, words):
+    long = made_returns(3, days=pd.bdate_range(*days))
+    cash = pd.Series(0.00008, index=long.index[1:])
+    books = {"M-010": long[1:], "M-020": long[1:] * 0.5}
+    new = bl.on_page(page(chart(books, cash=cash)))
+    text = new.decode()
+    assert refs(new) == {} and "market" not in data_of(new)[0]
+    assert "参考线里没画：一直拿标普 500（" + words in text
+    assert "贝塔两列没加：标普 500 的" + words in text
+    assert "细点线是网站加的参考线" not in text
+
+
+def test_a_weekend_after_the_last_price_is_covered_a_weekday_is_not():
+    line = pd.Series([1.0, 1.1], index=pd.to_datetime(["2021-07-29", "2021-07-30"]))
+    assert bl.uncovered(line, ["2021-07-29", "2021-08-01"]) == ""  # a Sunday
+    assert "价格只到 2021-07-30" in bl.uncovered(line, ["2021-07-29", "2021-08-02"])
+
+
+def use(monkeypatch, tmp_path, text: str) -> Path:
+    path = tmp_path / "list.yaml"
+    path.write_text(text, encoding="utf-8")
+    monkeypatch.setattr(bl, "LIST", path)
+    return path
+
+
+def test_a_line_switched_off_leaves_the_page(tmp_path, lake, monkeypatch):
+    path = use(monkeypatch, tmp_path, bl.LIST.read_text(encoding="utf-8"))
+    bl.switch("M-001", "off", path)
+    assert refs(bl.on_page(page(chart()))) == {"ref_m002": False, "ref_m253": True}
+    bl.switch("M-001", "on", path)
+    assert "ref_m001" in refs(bl.on_page(page(chart())))
+
+
+def test_one_new_line_in_the_list_is_on_the_page(tmp_path, lake, monkeypatch):
+    put(lake, "SHY", made_returns(9, 0.001))
+    new_line = '  - {model: M-011, made_of: {SHY: 1.0}, show: on, color: "#112233"}\n'
+    use(monkeypatch, tmp_path, bl.LIST.read_text(encoding="utf-8") + new_line)
+    assert bl.check() == []
+    new = bl.on_page(page(chart()))
+    assert refs(new)["ref_m011"] is False
+    assert f"M-011 {bl.short_name('M-011')}" in [
+        b["name"] for b in data_of(new)[0]["books"]
+    ]
 
 
 def test_the_seventh_line_starts_hidden(lake):
@@ -255,16 +302,17 @@ def test_sixty_forty_is_set_back_every_day(tmp_path, monkeypatch):
     line = bl.growth({"SPY": 0.6, "IEF": 0.4})
     # +6%, then -6% + 2% = -4%, then 1.2% - 0.4% = 0.8%
     assert line.tolist() == pytest.approx([1.06, 1.06 * 0.96, 1.06 * 0.96 * 1.008])
-    on = bl.on_dates(line, ["2020-01-03", "2020-01-05", "2020-01-08"])
+    on = bl.on_dates(line, ["2020-01-03", "2020-01-05", "2020-01-06"])
     assert on.tolist() == pytest.approx([1.0, 1.0, 1.008])
     assert bl.on_dates(line, ["2020-01-01", "2020-01-06"]) is None  # prices start later
-    assert bl.on_dates(line, ["2020-01-02", "2020-01-20"]) is None  # prices stop early
+    assert bl.on_dates(line, ["2020-01-02", "2020-01-07"]) is None  # prices stop early
 
 
 # ------------------------------------------------------------------ what the browser does with it
 
 STUB = (
-    "const cells={},el=id=>cells[id]||(cells[id]={data:[],h:{},addEventListener(){},getAttribute:()=>''});"
+    "const cells={},el=id=>cells[id]||(cells[id]={data:[],h:{},addEventListener(n,f){this.h[n]=f},"
+    "getAttribute:()=>''});"
     "globalThis.window={innerWidth:1200};"
     "globalThis.Plotly={react(id,tr){const e=el(id);e.data=tr;e.on=(n,f)=>{e.h[n]=f};}};"
     "globalThis.document={getElementById:el,querySelectorAll:()=>[]};"
@@ -320,6 +368,61 @@ def test_the_two_betas_of_the_index_and_of_half_of_it(lake):
 
 
 @needs_node
+def test_a_book_s_two_betas_by_hand():
+    # twelve months. The index: +2 +2 -2 -2 (%), three times. The book: +3 +1 -1 -3. Covariance 4, variance of the
+    # index 4, of the book 5: beta 1 as it is; at the same volatility it is the correlation, 4 / (2 * 5**0.5).
+    m = [0.02, 0.02, -0.02, -0.02] * 3
+    b = [0.03, 0.01, -0.01, -0.03] * 3
+    dates = [
+        f"{d:%Y-%m-%d}"
+        for d in pd.date_range("2020-12-31", periods=13, freq=pd.offsets.MonthEnd())
+    ]
+    grow = lambda r: [1.0, *np.cumprod(1 + np.asarray(r)).tolist()]  # noqa: E731
+    book = json.dumps({"y": grow(b), "sharpe": "excess"})
+    call = f"BookChartCore.betas({json.dumps(dates)},{book},null,{json.dumps(grow(m))},0,0.1,false)"
+    own, same = json.loads(node(f"console.log(JSON.stringify({call}))"))
+    assert own == pytest.approx(1.0) and same == pytest.approx(2 / 5**0.5)
+
+
+@needs_node
+def test_after_the_start_moves_the_table_and_the_lines_agree(lake):
+    new = bl.on_page(page(chart()))
+    move = "el('bc1_start').h.change({target:{value:'2020-07-01'}})"
+    look = (
+        "const t=el('bc1_fig').data.filter(t=>t.showlegend!==false&&t.visible===true&&t.meta.startsWith('b:'));"
+        "console.log(JSON.stringify(t.map(t=>({name:t.name,x:t.x,y:t.y}))))"
+    )
+    code = f"{STUB}{scripts(new)};{move};{look}"
+    said = subprocess.run(
+        ["node", "-e", code], capture_output=True, text=True, check=True
+    ).stdout
+    lines = json.loads(said)
+    assert [t["name"].endswith("（仅作对照）") for t in lines] == [False, False, True, True]
+    for (
+        t
+    ) in (
+        lines
+    ):  # every line starts again on the same day, at 1, and runs at 10% over what is drawn
+        assert t["x"] == lines[0]["x"] and t["x"][0] >= "2020-06-30"
+        assert t["y"][0] == pytest.approx(1.0)
+        y = np.asarray(t["y"], dtype=float)
+        cash = 0.00008  # what the made-up bills of the chart pay a day
+        assert np.std(y[1:] / y[:-1] - 1 - cash, ddof=1) * 252**0.5 == pytest.approx(
+            0.1, rel=0.01
+        )
+    out = drawn(new, move)
+    before, after = table(out["first"]["rows"]), table(out["last"]["rows"])
+    assert list(after) == ["M-010", "M-020", "M-002", "M-001"]
+    assert {r["每年波动"] for r in after.values()} == {"10.0%"}
+    assert after["M-002"]["贝塔：同波动标普"] == "1.00"
+    assert after["M-002"]["累计"] != before["M-002"]["累计"]
+    total = lines[2]["y"][-1] - 1
+    assert float(after["M-002"]["累计"].rstrip("%")) == pytest.approx(
+        100 * total, abs=0.3
+    )
+
+
+@needs_node
 def test_the_table_has_the_added_rows_and_follows_the_legend(lake):
     new = bl.on_page(page(chart()))
     show = (
@@ -362,6 +465,7 @@ def test_a_compact_chart_has_a_button_a_line_and_its_script_runs(tmp_path, lake)
         ("bc-line bc-ref", "ref_m001", "true", "dotted"),
         ("bc-line bc-ref bc-off", "ref_m253", "false", "dotted"),
     ]
+    assert text.count("（仅作对照）</button>") == 3
     assert "点名字显示或藏起一条线，灰色的现在没画。" in text
     assert "两条线都" not in text and text.count("每条线都放大或缩小") == 2
     assert ".bc-key button.bc-line.bc-ref.bc-off{text-decoration:none}" in text

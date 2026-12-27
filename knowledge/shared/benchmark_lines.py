@@ -1,4 +1,4 @@
-"""The benchmark lines the research website adds to every shared growth chart (G307, 2026-12-28).
+"""The benchmark lines the research website adds to every shared growth chart (G312, 2026-12-28).
 
 Owner, by voice: a list of series to compare with (the S&P 500, 60/40, Treasuries, later the Nasdaq and the Dow) that is
 switched in one place, on every card, without rebuilding a page. A saved page carries its chart's numbers as JSON and the
@@ -39,7 +39,6 @@ MARKET = {"SPY": 1.0}  # the real S&P 500 of the two betas
 SAME_LINE = (
     0.998  # correlation of daily returns above cash from which two lines are one line
 )
-LATE_DAYS = 5  # prices may end this many days before the chart does
 DIGITS = 9  # enough that the S&P 500 line and the betas' S&P 500 are the same numbers
 _COLOUR = re.compile(r"^#[0-9a-fA-F]{6}$")
 
@@ -119,17 +118,34 @@ def growth(made_of: Mapping[str, float]):
     return (1.0 + r.mul(pd.Series(made_of, dtype=float)).sum(axis=1)).cumprod()
 
 
-def on_dates(line, dates: Sequence[str]):
-    """The line's growth at each date of a chart, 1 at the first; a day without trading keeps the last value. None when
-    the prices start after the chart or stop more than a few days before it. Nothing after the chart's last day.
+def uncovered(line, dates: Sequence[str]) -> str:
+    """Why the prices do not reach over a chart, in the words the page shows; "" when they do. They must be there on the
+    first day and up to the last weekday of the chart: a line is never drawn flat to fill what is missing.
     """
+    import numpy as np
     import pandas as pd
 
     if line is None or not len(line):
+        return "没有价格"
+    first, last = (pd.Timestamp(dates[0]), pd.Timestamp(dates[-1]))
+    if line.index[0] > first:
+        return f"价格从 {line.index[0]:%Y-%m-%d} 才有，这张图从 {dates[0]} 开始"
+    day = pd.Timedelta(days=1)
+    after = (line.index[-1] + day).date(), (last + day).date()
+    if last > line.index[-1] and np.busday_count(*after) > 0:
+        return f"价格只到 {line.index[-1]:%Y-%m-%d}，这张图画到 {dates[-1]}"
+    return ""
+
+
+def on_dates(line, dates: Sequence[str]):
+    """The line's growth at each date of a chart, 1 at the first; a day without trading keeps the last value. None when
+    the prices do not cover the chart. Nothing after the chart's last day.
+    """
+    import pandas as pd
+
+    if uncovered(line, dates):
         return None
     days = pd.DatetimeIndex(pd.to_datetime(list(dates)))
-    if line.index[0] > days[0] or (days[-1] - line.index[-1]).days > LATE_DAYS:
-        return None
     v = line.reindex(line.index.union(days)).ffill().reindex(days)
     return v / v.iloc[0]
 
@@ -206,9 +222,13 @@ def _above(line, cash):
 
 
 def _added(
-    data: Dict[str, Any], listed: Mapping[str, Any], bill
+    data: Dict[str, Any],
+    listed: Mapping[str, Any],
+    bill,
+    missed: List[str],
 ) -> List[Dict[str, Any]]:
-    """The entries the chart gets, in the list's order; ``data['books']`` grows by them."""
+    """The entries the chart gets, in the list's order; ``data['books']`` grows by them and ``missed`` by every line
+    that the list shows and the prices cannot."""
     books, dates = data["books"], data["dates"]
     cash = data.get("cash")
     mine = [
@@ -224,9 +244,12 @@ def _added(
         model = x["model"]
         if x["show"] == "off" or model in ids:
             continue
-        total = on_dates(growth(x["made_of"]), dates)
-        if total is None:
+        line = growth(x["made_of"])
+        why = uncovered(line, dates)
+        if why:
+            missed.append(f"{short_name(model)}（{why}）")
             continue
+        total = on_dates(line, dates)
         above = _above(total, bill)
         returns = above[1:] / above[:-1] - 1
         if any(_same(r, returns, late) for r, late in mine):
@@ -249,7 +272,12 @@ def _added(
     return out
 
 
-def _notes(element: str, added: Sequence[Mapping[str, Any]], betas: bool) -> str:
+def _notes(
+    added: Sequence[Mapping[str, Any]],
+    betas: bool,
+    missed: Sequence[str],
+    no_market: str,
+) -> str:
     out = []
     if added:
         now = "、".join(b["name"].split(" ", 1)[1] for b in added if not b.get("hide"))
@@ -266,6 +294,10 @@ def _notes(element: str, added: Sequence[Mapping[str, Any]], betas: bool) -> str
             "贝塔：标普 500 涨 1%，它平均跟着涨百分之几（按月算，都先减掉现金利息）。"
             "前一列拿真实的标普比；后一列把两边都调到一年 10% 波动再比，所以标普自己正好是 1。"
         )
+    if missed:
+        out.append(f"参考线里没画：{_html.escape('；'.join(missed))}。")
+    if no_market:
+        out.append(f"贝塔两列没加：标普 500 的{_html.escape(no_market)}。")
     return "".join(f'<p class="bc-note">{words}</p>' for words in out)
 
 
@@ -281,6 +313,7 @@ def _chart(text: str, m: "re.Match[str]", listed: Mapping[str, Any]) -> str:
     books = data.get("books") or []
     if (
         len(books) < 2
+        or not data.get("same_vol")  # no 10% switch: no contest, or not above cash
         or "market" in data
         or any(f'id="{cid}_{n}"' not in part for n in ("start", "fig", "tab", "from"))
         or any(
@@ -293,12 +326,16 @@ def _chart(text: str, m: "re.Match[str]", listed: Mapping[str, Any]) -> str:
     ):
         return text
     bill = _cash(data)
-    added = _added(data, listed, bill) if data.get("same_vol") else []
+    missed: List[str] = []
+    added = _added(data, listed, bill, missed)
+    no_market = ""
     if listed["betas"]:
-        market = on_dates(growth(MARKET), data["dates"])
-        if market is not None:
-            data["market"] = {"y": bc._round(_above(market, bill).tolist(), DIGITS)}
-    if not added and "market" not in data:
+        market = growth(MARKET)
+        no_market = uncovered(market, data["dates"])
+        if not no_market:
+            above = _above(on_dates(market, data["dates"]), bill)
+            data["market"] = {"y": bc._round(above.tolist(), DIGITS)}
+    if not (added or missed or no_market or "market" in data):
         return text
 
     # the script's own tag and whatever the page wrapped around the drawing code are kept: some pages hold a chart back
@@ -309,7 +346,7 @@ def _chart(text: str, m: "re.Match[str]", listed: Mapping[str, Any]) -> str:
     head, tail = old.find("var BookChartCore"), old.rfind("})();")
     if head < 0 or tail < 0:
         return text
-    notes = _notes(cid, added, "market" in data)
+    notes = _notes(added, "market" in data, missed, no_market)
     if added:
         key = bc._line_key(data)
         body, keyed = re.subn(

@@ -1,4 +1,4 @@
-# Benchmark lines on the website's growth charts (G307)
+# Benchmark lines on the website's growth charts (G312, built as G307)
 
 2026-12-28, base-book researcher, at the owner's request. Plan: `docs/plans/2026-12-28_benchmark_lines_plan.md`.
 
@@ -9,11 +9,14 @@ rule of DX208.
 
 ## What the reader sees
 
-- The added lines are thin and dotted. Solid is a strategy, dashed is the page's own comparison.
+- The added lines are thin and dotted, and the legend says 仅作对照 (for comparison only). Solid is a strategy, dashed is
+  the page's own comparison.
 - A `click` line is named but not drawn. A click on its name draws it and adds its row to the table.
 - Two more columns at the end of the table: the beta to the real S&P 500, and the beta with both sides at 10% volatility.
   Monthly returns above cash. "—" means fewer than 12 months.
 - One note under the table says which lines the site added and how they are made.
+- A line whose prices do not cover the chart's first day or its last weekday is not drawn, and a note under the table
+  says which and why. The same for the beta columns. No line is filled flat to the end.
 
 ## Switch a line
 
@@ -43,13 +46,16 @@ drawing code. The file on disk is never changed, and `?raw=1` sends it as it is.
 it was, with one line on the server's error output.
 
 - Returns are ETF total returns (`ret_total`), a mix is set back to its weights every day, no trading cost.
-- Nothing after the chart's last day goes into a page. A chart that starts before a fund's prices gets no such line.
+- Nothing after the chart's last day goes into a page.
 - Basis: a chart with cash gets total returns, a chart of returns above cash gets the lines above three-month bills.
 - A line is not added when the chart already has that model, or a line whose daily returns above cash move with it at a
   correlation of 0.998 or more.
-- Left as they are: pages marked 假数据; charts older than v3; charts with one line, with a line of unstated basis
-  (`raw`), with gaps, or with made-up lines (示例). A chart marked no contest gets the two betas and no line.
+- Left byte for byte: pages marked 假数据; charts older than v3; charts without the 10% switch (no contest, or returns
+  not above cash: no line and no beta); charts with one line, with a line of unstated basis (`raw`), with gaps, or with
+  made-up lines (示例).
+- These lines judge nothing. No gate, ledger row or recorded number reads them.
 - The lake is found at `IBKR_SHARED_ROOT`, else the repository root, as `same_vol` finds the bill rate. A server started
   from a checkout without the lake needs the variable.
 
-The friends' edition and the static copy of the home page do not go through the server, so they get no added lines.
+The friends' edition (`home export`) reads the saved pages from git and never calls `on_page`, so no line made from
+exchange prices reaches it (`test_home_friends.py`). The static copy of the home page (`home build`) gets none either.

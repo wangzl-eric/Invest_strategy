@@ -28,6 +28,13 @@ These lines are for looking. What a strategy is *judged* against stays the rule 
 - PR 495 (page design) also edits `_DRAW_JS` (fonts, the `rows` and `top` lines of `shortTable`). Keep edits there small
   and on other lines.
 
+## Changed while building (2026-12-28, after the research lead's checks; goal number is now G312)
+
+- A line or the betas that cannot cover a chart are named in words under it. The 5 days of slack of section 2 is gone:
+  prices must reach the chart's last weekday.
+- A chart without the 10% switch is left byte for byte: no line and no beta (replaces section 2, step 4 there).
+- The added lines carry （仅作对照） in the legend.
+
 ## Files
 
 | file | what |

@@ -648,7 +648,7 @@ function draw(s,kept){
   var i=C.startIndex(D.dates,s),ks=pick(i),x=take(D.dates,ks),tr=[];
   var SH=D.books.map(function(b){return V?C.atVol(b.y,D.cash,i,b.sharpe,D.same_vol.target,b.vt):{y:b.y,k:1};});
   D.books.forEach(function(b,n){var gd=C.rebased(SH[n].y,i),ddd=C.drawdown(gd),k0=ks.map(function(k){return k-i;}),g=take(gd,k0),dd=take(ddd,k0),v=seen('b:'+b.key);
-    tr.push({x:x,y:g,customdata:dd,name:b.name,meta:'b:'+b.key,visible:v,legendgroup:b.key,mode:'lines',line:b.line,yaxis:'y',hovertemplate:b.name+'：%{y:.3f}　回撤 %{customdata:.1%}<extra></extra>'});
+    tr.push({x:x,y:g,customdata:dd,name:b.name+(b.ref?'（仅作对照）':''),meta:'b:'+b.key,visible:v,legendgroup:b.key,mode:'lines',line:b.line,yaxis:'y',hovertemplate:b.name+'：%{y:.3f}　回撤 %{customdata:.1%}<extra></extra>'});
     tr.push({x:x,y:dd,name:b.name,meta:'b:'+b.key,visible:v,legendgroup:b.key,showlegend:false,mode:'lines',line:{color:b.line.color,dash:b.line.dash,width:Math.min(b.line.width,2)},yaxis:'y2',hoverinfo:'skip'});});
   if(H)tr=tr.concat(holdTraces(x,ks));
   var shapes=[],ann=[];
@@ -831,8 +831,9 @@ def _line_key(data: Mapping[str, Any]) -> str:
             '<i style="display:inline-block;width:18px;vertical-align:4px;margin-right:6px;border-top:2px '
             f'{dash} {_html.escape(b["line"]["color"])}"></i>'
         )
+        tag = "（仅作对照）" if b.get("ref") else ""
         if not hide:
-            out.append(f"<span>{swatch}{_html.escape(b['name'])}</span>")
+            out.append(f"<span>{swatch}{_html.escape(b['name'] + tag)}</span>")
             continue
         name, colon, rest = b["name"].partition("：")
         look = "bc-line bc-ref" if b.get("ref") else "bc-line"
@@ -841,7 +842,7 @@ def _line_key(data: Mapping[str, Any]) -> str:
         out.append(
             f'<span class="bc-item"><button type="button" class="{look}{" bc-off" if off else ""}" '
             f'data-line="b:{_html.escape(b["key"])}" aria-pressed="{"false" if off else "true"}">'
-            f"{swatch}{_html.escape(name)}</button>{_html.escape(colon + rest)}</span>"
+            f"{swatch}{_html.escape(name + tag)}</button>{_html.escape(colon + rest)}</span>"
         )
     if hide:
         hint = "点名字显示或藏起一条线，灰色的现在没画。" if unseen else "点名字可以藏起一条线，再点一下放回来。"
