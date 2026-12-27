@@ -147,7 +147,7 @@ _PAGE_CSS = """
 .rh .rh-pane { display: none; }
 .rh .rh-pane.rh-solo { display: block; }
 
-.rh .rh-body a { overflow-wrap: anywhere; }
+.rh .rh-body :is(a, p) { overflow-wrap: anywhere; } /* a run's long name must not push a phone sideways */
 .rh .rh-body { overflow-wrap: break-word; }
 .rh .rh-scroll { overflow-x: auto; }
 .rh .rh-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; font-size: var(--desk-size-small); }
@@ -286,7 +286,17 @@ _PAGE_CSS = """
 .rh.rh-dark .rh-cv .rh-shot { filter: invert(.92) hue-rotate(180deg); }
 .rh .rh-sc .rh-cv .rh-shot { position: absolute; inset: 0; }
 .rh .rh-cvbig > div { height: 100%; }
-.rh .rh-atnarrow { display: none; }
+/* which drawing of a card's figure is shown goes by the box's own width, so its labels are never under 13 px */
+.rh .rh-cvbig { container-type: inline-size; }
+.rh .rh-atmid, .rh .rh-atnarrow { display: none; }
+@container (max-width: 759.98px) {
+  .rh .rh-atwide { display: none; }
+  .rh .rh-atmid { display: block; }
+}
+@container (max-width: 499.98px) {
+  .rh .rh-atmid { display: none; }
+  .rh .rh-atnarrow { display: block; }
+}
 .rh .rh-cvpic { aspect-ratio: auto; margin: 12px 0 6px; border: 1px solid var(--line2); border-radius: var(--desk-corner-key); overflow: hidden; }
 .rh .rh-cvpic .rh-shot { height: auto; max-height: 460px; }
 .rh .rh-flg { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; color: var(--tx2); margin: 0 0 4px; }
@@ -350,12 +360,24 @@ _PAGE_CSS = """
 .rh .rh-cards th:last-child { min-width: 132px; }
 .rh .rh-rule { margin: 8px 0; }
 
-/* topic page */
-.rh .rh-thead { padding: 22px 28px; margin-bottom: 14px; }
+/* a card's page (G272): the card itself on one large sheet, and under it each block on a sheet of its own. What the
+   card says first, large: its title, its state and its result. */
+.rh .rh-thead { padding: 26px 32px 30px; margin-bottom: var(--desk-gap-4); }
 .rh .rh-idl { font-size: 13px; color: var(--tx2); }
+/* no title, column name or fold key leaves one character alone on its line, and a paragraph does not end on one */
+.rh :is(h1, h2, h3, h4, th, summary), .rh table.rh-fit td:first-child { text-wrap: balance; }
+.rh :is(p, li, .rh-verdict, .rh-dsaid) { text-wrap: pretty; }
 /* a card number never breaks at its hyphen */
 .rh .rh-nb, .rh .rh-cards td:first-child > a, .rh a.rh-rc > b, .rh a.rh-fcard { white-space: nowrap; }
-.rh .rh-thead h1 { font-size: 22px; margin: 6px 0 8px; }
+.rh .rh-thead h1 { font-size: var(--desk-size-title); line-height: 1.3; margin: 8px 0 12px; }
+.rh .rh-thead .rh-keys { gap: 8px; margin: 0 0 12px; }
+.rh .rh-thead .rh-keys .rh-pill { font-size: var(--desk-size-name); line-height: 26px; padding: 2px 16px; }
+/* a link to another page of the site is a white key with an edge, as on the other pages */
+.rh .rh-thead .rh-keys > a, .rh :is(.rh-tcols, .rh-side) .rh-blk p > b > a { display: inline-flex; align-items: center; min-height: 34px;
+  padding: 4px 14px; border: 1px solid var(--desk-well); border-radius: var(--desk-corner-key); background: var(--desk-sheet);
+  box-shadow: 0 2px 0 var(--desk-well); margin-bottom: 2px; font-size: var(--desk-size-small); font-weight: 600; }
+.rh .rh-thead .rh-keys > a:hover, .rh :is(.rh-tcols, .rh-side) .rh-blk p > b > a:hover { background: var(--desk-accent-soft); text-decoration: none; }
+.rh .rh-thead h2.rh-gap { font-size: var(--desk-size-head); margin: 28px 0 10px; }
 .rh .rh-steps { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0; }
 .rh .rh-steps span { font-size: 13px; color: var(--tx2); padding: 4px 12px; background: var(--bg2); border-radius: 999px; }
 .rh .rh-steps .rh-past { color: var(--tx); }
@@ -363,6 +385,7 @@ _PAGE_CSS = """
 .rh .rh-steps .rh-here { color: var(--bg); background: var(--tx); font-weight: 600; }
 .rh .rh-verdict { font-size: var(--desk-size-small); color: var(--tx2); }
 .rh .rh-verdict b { color: var(--tx); }
+.rh .rh-thead .rh-verdict { font-size: var(--desk-size-text); line-height: 1.7; color: var(--tx); }
 /* the card's two pages (G272): side by side, one under the other on a phone; a missing one is a dashed outline */
 .rh .rh-doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
 .rh .rh-door { position: relative; display: flex; gap: 10px; align-items: flex-start; padding: 14px 18px;
@@ -394,7 +417,15 @@ _PAGE_CSS = """
 .rh .rh-tmain table.rh-fit th { white-space: normal; vertical-align: bottom; }
 .rh .rh-tmain table.rh-fit th, .rh .rh-tmain table.rh-fit td { padding-left: 6px; padding-right: 6px; }
 .rh .rh-tmain table.rh-fit td:first-child { min-width: 8em; }
-.rh .rh-tcols { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 14px; align-items: start; }
+.rh .rh-tcols { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 0 var(--desk-gap-4); align-items: start; }
+.rh .rh-tcols > div { min-width: 0; }
+/* the sheets: the columns of a card's page, and the side column of the friends' card page */
+.rh :is(.rh-tcols, .rh-side) .rh-blk { background: var(--desk-sheet); border-radius: var(--desk-corner-sheet); padding: 24px 32px 26px;
+  margin-bottom: var(--desk-gap-4); min-width: 0; }
+.rh :is(.rh-tcols, .rh-side) .rh-bhead { margin-bottom: 12px; }
+.rh :is(.rh-tcols, .rh-side) .rh-bhead h2 { font-size: var(--desk-size-head); }
+.rh :is(.rh-tcols, .rh-side) .rh-bhead .rh-sub { font-size: var(--desk-size-small); color: var(--tx2); margin: 4px 0 0; }
+.rh :is(.rh-tcols, .rh-side) .rh-blk > :last-child { margin-bottom: 0; }
 .rh ol.rh-tl { list-style: none; padding: 0; margin: 0; }
 .rh li.rh-ev { display: grid; grid-template-columns: 44px 18px minmax(0, 1fr); gap: 0 10px; }
 .rh li.rh-ev .rh-when { font-size: 13px; color: var(--tx2); text-align: right; padding-top: 2px; }
@@ -404,7 +435,7 @@ _PAGE_CSS = """
   background: var(--card); border: 2px solid var(--tx3); }
 .rh li.rh-ev.rh-record .rh-rail::after { background: var(--tx2); border-color: var(--tx2); }
 .rh li.rh-ev .rh-body { padding-bottom: 14px; min-width: 0; }
-.rh li.rh-ev h4 { font-size: var(--desk-size-small); margin: 0 0 3px; }
+.rh li.rh-ev h4 { font-size: var(--desk-size-text); line-height: 1.5; margin: 0 0 4px; }
 .rh li.rh-ev .rh-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 13px; color: var(--tx2); }
 .rh li.rh-ev ul { font-size: var(--desk-size-small); color: var(--tx2); }
 
@@ -416,8 +447,6 @@ _PAGE_CSS = """
   .rh .rh-doors { grid-template-columns: 1fr; gap: 8px; }
 }
 @media (max-width: 760px) {
-  .rh .rh-atwide { display: none; }
-  .rh .rh-atnarrow { display: block; }
   .rh .rh-top .rh-in, .rh .rh-panes { padding-left: 12px; padding-right: 12px; }
   .rh .rh-top .rh-in { gap: 4px 12px; }
   .rh .rh-top .rh-find { flex: 1 1 8em; }
@@ -442,8 +471,12 @@ _PAGE_CSS = """
   .rh #rh-gtog:not(:checked) + .rh-gtog + .rh-gtools > :not(.rh-gcnt) { display: none; }
   .rh .rh-v-list > details, .rh .rh-v-themes > .rh-scroll { border-radius: 24px; padding: 14px 16px 16px; }
   .rh .rh-thead { padding: 16px 16px 18px; }
-  .rh .rh-thead > .rh-find { float: none; margin: 0 0 8px; }
+  .rh .rh-thead > .rh-find { float: none; margin: 0 0 10px; }
   .rh .rh-thead > .rh-find input { width: 100%; }
+  .rh .rh-thead h1 { font-size: 24px; }
+  .rh .rh-thead .rh-keys .rh-pill { font-size: var(--desk-size-text); }
+  .rh :is(.rh-tcols, .rh-side) .rh-blk { border-radius: 24px; padding: 16px 16px 18px; }
+  .rh .rh-bcw { padding: 10px 6px; }
   .rh li.rh-ev { grid-template-columns: 44px 18px minmax(0, 1fr); gap: 0 6px; }
   /* a table with sentences: each row a block, its cells under each other */
   .rh table.rh-stack, .rh table.rh-stack tbody { display: block; }
@@ -2548,10 +2581,12 @@ def _figure_cover(f: figures.Figure) -> str:
 
 
 def _both_widths(draw) -> str:
-    """One drawing for a wide screen and one for a phone: a single one would be squeezed there, its labels with it."""
+    """Drawings for a phone, a narrow column and a wide one, the one that fits the box shown (the stylesheet's
+    @container rules): a drawing squeezed to a column would draw its labels under 13 px.
+    """
     return (
-        f'<div class="cv cvbig"><div class="atwide">{draw(920, 220)}</div>'
-        f'<div class="atnarrow">{draw(330, 220)}</div></div>'
+        f'<div class="cv cvbig"><div class="atwide">{draw(760, 220)}</div>'
+        f'<div class="atmid">{draw(500, 220)}</div><div class="atnarrow">{draw(300, 220)}</div></div>'
     )
 
 
@@ -3473,6 +3508,30 @@ def _thread_origin(
     return _origin("thread", rows, "英文记录、编号和每次合并")
 
 
+def _lines(block: str) -> int:
+    """About how many lines a block of a card's page takes with its folds closed, its own padding included; 0 for none."""
+    if not block:
+        return 0
+    shown = re.sub(r"<details.*?</details>", "<p>▸</p>", block, flags=re.S)
+    pieces = (
+        re.sub(r"<[^>]+>", "", p).strip()
+        for p in re.split(r"</(?:p|li|h2|h3|h4|div|summary)>", shown)
+    )
+    return 2 + sum(1 + len(p) // 40 for p in pieces if p)
+
+
+def _two_columns(history: str, blocks: List[str]) -> Tuple[str, str]:
+    """The two columns under a card. The history opens the left one, and the first of the other blocks move under it
+    while that makes the columns more even. Their order stays, so a phone shows them one under another as before.
+    """
+    tall = [_lines(history)] + [_lines(b) for b in blocks]
+    moved = min(
+        range(len(blocks) + 1),
+        key=lambda k: abs(sum(tall[: k + 1]) - sum(tall[k + 1 :])),
+    )
+    return history + "".join(blocks[:moved]), "".join(blocks[moved:])
+
+
 def topic(
     v: state.View,
     th: Dict[str, Any],
@@ -3610,10 +3669,11 @@ def topic(
         + "</section>"
     )
     stamp = f"读取时间 {v.now:%Y-%m-%d %H:%M:%S}；刷新页面就重新读一遍"
+    left, right = _two_columns("".join(tl), side)
     body = scope(
         head
         + extra  # a full-width block the server hands in (收益分布, G306)
-        + f'<div class="tcols"><div>{"".join(tl)}</div><div class="side">{"".join(side)}</div></div>'
+        + f'<div class="tcols"><div>{left}</div><div class="side">{right}</div></div>'
     )
     return _shell(
         f"{row.id} {row.zh}",

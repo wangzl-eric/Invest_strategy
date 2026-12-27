@@ -180,8 +180,14 @@ accent, air instead of lines, details folded. The whole description is section 1
 corner is a variable of `DESK` in `knowledge/shared/page_look.py` (`DESK_DARK` in the dashboard's frame); the parts every
 page shares (header, sheets, keys, folds, tables, chips, inputs, notes, focus ring) are `page_look.desk_parts()`. Change
 a colour there, not in a rule of `page.CSS`; `page.CSS` keeps only its layout, and its short names (`--tx`, `--line`, …)
-are read from the same variables. Step 1 (G272) gave it to 今天, 卡片 and the shared parts; card pages, 发现库, 研报探索,
-团队, 规则, the served reports and the page builders follow in later steps.
+are read from the same variables. Steps 1 and 2 (G272) gave it to 今天, 卡片, the shared parts and each card's page;
+发现库, 研报探索, 团队, 规则, the served reports and the page builders follow in later steps.
+
+A card's page is one large sheet with the card itself (name, state and result, reason, its two reports, the steps it
+walked, its curve and what is strong and weak about it) and under it one sheet for each block: the history, the related
+pages, the exploration's files, the findings and the family. On a computer the blocks stand in two columns, shared by
+height and in their order, on a phone under each other. Where a column is too narrow for one line per book, the chart's
+table turns to one line per number (`book_chart(tall_table=...)`).
 
 Colour says three things only:
 
