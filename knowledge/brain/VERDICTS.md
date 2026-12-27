@@ -208,8 +208,9 @@ Approved *for research*, not for capital — the distinction matters and this is
 `etf_rotation` · 2026-06-12 · pool state **retired** · run `0f63c0e1`
 
 **Status.** Retired. The first run printed a Sharpe of 0.841 with cash included; over cash the re-test (run
-`dbc75d7c`) gives 0.747 against 0.707 for equal weight, and it fails three gates (deflated Sharpe, history length,
-alpha over the benchmarks). One of its three macro rules, the high-yield spread, had no data before November 2023, so
+`dbc75d7c`) gives 0.747 against 0.707 for equal weight (0.727 when a fund not yet listed takes no slot, the rule of
+review set 5), and it fails three gates (deflated Sharpe, history length, alpha over the benchmarks). One of its three
+macro rules, the high-yield spread, had no data before November 2023, so
 neither the strategy as written nor that rule was tested. The pool also holds `rp_trend_book_v1` (candidate, run
 `d8cba4eb`). *(Corrected 2026-12-23.)*
 

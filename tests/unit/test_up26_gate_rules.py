@@ -121,6 +121,14 @@ PINNED_SCREEN_SETS[3] = {  # UP-29, owner decision DX95 (2026-12-07)
     "cost_missing_bps": 5.0,
     "cost_stress_multiple": 2.0,
 }
+PINNED_SCREEN_SETS[4] = {  # G300, owner decision DX195 (2026-12-24)
+    **PINNED_SCREEN_SETS[3],
+    "cash_accrual": "sessions_252",
+    "switch_rule": "spanning_joint_with_ungated",
+    "switch_spanning_min_tstat": 1.645,
+    "zero_target": "full_exit",
+    "own_tries": "count_only",
+}
 PINNED_REVIEW_SETS: dict = {
     2: {
         "drawdown_rule": "relative_long_only",
@@ -132,8 +140,12 @@ PINNED_REVIEW_SETS[4] = {  # G124, owner decision DX131 (2026-12-13)
     **PINNED_REVIEW_SETS[2],
     "min_length_confidence": "evidence_tier",
 }
+PINNED_REVIEW_SETS[5] = {  # G300, owner decision DX195 (2026-12-24)
+    **PINNED_REVIEW_SETS[4],
+    "equal_weight_baseline": "listed_only",
+}
 # The set a new screen spec / a new review spec must declare. Moving it is the owner's.
-PINNED_CURRENT = {"screen": 3, "review": 4}  # DX95 (2026-12-07), DX131 (2026-12-13)
+PINNED_CURRENT = {"screen": 4, "review": 5}  # DX195 (2026-12-24)
 
 SCREEN_SET_2 = {
     "time_series_baseline_rule": "spanning_only",
@@ -2579,7 +2591,7 @@ class TestRuleSetPowerTable:
             ("other_p_limit", "p limit other than 0.067"),
             ("long_biased", "long-biased study"),
             ("same_cell_twice", "is in both a and b"),
-            ("not_defined", "defines no screen rule set 4"),
+            ("not_defined", "defines no screen rule set 99"),
             ("no_study", "no saved study"),
             ("no_screens", "no screen rows"),
         ],
@@ -2612,7 +2624,7 @@ class TestRuleSetPowerTable:
             names = ["a", "b"]
         elif case == "not_defined":
             self.study(root, "a", "time_series")
-            version = 4
+            version = 99  # a number no config defines
         elif case == "no_screens":
             self.study(root, "a", "time_series", rows=[])
         out = tmp_path / "refused.md"

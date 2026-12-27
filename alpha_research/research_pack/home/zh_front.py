@@ -56,6 +56,7 @@ BASELINES = {
     "momentum_12_1": "追过去一年涨得多的",
     "reversal_1m": "买上个月跌得多的",
     "ts_momentum": "自己过去一年涨就拿、跌就不拿",
+    "ungated": "不加开关的同一个做法",  # screen rule set 4, a spec with a `switch:` block
 }
 BOOKS = {
     "signal (net)": "按信号买高分、卖空低分",
@@ -434,10 +435,11 @@ def gates(report: str) -> Tuple[List[Gate], List[str]]:
         elif label == "beats every baseline":
             lost = _names(value, unknown)
             every = _names(need, unknown)
-            got = "三种都赢了" if good else f"没赢过：{'、'.join(lost)}"
-            needs = "三种都要赢"
+            many = {2: "两种", 4: "四种", 5: "五种"}.get(len(every), "三种")
+            got = f"{many}都赢了" if good else f"没赢过：{'、'.join(lost)}"
+            needs = f"{many}都要赢"
             if joint:
-                needs = "扣掉三种做法能解释的，剩下的收益还要站得住（t 大于 1.645）"
+                needs = f"扣掉{many}做法能解释的，剩下的收益还要站得住（t 大于 1.645）"
                 got = (
                     f"剩下的收益 t 只有 {joint[1].split()[-1]}"
                     if not good
@@ -446,7 +448,7 @@ def gates(report: str) -> Tuple[List[Gate], List[str]]:
             out.append(
                 Gate(
                     "比简单做法好",
-                    f"不用动脑筋的做法有三种：{'、'.join(every)}。它比这些强吗？",
+                    f"不用动脑筋的做法有{many}：{'、'.join(every)}。它比这些强吗？",
                     needs,
                     got,
                     good,

@@ -28,6 +28,13 @@ COST_MODELS = ("flat", "etf_measured")
 DRAWDOWN_RULES = ("absolute", "relative_long_only")
 DRAWDOWN_REFERENCES = ("equal_weight_baseline", "benchmark")
 MIN_LENGTH_CONFIDENCES = ("fixed_95", "evidence_tier")
+# screen rule set 4 and review rule set 5 (DX195, G300); the first of each is what every
+# earlier set does
+CASH_ACCRUALS = ("days_360", "sessions_252")
+SWITCH_RULES = (None, "spanning_joint_with_ungated")
+ZERO_TARGETS = ("band_edge", "full_exit")
+OWN_TRIES = ("as_recorded", "count_only")
+EW_BASELINES = ("all_columns", "listed_only")
 #: every key a set of ``universe_rules.sets`` must carry (G184)
 UNIVERSE_SET_KEYS = (
     "local_list",
@@ -102,6 +109,27 @@ class ScreenRules:
     # The net results at this multiple of the charged cost, shown beside the 1x line and
     # never gated (None: no stress line)
     cost_stress_multiple: Optional[float] = None
+    # --- DX195 (screen rule set 4; each default is what sets 1 to 3 do) ---
+    # The share of the annual T-bill rate (DTB3) one session earns or pays.
+    # ``days_360``: 1/360 of it, so a year of 252 sessions collects about 7/10 of the
+    # rate. ``sessions_252``: 1/252, the whole rate in a year, the review's formula.
+    cash_accrual: str = "days_360"
+    # A score that is an older score plus a switch must also beat the same score without
+    # the switch. ``spanning_joint_with_ungated``: a spec declares ``switch.ungated``,
+    # the screen builds that score and its book itself and adds it to the baselines, and
+    # the one spanning alpha against all of them together (t above
+    # ``switch_spanning_min_tstat``) replaces the per-baseline rule for that spec; a
+    # cross-sectional spec whose whole book goes empty without that block is refused.
+    switch_rule: Optional[str] = None
+    switch_spanning_min_tstat: Optional[float] = None
+    # What the no-trade band does with a target of exactly zero. ``band_edge``: the
+    # holding trades only to the band's edge and keeps about a band's width.
+    # ``full_exit``: it is sold in full that day (the instrument must have a price).
+    zero_target: str = "band_edge"
+    # How earlier looks and tests of the same card enter the family's BH adjustment.
+    # ``as_recorded``: with their p-values. ``count_only``: counted as tries with p = 1,
+    # so they raise the number of tests and never lower the bar.
+    own_tries: str = "as_recorded"
 
     def __post_init__(self) -> None:
         if self.time_series_baseline_rule not in BASELINE_RULES:
@@ -144,6 +172,27 @@ class ScreenRules:
                 raise FactoryConfigError(
                     f"{name} applies to cost_model etf_measured only"
                 )
+        for name, allowed in (
+            ("cash_accrual", CASH_ACCRUALS),
+            ("switch_rule", SWITCH_RULES),
+            ("zero_target", ZERO_TARGETS),
+            ("own_tries", OWN_TRIES),
+        ):
+            if getattr(self, name) not in allowed:
+                raise FactoryConfigError(
+                    f"{name} must be one of {allowed}, got {getattr(self, name)!r}"
+                )
+        t = self.switch_spanning_min_tstat
+        _number("switch_spanning_min_tstat", t, optional=True)
+        if (self.switch_rule is None) != (t is None):
+            raise FactoryConfigError(
+                "switch_rule and switch_spanning_min_tstat are set together or not at all"
+            )
+
+    @property
+    def cash_days(self) -> int:
+        """The T-bill rate is divided by this to give one session's cash return."""
+        return 252 if self.cash_accrual == "sessions_252" else 360
 
     def baseline_rule(self, scope: str) -> str:
         return (
@@ -178,8 +227,19 @@ class ReviewRules:
     drawdown_rule: str = "absolute"
     drawdown_reference: str = "equal_weight_baseline"
     max_excess_drawdown: Optional[float] = None
+    # Which instruments the equal-weight comparison book splits its money over (DX195,
+    # review rule set 5). ``all_columns``: a slot for every instrument of the universe,
+    # also before it is listed (that slot earns nothing, not even interest).
+    # ``listed_only``: 1/n over the instruments with a price at the rebalance, from the
+    # strategy's own first day.
+    equal_weight_baseline: str = "all_columns"
 
     def __post_init__(self) -> None:
+        if self.equal_weight_baseline not in EW_BASELINES:
+            raise FactoryConfigError(
+                f"equal_weight_baseline must be one of {EW_BASELINES}, "
+                f"got {self.equal_weight_baseline!r}"
+            )
         if self.min_length_confidence not in MIN_LENGTH_CONFIDENCES:
             raise FactoryConfigError(
                 f"min_length_confidence must be one of {MIN_LENGTH_CONFIDENCES}, "
@@ -382,6 +442,7 @@ class FactoryConfig:
             return REVIEW_RULES_V1
         raw = self._rule_set("review", version)
         min_length = raw.pop("min_length_confidence", "fixed_95")
+        ew = raw.pop("equal_weight_baseline", "all_columns")
         dd = raw.pop("max_drawdown", None) or {}
         if not isinstance(dd, dict):
             raise FactoryConfigError(
@@ -396,6 +457,7 @@ class FactoryConfig:
             return ReviewRules(
                 version=version,
                 min_length_confidence=min_length,
+                equal_weight_baseline=ew,
                 drawdown_rule=dd.pop("rule", "absolute"),
                 drawdown_reference=dd.pop("reference", "equal_weight_baseline"),
                 max_excess_drawdown=dd.pop("max_excess_drawdown", None),

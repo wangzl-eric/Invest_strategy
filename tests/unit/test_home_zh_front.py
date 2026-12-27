@@ -56,6 +56,18 @@ class TestScreens:
             # 通过 is kept for what can go into the pool, and no page is a slogan or a ticket number
             assert "通过" not in text and "——" not in text and "G2" not in text, p
 
+    def test_a_switch_spec_counts_its_own_version_without_the_switch(self):
+        """Screen rule set 4 (G300): the ungated version joins the usual three, and the page says so."""
+        old = "| equal_weight, inverse_vol, momentum_12_1 |"
+        report = report_of("momentum_after_gain_xs_idea070").read_text(encoding="utf-8")
+        assert report.count(old) == 1
+        three, _ = zh_front.gates(report)
+        four, unknown = zh_front.gates(report.replace(old, old[:-2] + ", ungated |"))
+        assert unknown == []
+        assert "三种" in str(three) and "四种" not in str(three)
+        assert "四种" in str(four) and "三种" not in str(four)
+        assert "不加开关的同一个做法" in str(four)
+
     def test_a_spec_on_exchange_data_is_found_from_its_inputs(self):
         closed = {
             p.parent.name for p in REPORTS if zh_front.reads_exchange_data(p.parent)

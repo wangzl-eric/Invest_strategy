@@ -16,90 +16,52 @@ one I would start before Saturday 2026-12-26 19:00.
 
 ## 1. The look
 
-**One idea carries it: dots and a line.** An exploration looks at many points; a backtest follows one line. The mark
-stands on the band, on the door that leads to the page, in every list and on the browser tab, always beside the word.
-Everything around it stays quiet: white paper, thin rules, no shadows, no rounded cards, no gradients.
+<!-- 2026-12-27 (G272 step 1): replaced. Look B, the look of the basket page, is the look of every page since 2026-12-26
+(DX202); the first look of 2026-12-23 (dots and a line, thin rules, no rounded boxes) stood here. -->
 
-**Colours.** Six for the page, three signals. Kind colours are in section 2.
+**Look B: a desk with sheets on it.** The pattern is the live basket page (`/basket`). The page stands on a tinted ground,
+the desk; what is read lies on white sheets with large round corners, and rows or tiles that stand on the desk are
+sheets too. The answer comes first and large. One accent colour. Air separates things, not lines; few boxes; details are
+folded.
 
-| Name | Light | Its one job | Dark, for `/embed` |
+**In code.** `knowledge/shared/page_look.py`: the variables `DESK` (and `DESK_DARK`, only inside the dashboard's frame),
+`desk_css()` to set them, and `desk_parts()`, the parts every page shares: the header with its tabs and card search,
+sheets and tiles, keys, folded blocks, tables, chips, inputs, notes and the focus ring. A page keeps only its own layout
+and takes every colour, size and corner from the variables.
+
+| What | Light | Dark, for `/embed` | Its job |
 |---|---|---|---|
-| paper | `#ffffff` | ground of every page and every chart | `#12161d` |
-| wash | `#f2f4f7` | the lead's box, table heads | `#1b212b` |
-| ink | `#18202c` | text, key numbers | `#e6eaf0` |
-| soft | `#566173` | dates, notes, the comparison in a table | `#9aa6b6` |
-| rule | `#d5dbe4` | lines between things | `#2e3745` |
-| link | `#1553a8` | what can be clicked | `#7db4ff` |
-| you | `#8f4a00` on `#ffefcc` | only what waits on the owner | `#ffc46b` on `#3a2c10` |
-| pass | `#17703f` | only the word of a passed gate | `#6fce97` |
-| fail | `#ad2f27` | only the word of a failed gate | `#ff938a` |
+| ground | `#dbe4ee` | `#0f1115` | the desk under everything, the header included |
+| sheet | `#ffffff` | `#181b1f` | what is read; tiles; the current tab |
+| fill | `#f1f4f8` | `#101216` | table heads, a chart tile's ground, a neutral chip |
+| line, well, edge | `#dbe4ee`, `#c4d0de`, `#b0c0d2` | `#262a31`, `#2a2e35`, `#3a404a` | a row's line, an input's border, a key's edge |
+| ink, ink2 | `#18202c`, `#4f5b6d` | `#e6eaf0`, `#9aa6b6` | text; dates and notes |
+| accent | `#1553a8` | `#7db4ff` | what can be clicked, and the one main key of a block |
+| you | `#7a4100` on `#ffefcc` | `#ffc46b` on `#3a2c10` | only what waits on the owner |
+| good, bad | `#17703f`, `#ad2f27` | `#6fce97`, `#ff938a` | only the word of a passed or a failed gate |
 
-Every other status is plain words. Today amber, blue, green, purple and red all mean a status and the reader has to learn
-which. Contrast: text on every ground is 5.7 to 16.4 to 1, the marks at least 3.6 to 1.
+**Type.** The system font with PingFang SC. The answer 34, a page's title 30, a section 20, a name 17, text 16, small 14;
+nothing under 13, chart labels included (step 1: 今天 and 卡片; 发现库 and
+研报探索 in step 3). Key numbers 32 in Avenir Next.
 
-**Type.** The system font with PingFang SC for all text. Key numbers in DIN Alternate, which macOS and iOS already have:
-narrow figures that stand apart from the text without being huge. Sizes: page title 28 (23 on a phone), section 21, small
-section 17, body 16 on 1.75, tables and interface 14 to 15, notes 13, key numbers 26 to 30, the kind word 32.
+**Shapes.** Sheet corners 36 px (24 on a phone), tiles 28, keys 12, chips and inputs round. Gaps 4, 8, 14, 20, 28, 36.
 
-**Space and width.** Text runs 40 to 44 characters wide (about 700 px), charts and tables up to 1,080 px. Left aligned
-throughout; numbers right aligned in tables. Below 760 px everything is one column.
+**The parts, the same everywhere.**
 
-**Boxes and tables.** One box only, the lead's, on the wash. A table has a washed head and a thin rule under each row.
-Something folded says in words what opens.
+- **Header:** on the desk, no line under it; the tabs are round keys, the current one white; the card search is round.
+- **Keys:** a button is solid accent with a 3 px edge under it (the one thing a block is for); a link that is a key is
+  white with the same edge; a key with nothing to open is dashed.
+- **Folded blocks:** a soft key with ▸ that says in words what opens; inside a list, a lighter one.
+- **Chips:** a state is round; a result (通过, 没通过, 还没检验) is a small square; colour only where it means something.
+- **Tables:** a filled head, a thin line under each row, the row under the pointer tinted.
+- **Charts:** the colours of `knowledge/shared/eda/explore_nb.py` in their order, one scale per chart, a series keeps its
+  colour through the page, under it 怎么看 and 说明什么.
 
-**Charts.** Colours of `knowledge/shared/eda/explore_nb.py` in their order: `#257de0 #f47230 #00b894 #f2a600 #ee7fac
-#008a17 #6a4ce2 #ec4647`. One scale per chart, a series keeps its colour through the page, `"PingFang SC"` in the
-figure too, one copy of plotly in the file. The caption says what the chart shows, then 怎么看 and 说明什么. In `book_chart`
-two things change place. The controls go under the picture: today they push the curve off the first screen. The names of the
-curves stand beside the line ends (above the chart on a phone): today they stand 650 px lower, under the holdings.
+**Light, and dark only in `/embed`.** Saved pages hold charts drawn on white, long Chinese text reads better dark on
+light, and `/embed` sits in the dark IBKR Analytics app. Contrast of text on its ground is at least 4.5 to 1.
 
-**Light or dark: light.** 136 saved pages hold charts drawn on white. In a dark page they stay white boxes, and
-recolouring them would touch saved results. The reports are long Chinese text, which reads better dark on light. And
-today's step from the dark home page to a white report is what makes it feel like two sites. The dark set exists only
-because `/embed` sits in the dark IBKR Analytics app. The owner's page shows both.
-
-**What the second pass changed.** The first draft read like any dashboard. Changed:
-
-| First draft | Now | Why |
-|---|---|---|
-| tiles with a big number and a small label | a number at the start of a sentence; for a backtest a two-row table, the book above its comparison | a number without its comparison says nothing here |
-| rounded cards with a soft shadow | flat bands and doors whose ground carries the kind | the shape should tell something |
-| a coloured pill per kind | dots, a line, a bar, with light or solid ground | works in grey and for a colour-blind reader |
-| small capitals over headings, arrows, middle dots | gone | they said nothing |
-| one accent colour everywhere | amber only for "you decide" | the eye should go there first |
-| numbers beside the chart on both kinds | beside it on 数据探索, above it at full width on 回测 | the three-panel growth chart was squeezed to 430 px with an empty column next to it |
-| a floating 目录 button on the phone | part of the page there, floating only on a desk | it covered words |
-
-**Wireframes.**
-
-```text
-home, 1280                                    a card, 1280
-+------------------------------------------+  +------------------------------------------+
-| 研究主页 [find a card]  今天 卡片 发现 团队 规则 |  | 研究主页 [find a card]                    |
-+--------------------------+---------------+  +------------------------------------------+
-| 等你决定 (amber)          | 新到的页       |  | name; the verdict, once, one sentence    |
-|  question                |  :·: 数据探索   |  | +----------------+ +-------------------+ |
-|  [复制“签收”] 看材料       |  /\/ 回测      |  | | 数据探索  .:·:. | | 回测      __/\/  | |
-|  question ...            |  ...          |  | | its conclusion | | its conclusion   | |
-+--------------------------+---------------+  | +----------------+ +-------------------+ |
-| 正在推进  card | where it is | [door][door] |  | other pages; where it comes from; history|
-+------------------------------------------+  +------------------------------------------+
-
-数据探索, 1280                                 回测, 1280
-+------------------------------------------+  +##########################################+
-| band, light: kind, is / is not   .:·:·.  |  |# band, solid: kind, is / is not   _/\_/ #|
-+------------------------------------------+  +##########################################+
-| title                                    |  | title                                    |
-| [the lead's box, first paragraph open]   |  | [the lead's box, first paragraph open]   |
-| the answer, one or two sentences         |  | the answer, one or two sentences         |
-| 9 组    what it means   |  first chart    |  |            max drawdown   2008   Calmar  |
-| 6 个月  what it means   |  dots           |  | the book      -37.3%    -22.3%   0.121   |
-| 60%    what it means   |  怎么看 说明什么  |  | comparison    -41.1%    -18.6%   0.112   |
-| -22.8% what it means   |                 |  | growth, drawdown, holdings at full width |
-+------------------------------------------+  +------------------------------------------+
-```
-
-On a phone each of these is one column in the same order; the lead's box is one line that opens.
+The kinds below keep their marks (dots, a line, a bar; a solid ground means a trading rule was tested): a page's kind is
+still seen at once (DX183).
 
 ## 2. The kinds
 
