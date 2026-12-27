@@ -894,6 +894,29 @@ def drawdown_reference_returns(
     return benchmark_returns
 
 
+def review_equal_weight(
+    rules: ReviewRules,
+    weights: pd.DataFrame,
+    universe_prices: pd.DataFrame,
+    rebalance: str,
+    engine_kwargs: Dict[str, Any],
+) -> BacktestResult:
+    """The equal-weight comparison book of a review, under its rule set.
+
+    Sets 1 to 4: a slot for every column of the universe over the whole price panel.
+    Set 5 (DX195): only funds with a price at the rebalance share the money, over the
+    strategy's own window: from the first weights its runner issues. A runner that issues
+    zeros while it warms up starts both on that day; missing values start both later.
+    """
+    extra: Dict[str, Any] = {}
+    if rules.equal_weight_baseline == "listed_only":
+        issued = weights.index[weights.notna().any(axis=1)]
+        extra = {"listed_only": True, "start": issued.min() if len(issued) else None}
+    return equal_weight_baseline(
+        universe_prices, rebalance=rebalance, **engine_kwargs, **extra
+    )
+
+
 def replay_drawdown(
     manifest: StrategyManifest,
     config: FactoryConfig,
@@ -907,8 +930,12 @@ def replay_drawdown(
     rules = config.review_rules(int(getattr(manifest, "gate_rules", 1) or 1))
     if rules.drawdown_rule != "relative_long_only":
         return None
-    baseline = equal_weight_baseline(
-        universe_prices, rebalance=manifest.rebalance.frequency, **engine_kw(1.0)
+    baseline = review_equal_weight(
+        rules,
+        weights,
+        universe_prices,
+        manifest.rebalance.frequency,
+        engine_kw(1.0),
     )
     benchmark_returns = None
     if manifest.benchmark and manifest.benchmark in prices.columns:
@@ -1710,8 +1737,12 @@ def run_review(
             sweep=sweep,
         )
     timer.lap("replay")
-    baseline = equal_weight_baseline(
-        universe_prices, rebalance=manifest.rebalance.frequency, **engine_kw(1.0)
+    baseline = review_equal_weight(
+        config.review_rules(manifest.gate_rules),
+        weights,
+        universe_prices,
+        manifest.rebalance.frequency,
+        engine_kw(1.0),
     )
     # UP-22 (DX43): the paper-style main table + the validation/train kill input.
     extra_px = load_extra_prices(
@@ -2222,6 +2253,7 @@ __all__ = [
     "execution_setup",
     "drawdown_rule_lines",
     "replay_drawdown",
+    "review_equal_weight",
     "require_current_review_rules",
     "review_drawdown",
     "futures_returns_index",

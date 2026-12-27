@@ -87,6 +87,8 @@ BASE = (
 )
 #: what it earns from, on its line of the shelf; the cards' lines say theirs
 BASE_SAYS = "五类资产按风险配着长期持有"
+#: 旧底仓, the book the pool holds: what 拆开看这个篮子 sets the basket beside
+OLD = "M-010"
 SPY = "data_lake/clean/yfinance/bars/etf_us/1d/symbol=SPY/part-000.parquet"
 #: saved runs with a known fault, and where the pool's own limit on correlation is read (never typed here)
 FAULTS = "alpha_research/research_pack/home/basket_faults.yaml"
@@ -302,8 +304,8 @@ def _funded(told: Dict[str, Any], book: str) -> bool:
 def _cash_left(reader: curves.Reader, file: Path) -> Optional[pd.Series]:
     """What a screen's saved book still holds of the bill rate, a day at a time; None when it cannot be told.
 
-    A screen takes DTB3 / 360 a session off a book that is not self-financing: over a year's 252 sessions, 70% of the
-    rate. A review, a condition test and SPY here give up all of it (DTB3 / 252), and ``reporting/raw_sharpe.py`` reads
+    A screen up to rule set 3 takes DTB3 / 360 a session off a book that is not self-financing: over a year's 252
+    sessions, 70% of the rate (from rule set 4 on, DTB3 / 252: all of it). A review, a condition test and SPY here give up all of it (DTB3 / 252), and ``reporting/raw_sharpe.py`` reads
     every screen that way too, so a screen left as saved looks better than it is beside them. What the book held is
     built again from the run's own saved scores by the screen's own functions, and is believed only when it gives the
     saved ``gross`` back. A screen that took the whole rate off (PR #199) gets 0 here.
@@ -332,10 +334,13 @@ def _cash_left_in(reader: curves.Reader, file: Path) -> Optional[pd.Series]:
     scores = pd.read_parquet(stages / "03_scores/scores.parquet")
     scores = scores.reindex(index=label.index, columns=label.columns)
     name, held = "signal", None
+    whole = told.get("zero_target") == "full_exit"  # screen rule set 4
     if book == "signal":
-        held = ev.positions(scores, told["scope"], told["kind"])
+        held = ev.positions(scores, told["scope"], told["kind"], exact_zero=whole)
     else:
-        name, held = ev.long_only_book(scores, told["scope"], len(label.columns))
+        name, held = ev.long_only_book(
+            scores, told["scope"], len(label.columns), exact_zero=whole
+        )
     slot = (told.get("no_trade_band") or {}).get("fraction_of_equal_slot")
 
     def gross(rate: pd.Series) -> pd.Series:
@@ -347,6 +352,7 @@ def _cash_left_in(reader: curves.Reader, file: Path) -> Optional[pd.Series]:
             cost_bps=0.0,
             self_financing=False,
             band=ev.band_width(label, slot) if slot else None,
+            full_exit=whole,
         )["gross"]
 
     again = gross(taken)
@@ -698,6 +704,19 @@ def market(reader: curves.Reader) -> Optional[pd.Series]:
     return None if bills is None else (r - bills).dropna()
 
 
+def total_return(reader: curves.Reader, symbol: str) -> Optional[pd.Series]:
+    """A fund's daily total return (dividends in, no bill rate taken off), or None where its file cannot be read."""
+    try:
+        d = reader._parquet(
+            reader.data.parent / SPY.replace("symbol=SPY", f"symbol={symbol}")
+        )
+        return pd.Series(
+            d["ret_total"].astype(float).to_numpy(), pd.to_datetime(d["session_date"])
+        )
+    except (OSError, KeyError, ValueError):
+        return None
+
+
 # ----------------------------------------------------------------------------- one basket
 #: a newcomer, its saved book against the others, and its replay against them where there is one
 Against = Tuple[Item, bk.Added, Optional[bk.Added]]
@@ -723,6 +742,7 @@ class Result:
     own: pd.DataFrame  # and of each strategy by itself, over the months shown
     real: pd.DataFrame  # and of each replay that covers these years
     sold: float  # the basket's Sharpe ratio with those replays in place of their books; NaN without any
+    sold_times: float  # and the vol_times it was counted with: a replayed book is an account valued at the close
     #: what the whole basket earns a year beyond the part that moves with the pool, and one error of it: the worse of
     #: paper and whole shares, as for a single newcomer; None without a pool
     whole: Optional[Tuple[float, float]]
@@ -788,6 +808,15 @@ def _covering(mkt: Optional[pd.Series], days: pd.DatetimeIndex) -> Optional[pd.S
     if mkt is None or mkt.reindex(days).isna().mean() > bk.MARKET_MISSING:
         return None
     return mkt
+
+
+def _sold(
+    frame: pd.DataFrame, replays: Dict[str, pd.Series], method: str, hours: bk.Clocks
+) -> Tuple[bk.Basket, float]:
+    """The basket with each replay in place of its book, and its Sharpe ratio."""
+    again = bk.basket(frame.assign(**replays), method, hours)
+    row = bk.numbers(again.daily.to_frame("it"), None, {"it": again.vol_times})
+    return again, float(row.at["it", "sharpe"])
 
 
 def _over(replay: Optional[pd.Series], days: pd.DatetimeIndex) -> Optional[pd.Series]:
@@ -965,11 +994,10 @@ def work(
     replays = {i.name: _over(i.replay, frame.index) for i in chosen}
     replays = {n: daily for n, daily in replays.items() if daily is not None}
     hours = {**clocks, **dict.fromkeys(replays, "close")}  # when an account is valued
-    sold = math.nan
+    sold, sold_times = math.nan, 1.0
     if replays:
-        again = bk.basket(frame[names].assign(**replays), method, hours)
-        row = bk.numbers(again.daily.to_frame("it"), None, {"it": again.vol_times})
-        sold = float(row.at["it", "sharpe"])
+        again, sold = _sold(frame[names], replays, method, hours)
+        sold_times = again.vol_times
     whole = None
     if "pool" in lines:
         books = [lines["basket"]] + ([again.daily] if replays else [])
@@ -1013,6 +1041,7 @@ def work(
         if replays
         else pd.DataFrame(),
         sold=sold,
+        sold_times=sold_times,
         whole=whole,
         corr=corr,
         added=against(pool),
@@ -1052,6 +1081,11 @@ def _two(x: Any) -> str:
 
 def _signed(x: Any) -> str:
     return "—" if _no(x) else _plain(f"{x:+.2f}")
+
+
+def _gain(x: float) -> str:
+    """A return with its sign, the way the closer look shows every one of them."""
+    return _plain(f"{x:+.1%}")
 
 
 def _pct(x: Any) -> str:
@@ -1781,6 +1815,360 @@ def _together(r: Result) -> str:
     return said + shown
 
 
+# ----------------------------------------------------------------------------- a closer look at the basket
+def _old_line(r: Result, old: Optional[Item]) -> Optional[pd.Series]:
+    """旧底仓 held by the basket's rule over the basket's days; None where it cannot be, or where the basket is it."""
+    if old is None or [i.key for i in r.chosen] == [old.key]:
+        return None
+    column = (
+        r.frame[old.name]
+        if old.name in r.frame.columns
+        else _over(old.daily, r.frame.index)
+    )
+    if column is None:
+        return None
+    try:
+        return bk.basket(
+            column.to_frame(old.name), bk.DEFAULT, {old.name: old.clock}
+        ).daily
+    except bk.BasketError:
+        return None
+
+
+TELLS = 0.05  # a Sharpe ratio this far from the basket's is marked; a nearer one only says the gap
+
+
+def _long(words: str) -> str:
+    """Words a phone has no room for, where the line reads the same without them."""
+    return f'<span class="bklong">{words}</span>'
+
+
+def _without(r: Result) -> str:
+    """The basket without each of its strategies in turn: which one carries it, and how sure that can be."""
+    title = "<h3>去掉它以后</h3>"
+    if len(r.chosen) < 2:
+        return title + "<p>只勾了一条，没有可以拿掉的。</p>"
+    names = [i.name for i in r.chosen]
+    clocks = {i.name: i.clock for i in [*r.chosen, *r.pool]}
+    replays = {i.name: _over(i.replay, r.frame.index) for i in r.chosen}
+    replays = {n: daily for n, daily in replays.items() if daily is not None}
+    hours = {**clocks, **dict.fromkeys(replays, "close")}
+    whole = not _no(r.sold)
+    rest = bk.without(r.frame[names], r.method, clocks)
+
+    def score(b: bk.Basket) -> Tuple[float, float, float]:
+        row = bk.numbers(b.daily.to_frame("it"), None, {"it": b.vol_times})
+        return (
+            float(row.at["it", "sharpe"]),
+            float(row.at["it", "max_dd"]),
+            2 * bk.sharpe_gap_error(r.held.daily, b.daily),
+        )
+
+    full, deep = (float(r.table.at["basket", k]) for k in ("sharpe", "max_dd"))
+    left = {
+        n: x if isinstance(x, bk.BasketError) else score(x) for n, x in rest.items()
+    }
+    # the Sharpe ratio without each in whole shares (a book with no replay on paper); NaN where it cannot be counted so
+    sold: Dict[str, float] = {}
+    for n in names:
+        others = [x for x in names if x != n]
+        sold[n] = math.nan
+        if not whole:
+            continue
+        # nothing left has a replay: its number is the paper one
+        if not any(x in replays for x in others):
+            if not isinstance(left[n], bk.BasketError):
+                sold[n] = left[n][0]
+            continue
+        try:
+            sold[n] = _sold(
+                r.frame[others],
+                {x: replays[x] for x in others if x in replays},
+                r.method,
+                hours,
+            )[1]
+        except bk.BasketError:
+            pass
+    # how much lower the Sharpe ratio is without each, on the saved books and, where it can be counted, in whole shares
+    paper = {
+        n: round(full, 2) - round(x[0], 2)
+        for n, x in left.items()
+        if not isinstance(x, bk.BasketError)
+    }
+    shares = {
+        n: round(r.sold, 2) - round(sold[n], 2) for n in paper if not _no(sold[n])
+    }
+    most = max([d for d in paper.values() if round(d, 2) >= TELLS], default=None)
+
+    def mark(n: str) -> str:
+        """夏普掉得最多 or 夏普反而更高; where whole shares are counted, only where both ways of counting say so."""
+        other = shares.get(n)
+        if whole and other is None:
+            return ""
+        if most is not None and abs(paper[n] - most) < 0.005:
+            if not whole or (other > 0.005 and other > max(shares.values()) - 0.005):
+                return '<small class="bkmost">夏普掉得最多</small>'
+        if round(paper[n], 2) <= -TELLS and (not whole or other < -0.005):
+            return '<small class="bkdrag">夏普反而更高</small>'
+        return ""
+
+    def against(x: float, error: float) -> str:
+        gap = round(x, 2) - round(full, 2)
+        said = (
+            f"{_long('和现在')}一样"
+            if abs(gap) < 0.005
+            else f"{_long('比现在')}{'高' if gap > 0 else '低'} {abs(gap):.2f}"
+        )
+        return said if _no(error) else f'{said} <span class="bkpm">±{error:.2f}</span>'
+
+    def deeper(x: float) -> str:
+        gap = round(x * 100, 1) - round(deep * 100, 1)
+        return (
+            "一样深"
+            if abs(gap) < 0.05
+            else f"{'浅' if gap > 0 else '深'} {abs(gap):.1f} {_long('个')}点"
+        )
+
+    def on_paper(cell: str, books: Sequence[str]) -> str:
+        unsaved = sum(n not in replays for n in books)
+        note = f'<small class="bkpaper">{unsaved} 条<wbr>按纸面</small>'
+        return cell + note * bool(unsaved)
+
+    # said on the row where it is so: that column's volatility, and so its Sharpe ratio, is then not the days' own
+    slow = ""
+    paper_slow = abs(r.held.vol_times - 1) > 0.001
+    sold_slow = abs(r.sold_times - 1) > 0.001 if whole else paper_slow
+    if paper_slow or sold_slow:
+        which = ""
+        if paper_slow != sold_slow:
+            which = "纸面的数：" if paper_slow else "整股那列："
+        slow = f'<small class="bkslow">{which}波动用每月的相关算</small>'
+    now = ["都留着（现在的篮子）" + slow, _two(full)]
+    now += [on_paper(_two(r.sold), names)] if whole else []
+    rows = [[*now, _pct(deep)]]
+    for i in r.chosen:
+        name = f"去掉{esc(i.short or i.name)}"
+        # what cannot be held may not be read as a part to keep
+        held = "" if i.held else "<small>这条只能比较</small>"
+        x = left[i.name]
+        if isinstance(x, bk.BasketError):
+            rows.append(
+                [
+                    name + held,
+                    f'<span class="bkwrap">{esc(x)}</span>',
+                    *[""] * whole,
+                    "",
+                ]
+            )
+            continue
+        sharpe, fall, error = x
+        cells = [
+            name + mark(i.name) + held,
+            f"{_two(sharpe)}<small>{against(sharpe, error)}</small>",
+        ]
+        if whole:
+            others = [n for n in names if n != i.name]
+            said = _two(sold[i.name])
+            if not any(n in replays for n in others):
+                cells.append(said + "<small>都按纸面</small>")
+            else:
+                cells.append(said if _no(sold[i.name]) else on_paper(said, others))
+        rows.append([*cells, f"{_pct(fall)}<small>{deeper(fall)}</small>"])
+    head = ["拿掉哪一条", "夏普", *([f"夏普，{WHOLE}"] * whole), "最多跌多少"]
+    told = f"差到 {TELLS} 才标出来"
+    if whole:
+        told = f"纸面上差到 {TELLS}、整股算法也这么说才标出来"
+    said = (
+        f"看哪一行的夏普掉得最多、哪一行反而更高（{told}）；小字是跟现在的篮子比，差比 ± 后面的数（两倍误差）小，就分不清是不是运气。"
+        f"每一行都和现在的篮子用同样的日子（{r.held.daily.index[0]:%Y-%m-%d} 起）；真把一条勾掉，起止日子可能变，页面上的数就不一样。"
+        "这些少一条的篮子没有记进「看过几个篮子」。"
+    )
+    return f"{title}<p>{said}</p>" + page._table(head, rows, 1, fit=True)
+
+
+def _by_year(r: Result, old: Optional[pd.Series]) -> str:
+    """Every calendar year beside 旧底仓, the losing years marked."""
+    lines = {"basket": r.held.daily, **({} if old is None else {"old": old})}
+    years = bk.yearly(pd.DataFrame(lines))
+    days = r.held.daily.index
+    named = {"basket": "篮子", "old": "旧底仓"}
+
+    def cell(x: float) -> str:
+        said = _gain(x)
+        return f'<span class="bkneg">{said}</span>' if round(x, 3) < 0 else said
+
+    rows = []
+    for year, row in years.iterrows():
+        part = []
+        if year == days[0].year and days[0].month > 1:
+            part.append(f"{days[0].month} 月起")
+        if year == days[-1].year and days[-1].month < 12:
+            part.append(f"到 {days[-1].month} 月")
+        rows.append(
+            [
+                f"{year}" + f"<small>{'，'.join(part)}</small>" * bool(part),
+                *(cell(row[k]) for k in lines),
+            ]
+        )
+    lost = "，".join(f"{named[k]} {int((years[k].round(3) < 0).sum())} 年" for k in lines)
+    look = "：看篮子亏的那几年，旧底仓是不是也亏" * (old is not None)
+    said = f"标出底色的是亏钱的年份{look}。亏钱的年份：{lost}。"
+    head = ["年份", "这个篮子", *(["旧底仓"] if old is not None else [])]
+    return f"<h3>每一年</h3><p>{said}</p>" + page._table(head, rows, 1, fit=True)
+
+
+def _points(shares: Sequence[float], total: float) -> List[float]:
+    """``shares`` (percentage points) to one decimal so that they add up to ``total`` rounded to one decimal: the
+    tenths left over go to those that lose most by the rounding."""
+    scaled = [x * 10 for x in shares]
+    out = [math.floor(x) for x in scaled]
+    spare = int(round(total * 10)) - sum(out)
+    for k in sorted(range(len(out)), key=lambda k: out[k] - scaled[k])[: max(spare, 0)]:
+        out[k] += 1
+    return [x / 10 for x in out]
+
+
+def _falls(r: Result, old: Optional[pd.Series]) -> str:
+    """The three deepest falls, and how many points of each came from each strategy."""
+    title = "<h3>最深的三次下跌</h3>"
+    falls = bk.deepest_falls(bk.parts(r.held), 3)
+    if not falls:
+        return title + "<p>这些年份里没有跌过。</p>"
+    names = [i.name for i in r.chosen]
+    points = [
+        _points([float(f.shares[n]) * 100 for n in names], f.depth * 100) for f in falls
+    ]
+
+    def day(d: pd.Timestamp) -> str:
+        said = f"{d:%Y-%m-%d}"
+        return _long(said[:2]) + said[2:]  # without the century three falls fit a phone
+
+    rows = [
+        [
+            "从高点开始跌",
+            *(
+                day(f.start) + "<small>已经在跌</small>" * f.from_the_first_day
+                for f in falls
+            ),
+        ],
+        ["跌到最低", *(day(f.bottom) for f in falls)],
+        ["回到原高点", *(day(f.back) if f.back is not None else "还没回到" for f in falls)],
+        ["篮子一共跌了", *(f"<b>{_pct(f.depth)}</b>" for f in falls)],
+    ]
+    for k, i in enumerate(r.chosen):
+        cells = [_plain(f"{p[k]:+.1f}") + " 点" for p in points]
+        rows.append([f'<span class="bkpart">{esc(i.short or i.name)}</span>', *cells])
+    if old is not None:
+        rows.append(
+            [
+                "只拿旧底仓",
+                *(
+                    _gain(float((1 + old[f.first : f.bottom]).prod() - 1))
+                    for f in falls
+                ),
+            ]
+        )
+    head = ["", *["最深", "第二深", "第三深"][: len(falls)]]
+    said = "缩进的几行是每条策略在这次下跌里占的点数（1 点 = 1 个百分点），竖着加起来就是篮子跌的幅度；看是哪一条拖下去的。"
+    said += "最后一行是同一段时间只拿旧底仓会怎样。" * (old is not None)
+    return f"{title}<p>{said}</p>" + page._table(head, rows, 1, fit=True)
+
+
+def _joint(
+    r: Result,
+    old: Optional[pd.Series],
+    stocks: Optional[pd.Series],
+    bonds: Optional[pd.Series],
+) -> str:
+    """The months in which shares and Treasuries lost money together, and what the basket and 旧底仓 did in them."""
+    title = "<h3>股票和国债一起跌的月份</h3>"
+    days = r.held.daily.index
+    if _covering(stocks, days) is None or _covering(bonds, days) is None:
+        return title + "<p>读不到盖住这些年份的 SPY 或 IEF 数据，这一块算不了。</p>"
+    # a month the funds did not yet (or no longer) trade is no month in which they held up
+    days = days[
+        (days >= max(stocks.index[0], bonds.index[0]))
+        & (days <= min(stocks.index[-1], bonds.index[-1]))
+    ]
+    both = bk.both_fell(days, stocks, bonds)
+    lines = {"basket": r.held.daily, **({} if old is None else {"old": old})}
+    months = bk.monthly(pd.DataFrame(lines).loc[days]).loc[
+        bk.whole_months(days, stocks.index)
+    ]
+    if not len(both):
+        return title + f"<p>这些年份的 {len(months)} 个月里，没有股票和国债同时下跌的月份。</p>"
+    inside, outside = months.loc[both], months.drop(both)
+    rows = [
+        ["这些月份里，平均每月", *(_gain(float(inside[k].mean())) for k in lines)],
+        ["其中亏钱的", *(f"{int((inside[k] < 0).sum())} / {len(both)} 个月" for k in lines)],
+        [
+            "最差的一个月",
+            *(
+                f"{_gain(float(inside[k].min()))}<small>{inside[k].idxmin()}</small>"
+                for k in lines
+            ),
+        ],
+        ["其余月份里，平均每月", *(_gain(float(outside[k].mean())) for k in lines)],
+    ]
+    said = (
+        "股票和国债一起跌的时候，分散最不管用：看篮子这时是不是照样亏" + "，亏得比旧底仓多还是少" * (old is not None) + "。"
+        f"股票按 SPY、国债按 IEF（7 到 10 年期美国国债）的总回报算，一个月里两个都跌才算，头尾不满一个月的不算。这 {len(months)} 个月里有 {len(both)} 个。"
+    )
+    head = ["", "这个篮子", *(["旧底仓"] if old is not None else [])]
+    return f"{title}<p>{said}</p>" + page._table(head, rows, 1, fit=True)
+
+
+def _basis_of_closer(r: Result, old: Optional[Item], line: Optional[pd.Series]) -> str:
+    """The small print at the head of the closer look: what it counts on, and what the lines beside it are."""
+    first, last = r.span
+    books = list(r.chosen)
+    if line is not None and old.key not in {i.key for i in books}:
+        books.append(old)
+    traded = [i for i in books if i.traded]
+    said = [
+        f"下面都按 10% 波动、超过现金的部分算（{first} 到 {last}），用的是存下来的账，和上面的图一样"
+        + (
+            f"：{_call(*traded)}的账本来就按整股买卖" + "，其余按纸面" * (len(traded) < len(books))
+            if traded
+            else "（纸面）"
+        )
+        + "。"
+    ]
+    if not _no(r.sold) and len(r.chosen) > 1:
+        unreplayed = [i for i in r.chosen if _over(i.replay, r.frame.index) is None]
+        said.append(
+            "「去掉它以后」另给一列按整股买卖的夏普"
+            + (f"，里面{_call(*unreplayed)}没有回放，照纸面算" if unreplayed else "")
+            + "。"
+        )
+    if line is not None:
+        said.append(
+            "旧底仓也按这个篮子的整段时间调到 10% 波动，所以换一个篮子，它的数会略有不同"
+            + ("；它就是上面的现有池子" if [i.key for i in r.pool] == [old.key] else "")
+            + "。"
+        )
+    return f"<p>{''.join(said)}</p>"
+
+
+def _closer(
+    r: Result,
+    old: Optional[Item],
+    stocks: Optional[pd.Series],
+    bonds: Optional[pd.Series],
+) -> str:
+    """拆开看这个篮子: which strategy carries it, each year, the three deepest falls, and the months in which shares and
+    bonds fell together. Closed until the reader opens it."""
+    line = _old_line(r, old)
+    return (
+        _only_here(r)
+        + _basis_of_closer(r, old, line)
+        + _without(r)
+        + _by_year(r, line)
+        + _falls(r, line)
+        + _joint(r, line, stocks, bonds)
+    )
+
+
 def _numbers(r: Result, chart_table: str, links: page.Links) -> str:
     """Every number of the basket, as tables. How they are made stands in :func:`_how`."""
     out = _only_here(r)
@@ -1804,9 +2192,21 @@ def _numbers(r: Result, chart_table: str, links: page.Links) -> str:
     return out
 
 
-def _foot(numbers: str, how: str = "") -> str:
-    """The two closed blocks at the end of the page: every number (with the kept baskets), and how they come about."""
+def _method(asked: Dict[str, List[str]]) -> str:
+    """The way of sizing an address names, or the default."""
+    method = (asked.get("w") or [bk.DEFAULT])[0]
+    method = bk.RENAMED.get(method, method)
+    return method if method in bk.WEIGHTINGS else bk.DEFAULT
+
+
+def _foot(numbers: str, how: str = "", deeper: bool = False) -> str:
+    """The closed blocks at the end of the page: the closer look (computed when it is opened, :meth:`Desk._deep`), every
+    number (with the kept baskets), and how they come about."""
     out = (
+        '<details class="bkall" data-k="bk-deep"><summary>拆开看这个篮子</summary>'
+        '<div class="bkbody">打开这一栏时才算。</div></details>'
+    ) * deeper
+    out += (
         '<details class="bkall" data-k="bk-all"><summary>全部数字</summary>'
         f'<div class="bkbody">{numbers}</div></details>'
     )
@@ -2152,6 +2552,8 @@ class Desk:
         self.own_folder = not named
         self._lock = threading.Lock()
         self._base: Tuple[str, Optional[pd.Series]] = ("", None)
+        # the basket last shown, for the closer look that is asked for after it
+        self._last: Tuple[tuple, Any] = ((), None)
         self._days: Tuple[str, Dict[str, Dict[str, pd.DataFrame]]] = (
             "",
             {},
@@ -2255,11 +2657,46 @@ class Desk:
             )
         return r
 
+    # ------------------------------------------------------------------ the closer look
+    def _asked(
+        self,
+        cards: Sequence[Card],
+        chosen: Sequence[Item],
+        method: str,
+        mkt: Optional[pd.Series],
+    ) -> tuple:
+        return (
+            _stamp([i for c in cards for i in c.items], mkt),
+            tuple(i.key for i in chosen),
+            method,
+        )
+
+    def _deep(self, cards: Sequence[Card], asked: Dict[str, List[str]]) -> str:
+        """What stands under 拆开看这个篮子, for the basket an address names. A read."""
+        keys = set(asked.get("s", []))
+        chosen = [i for c in cards for i in c.items if i.key in keys]
+        if not chosen:
+            return "<p>还没有勾策略。</p>"
+        method, mkt = _method(asked), market(self.reader)
+        said, r = self._last
+        try:
+            if said != self._asked(cards, chosen, method, mkt):
+                r = self._work(cards, chosen, method, mkt, self._answers(cards, mkt))
+            old = next((i for c in cards for i in c.items if i.key == OLD), None)
+            return _closer(
+                r, old, *(total_return(self.reader, t) for t in ("SPY", "IEF"))
+            )
+        except bk.BasketError as exc:
+            return f"<p>算不了：{esc(exc)}。</p>"
+
     # ------------------------------------------------------------------ the page
     def page(self, v: state.View, links: page.Links, query: str) -> str:
-        """The page, or with ``part=1`` only its results. A read: opening an address never writes."""
+        """The page, or with ``part=1`` only its results, or with ``part=deep`` only what stands under 拆开看这个篮子.
+        A read: opening an address never writes."""
         asked = parse_qs(query)
         cards = self.cards(v)
+        if asked.get("part") == ["deep"]:
+            return _true_minus(page.scope(self._deep(cards, asked)))
         named = set(asked.get("s", [])) if "go" in asked else set()
         # an address that names a book of the closed list opens with that list open: a kept address stays whole
         everything = "all" in asked or any(
@@ -2298,10 +2735,7 @@ class Desk:
             ]
             if one and one not in {c.card for c in cards if c.items}:
                 keys.append(one)  # nothing of it can be ticked: the page says so
-        method = (asked.get("w") or [bk.DEFAULT])[0]
-        method = bk.RENAMED.get(method, method)
-        if method not in bk.WEIGHTINGS:
-            method = bk.DEFAULT
+        method = _method(asked)
         chosen = [i for k, i in there.items() if k in keys]
         gone = [k for k in keys if k not in there]
         out = self._results(cards, chosen, method, everything, gone, links, fits)
@@ -2334,6 +2768,7 @@ class Desk:
         keys = [i.key for i in chosen]
         script, look, private = "", frozenset(), False
         numbers = how = button = ""
+        deeper = False
         split = f'<input type="hidden" name="w" value="{method}" form="rh-bk">'
         if not chosen:
             said += f'<h2 class="bksay">{_nothing_ticked(cards)}</h2>{split}'
@@ -2363,10 +2798,12 @@ class Desk:
                     held=held,
                 )
                 numbers, how = _numbers(r, table, links), _how(r, looked, links.base)
+                self._last = (self._asked(cards, chosen, method, mkt), r)
+                deeper = True
             except bk.BasketError as exc:
                 said += f'<h2 class="bksay">算不了：{esc(exc)}。</h2>{split}'
         numbers += _kept_html(kept, lost, links.base, every)
-        shown = f'<div class="bkmain">{said}<div class="bkkeys">{button}{_foot(numbers, how)}</div></div>'
+        shown = f'<div class="bkmain">{said}<div class="bkkeys">{button}{_foot(numbers, how, deeper)}</div></div>'
         out = _marked(shown, look, method, private)
         if (
             script
@@ -2865,6 +3302,8 @@ def _group_html(
 CSS = """
 html, body { background: var(--desk-ground); }
 .rh { background: var(--desk-ground); color: var(--desk-ink); }
+/* what the closer look adds would otherwise push the view down to its end, holding what stands below in place */
+html:has(details[data-k="bk-deep"][open]) { overflow-anchor: none; }
 .rh .rh-top { background: var(--desk-ground); border-bottom: 0; }
 .rh .rh-tabs { gap: 4px; padding-bottom: 8px; }
 .rh .rh-tabs label, .rh .rh-tabs a { border-radius: var(--desk-corner-round); font-size: var(--desk-size-small); padding: 7px 14px; }
@@ -3068,6 +3507,7 @@ html, body { background: var(--desk-ground); }
   background: var(--desk-accent-soft); box-shadow: 0 3px 0 var(--desk-well); font-size: var(--desk-size-small); font-weight: 600;
   color: var(--desk-accent-dark); }
 .rh details.rh-bkall[open] { flex: 1 1 100%; }
+.rh details[data-k="bk-deep"] h3 + p { text-wrap: pretty; margin-bottom: 10px; }
 .rh details.rh-bkwhat { flex: 1 1 100%; }
 .rh details.rh-bkwhat > summary { display: block; }
 .rh .rh-bkbody { padding: 12px 0 8px; min-width: 0; font-size: var(--desk-size-small); }
@@ -3078,6 +3518,11 @@ html, body { background: var(--desk-ground); }
 .rh .rh-bkpriv .rh-bkpic::after { display: inline-block; margin-top: 4px; }
 .rh .rh-bkpriv .rh-bkbody > h3::after { margin-left: 10px; }
 .rh .rh-bkbody h4 { font-size: var(--desk-size-text); margin: 18px 0 6px; }
+.rh .rh-bkbody td small.rh-bkmost, .rh .rh-bkbody td small.rh-bkdrag { font-weight: 600; color: var(--desk-accent-dark); }
+.rh .rh-bkbody td small.rh-bkdrag { color: var(--desk-warn); }
+.rh .rh-bkbody td span.rh-bkpart { display: inline-block; padding-left: 1em; }
+.rh .rh-bkbody .rh-bkneg { display: inline-block; padding: 0 6px; border-radius: 5px; color: var(--desk-warn);
+  background: color-mix(in srgb, var(--desk-warn) 12%, transparent); font-weight: 600; }
 .rh .rh-bkbody table { width: auto; min-width: min(100%, 560px); }
 .rh .rh-bkbody th { font-size: 13px; white-space: normal; word-break: keep-all; vertical-align: bottom; }
 .rh .rh-bkbody .bc-table { font-size: 13px; }
@@ -3158,6 +3603,12 @@ html, body { background: var(--desk-ground); }
   .rh .rh-bkknob.rh-bkfar.rh-bkdown::after { left: 11px; }
   .rh .rh-bkbody td, .rh .rh-bkbody th { padding-left: 5px; padding-right: 5px; }
   .rh .rh-bkbody td small { white-space: normal; }
+  .rh details[data-k="bk-deep"] td small { white-space: nowrap; }  /* the closer look keeps each note on one line */
+  .rh details[data-k="bk-deep"] .rh-bkpm { display: block; }  /* but the error under its gap: four columns fit so */
+  .rh details[data-k="bk-deep"] table.rh-fit td:first-child { min-width: 6.5em; }  /* page.py's 8em is wide at 360px */
+  .rh details[data-k="bk-deep"] td:first-child small.rh-bkslow { white-space: normal; }  /* a note on one line is too wide */
+  .rh details[data-k="bk-deep"] td small.rh-bkpaper { white-space: normal; word-break: keep-all; }  /* 10 条 / 按纸面 */
+  .rh .rh-bklong { display: none; }
   .rh .rh-bkbody td:first-child, .rh .rh-bkbody th:first-child { position: sticky; left: 0; z-index: 1; min-width: 6.5em;
     white-space: normal; background: var(--desk-sheet); }  /* the row's name stays while the numbers scroll */
   .rh .rh-bkbody th:first-child { background: var(--bg2); }
@@ -3291,10 +3742,27 @@ SCRIPT = """
       if (!far) next();
     })();
   }
+  // 拆开看这个篮子 is worked out when its fold is opened, for the basket then ticked
+  function deeper(){
+    var fold = out.querySelector('details[data-k="bk-deep"]');
+    if (!fold || !fold.open) return;
+    var body = fold.querySelector(".rh-bkbody"), q = query();
+    if (body.getAttribute("data-q") === q) return;
+    body.setAttribute("data-q", q);
+    body.textContent = "正在算…";
+    fetch("/basket?part=deep&" + q).then(function(r){ if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function(text){
+        if (body.getAttribute("data-q") === q) { body.innerHTML = text; body.style.minHeight = ""; }
+      })
+      .catch(function(){ if (body.getAttribute("data-q") !== q) return; body.removeAttribute("data-q");
+        body.textContent = "没算出来：收起这一栏再打开，试一次。"; body.style.minHeight = ""; });
+  }
+  out.addEventListener("toggle", deeper, true);  // the event of a fold does not bubble
   function load(toAnswer){
     var q = query(), mine = ++turn, at = window.scrollY, on = document.activeElement;
     var way = out.contains(on) && on.name === "w" ? on.value : "";
     var open = Array.prototype.map.call(out.querySelectorAll("details[data-k][open]"), function(d){ return d.getAttribute("data-k"); });
+    var deep = out.querySelector('details[data-k="bk-deep"][open] .rh-bkbody'), tall = deep ? deep.offsetHeight : 0;
     out.setAttribute("aria-busy", "true"); live.textContent = "正在算…";
     fetch("/basket?part=1&" + q).then(function(r){ if (!r.ok) throw new Error(r.status); return r.text(); })
       .then(function(text){
@@ -3304,6 +3772,8 @@ SCRIPT = """
         out.querySelectorAll(".js-plotly-plot").forEach(function(d){ window.Plotly && Plotly.purge(d); });
         out.innerHTML = text;
         out.querySelectorAll("details[data-k]").forEach(function(d){ if (open.indexOf(d.getAttribute("data-k")) >= 0) d.open = true; });
+        var held = out.querySelector('details[data-k="bk-deep"] .rh-bkbody');
+        if (held && tall) held.style.minHeight = tall + "px";  // until the closer look is back
         run(function(){
           if (mine !== turn) return;
           dress(); move(was); out.style.minHeight = "";
