@@ -11,11 +11,11 @@ from a bell curve, and how much closer the whole months are.
 
 * **Size.** The series is multiplied by one constant, so that the standard deviation of all its days (ddof 1) times
   sqrt(252) is 10%. The basket page reads volatility on months, so the two can differ; neither is changed.
-* **Held something.** A day is aside when its return is 0 within :data:`TOL` and, where the saved weights are given, no
-  weight is held over it (:func:`days_held`). So a day that held something and earned nothing stays in the picture, and
-  so does a day that lost a cost and held nothing: no day with money moved falls out. The picture of the days, its bell
-  curve, tails, skewness and kurtosis are of the held days. The size, the average, its error, every t and the months are
-  of all days.
+* **Held something.** Where the saved weights are given they decide: a day is aside when no weight is held over it, even
+  if a cost of getting out was booked on it. Without them (or for a day they do not cover) a day is aside when its return
+  is 0 within :data:`TOL` (:func:`days_held`). The picture of the days, its bell curve, tails, skewness and kurtosis are
+  of the held days. The size, the average, its error, every t and the months are of all days, so such a cost counts
+  there.
 * **Missing days** (NaN or infinite) are dropped and counted. Nothing is filled.
 * **Whole months.** A month is whole unless it is the first or the last and more than one of its weekdays lies outside
   the series (one is allowed for a holiday). Months are summed, not compounded.
@@ -52,11 +52,14 @@ TAILS = (-0.02, -0.03)  # "below": strictly under
 TAIL_FROM = -0.015  # the picture of the big losses shows the bars under this
 
 #: beside the pictures: what the size is
-SIZE_NOTE = "每条策略都乘上同一个数，让它按天算的一年波动正好是 10%。" "策略篮子页的波动是按月算的，两边的数可能差百分之几。"
+SIZE_NOTE = "每条策略都乘上同一个数，让它按天算的一年波动正好是 10%。"
+#: near the top of the page: what t asks of the daily returns, and what it does not
+T_NOTE = "t 是平均收益除以它的误差。它不要求每天的收益是 t 分布或钟形，靠的是很多天的平均；" "单日两头很长时要多看一眼，所以每条都画了分布。"
 #: near the top of the page: what the red line is not
 NOT_A_PASS = (
     "红线（10% 显著性，两边一起算，在 1.645 个误差处；只看一边的话会在 1.28）只是画出来帮着看的，"
-    "在它右边不等于通过。常年拿着股票的策略，有一部分收益是跟着股市涨来的，所以 t 旁边还放着扣掉 S&P 500 以后的 t。"
+    "在它右边不等于通过；没到红线也不等于没通过，通过看的是整套检验。"
+    "常年拿着股票的策略，有一部分收益是跟着股市涨来的，所以 t 旁边还放着扣掉 S&P 500 以后的 t。"
 )
 
 
@@ -156,6 +159,7 @@ class Shape:
     cut_months: int  # unfinished months left out
     average: Average
     market: Optional[AfterMarket]
+    by_weights: bool = False  # saved weights said which days held something
 
 
 # ----------------------------------------------------------------------------- the parts
@@ -169,16 +173,18 @@ def side_of(t: Optional[float]) -> Optional[int]:
 def days_held(
     daily: pd.Series, weights: Union[pd.Series, pd.DataFrame, None] = None
 ) -> pd.Series:
-    """True on the days the strategy held something or money moved.
+    """True on the days the strategy held something.
 
     ``weights`` (one column per holding, or one series) must be dated as ``daily`` is: a row is what was held over the
-    return of that date. Lining the two up is the caller's work, since runs date their weights differently.
+    return of that date. Lining the two up is the caller's work, since runs date their weights differently. On a day
+    the weights cover they decide alone; on any other day a return that is not 0 counts as held.
     """
     held = daily.abs() > TOL
     if weights is not None:
         table = weights.to_frame() if isinstance(weights, pd.Series) else weights
-        held = held | (table.abs().max(axis=1).reindex(daily.index) > TOL)
-    return held
+        size = table.abs().max(axis=1).reindex(daily.index)
+        held = held.where(size.isna(), size > TOL)
+    return held.astype(bool)
 
 
 def _bars(
@@ -363,6 +369,7 @@ def return_shape(
         cut_months=cut,
         average=average_of(y, sums if months is not None else None),
         market=after_market(y, market),
+        by_weights=weights is not None,
     )
 
 
@@ -468,6 +475,12 @@ def covers(
 
 
 # ----------------------------------------------------------------------------- the sentences
+def percent(x: float, digits: int = 1) -> str:
+    """0.052 -> '5.2%'. A loss too small to show is 0.0%, not -0.0%."""
+    said = f"{x:.{digits}%}"
+    return said.lstrip("-") if float(said[:-1]) == 0 else said
+
+
 def _expected(days: float) -> str:
     """'该有 3.3 天': a count the bell curve expects, in words."""
     if days < 0.5:
@@ -477,11 +490,14 @@ def _expected(days: float) -> str:
 
 def days_how(shape: Shape) -> str:
     said = (
-        "怎么看：横轴是一天赚或亏多少（扣掉现金利息，按一年波动 10% 折算），蓝色柱子是真实的天数，"
+        "怎么看：柱子比橙色线高的地方，这样的日子比钟形曲线说的多。"
+        "横轴是一天赚或亏多少（扣掉现金利息，按一年波动 10% 折算），蓝色柱子是真实的天数，"
         "橙色线是平均和波动都一样的钟形曲线该有的天数。最两头的柱子是开口的，装着亏超过 4% 和赚超过 4% 的全部日子。"
     )
-    if shape.aside:
-        said += f"空仓的 {shape.aside} 天没有画进来。"
+    if shape.aside and shape.by_weights:
+        said += f"手里什么都没拿的 {shape.aside} 天没有画进来（平均和 t 用全部日子）。"
+    elif shape.aside:
+        said += f"收益正好是 0 的 {shape.aside} 天没有画进来（这条读不到持仓，不等于确切的空仓天数；平均和 t 用全部日子）。"
     return said
 
 
@@ -508,17 +524,25 @@ def days_says(shape: Shape) -> str:
 
 
 def tail_how() -> str:
-    return "怎么看：这张只放大左边亏得多的日子，蓝色柱子是真实的天数，橙色线是钟形曲线该有的天数。" "最左边的柱子是开口的，装着亏超过 4% 的全部日子。"
+    return (
+        "怎么看：左边的柱子比橙色线高，就是大跌比钟形曲线说的多。"
+        "这张只放大亏得多的日子，蓝色柱子是真实的天数；最左边的柱子是开口的，装着亏超过 4% 的全部日子。"
+    )
+
+
+def _far_more(tail: Tail) -> bool:
+    """At least twice the bell curve's days, and at least 3 days more: "far more" in the words below."""
+    return tail.count >= 2 * tail.bell and tail.count - tail.bell >= 3
 
 
 def many_big_losses(daily: Spread) -> bool:
-    """At least twice the bell curve's days below -2%, and at least 3 days more: "far more" in the words below."""
-    two = daily.tails[0]
-    return two.count >= 2 * two.bell and two.count - two.bell >= 3
+    """:func:`_far_more` below -2%."""
+    return _far_more(daily.tails[0])
 
 
 def tail_says(daily: Spread) -> str:
     two, three = daily.tails
+    few = two.count <= two.bell / 2 and two.bell - two.count >= 3
     worst = (
         f"最差一天亏 {-daily.worst:.1%}（{daily.worst_when}）。"
         if daily.worst < 0
@@ -532,7 +556,10 @@ def tail_says(daily: Spread) -> str:
         said = f"一天亏超过 2% 的日子一天也没有（钟形曲线说{_expected(two.bell)}）。"
     elif many_big_losses(daily):
         said = f"大跌的日子比钟形曲线说的多得多：{both}拿钟形曲线估大跌，会估得太少。"
-    elif two.count <= two.bell / 2 and two.bell - two.count >= 3:
+    elif _far_more(three):  # as many as the bell curve's at -2%, far more deeper down
+        near = "比钟形曲线说的少" if few else "和钟形曲线说的差不多"
+        said = f"亏超过 2% 的日子{near}，亏超过 3% 的却多得多：{both}拿钟形曲线估最深的大跌，会估得太少。"
+    elif few:
         said = f"大跌的日子比钟形曲线说的少：{both}"
     else:
         said = f"大跌的日子和钟形曲线说的差不多：{both}"
@@ -540,7 +567,7 @@ def tail_says(daily: Spread) -> str:
 
 
 def months_how(shape: Shape) -> str:
-    said = "怎么看：把每天的赚亏按月加起来，只算完整的月份；蓝色柱子是月数，橙色线是钟形曲线。最两头的柱子是开口的。"
+    said = "怎么看：和每天那张一样的画法，换成按月加起来，看柱子是不是更贴着橙色线。" "只算完整的月份，蓝色柱子是月数；最两头的柱子是开口的。"
     if shape.cut_months:
         said += f"{shape.cut_months} 个没走完的月份没有画进来。"
     return said
@@ -572,16 +599,17 @@ def average_title(average: Average) -> str:
 
 def average_how() -> str:
     return (
-        "怎么看：横轴是平均每年比现金多赚多少。灰色钟形以零为中心：如果真实本事是零，光靠运气，平均会落在哪里。"
+        "怎么看：蓝色钟形和灰色钟形分得越开，越不像光靠运气。"
+        "横轴是平均每年比现金多赚多少。灰色钟形以零为中心：如果真实本事是零，光靠运气，平均会落在哪里。"
         "蓝色钟形以算出来的平均（虚线）为中心：真正的平均大概在哪里，涂色的是九成的范围。"
-        "红色竖线是红线（10% 显著性，两边一起算），平均是负的时候左边再画一条对称的。"
+        "红线是 10% 显著性的位置（两边一起算），平均是负的时候左边再画一条对称的。"
     )
 
 
 def average_says(average: Average) -> str:
     a = average
     t = f"t = {a.t:.2f}"
-    width = f"九成的范围是每年 {a.low:.1%} 到 {a.high:.1%}"
+    width = f"九成的范围是每年 {percent(a.low)} 到 {percent(a.high)}"
     if a.side > 0:
         said = f"实际在红线右边（{t}），只靠运气一般做不到这么高。但具体是多少还不准，{width}。"
     elif a.side < 0:
@@ -598,11 +626,14 @@ def t_sentence(average: Average) -> str:
     a = average
     if a.p < 0.001:
         chance = "不到 0.1%"
-    else:
-        chance = f"{a.p:.1%}" if a.p < 0.01 else f"{a.p:.0%}"
+    else:  # one decimal where a whole number would read as the red line's own 10%
+        fine = a.p < 0.01 or 0.09 <= a.p < 0.11
+        chance = f"大约是 {a.p:.1%}" if fine else f"大约是 {a.p:.0%}"
+    below = "在零下面，" if a.t < 0 else ""
     return (
-        f"t = {a.t:.2f} 是平均每年多赚的 {a.yearly:.1%} 除以这个平均的误差 {a.se:.1%}，"
-        f"也就是平均离零有几个误差远；如果真实本事是零，光靠运气偏得这么远（两边一起算）的机会大约是 {chance}。"
+        f"t = {a.t:.2f} 是平均每年多赚的 {percent(a.yearly)} 除以这个平均的误差 {percent(a.se)}，"
+        f"也就是平均{below}离零有 {abs(a.t):.2f} 个误差远；"
+        f"如果真实本事是零，光靠运气偏得这么远（两边一起算）的机会{chance}。"
     )
 
 
@@ -628,11 +659,11 @@ def market_says(shape: Shape) -> str:
     elif side > 0:
         said = "到了红线右边：跟股市无关的那部分比总数看得清楚。"
     elif side < 0:
-        said = "落到左边的红线以外：扣掉股市以后是在稳定地亏。"
+        said = "落到左边的红线以外：扣掉股市以后，比零低得不太像光靠运气（看的条数多，总会有几条这样）。"
     elif own > 0:
-        said = "不到红线：上面的平均有一部分是跟着股市涨赚来的。"
+        said = "没到红线：上面的平均有一部分是跟着股市涨赚来的。"
     else:
-        said = "看不出不像运气。"
+        said = "没到红线：扣掉股市以后，分不出是不是运气。"
     return f"{lead}，{said}"
 
 
@@ -640,15 +671,17 @@ def luck_sentence(looked: int, right: int) -> str:
     """The line near the top: how many stand right of the red line, beside how many would by luck."""
     by_luck = round(RIGHT_BY_LUCK * looked, 1)
     return (
-        f"一共看了 {looked} 条策略。就算它们全都没有本事，光靠运气大约也会有 {by_luck:g} 条落到红线右边；" f"实际有 {right} 条。"
+        f"存着每日收益、画在这里的策略一共 {looked} 条。"
+        f"就算它们全都没有本事，光靠运气大约也会有 {by_luck:g} 条落到红线右边；实际有 {right} 条。"
     )
 
 
 def ranking_how() -> str:
     """Under the picture of all strategies against one red line, in t."""
     return (
-        "怎么看：每条策略一行，圆点是它的 t 值，横杠是圆点左右各 1.645，红色竖线是大家共用的红线"
-        "（10% 显著性，两边一起算），从上到下按 t 值排；S&P 500 和 60/40 只是参照。"
+        "怎么看：圆点在红线右边的，平均收益不太像光靠运气。"
+        "每条策略一行，圆点是它的 t 值，横杠是圆点左右各 1.645，红线是大家共用的、10% 显著性的位置"
+        "（两边一起算），从上到下按 t 值排；S&P 500 和 60/40 只是参照。"
         "用 t 值当尺子，是因为各条的年数不同，换成每年百分之几时红线各不相同"
         "（一年波动 10%、有 T 年数据时大约是 1.645 × 10% ÷ √T）。"
     )
@@ -666,8 +699,8 @@ def ranking_says(looked: int, right: int, left: int) -> str:
     else:
         said = (
             f"有 {right} 条在红线右边，比光靠运气的大约 {by_luck:g} 条多得多。"
-            "不过这些策略彼此相像，又是看过很多回数据才留下的，不能一条一条都当成本事。"
+            "不过这些策略彼此相像，又都用过同一段数据，不能一条一条都当成本事。"
         )
     if left:
-        said += f"另有 {left} 条在左边的红线以外。"
+        said += f"另有 {left} 条在左边的红线以外（全都没有本事的话，光靠运气大约也会有 {by_luck:g} 条落在那边）。"
     return "说明什么：" + said

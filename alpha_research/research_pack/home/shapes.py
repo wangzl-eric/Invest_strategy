@@ -11,8 +11,11 @@ Where the rows come from:
 * one row per saved book of a card (只买 and 有买有卖 apart), and the base book, grouped by the home page's one rule for a
   card's result (:func:`page.result_key`);
 * two yardsticks, S&P 500 and 60/40, from the file of the base book study (after costs, above cash, to 2025-09-30);
-* the S&P 500 that is taken out of a strategy before its second t is the basket's (:func:`basket.market`), cut by the
-  regression to the strategy's own days.
+* the S&P 500 that is taken out of a strategy before its second t, cut by the regression to the strategy's own days, on
+  the strategy's own clock: from one open to the next for a screen's book (:func:`open_market`), from close to close for
+  every other book and for a screen of futures, which fills at the settle (:func:`basket.market`);
+* which days a book held something, from what its run saved (:func:`holdings`); where a run saved nothing of it, a day
+  with a return of 0 counts as aside, and the page says that this is not the same.
 
 The pictures of one strategy are asked for when they are opened (``/returns?part=…``), as figures in plain JSON that a
 few lines of script hand to plotly.
@@ -23,13 +26,17 @@ from __future__ import annotations
 import html
 import json
 import math
+import re
 import threading
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 from urllib.parse import parse_qs
 
+import numpy as np
 import pandas as pd
 
+from alpha_research.portfolio import basket as bk
 from alpha_research.portfolio import return_shape as rs
 from alpha_research.research_pack.home import basket, curves, page, state, words
 from knowledge.shared import page_look
@@ -48,12 +55,18 @@ GROUPS = (
     ("pass", words.RESULT["pass"]),
     ("fail", words.RESULT["fail"]),
     ("open", words.RESULT["open"]),
-    ("none", "底仓（没有通过、没通过这一说）"),
+    ("none", "底仓（不做通过与否的检验）"),
 )
 BLUE, ORANGE, RED, GREY = "#257de0", "#f47230", "#ec4647", "#8a94a6"
-#: said where the strategy's clock is not the S&P 500's (``portfolio.basket``, two clocks)
-CLOCKS = "这条策略按开盘到开盘记账，S&P 500 按收盘到收盘，两边差大半天，扣完以后的这个 t 可能偏高。"
-SIDE_ZH = {1: "右边", 0: "没到", -1: "左线外"}
+#: beside a book dated from one open to the next: what "a day" and its date mean there
+OPEN_DAYS = "这条按开盘到开盘记账：图里说的某一天，是前一天开盘到这天开盘这一段，日期写的是结束的那天。"
+#: why the basket page reads another Sharpe ratio off the same strategy
+BASKET_NOTE = (
+    f"策略篮子页每月用过去 {bk.WINDOW} 个月重新定一次大小、开头 {bk.WINDOW} 个月不算，有整股回放的还按整股另算、取两个里低的，"
+    "所以同一条策略那边的夏普和这里会不一样。"
+)
+#: where the red line finds a t
+SIDE_ZH = {1: "在红线右边", 0: "没到红线", -1: "在左边红线以外"}
 esc = html.escape
 
 
@@ -71,6 +84,7 @@ class Book:
     private: bool = False  # its numbers may not leave this computer
     note: str = ""  # what was corrected in its curve
     open_clock: bool = False  # dated open to open
+    weights: Optional[pd.Series] = None  # how much was on, dated as daily
     beside: Optional[rs.Beside] = None  # with the old base book
     spx: Optional[float] = None  # monthly correlation with S&P 500, on beside's days
     model: str = ""
@@ -91,7 +105,7 @@ def version(key: str) -> str:
 
 def _shaped(book: Book, market: Optional[pd.Series]) -> Book:
     try:
-        book.shape = rs.return_shape(book.daily, market=market)
+        book.shape = rs.return_shape(book.daily, book.weights, market)
     except rs.ShapeError as exc:
         book.problem = str(exc)
     return book
@@ -102,9 +116,15 @@ def assemble(
     yards: Sequence[Book],
     base: Optional[pd.Series],
     market: Optional[pd.Series],
+    market_open: Optional[pd.Series] = None,
 ) -> List[Book]:
-    """The yardsticks and the books, each with its shape, and beside the old base book and the S&P 500."""
-    out = [_shaped(b, None if b.key == SPX else market) for b in [*yards, *items]]
+    """The yardsticks and the books, each with its shape, and beside the old base book and the S&P 500. ``market`` and
+    ``market_open``: the S&P 500 above cash from close to close and from open to open; a book is set against the one of
+    its own clock, or against none."""
+    out = [
+        _shaped(b, None if b.key == SPX else (market_open if b.open_clock else market))
+        for b in [*yards, *items]
+    ]
     spx = next((b.daily for b in yards if b.key == SPX), None)
     for b in out:
         if base is None:
@@ -117,6 +137,164 @@ def assemble(
 
 
 # ----------------------------------------------------------------------------- reading
+def open_market(reader: curves.Reader) -> Optional[pd.Series]:
+    """SPY from one open to the next, above cash: the clock a screen keeps its books on
+    (``signals.evaluate.open_to_open_returns`` of the adjusted open, ``open x total return index / close``). None where
+    the lake or its opens cannot be read."""
+    try:
+        d = reader._parquet(reader.data.parent / basket.SPY)
+        days = pd.to_datetime(d["session_date"])
+
+        def column(name: str) -> pd.Series:
+            return pd.Series(d[name].astype(float).to_numpy(), days)
+
+        total = (1 + column("ret_total").fillna(0.0)).cumprod()
+        adjusted = column("open") * total / column("close")
+        bills = reader.bills(adjusted.index)
+    except (OSError, KeyError, ValueError):
+        return None
+    if bills is None:
+        return None
+    return (adjusted / adjusted.shift(1) - 1 - bills).dropna()
+
+
+def _covers(v: state.View, reader: curves.Reader) -> Dict[str, curves.Cover]:
+    """The run the basket read each book from, by the part of the book's key before ``.long`` or ``.ls``: the rule of
+    ``basket.shelf``."""
+    out: Dict[str, curves.Cover] = {}
+    members = [p for p in v.pool if p["state"] != "retired"]
+    for p in members:
+        c = basket._member(v, reader, p)
+        if c is not None:
+            short = re.split("[：（]", c.model_name)[0] if c.model else ""
+            out[c.model if short else p["strategy_id"]] = c
+    inside = {p["run"] for p in members}
+    for r in v.rows:
+        c = v.covers.get(r.id)
+        if c is not None and not c.sandbox and c.run not in inside:
+            out[r.id] = c
+    return out
+
+
+def _weights(file: Path) -> pd.DataFrame:
+    w = pd.read_parquet(file)
+    if "date" in w.columns:
+        w = w.set_index("date")
+    w.index = pd.to_datetime(w.index)
+    return w.select_dtypes("number")
+
+
+def _screen_held(
+    reader: curves.Reader,
+    file: Path,
+    told: Dict[str, Any],
+    label: pd.DataFrame,
+    scores: pd.DataFrame,
+) -> Optional[pd.Series]:
+    """How much of a screen's saved book was on, a day at a time: its positions built again from the run's saved scores
+    by the screen's own functions, and believed only when they give the saved turnover back.
+    """
+    from alpha_research.signals import evaluate as ev
+
+    book = file.stem[len("portfolio_") :]
+    if book == "signal":
+        w = ev.positions(scores, told["scope"], told["kind"])
+    else:
+        name, w = ev.long_only_book(scores, told["scope"], len(label.columns))
+        if name != book:
+            return None
+    w = w.reindex(columns=label.columns).fillna(0.0)
+    slot = (told.get("no_trade_band") or {}).get("fraction_of_equal_slot")
+    every = told["rebalance_days"]
+    held = (
+        ev.banded_held(w, every, ev.band_width(label, slot))
+        if slot
+        else ev.held(w, every)
+    )
+    saved = reader._parquet(file)["turnover"]
+    again = held.diff().abs().sum(axis=1).shift(2).reindex(saved.index)
+    if not (again - saved).abs().lt(1e-9).all():
+        return None
+    return held.shift(2).abs().sum(axis=1)
+
+
+def _held_by_run(
+    reader: curves.Reader,
+    c: curves.Cover,
+    told: Dict[str, Any],
+    corrected: Dict[str, pd.DataFrame],
+) -> Dict[str, pd.Series]:
+    """'' (a run with one book), 'long' or 'ls' -> how much was on, dated as that book's returns are."""
+    run = (reader.data / c.path).parent
+    if c.kind == "screen":
+        if corrected:
+            return {
+                "ls" if book == "signal" else "long": days["exposure"].abs()
+                for book, days in corrected.items()
+            }
+        stages = run.parent
+        label = pd.read_parquet(stages / "04_eval/open_to_open.parquet")
+        scores = pd.read_parquet(stages / "03_scores/scores.parquet").reindex(
+            index=label.index, columns=label.columns
+        )
+        out = {}
+        for file in sorted(run.glob("portfolio_*.parquet")):
+            book = file.stem[len("portfolio_") :]
+            if book in ("signal", "long_flat") or re.fullmatch(r"top_\d+", book):
+                on = _screen_held(reader, file, told, label, scores)
+                if on is not None:
+                    out["ls" if book == "signal" else "long"] = on
+        return out
+    if (
+        c.kind == "review"
+    ):  # the weights in force: a day holds what its row or the one before holds
+        size = _weights(run / "weights.parquet").abs().sum(axis=1)
+        return {"": np.maximum(size, size.shift(1).fillna(0.0))}
+    if c.kind == "condition":  # targets set at a close, traded at the next open
+        w = _weights(run.parent / "03_scores/weights_gated.parquet")
+        issued = w.notna().any(axis=1)
+        on = w[issued].fillna(0.0).reindex(w.index).ffill().abs().sum(axis=1)
+        return {"": np.maximum(on.shift(1).fillna(0.0), on.shift(2).fillna(0.0))}
+    return {}
+
+
+def holdings(v: state.View, desk: basket.Desk) -> Tuple[Dict[str, pd.Series], Set[str]]:
+    """How much each book held, a day at a time, by the book's key, and the keys (before ``.long`` or ``.ls``) whose
+    screen traded futures. A book whose run saved nothing that says so is not in the first.
+    """
+
+    def blob(path: str) -> bytes:
+        return desk.blob(v.repo, path)
+
+    reader = desk.reader
+    faults = basket.known_faults(blob(basket.FAULTS)) or {}
+    held: Dict[str, pd.Series] = {}
+    futures: Set[str] = set()
+    for head, c in _covers(v, reader).items():
+        try:
+            told: Dict[str, Any] = {}
+            corrected: Dict[str, pd.DataFrame] = {}
+            fault = faults.get(c.run)
+            if fault:
+                mended = basket._mended(reader, c, fault["fixed"])
+                if mended is not None:
+                    c = mended
+                elif c.kind == "screen":
+                    corrected = basket.corrected_days(blob, fault["corrected"])
+                    if not corrected:
+                        continue  # the basket offers none of this run's books
+            if c.kind == "screen":
+                run = (reader.data / c.path).parent
+                told = reader._json(run.parents[1] / "signal_eval.json")
+                if told.get("asset_class") == "futures":
+                    futures.add(head)
+            for side, on in _held_by_run(reader, c, told, corrected).items():
+                held[f"{head}.{side}" if side else head] = on
+        except (OSError, KeyError, ValueError, TypeError):
+            continue
+    return held, futures
+
+
 class Returns:
     """The page's books, read through the basket's desk and kept while the curves are the same."""
 
@@ -128,6 +306,7 @@ class Returns:
     def books(self, v: state.View) -> List[Book]:
         cards = self.desk.cards(v)
         market = basket.market(self.desk.reader)
+        market_open = open_market(self.desk.reader)
         pairs = [(c, i) for c in cards for i in c.items]
         rows = {r.id: r for r in v.rows}
         results = {r: page.result_key(row) for r, row in rows.items()}
@@ -135,11 +314,13 @@ class Returns:
         stamp = (
             v.repo.sha,
             basket._stamp([i for _, i in pairs], market),
+            basket._stamp([], market_open),
             tuple((c.card, c.short, results.get(c.card, "")) for c in cards),
         )
         with self._lock:
             if self._kept[0] == stamp:
                 return self._kept[1]
+        held, futures = holdings(v, self.desk)
         items = []
         for c, i in pairs:
             said = version(i.key)
@@ -152,7 +333,9 @@ class Returns:
                     daily=i.daily.dropna(),
                     private=i.private,
                     note=c.note if i.renewed else "",
-                    open_clock=i.clock == "open",
+                    open_clock=i.clock == "open"
+                    and i.key.partition(".")[0] not in futures,
+                    weights=held.get(i.key),
                 )
             )
         base = next((i.daily for _, i in pairs if i.key == OLD_BASE), None)
@@ -165,7 +348,7 @@ class Returns:
                 ),
                 None,
             )
-        books = assemble(items, self._yards(v), base, market)
+        books = assemble(items, self._yards(v), base, market, market_open)
         with self._lock:
             self._kept = (stamp, books)
         return books
@@ -235,12 +418,14 @@ class Returns:
 
 
 # ----------------------------------------------------------------------------- small words
-def pct(x: float, digits: int = 1) -> str:
-    return f"{100 * x:.{digits}f}%"
+pct = rs.percent  # a loss too small to show is 0.0%, not -0.0%
 
 
 def two(x: Optional[float]) -> str:
-    return "—" if x is None or not math.isfinite(x) else f"{x:.2f}"
+    if x is None or not math.isfinite(x):
+        return "—"
+    said = f"{x:.2f}"
+    return "0.00" if said == "-0.00" else said
 
 
 def _month(day: pd.Timestamp) -> str:
@@ -274,9 +459,10 @@ def table_says(books: Sequence[Book]) -> str:
         for b in mine
     )
     least = min(with_corr, key=lambda b: b.beside.corr)
+    how = "走得最相反" if least.beside.corr < 0 else "走得最不像"
     return (
         f"说明什么：{len(mine)} 条里有 {higher} 条在自己那段日子的夏普比旧底仓高；"
-        f"跟旧底仓走得最不像的是 {least.name}（相关性 {least.beside.corr:.2f}）。"
+        f"跟旧底仓{how}的是 {least.name}（相关性 {two(least.beside.corr)}）。"
     )
 
 
@@ -338,6 +524,9 @@ def _bar_fig(
         else:
             centre.append(100 * (b.low + b.high) / 2)
     x = [_num(c) for c in centre]
+    room = (
+        150 * step
+    )  # left of the first bar, so that its tick stays clear of the 0 of the other axis
     notes = []
     for i, label, anchor in ((0, ends[0], "left"), (-1, ends[1], "right")):
         if label and bars[i].open:
@@ -378,7 +567,7 @@ def _bar_fig(
         "layout": _layout(
             xaxis=_axis(
                 axis,
-                range=[_num(x[0] - 50 * step), _num(x[-1] + 50 * step)],
+                range=[_num(x[0] - 50 * step - room), _num(x[-1] + 50 * step)],
                 ticksuffix="%",
             ),
             yaxis=_axis(unit + "数", rangemode="tozero"),
@@ -450,7 +639,7 @@ def average_fig(a: rs.Average) -> Dict[str, Any]:
                 "yanchor": "bottom",
                 "align": outward,
                 "showarrow": False,
-                "text": f"红线 {r:.1f}%<br>10% 显著性",
+                "text": f"红线 {pct(r / 100)}<br>10% 显著性",
             }
         )
     # the average's words stand away from the nearer red line
@@ -465,7 +654,7 @@ def average_fig(a: rs.Average) -> Dict[str, Any]:
             "yanchor": "bottom",
             "align": side,
             "showarrow": False,
-            "text": f"算出来每年 {got:.1f}%<br>t 值 {a.t:.2f}",
+            "text": f"算出来每年 {pct(a.yearly)}<br>t 值 {a.t:.2f}",
         }
     )
     return {
@@ -498,10 +687,19 @@ def _plot(fig: Dict[str, Any], label: str) -> str:
     )
 
 
+def _how(text: str) -> str:
+    """One plain sentence of how to look; the rest of it folded."""
+    first, stop, rest = text.partition("。")
+    out = f'<p class="shp-how">{esc(first + stop)}</p>'
+    if rest:
+        out += f'<details class="shp-more"><summary>细说</summary><p class="shp-how">{esc(rest)}</p></details>'
+    return out
+
+
 def _figure(title: str, fig: str, how: str, says: str, key: str = "") -> str:
     return (
         f'<figure class="shp-fig"><h4>{esc(title)}</h4>{key}{fig}'
-        f'<p class="shp-how">{esc(how)}</p><p class="shp-says">{esc(says)}</p></figure>'
+        f'{_how(how)}<p class="shp-says">{esc(says)}</p></figure>'
     )
 
 
@@ -545,7 +743,8 @@ def one_html(b: Book) -> str:
     if s is None:
         return head + f'<p class="shp-none">{esc(b.problem)}</p></article>'
     a = s.average
-    aside = f"，其中空仓 {s.aside} 天" if s.aside else ""
+    what = "空仓" if s.by_weights else "收益为零"
+    aside = f"，其中{what} {s.aside} 天" if s.aside else ""
     out = head + facts_html(b)
     out += (
         f"<p>{s.first:%Y-%m-%d} 到 {s.last:%Y-%m-%d}，{s.days} 天{aside}。"
@@ -556,8 +755,8 @@ def one_html(b: Book) -> str:
         out += f'<p class="shp-warn">{esc(said)}</p>'
     if s.market is not None:
         out += f"<p>{esc(rs.market_says(s))}</p>"
-        if b.open_clock:
-            out += f'<p class="shp-warn">{esc(CLOCKS)}</p>'
+    if b.open_clock:
+        out += f'<p class="shp-small">{esc(OPEN_DAYS)}</p>'
     bars = (("bar", "真实的天数"), ("bell", "钟形曲线该有的"))
     two_ = s.daily.tails[0]
     bell = "不到 1 天" if two_.bell < 0.5 else f"{two_.bell:.0f} 天"
@@ -589,7 +788,7 @@ def one_html(b: Book) -> str:
         ),
     )
     out += _figure(
-        "按月加起来再看：为什么 t 值还能读",
+        "按月加起来再看：更接近钟形曲线吗",
         _plot(month_fig(s), f"{b.name} 每个月赚亏的分布") if s.months else "",
         rs.months_how(s) if s.months else "怎么看：完整的月份太少。",
         rs.months_says(s),
@@ -633,11 +832,16 @@ def ranking_html(books: Sequence[Book]) -> str:
         t = b.shape.average.t
         kind = " shp-yard" if b.yard else ""
         yard = "<em>参照</em>" if b.yard else ""
+        passed = (
+            f'<em class="shp-pass">{esc(words.RESULT["pass"])}</em>'
+            if b.group == "pass"
+            else ""
+        )
         private = "<em>只在本机看</em>" if b.private else ""
         out += (
             f'<button type="button" class="shp-row{kind}" data-shp-open="{esc(b.key)}" '
-            f'aria-label="{esc(b.name)}，t {t:.2f}，打开它的三张图">'
-            f'<span class="shp-name">{esc(b.name)}{yard}{private}</span><span class="shp-track">{grid}'
+            f'aria-label="{esc(b.name)}，t {t:.2f}，打开它的大图">'
+            f'<span class="shp-name">{esc(b.name)}{yard}{passed}{private}</span><span class="shp-track">{grid}'
             f'<i class="shp-ci" style="left:{at(t - rs.Z)};width:{100 * 2 * rs.Z / (hi - lo):.2f}%"></i>'
             f'<i class="shp-dot" style="left:{at(t)}"></i></span><span class="shp-t">{t:.2f}</span></button>'
         )
@@ -688,8 +892,9 @@ def scatter(books: Sequence[Book]) -> Optional[Scatter]:
 
 def scatter_how(s: Scatter) -> str:
     return (
-        "怎么看：一个点一条策略。横轴是它跟旧底仓按月算的相关性，纵轴是夏普。虚线是 夏普 = 相关性 × 旧底仓的夏普"
-        f"（这段日子旧底仓是 {s.base:.2f}）：点在线上面，往旧底仓里加一点点这条策略，合起来的夏普会变高；在线下面不会。"
+        "怎么看：点在虚线上面，往旧底仓里加一点点这条策略，合起来的夏普会变高；在线下面不会。"
+        "一个点一条策略。横轴是它跟旧底仓按月算的相关性，纵轴是夏普。虚线是 夏普 = 相关性 × 旧底仓的夏普"
+        f"（这段日子旧底仓是 {two(s.base)}）。"
         "夏普按天算、相关性按月算，所以这条线是很接近的判断，不是分毫不差。"
         f"所有点用同一段日子：{s.window[0]:%Y-%m-%d} 到 {s.window[1]:%Y-%m-%d}（能放进最多策略、又尽量长的一段），"
         "所以和下面表里按各自日子算的数会差一点。"
@@ -720,6 +925,30 @@ def left_out(s: Scatter) -> str:
     return f"没画进图里的（这段日子它们的数据不全，表里还在）：{names}。"
 
 
+def free_side(x: float, y: float, dots: Sequence[Tuple[Book, float, float]]) -> str:
+    """Where to write a yardstick's name at (x, y): the side with the fewest dots under the words, above first. The
+    boxes are about a name's size on a phone, in correlation across and Sharpe ratio up.
+    """
+    boxes = [  # position, dx from and to, dy from and to
+        ("top center", -0.13, 0.13, 0.01, 0.09),
+        ("bottom center", -0.13, 0.13, -0.09, -0.01),
+        ("middle right", 0.02, 0.26, -0.04, 0.04),
+        ("middle left", -0.26, -0.02, -0.04, 0.04),
+    ]
+    if x > 0.75:  # near the right edge the words would leave the picture
+        boxes = [
+            ("top left", -0.26, 0.0, 0.01, 0.09),
+            ("bottom left", -0.26, 0.0, -0.09, -0.01),
+            boxes[3],
+        ]
+
+    def under(box: tuple) -> int:
+        _, x0, x1, y0, y1 = box
+        return sum(x0 <= d[1] - x <= x1 and y0 <= d[2] - y <= y1 for d in dots)
+
+    return min(boxes, key=under)[0]
+
+
 def scatter_fig(s: Scatter) -> Dict[str, Any]:
     def points(dots: list, **look: Any) -> Dict[str, Any]:
         return {
@@ -739,7 +968,7 @@ def scatter_fig(s: Scatter) -> Dict[str, Any]:
         yards,
         mode="markers+text",
         marker={"color": GREY, "size": 12, "symbol": "diamond"},
-        textposition=["top left" if d[1] > 0.75 else "top center" for d in yards],
+        textposition=[free_side(d[1], d[2], s.strategies) for d in yards],
     )
     labels["text"] = [
         "旧底仓" if d[0].key == OLD_BASE else d[0].name.split("（")[0] for d in yards
@@ -804,13 +1033,13 @@ def _cells(b: Book) -> List[Tuple[str, Optional[float]]]:
         return out + [(esc(b.problem), None)] + [("—", None)] * 7
     a, tail = s.average, s.daily.tails[0]
     after = s.market
-    mark = '<sup title="两边记账的时间不一样">*</sup>' if after and b.open_clock else ""
-    aside = f"<small>空仓 {s.aside}</small>" if s.aside else ""
+    what = "空仓" if s.by_weights else "收益为零"
+    aside = f"<small>{what} {s.aside}</small>" if s.aside else ""
     return out + [
         (f"{s.days}{aside}", s.days),
         (pct(a.yearly), a.yearly),
         (two(a.t), a.t),
-        ((two(after.t) + mark) if after else "—", after.t if after else None),
+        (two(after.t) if after else "—", after.t if after else None),
         (SIDE_ZH[a.side], float(a.side)),
         (f"{tail.count}<small>（{tail.bell:.0f}）</small>", float(tail.count)),
         (pct(s.daily.worst), s.daily.worst),
@@ -827,8 +1056,9 @@ def table_html(books: Sequence[Book]) -> str:
         f'<option value="{n}">{esc(h)}</option>' for n, h in enumerate(HEADS) if n
     )
     out = (
-        '<p class="shp-sort"><label>按这一列排（从大到小，再选一次反过来点表头）'
-        f'<select data-shp-sort><option value="">原来的顺序</option>{picks}</select></label></p>'
+        '<p class="shp-sort"><label>按哪一列排'
+        f'<select data-shp-sort><option value="">原来的顺序</option>{picks}</select></label>'
+        '<button type="button" data-shp-way>从大到小</button></p>'
         f'<div class="shp-scroll"><table class="shp-table"><thead><tr>{head}</tr></thead>'
     )
     for group, said in GROUPS:
@@ -885,10 +1115,27 @@ def small_html(books: Sequence[Book]) -> str:
             out += (
                 f'<button type="button" class="shp-mini" data-shp-open="{esc(b.key)}">'
                 f'<span class="shp-name">{esc(b.name)}{private}</span>{small_svg(b.shape)}'
-                f"<span>t {a.t:.2f}，红线{SIDE_ZH[a.side]}</span></button>"
+                f"<span>t {two(a.t)}，{SIDE_ZH[a.side]}</span></button>"
             )
         out += "</div>"
     return out
+
+
+#: how to read the small pictures and the table: one plain sentence, the rest folded
+SMALL_HOW = "怎么看：柱子是真实的天数，橙色线是钟形曲线，只比形状。" "最两头的柱子是开口的（超过 4%）。每张图的高矮各自定。点一张看大图。"
+TABLE_HOW = (
+    "怎么看：名字后面四列是夏普和相关性，再往后看它自己。"
+    "前四列只用这条策略和旧底仓都有数据的日子；后面几列用它自己的全部日子。偏度是负的，说明亏的一边拖得更长。"
+    "扣 S&P 500 时，用和这条策略同样记账时间的 S&P 500。"
+    f"“红线”一列说 t 落在哪里：{SIDE_ZH[1]}、{SIDE_ZH[0]}、{SIDE_ZH[-1]}。点名字打开大图。"
+)
+#: the sections, in the order of the page: the pictures come before the long table
+SECTIONS = (
+    ("shp-line", "红线图"),
+    ("shp-sharpe", "夏普图"),
+    ("shp-pics", "分布小图"),
+    ("shp-numbers", "表"),
+)
 
 
 def overview_html(books: Sequence[Book], links: page.Links) -> str:
@@ -896,28 +1143,28 @@ def overview_html(books: Sequence[Book], links: page.Links) -> str:
     right = sum(b.shape.average.side > 0 for b in mine)
     left = sum(b.shape.average.side < 0 for b in mine)
     private = any(b.private for b in books)
+    jumps = "".join(f'<a href="#{at}">{esc(said)}</a>' for at, said in SECTIONS)
     out = (
         '<div class="shp-page"><header class="shp-sheet shp-head"><h1>收益分布</h1>'
-        '<p class="shp-first">先看第一张图：圆点连横杠整个在红线右边的，平均收益不太像光靠运气。点任何一条，打开它的三张大图。</p>'
+        '<p class="shp-first">先看第一张图：圆点在红线右边的，平均收益不太像光靠运气（这时横杠也不碰零）。'
+        "点任何一条，打开它的大图。</p>"
         f"<p><b>{esc(rs.luck_sentence(len(mine), right))}</b></p>"
-        f"<p>{esc(rs.NOT_A_PASS)}</p><p>{esc(rs.SIZE_NOTE)}</p>"
-        + (
-            f'<p class="shp-warn">带“只在本机看”的几条：{esc(basket.PRIVATE)}。</p>'
-            if private
-            else ""
-        )
+        f"<p>{esc(rs.NOT_A_PASS)}</p><p>{esc(rs.T_NOTE)}</p>"
+        f"<p>{esc(rs.SIZE_NOTE + BASKET_NOTE)}</p>"
+        + ('<p class="shp-warn">带“只在本机看”的几条用了交易所授权的数据，不要外传。</p>' if private else "")
+        + (f'<nav class="shp-jump">{jumps}</nav>' if books else "")
         + "</header>"
     )
     if not books:
         return out + '<p class="shp-sheet">还读不到任何每日收益。</p></div>'
     out += (
-        '<section class="shp-sheet"><h2>所有策略对一条红线</h2>'
+        '<section class="shp-sheet" id="shp-line"><h2>所有策略对一条红线</h2>'
         + ranking_html(books)
-        + f'<p class="shp-how">{esc(rs.ranking_how())}</p>'
+        + _how(rs.ranking_how())
         + f'<p class="shp-says">{esc(rs.ranking_says(len(mine), right, left))}</p></section>'
     )
     s = scatter(books)
-    out += '<section class="shp-sheet"><h2>夏普，和跟旧底仓的相关性</h2>'
+    out += '<section class="shp-sheet" id="shp-sharpe"><h2>夏普，和跟旧底仓的相关性</h2>'
     if s is None:
         out += '<p class="shp-none">读不到旧底仓，这张图画不了。</p></section>'
     else:
@@ -928,28 +1175,22 @@ def overview_html(books: Sequence[Book], links: page.Links) -> str:
                 ("dash", "夏普 = 相关性 × 旧底仓的夏普"),
             )
             + _plot(scatter_fig(s), "每条策略的夏普和跟旧底仓的相关性")
-            + f'<p class="shp-how">{esc(scatter_how(s))}</p>'
+            + _how(scatter_how(s))
             + f'<p class="shp-says">{esc(scatter_says(s))}</p>'
             + (f'<p class="shp-small">{esc(left_out(s))}</p>' if s.out else "")
             + "</section>"
         )
-    screens = any(b.open_clock and b.shape and b.shape.market for b in books)
     out += (
-        '<section class="shp-sheet"><h2>每条策略的数</h2>'
-        + table_html(books)
-        + '<p class="shp-how">怎么看：名字后面四列是夏普和相关性，只用这条策略和旧底仓都有数据的日子；'
-        "后面几列用它自己的全部日子。“红线”一列说 t 落在哪里：右边、没到、左线外。点名字打开三张大图。</p>"
-        + f'<p class="shp-says">{esc(table_says(books))}</p>'
-        + (f'<p class="shp-small">* {esc(CLOCKS)}</p>' if screens else "")
-        + "</section>"
-    )
-    out += (
-        '<section class="shp-sheet"><h2>小图：每天赚亏多少</h2>'
-        + '<p class="shp-how">怎么看：蓝色柱子是真实的天数，橙色线是钟形曲线；最两头的柱子是开口的（超过 4%）。'
-        "每张图的高矮各自定，只比形状。点一张看大图。</p>"
+        '<section class="shp-sheet" id="shp-pics"><h2>小图：每天赚亏多少</h2>'
+        + _how(SMALL_HOW)
         + f'<p class="shp-says">{esc(small_says(books))}</p>'
         + small_html(books)
         + "</section>"
+        + '<section class="shp-sheet" id="shp-numbers"><details class="shp-fold" data-shp-fold open>'
+        + "<summary><h2>每条策略的数</h2></summary>"
+        + table_html(books)
+        + _how(TABLE_HOW)
+        + f'<p class="shp-says">{esc(table_says(books))}</p></details></section>'
     )
     return out + (
         '<dialog class="shp-dialog" data-shp-dialog aria-label="一条策略的收益分布">'
@@ -991,6 +1232,8 @@ def _js(links: page.Links) -> str:
           layout[k].gridcolor = grid; layout[k].linecolor = grid; layout[k].zerolinecolor = grid;
           if (k === 'xaxis') layout[k].showgrid = false;
         });
+        var sheet = look.getPropertyValue('--desk-sheet').trim() || '#ffffff';
+        (layout.annotations || []).forEach(function (n) { n.bgcolor = sheet; });
         Plotly.newPlot(at, fig.data, layout, {responsive: true, displayModeBar: false, displaylogo: false});
         if (then) then(at);
       });
@@ -1048,7 +1291,8 @@ PAGE_JS = """
     });
   });
   var table = root.querySelector('.rh-shp-table'), pick = root.querySelector('[data-shp-sort]');
-  var last = null, down = true;
+  var last = null, down = true, way = root.querySelector('[data-shp-way]');
+  function turned() { way.textContent = down ? '从大到小' : '从小到大'; }
   function sort(col) {
     table.querySelectorAll('tbody').forEach(function (part) {
       var rows = Array.prototype.slice.call(part.querySelectorAll('tr[data-n]'));
@@ -1065,6 +1309,7 @@ PAGE_JS = """
       if (n === col) th.setAttribute('aria-sort', down ? 'descending' : 'ascending');
       else th.removeAttribute('aria-sort');
     });
+    turned();
   }
   if (table) {
     table.querySelector('thead').addEventListener('click', function (e) {
@@ -1077,7 +1322,17 @@ PAGE_JS = """
     pick.addEventListener('change', function () {
       last = pick.value === '' ? null : +pick.value; down = true; sort(last);
     });
+    way.addEventListener('click', function () {
+      down = !down;
+      if (last !== null) sort(last);
+      else turned();
+    });
   }
+  var fold = root.querySelector('[data-shp-fold]');
+  if (fold && window.matchMedia('(max-width: 760px)').matches && location.hash !== '#shp-numbers') fold.open = false;
+  root.querySelectorAll('a[href="#shp-numbers"]').forEach(function (a) {
+    a.addEventListener('click', function () { if (fold) fold.open = true; });
+  });
   var asked = new URLSearchParams(location.search).get('open');
   if (asked) open(asked);
 })();
@@ -1110,6 +1365,8 @@ CSS = """
 .rh p.rh-shp-how, .rh p.rh-shp-says { margin: 8px 0 0; max-width: 56em; font-size: var(--desk-size-small); line-height: 1.65; }
 .rh p.rh-shp-how { color: var(--desk-ink2); }
 .rh p.rh-shp-says { color: var(--desk-ink); font-weight: 600; }
+.rh details.rh-shp-more { margin: 2px 0 0; border: 0; background: none; }
+.rh details.rh-shp-more > summary { padding: 2px 0; cursor: pointer; font-size: 13px; color: var(--desk-accent); }
 .rh p.rh-shp-key { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 4px; font-size: 13px; color: var(--desk-ink2); }
 .rh .rh-shp-key i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; }
 .rh .rh-shp-key i.rh-shp-bar { background: #257de0; }
@@ -1118,7 +1375,7 @@ CSS = """
 .rh .rh-shp-key i.rh-shp-luck { border: 2px solid #8a94a6; background: rgba(138,148,166,.16); }
 .rh .rh-shp-key i.rh-shp-found { border: 2px solid #257de0; }
 .rh .rh-shp-key i.rh-shp-range { background: rgba(37,125,224,.28); }
-.rh .rh-shp-key i.rh-shp-dot { border-radius: 50%; background: #257de0; }
+.rh .rh-shp-key i.rh-shp-dot { margin: 0 6px 0 0; border-radius: 50%; background: #257de0; }
 .rh .rh-shp-key i.rh-shp-yardmark { width: 9px; height: 9px; transform: rotate(45deg); background: #8a94a6; }
 .rh .rh-shp-key i.rh-shp-dash { width: 18px; height: 0; border-top: 2px dashed #8a94a6; vertical-align: 3px; }
 .rh .rh-shp-all { padding: 0 6px; font-size: var(--desk-size-small); }
@@ -1145,6 +1402,13 @@ html, body { background: var(--desk-ground); }
 .rh .rh-shp-sheet h2 { margin: 0 0 14px; font-size: var(--desk-size-head); }
 .rh .rh-shp-sheet h3 { margin: 18px 0 8px; font-size: var(--desk-size-name); }
 .rh .rh-shp-head p { max-width: 62em; }
+.rh .rh-shp-jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.rh .rh-shp-jump a { padding: 6px 14px; border-radius: var(--desk-corner-key); background: var(--desk-accent-soft);
+  font-size: var(--desk-size-small); }
+.rh .rh-shp-page section[id] { scroll-margin-top: 110px; }
+.rh details.rh-shp-fold { margin: 0; border: 0; background: none; }
+.rh details.rh-shp-fold > summary { padding: 0; cursor: pointer; }
+.rh details.rh-shp-fold > summary h2 { display: inline; }
 .rh .rh-shp-page button { font: inherit; color: inherit; cursor: pointer; }
 .rh .rh-shp-page :focus-visible { outline: 3px solid var(--desk-accent); outline-offset: 1px; }
 
@@ -1160,6 +1424,7 @@ html, body { background: var(--desk-ground); }
 .rh button.rh-shp-row { min-height: 28px; padding: 0; border: 0; background: none; text-align: left; }
 .rh button.rh-shp-row:hover { background: var(--desk-accent-soft); }
 .rh .rh-shp-name { align-self: center; min-width: 0; line-height: 1.3; overflow-wrap: anywhere; }
+.rh .rh-shp-name em.rh-shp-pass { color: var(--desk-accent); font-weight: 600; }
 .rh .rh-shp-name em, .rh .rh-shp-mini em { margin-left: 6px; font-style: normal; font-size: 13px; color: var(--desk-ink2); }
 .rh .rh-shp-track { position: relative; min-height: 28px; }
 .rh .rh-shp-track i { position: absolute; display: block; }
@@ -1172,7 +1437,10 @@ html, body { background: var(--desk-ground); }
 .rh .rh-shp-t { align-self: center; text-align: right; }
 
 .rh .rh-shp-sort select { margin-left: 8px; font: inherit; font-size: var(--desk-size-small); }
-.rh .rh-shp-sort { font-size: var(--desk-size-small); color: var(--desk-ink2); }
+.rh .rh-shp-sort { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px;
+  font-size: var(--desk-size-small); color: var(--desk-ink2); }
+.rh .rh-shp-sort button { padding: 4px 12px; border: 0; border-radius: var(--desk-corner-key);
+  background: var(--desk-accent-soft); }
 .rh .rh-shp-scroll { max-width: 100%; overflow-x: auto; }
 .rh .rh-shp-table { width: 100%; border-collapse: collapse; font-size: var(--desk-size-small); font-variant-numeric: tabular-nums; }
 .rh .rh-shp-table th, .rh .rh-shp-table td { padding: 6px 6px; border-bottom: 1px solid var(--desk-ground); text-align: right;
@@ -1185,6 +1453,11 @@ html, body { background: var(--desk-ground); }
 .rh .rh-shp-table th[aria-sort=ascending] button::after { content: " ↑"; }
 .rh .rh-shp-table tr.rh-shp-group th { padding-top: 18px; text-align: left; font-size: var(--desk-size-text); }
 .rh .rh-shp-table td small { display: block; margin-left: 0; }
+.rh .rh-shp-table td[data-h="红线"] { white-space: nowrap; }
+@media (min-width: 761px) {
+  .rh .rh-shp-scroll { max-height: 80vh; overflow: auto; }
+  .rh .rh-shp-table thead th { position: sticky; top: 0; z-index: 1; background: var(--desk-sheet); }
+}
 .rh button.rh-shp-link { padding: 0; border: 0; background: none; color: var(--desk-accent); text-align: left; }
 .rh button.rh-shp-link:hover { text-decoration: underline; }
 
@@ -1220,6 +1493,8 @@ html, body { background: var(--desk-ground); }
   .rh .rh-shp-table td:first-child, .rh .rh-shp-table tr.rh-shp-group th { grid-column: 1 / -1; min-width: 0; }
   .rh .rh-shp-table td[data-h]::before { content: attr(data-h); display: block; font-size: 13px; color: var(--desk-ink2); }
   .rh .rh-shp-table td small { display: inline; margin-left: 4px; }
+  .rh button.rh-shp-link { min-height: 40px; }
+  .rh .rh-shp-page section[id] { scroll-margin-top: 90px; }
   .rh .rh-shp-axis i.rh-shp-odd { display: none; }
   .rh dialog.rh-shp-dialog { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; padding: 10px 8px 24px;
     border-radius: 0; }

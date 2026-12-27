@@ -230,7 +230,7 @@ def test_a_series_that_stands_aside_most_of_the_time():
     assert sum(b.count for b in shape.daily.bars) == 100
     # most months hold nothing and are still months: their sum is 0
     assert shape.months.n == len(rs.month_sums(y)[0])
-    assert "空仓的 900 天" in rs.days_how(shape)
+    assert "收益正好是 0 的 900 天" in rs.days_how(shape)
 
 
 def test_a_picture_or_an_average_that_cannot_be_made_is_refused():
@@ -246,18 +246,19 @@ def test_what_counts_as_holding_something():
     y = _series([0.0, 0.0, 0.01, -0.002, 1e-12])
     # no weights: a day is aside when its return is 0 within 1e-9
     assert rs.days_held(y).tolist() == [False, False, True, True, False]
-    # saved weights: a day with a position is held even when it earned nothing; a day with money moved and no position
-    # (a cost paid on the way out) stays in the picture
+    # saved weights decide: a day with a position is held even when it earned nothing; a day with no position is aside,
+    # even with a cost of getting out booked on it (the fourth day); a day the weights do not cover goes by its return
     weights = pd.DataFrame(
         {"A": [1.0, 0.0, 0.5, 0.0], "B": [0.0, 0.0, -0.5, 0.0]}, index=y.index[:4]
     )
-    assert rs.days_held(y, weights).tolist() == [True, False, True, True, False]
-    assert rs.days_held(y, weights["B"]).tolist() == [False, False, True, True, False]
+    assert rs.days_held(y, weights).tolist() == [True, False, True, False, False]
+    assert rs.days_held(y, weights["B"]).tolist() == [False, False, True, False, False]
     shape = rs.return_shape(
         _series([0.0] * 10 + [0.01, -0.008] * 30),
         weights=pd.Series(1.0, index=pd.bdate_range("2024-01-02", periods=5)),
     )
     assert (shape.aside, shape.daily.n) == (5, 65)
+    assert shape.by_weights and not rs.return_shape(_two_years()).by_weights
 
 
 def test_missing_days_are_dropped_and_counted():
@@ -344,7 +345,11 @@ def _average(t, yearly=0.05, **changes):
 def test_how_to_read_the_days():
     plain = rs.days_how(_shape())
     assert plain.startswith("怎么看：") and "开口" in plain and "空仓" not in plain
-    assert "空仓的 40 天" in rs.days_how(_shape(aside=40))
+    # with saved positions the days aside are days without one; without, only days that returned 0, and that is said
+    held = rs.days_how(_shape(aside=40, by_weights=True))
+    assert "什么都没拿的 40 天" in held and "不等于" not in held
+    unknown = rs.days_how(_shape(aside=40))
+    assert "收益正好是 0 的 40 天" in unknown and "不等于确切的空仓天数" in unknown
 
 
 @pytest.mark.parametrize(
@@ -392,6 +397,22 @@ def test_the_count_the_bell_expects_is_said_plainly():
     said = rs.tail_says(_spread(tails=_tails(43, 3.3, 10, 0.1)))
     assert "43 天" in said and "3.3 天" in said and "不到 1 天" in said
     assert "60 天" in rs.tail_says(_spread(tails=_tails(20, 60.0)))
+
+
+@pytest.mark.parametrize(
+    "tails, words",
+    [
+        # as many as the bell curve's below -2%, many times its days below -3%: both halves are said
+        (_tails(20, 22.0, 9, 1.5), "和钟形曲线说的差不多，亏超过 3% 的却多得多"),
+        (_tails(12, 30.0, 9, 2.0), "比钟形曲线说的少，亏超过 3% 的却多得多"),
+    ],
+)
+def test_the_deepest_losses_are_not_hidden_behind_those_of_two_per_cent(tails, words):
+    said = rs.tail_says(_spread(tails=tails))
+    assert words in said and "会估得太少" in said
+    assert not rs.many_big_losses(
+        _spread(tails=tails)
+    )  # the count of small_says is of -2%
 
 
 def test_a_series_that_never_lost_a_day_says_so():
@@ -469,6 +490,9 @@ def test_a_negative_average_gets_the_mirror_line_too():
 def test_what_all_strategies_against_one_line_say(right, left, words):
     said = rs.ranking_says(40, right, left)
     assert said.startswith("说明什么：") and words in said
+    assert "看过很多回数据才留下" not in said
+    assert ("又都用过同一段数据" in said) == (right > 4)
+    assert ("光靠运气大约也会有 2 条落在那边" in said) == bool(left)
 
 
 def test_how_to_read_all_strategies():
@@ -482,6 +506,28 @@ def test_t_in_one_sentence_with_its_own_numbers():
     assert "5.2%" in said and "2.2%" in said and "2.33" in said and "大约是 2%" in said
     assert "-5.2%" in rs.t_sentence(_average(-2.33, -0.052))
     assert "不到 0.1%" in rs.t_sentence(_average(5.0))
+    assert "大约是 不到" not in rs.t_sentence(_average(5.0))
+    # a chance next to the red line's own 10% keeps one decimal: t = 1.63 is short of the line, and its chance over 10%
+    assert "大约是 10.3%" in rs.t_sentence(_average(1.63))
+    assert "平均离零有 1.63 个误差远" in rs.t_sentence(_average(1.63))
+    assert "平均在零下面，离零有 1.63 个误差远" in rs.t_sentence(_average(-1.63, -0.03))
+
+
+def test_a_number_that_shows_as_nothing_has_no_minus():
+    assert [rs.percent(x) for x in (-0.0001, 0.052, -0.052, 0.0)] == [
+        "0.0%",
+        "5.2%",
+        "-5.2%",
+        "0.0%",
+    ]
+    said = rs.average_says(_average(1.0, 0.02, low=-0.0001, high=0.04))
+    assert "每年 0.0% 到 4.0%" in said
+
+
+def test_what_the_top_of_the_page_says_of_t_and_of_the_line():
+    assert "不要求每天的收益是 t 分布或钟形" in rs.T_NOTE
+    assert "没到红线也不等于没通过" in rs.NOT_A_PASS
+    assert "红线是 10% 显著性的位置" in rs.average_how()
 
 
 def test_the_three_ts_on_different_sides_are_said():
@@ -498,7 +544,7 @@ def test_the_three_ts_on_different_sides_are_said():
         (2.5, 2.6, "仍在红线右边"),
         (0.9, 2.6, "有一部分是跟着股市涨"),
         (2.5, 1.0, "比总数看得清楚"),
-        (0.9, 1.0, "看不出不像运气"),
+        (0.9, 1.0, "分不出是不是运气"),
         (-2.0, 1.0, "左边的红线以外"),
     ],
 )
@@ -506,6 +552,12 @@ def test_what_is_left_after_the_market_says(t, own, words):
     after = rs.AfterMarket(t=t, yearly=0.01, beta=0.5, days=500, lags=5)
     said = rs.market_says(_shape(average=_average(own), market=after))
     assert words in said and "S&P 500" in said
+
+
+def test_a_loss_after_the_market_is_not_called_steady():
+    after = rs.AfterMarket(t=-2.0, yearly=-0.01, beta=0.5, days=500, lags=5)
+    said = rs.market_says(_shape(average=_average(1.0), market=after))
+    assert "不太像光靠运气" in said and "总会有几条这样" in said and "稳定" not in said
 
 
 def test_no_market_says_nothing():
@@ -520,7 +572,7 @@ def test_the_line_about_luck():
 
 def test_the_words_of_the_page():
     """No 过线 / 没过线 or 达标, and no English beside t and the index's name."""
-    said = [rs.tail_how(), rs.average_how(), rs.SIZE_NOTE, rs.NOT_A_PASS]
+    said = [rs.tail_how(), rs.average_how(), rs.SIZE_NOTE, rs.NOT_A_PASS, rs.T_NOTE]
     said += [rs.ranking_how(), rs.ranking_says(40, 9, 1)]
     for t, yearly in ((2.3, 0.05), (0.5, 0.01), (-0.5, -0.01), (-2.3, -0.05)):
         a = _average(t, yearly, month_t=0.0, month_side=0)

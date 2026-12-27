@@ -851,16 +851,28 @@ in code. It is not in the friends' edition, which builds its own pages and has n
   and 有买有卖 apart) and the base book. A card without one says nothing. Yardsticks: S&P 500 and 60/40 from the base
   book study's file (after costs, above cash, to 2025-09-30).
 - **Definitions** are in `alpha_research/portfolio/return_shape.py`: each series times one number so that its daily
-  volatility is 10% a year (`average a year`, t, the pictures; the basket page scales from months and can differ by a
-  few per cent); Newey-West standard error; the red line at 1.645 standard errors, a two-sided 10% level, a drawing and
-  not a rule; t beside the t of what is left after S&P 500 (`statistics.spanning_alpha`, the lake's SPY, cut to the
-  strategy's days). A screen's books are dated open to open and the S&P 500 close to close; the page says so beside them.
+  volatility is 10% a year (`average a year`, t, the pictures); Newey-West standard error at
+  `spanning.newey_west_lags` (a book near the line can change side with another lag); the red line at 1.645 standard
+  errors, a two-sided 10% level, a drawing and not a rule.
+- **The basket page reads another Sharpe ratio off the same book**, and `/returns` says so near the top: `/basket`
+  sets each book's size again every month from the 36 months before it, starts after those 36 months, and where a
+  whole-share replay is saved reads the book that way too and keeps the lower of the two (`portfolio/basket.py`).
+- **t after S&P 500** (`spanning.spanning_alpha`, the lake's SPY above cash, cut to the strategy's days) is on the
+  book's own clock: from one open to the next for a screen's book (`shapes.open_market`), from close to close for every
+  other book and for a screen of futures, which fills at the settle. An open-to-open day set against a close-to-close
+  S&P 500 makes beta too small and the t wrong in both directions.
+- **Days aside** are days with no position, from what the run saved (`shapes.holdings`: a screen's book built again from
+  its saved scores by the screen's own functions, and used only when it gives the saved turnover back; a review's
+  weights; a condition test's targets). Where a run saved nothing of it, a day with a return of 0 counts as aside and
+  the page says that this is not the exact count.
 - **夏普 and correlations** (owner: they matter): above cash and after costs; with the old base book (M-010) on the days
   both have; correlations from calendar months, the same months both sides.
-- **The page.** What to look at and how many strategies would pass the line by luck alone; one row a strategy against
-  one red line, in the order of t; Sharpe against the correlation with the old base book, with the line
+- **The page**, in this order, with links to each part at the top: what to look at, how many strategies would pass the
+  line by luck alone and what t asks of the daily returns; one row a strategy against one red line, in the order of t,
+  a card that passed marked 通过; Sharpe against the correlation with the old base book, with the line
   Sharpe = correlation x the base book's Sharpe (above it a small addition raises the mix's Sharpe), all dots on one
-  stretch of days, chosen by `return_shape.common_window`, those without it named; a table that sorts; small pictures.
+  stretch of days, chosen by `return_shape.common_window`, those without it named; small pictures; a table that sorts by
+  any column in either direction (folded on a phone). Under each picture one sentence of how to read it, the rest folded.
   A click opens one strategy's pictures: days with the bell curve, the big losses, the two bell curves of the average,
   months. `?open=<key>` opens one directly, and `/topic/IDEA-NNN#shp` opens a card's block.
 - **On a card's page** the pictures are asked for when the block is opened (`/returns?part=card&card=IDEA-NNN`), so the

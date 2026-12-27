@@ -8,14 +8,25 @@ import json
 import math
 import re
 from html import unescape
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
 import pytest
 
 from alpha_research.portfolio import return_shape as rs
-from alpha_research.research_pack.home import basket, friends, shapes
-from tests.unit.test_basket_page import BASE, BILL, DAYS, MARKET, made_up, seen, world
+from alpha_research.research_pack.home import basket, curves, friends, shapes
+from tests.unit.test_basket_page import (
+    BASE,
+    BILL,
+    DAYS,
+    MARKET,
+    made_up,
+    screened,
+    seen,
+    world,
+    write,
+)
 from tests.unit.test_home_friends import NOW as FRIENDS_NOW
 from tests.unit.test_home_friends import site
 from tests.unit.test_research_home import app, home
@@ -24,10 +35,29 @@ pytestmark = pytest.mark.unit
 FIXTURES = (app, home, site, world)  # imported for pytest to find them by name
 
 
+def spy_file():
+    """SPY as the lake keeps it: its total return is the shelf's S&P 500; a made-up gap over each night, so that a day
+    from open to open is another number than the day from close to close."""
+    total = MARKET + BILL
+    close = 100 * (1 + total).cumprod()
+    gap = made_up(21, 0.0, 0.08)
+    opened = close.shift(1).fillna(100.0) * (1 + gap)
+    return pd.DataFrame(
+        {
+            "session_date": DAYS,
+            "ret_total": total.to_numpy(),
+            "open": opened.to_numpy(),
+            "close": close.to_numpy(),
+        }
+    )
+
+
 @pytest.fixture
 def shelf(world):
-    """The basket's test shelf, with the pool's member as the old base book and the two yardsticks' file."""
+    """The basket's test shelf, with the pool's member as the old base book, the two yardsticks' file, and SPY with its
+    opens and closes."""
     world.v.covers["IDEA-901"].model = shapes.OLD_BASE
+    write(spy_file(), world.root / basket.SPY)
     frame = pd.DataFrame(
         {
             "none": BASE + BILL,
@@ -85,7 +115,7 @@ def test_the_line_of_luck_counts_the_strategies_and_not_the_yardsticks(shelf):
 
 def test_the_first_picture_stands_in_the_order_of_t(shelf):
     text = get(shelf, "/returns")
-    rows = re.findall(r'class="rh-shp-row[^"]*" data-shp-open="([^"]+)"', text)
+    rows = re.findall(r'class="(?:rh-)?shp-row[^"]*" data-shp-open="([^"]+)"', text)
     on = books(shelf)
     ts = [on[unescape(k)].shape.average.t for k in rows]
     assert ts == sorted(ts, reverse=True)
@@ -134,7 +164,7 @@ def test_a_card_has_its_pictures_on_demand(shelf):
     assert len(drawn) == 8  # days, big losses, the average, months: twice
     on = books(shelf)
     shape = on["IDEA-902.long"].shape
-    assert sum(drawn[0]["data"][0]["y"]) == shape.days
+    assert sum(drawn[0]["data"][0]["y"]) == shape.daily.n == shape.days - shape.aside
     assert drawn[1]["data"][0]["y"] == [b.count for b in rs.tail_bars(shape.daily)]
     reds = [s["x0"] for s in drawn[2]["layout"]["shapes"][:-1]]
     assert reds == pytest.approx([100 * r for r in rs.red_lines(shape.average)])
@@ -265,3 +295,295 @@ def test_the_friends_edition_has_neither_the_page_nor_the_block(site, tmp_path):
         for mark in ('href="/returns', "returns?part", "data-shp", "rh-shp"):
             assert mark not in text, (p.name, mark)
     assert not [p for p in (tmp_path / "out").rglob("*") if p.stem == "returns"]
+
+
+# ----------------------------------------------------------------------------- the S&P 500 on the strategy's own clock
+def test_the_open_to_open_market_is_the_screens_own_arithmetic(shelf):
+    frame = spy_file().set_index("session_date")
+    total = (1 + frame["ret_total"]).cumprod()
+    adjusted = frame["open"] * total / frame["close"]
+    want = (adjusted / adjusted.shift(1) - 1 - BILL).dropna()
+    got = shapes.open_market(shelf.desk.reader)
+    pd.testing.assert_series_equal(got, want, check_names=False, check_freq=False)
+    assert abs(float((got - MARKET).dropna().abs().mean())) > 1e-3  # another clock
+
+
+def test_a_t_after_the_market_is_against_the_market_of_the_books_own_clock(shelf):
+    on = books(shelf)
+    closes = basket.market(shelf.desk.reader)
+    opens = shapes.open_market(shelf.desk.reader)
+    screen, condition = on["IDEA-902.long"], on["IDEA-903"]
+    assert screen.open_clock and not condition.open_clock
+    for book, market in ((screen, opens), (condition, closes), (on["M-020"], closes)):
+        want = rs.after_market(book.daily * book.shape.scale, market)
+        assert book.shape.market.t == pytest.approx(want.t)
+        assert book.shape.market.beta == pytest.approx(want.beta)
+    other = rs.after_market(screen.daily * screen.shape.scale, closes)
+    assert abs(screen.shape.market.t - other.t) > 0.01
+    # a screen of futures fills at the settle: the close
+    futures = on["IDEA-904.ls"]
+    assert not futures.open_clock
+    want = rs.after_market(futures.daily * futures.shape.scale, closes)
+    assert futures.shape.market.t == pytest.approx(want.t)
+
+
+def test_without_opens_the_page_stands_and_takes_no_market_from_the_wrong_clock(world):
+    assert shapes.open_market(world.desk.reader) is None  # the test lake has no opens
+    on = books(world)
+    assert on["IDEA-902.long"].shape.market is None
+    assert on["IDEA-903"].shape.market is not None
+    assert "扣掉跟着" not in get(world, "/returns?part=card&card=IDEA-902")
+
+
+def test_the_date_of_an_open_to_open_day_is_explained(shelf):
+    assert shapes.OPEN_DAYS in get(shelf, "/returns?part=card&card=IDEA-902")
+    assert shapes.OPEN_DAYS not in get(shelf, "/returns?part=card&card=IDEA-903")
+
+
+# ----------------------------------------------------------------------------- days aside
+def test_a_screens_days_aside_come_from_its_positions_built_again(shelf):
+    from alpha_research.signals import evaluate as ev
+
+    run, _, _ = screened(shelf.data, "sig_906")
+    cover = shelf.desk.reader.signal_run(run, "IDEA-906")
+    shelf.v.covers["IDEA-906"] = cover
+    shelf.v.rows.append(SimpleNamespace(id="IDEA-906", zh="重建持仓", outcome=""))
+    stages = shelf.data / "signal_runs/sig_906/h1/stages"
+    label = pd.read_parquet(stages / "04_eval/open_to_open.parquet")
+    scores = pd.read_parquet(stages / "03_scores/scores.parquet")
+    held, _ = shapes.holdings(shelf.v, shelf.desk)
+    for side, weights in (
+        ("long", ev.long_only_book(scores, "cross_sectional", 6)[1]),
+        ("ls", ev.positions(scores, "cross_sectional", "continuous")),
+    ):
+        book = ev.banded_held(weights, 5, ev.band_width(label, 0.25))
+        want = book.shift(2).abs().sum(axis=1)
+        pd.testing.assert_series_equal(
+            held[f"IDEA-906.{side}"], want, check_names=False
+        )
+    assert "IDEA-902.long" not in held  # its run saved no scores: nothing is guessed
+
+    # positions that do not give the saved turnover back are not believed
+    file = stages / "05_portfolio/portfolio_signal.parquet"
+    saved = pd.read_parquet(file)
+    saved.iloc[50, saved.columns.get_loc("turnover")] += 0.5
+    saved.to_parquet(file)
+    held, _ = shapes.holdings(shelf.v, shelf.desk)
+    assert "IDEA-906.ls" not in held and "IDEA-906.long" in held
+
+
+def test_what_a_review_and_a_condition_test_held(shelf):
+    held, futures = shapes.holdings(shelf.v, shelf.desk)
+    assert held["M-900" if "M-900" in held else shapes.OLD_BASE].iloc[
+        5
+    ] == pytest.approx(0.3)
+    assert held["IDEA-903"].iloc[5] == pytest.approx(0.7)
+    assert futures == {"IDEA-904"}
+    on = books(shelf)
+    assert on["IDEA-903"].shape.by_weights and not on["IDEA-902.long"].shape.by_weights
+
+
+def test_a_conditions_targets_hold_from_the_next_open_until_the_next_target(tmp_path):
+    days = pd.bdate_range("2024-01-02", periods=10)
+    targets = pd.DataFrame(np.nan, days, ["A", "B"])
+    targets.iloc[0] = [
+        0.5,
+        np.nan,
+    ]  # set at the close of day 0: held from the open of day 1
+    targets.iloc[3] = [
+        0.0,
+        0.0,
+    ]  # out at the open of day 4: that day still holds the night before
+    targets.iloc[7] = [np.nan, -0.2]
+    run = tmp_path / "signal_runs/x/h1/stages"
+    write(targets, run / "03_scores/weights_gated.parquet")
+    cover = SimpleNamespace(
+        path="signal_runs/x/h1/stages/05_portfolio/returns_gated.parquet",
+        kind="condition",
+    )
+    on = shapes._held_by_run(curves.Reader(tmp_path), cover, {}, {})[""]
+    assert on.tolist() == [0.0, 0.5, 0.5, 0.5, 0.5, 0.0, 0.0, 0.0, 0.2, 0.2]
+
+
+def test_the_page_says_which_days_aside_are_counted(shelf):
+    base = books(shelf)[shapes.OLD_BASE].daily.copy()
+    base.iloc[:100] = 0.0
+    guessed = shapes.assemble(
+        [shapes.Book("g", "", "猜的", "open", base)], [], None, None
+    )[0]
+    on = pd.Series(1.0, base.index)
+    on.iloc[:50] = 0.0
+    known = shapes.assemble(
+        [shapes.Book("k", "", "知道的", "open", base, weights=on)], [], None, None
+    )[0]
+    assert (guessed.shape.aside, known.shape.aside) == (100, 50)
+    assert "其中收益为零 100 天" in shapes.one_html(guessed)
+    assert "其中空仓 50 天" in shapes.one_html(known)
+    table = shapes.table_html([guessed, known])
+    assert "<small>收益为零 100</small>" in table and "<small>空仓 50</small>" in table
+
+
+# ----------------------------------------------------------------------------- what stands in the pictures
+def rows_of(text):
+    """The first picture's rows: key -> (dot, bar's left, bar's width), in per cent of the axis, and the row's words."""
+    out = {}
+    found = re.findall(
+        r'class="(?:rh-)?shp-row[^"]*" data-shp-open="([^"]+)".*?class="(?:rh-)?shp-ci" style="left:([\d.]+)%;width:([\d.]+)%".*?'
+        r'class="(?:rh-)?shp-dot" style="left:([\d.]+)%">(.*?)</button>',
+        text,
+        re.S,
+    )
+    for key, left, width, dot, _ in found:
+        out[unescape(key)] = (float(dot), float(left), float(width))
+    return out
+
+
+def test_the_dots_and_bars_of_the_first_picture_stand_at_t_and_one_error_each_side(
+    shelf,
+):
+    on = books(shelf)
+    text = shapes.ranking_html(list(on.values()))
+    ts = {k: b.shape.average.t for k, b in on.items() if b.shape}
+    lo = min(-2, math.floor(min(ts.values()) - rs.Z))
+    hi = max(3, math.ceil(max(ts.values()) + rs.Z))
+    rows = rows_of(text)
+    assert set(rows) == set(ts)
+    for key, (dot, left, width) in rows.items():
+        t = ts[key]  # the Newey-West t, not the plain one
+        assert dot == pytest.approx(100 * (t - lo) / (hi - lo), abs=0.01)
+        assert left == pytest.approx(100 * (t - rs.Z - lo) / (hi - lo), abs=0.01)
+        assert width == pytest.approx(100 * 2 * rs.Z / (hi - lo), abs=0.01)
+
+
+def test_the_bell_curves_of_the_average_have_its_error_and_the_range_its_ends():
+    a = rs.average_of(made_up(10, 0.9, 0.1))
+    fig = shapes.average_fig(a)
+    luck, found, shaded = fig["data"][:3]
+    for trace, centre in ((luck, 0.0), (found, 100 * a.yearly)):
+        x, y = np.array(trace["x"]), np.array(trace["y"])
+        assert x[y.argmax()] == pytest.approx(centre, abs=(x[1] - x[0]))
+        # at one error from the centre a bell curve stands at exp(-1/2) of its top
+        at = np.interp(centre + 100 * a.se, x, y)
+        assert at == pytest.approx(math.exp(-0.5), abs=0.01)
+    assert (shaded["x"][0], shaded["x"][-1]) == pytest.approx(
+        (100 * a.low, 100 * a.high), abs=1e-5
+    )
+
+
+def test_the_open_bars_are_named_with_their_own_counts():
+    daily = made_up(11, 0.3, 0.1)
+    daily.iloc[:7] = -0.08
+    daily.iloc[7:10] = 0.08
+    shape = rs.return_shape(daily)
+    bars = shape.daily.bars
+    assert bars[0].count != bars[-1].count
+    notes = [n["text"] for n in shapes.days_fig(shape)["layout"]["annotations"]]
+    assert f"亏超 4%<br>{bars[0].count} 天" in notes
+    assert f"赚超 4%<br>{bars[-1].count} 天" in notes
+
+
+def test_the_tables_cell_of_big_losses_counts_two_per_cent_and_not_three(shelf):
+    on = books(shelf)
+    b = on["IDEA-902.ls"]
+    two_, three = b.shape.daily.tails
+    assert two_.count != three.count
+    shown = dict(zip(shapes.HEADS[1:], shapes._cells(b)))["跌超 2% 的天数（钟形曲线）"]
+    assert shown[1] == two_.count and shown[0].startswith(f"{two_.count}<small>")
+
+
+# ----------------------------------------------------------------------------- the words and the order of the page
+def test_the_top_of_the_page(shelf):
+    text = get(shelf, "/returns")
+    head = text[text.index("rh-shp-head") :]
+    head = head[: head.index("</header>")]
+    assert "圆点在红线右边的" in head and "整个在红线右边" not in head
+    for said in (rs.T_NOTE, rs.SIZE_NOTE + shapes.BASKET_NOTE):
+        assert said in unescape(head)
+    jumps = re.findall(r'<a href="#(shp-[a-z]+)">', head)
+    assert jumps == ["shp-line", "shp-sharpe", "shp-pics", "shp-numbers"]
+    # the pictures come before the long table, which folds
+    assert [
+        at for at in re.findall(r'<section class="rh-shp-sheet" id="([^"]+)"', text)
+    ] == jumps
+    assert '<details class="rh-shp-fold" data-shp-fold open>' in text
+    for stale in ("三张", "左线外"):
+        assert stale not in text
+
+
+def test_a_passed_card_is_marked_in_the_first_picture(shelf):
+    text = shapes.ranking_html(list(books(shelf).values()))
+    marked = [
+        unescape(row.split('"')[0])
+        for row in text.split('data-shp-open="')[1:]
+        if "shp-pass" in row
+    ]
+    on = books(shelf)
+    assert sorted(marked) == sorted(k for k, b in on.items() if b.group == "pass")
+    assert marked
+
+
+def test_one_plain_sentence_of_how_to_look_and_the_rest_folded(shelf):
+    text = get(shelf, "/returns")
+    assert text.count('<details class="rh-shp-more">') == 4
+    said = shapes._how("怎么看：第一句。第二句。第三句。")
+    assert said.startswith('<p class="shp-how">怎么看：第一句。</p><details class="shp-more">')
+    assert "第二句。第三句。" in said
+    assert shapes._how("怎么看：只有一句。") == '<p class="shp-how">怎么看：只有一句。</p>'
+    assert "怎么看：点在虚线上面，往旧底仓里加一点点这条策略，合起来的夏普会变高" in unescape(text)
+
+
+def test_the_table_sorts_both_ways_at_every_width_and_keeps_its_headings(shelf):
+    text = get(shelf, "/returns")
+    assert (
+        "按哪一列排" in text and '<button type="button" data-shp-way>从大到小</button>' in text
+    )
+    assert "position: sticky; top: 0" in shapes.PAGE_CSS
+    assert 'td[data-h="红线"] { white-space: nowrap; }' in shapes.PAGE_CSS
+    assert "i.rh-shp-dot { margin: 0 6px 0 0;" in shapes.CSS
+    assert "button.rh-shp-link { min-height: 40px; }" in shapes.PAGE_CSS
+    assert "按哪一列排" not in shapes.PAGE_JS and "[data-shp-way]" in shapes.PAGE_JS
+
+
+def test_where_a_t_stands_is_said_in_words_that_stand_alone(shelf):
+    assert shapes.SIDE_ZH == {1: "在红线右边", 0: "没到红线", -1: "在左边红线以外"}
+    private = shapes.Book(
+        "p", "", "授权数据的那条", "open", made_up(12, 0.5, 0.1), private=True
+    )
+    out = shapes.overview_html(
+        shapes.assemble([private], [], None, None), shelf.app.links("", shelf.v)
+    )
+    assert "用了交易所授权的数据，不要外传" in out and "底仓（不做通过与否的检验）" in dict(shapes.GROUPS).values()
+
+
+def test_months_are_headed_by_a_question(shelf):
+    text = get(shelf, "/returns?part=card&card=IDEA-902")
+    assert "按月加起来再看：更接近钟形曲线吗" in text and "为什么 t 值还能读" not in text
+
+
+def test_a_yardsticks_name_stands_on_the_side_without_dots():
+    dot = lambda x, y: (None, x, y)  # noqa: E731
+    assert shapes.free_side(0.3, 0.5, []) == "top center"
+    assert shapes.free_side(0.3, 0.5, [dot(0.3, 0.55)]) == "bottom center"
+    assert (
+        shapes.free_side(0.3, 0.5, [dot(0.3, 0.55), dot(0.3, 0.45)]) == "middle right"
+    )
+    assert shapes.free_side(0.9, 0.5, []) == "top left"
+    assert shapes.free_side(0.9, 0.5, [dot(0.8, 0.55)]) == "bottom left"
+
+
+def test_the_first_bar_keeps_clear_of_the_other_axis():
+    fig = shapes.days_fig(rs.return_shape(made_up(11, 0.3, 0.1)))
+    first_edge = fig["data"][0]["x"][0] - 100 * rs.DAY_STEP / 2
+    assert fig["layout"]["xaxis"]["range"][0] <= first_edge - 100 * rs.DAY_STEP
+
+
+def test_the_least_alike_is_called_opposite_when_it_moves_the_other_way():
+    base = shapes.Book(shapes.OLD_BASE, "", "旧底仓", "open", made_up(5, 0.4, 0.09))
+    against = shapes.Book("a", "", "反着走的", "open", -base.daily)
+    books_ = shapes.assemble([base, against], [], base.daily, None)
+    assert "走得最相反的是 反着走的" in shapes.table_says(books_)
+    other = shapes.Book(
+        "b", "", "不太像的", "open", 0.5 * base.daily + made_up(12, 0.5, 0.05)
+    )
+    books_ = shapes.assemble([base, other], [], base.daily, None)
+    assert "走得最不像的是 不太像的" in shapes.table_says(books_)
