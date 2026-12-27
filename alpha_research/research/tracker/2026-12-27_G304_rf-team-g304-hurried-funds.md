@@ -12,3 +12,4 @@
 - Files: knowledge/studies/2026-12-27_eda_hurried-funds/, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md,
   alpha_research/research/cards_zh.yaml, alpha_research/research/card_reasons_zh.yaml, .gitignore
 - Status: [IN PROGRESS] the lead reads the plan and pushes it; then the known answers as tests, then the run.
+- Lead's release before any data run: plan accepted as it stands, questions 2 and 6 without a stopping line, worked examples to become tests first.
