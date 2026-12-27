@@ -711,6 +711,15 @@ class Fall:
     from_the_first_day: bool = False  # already falling on the first day: the high before it, if any, is not in these days
 
 
+def money_weighted(daily: pd.DataFrame) -> pd.Series:
+    """Each column's part of the compound return of the columns' sum over these days: a day's part is weighed by the
+    money held that day, so the parts add up to that return exactly."""
+    held = np.cumprod(np.r_[1.0, 1.0 + daily.sum(axis=1).to_numpy(float)])[:-1]
+    return pd.Series(
+        (daily.to_numpy(float) * held[:, None]).sum(axis=0), index=daily.columns
+    )
+
+
 def deepest_falls(daily: pd.DataFrame, most: int = 3) -> List[Fall]:
     """The ``most`` deepest falls of the sum of the columns of ``daily``, deepest first.
 
@@ -737,10 +746,6 @@ def deepest_falls(daily: pd.DataFrame, most: int = 3) -> List[Fall]:
         )
     out = []
     for depth, peak, low, back in sorted(found, key=lambda x: x[0])[:most]:
-        share = (
-            daily.iloc[peak:low].to_numpy(float)
-            * (worth[peak:low] / worth[peak])[:, None]
-        ).sum(axis=0)
         out.append(
             Fall(
                 start=daily.index[max(peak - 1, 0)],
@@ -748,7 +753,7 @@ def deepest_falls(daily: pd.DataFrame, most: int = 3) -> List[Fall]:
                 bottom=daily.index[low - 1],
                 back=None if back is None else daily.index[back - 1],
                 depth=float(depth),
-                shares=pd.Series(share, index=daily.columns),
+                shares=money_weighted(daily.iloc[peak:low]),
                 from_the_first_day=bool(peak == 0),
             )
         )

@@ -732,7 +732,7 @@ free to leave for that reason, and the shelf says so.
   shows all (G301), and the labels at the lines' ends and the fill follow the lines shown), and two thin
   bars, 钱怎么分 and 风险怎么分; the switch 算上相关性 from three strategies on; 恢复成现有池子, which restores the way of
   sharing too, and 存下这个篮子, with a link to the baskets saved before;
-- three closed blocks at the end. **拆开看这个篮子** (G293 follow-up, 2026-12-27) takes apart whatever basket is on the
+- four closed blocks at the end. **拆开看这个篮子** (G293 follow-up, 2026-12-27) takes apart whatever basket is on the
   page; it is worked out only while it is open (`?part=deep`, a read), so ticking stays fast while it is closed. It has
   four parts, each with one sentence on what to look at: **去掉它以后** (the basket without each strategy in turn, over the
   same days and by the same rule: Sharpe, also in whole shares where a saved replay covers the years, and deepest fall,
@@ -750,7 +750,27 @@ free to leave for that reason, and the shelf says so.
   and 旧底仓 did in them). Everything stands on the saved books at 10% volatility, like the chart (a review's book is
   already whole shares, the rest are paper, and the small print names them; 旧底仓 is scaled to 10% over the basket's
   own window, so its numbers change a little from basket to basket); a book whose numbers may not leave this computer
-  is named at its head. 全部数字 holds every table and
+  is named at its head. **危机时期** (G293, the owner's question of 2026-12-27) shows how the basket came through bad
+  stretches beside 旧底仓 and the S&P 500 at the same 10% volatility. It is a display: nothing passes or fails by it. It is
+  worked out when its fold is opened (`?part=crisis`, a read), with one sentence at its head made from the numbers. The
+  stretches are those of `alpha_research/portfolio/bad_times.py` and the holdings those of `portfolio/held.py` (G309: the
+  rules stand there, none here); what the page computes itself is in `portfolio/basket_periods.py`. A stretch the basket
+  does not cover whole is left out and said so, never cut. The S&P beside the basket is on the basket's clock: open to
+  open where every ticked book is a screen's, else close to close. **股灾**: every fall of SPY (total return) of 10% or
+  more from the highest close of the last 252 sessions, from that high to the lowest close before a new such high (a rule,
+  not a typed list of dates; the last one may be 还没走完). Each fall has its sessions, the basket, 旧底仓, the S&P at 10%,
+  SPY itself and IEF, and opens to each strategy's part in points (money-weighted, adding up to the basket's figure) and
+  what each held going in. **股、债、美元一起跌的月份**: whole months with SPY, IEF and the broad dollar index (DTWEXBGS,
+  month end against month end, the dollar by the day its value could first be read) all down; it says how many months
+  shares and Treasuries fell together, so the two blocks can be told apart. **恐慌指数高过 25 的日子，前后各 10 个交易日**:
+  their share of the basket's days; a year's pace (252 times the mean day) and volatility inside and outside; and the old
+  base book's own whole record split at 2009-09, sized after the fact, with the S&P over the same days. **经济衰退**: NBER's
+  months (FRED USREC; announced much later, used only to look back), whole-stretch totals, never yearly rates; a
+  recession the basket does not cover is shown from the strategies' own records, each sized after the fact over its own
+  record, with the S&P on its clock over the same days. **Holdings** are said by class of fund, as parts of the strategy's
+  own money, before the basket's share and before the scaling to 10%, only where the run's saved holdings give back its
+  saved daily series to 1e-9; otherwise 持仓没有存下来，对不上，所以不写, and a book of futures has no classes. VIX
+  values, the days above 25 and the holdings are read when the page is served; none is kept in the repository. 全部数字 holds every table and
   the list of kept baskets. 这些数怎么来的 holds the simple
   hurdle (它自己每份风险至少要赚 x 才值得放，它赚 y), the paper figure where the replay is lower, the sizes chosen with the
   whole period known (事后定大小), the volatility the basket really had, how each number is made and the count of baskets
@@ -798,6 +818,10 @@ free to leave for that reason, and the shelf says so.
   of the mean of that difference times sqrt(12); the page shows two of them (the same convention as 值不值得加). A fall runs from a high to the first
   day back at it, and each strategy's part of a day is weighed by the money held that day, so the parts add up to the
   fall exactly. A fall that began with the first day shown has no high in these days, and the table says so. A month counts only when the basket holds all of it and both SPY and IEF lost money over it.
+- **Bad stretches** (`share_falls`, `seen_falls`, `held_by_class`, `held_over`, `all_fell`, `near_fear`, `recessions`,
+  `money_weighted`). Every window holds the days after the close of its first date up to the close of its last. Weights
+  are read the way the engine reads them (a row with nothing keeps the last target; an empty cell in a row is nothing held),
+  and what was held through a day is the target of the close of the session before.
 - **All of the bill rate.** A screen takes only 70% of it (DTB3 / 360 a session; known issue G6, PR #199 is with the owner)
   off the books that owe it, which are all but the long-short one of a cross-sectional signal and the books of a futures run;
   reviews, conditions, M-020 and SPY give up all of it. The page takes the rest off, worked out from the run's own saved
@@ -857,8 +881,8 @@ has no marks; it says so where one of its strategies has a corrected curve now, 
 
 **Speed.** The chart library is a file of its own (`/assets/plotly-<version>.min.js`, kept by the browser for a year), and a
 tick or the switch changes the results in place (`?part=1`) without reloading the page (the start date redraws the chart
-in the browser), and 拆开看这个篮子 is asked for by itself (`?part=deep`) when its fold is opened, for the basket then
-ticked, and again at each tick while it is open. The server keeps each
+in the browser), and 拆开看这个篮子 and 危机时期 are asked for by themselves (`?part=deep`, `?part=crisis`) when their folds are opened,
+for the basket then ticked, and again at each tick while they are open. The server keeps each
 read by its file's stamp, and after it fetches a new commit it builds this page once in the background, so the owner's first
 visit is not the slow one (that build records no look). Without the script the
 form still works: tick, then 算一下 (no chart).
