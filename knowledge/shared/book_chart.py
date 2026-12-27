@@ -586,7 +586,18 @@ function drawdown(g){var pk=-Infinity;return g.map(function(v){pk=Math.max(pk,v)
 function day(v,first,last){var m=String(v).trim().match(/^(\d{4})(?:[-\/. ]?(\d{1,2}))?(?:[-\/. ]?(\d{1,2}))?$/);if(!m)return null;
   var mo=+(m[2]||1),d=+(m[3]||1);if(mo<1||mo>12||d<1||d>31)return null;
   var s=m[1]+'-'+('0'+mo).slice(-2)+'-'+('0'+d).slice(-2);return s<first?first:s>last?last:s;}
-return {startIndex:startIndex,stats:stats,born:born,atVol:atVol,rebased:rebased,drawdown:drawdown,day:day};})();
+/* the return of each calendar month above cash, from point i on (the first and the last may be part of a month) */
+function months(dates,y,cash,i,basis){var c=cash&&basis!=='excess',out=[],g=1,j;
+  for(j=i+1;j<y.length;j++){g*=y[j]/y[j-1]-(c?cash[j]/cash[j-1]-1:0);
+    if(j===y.length-1||dates[j+1].slice(0,7)!==dates[j].slice(0,7)){out.push(g-1);g=1;}}return out;}
+/* how much a moves when m moves by one: covariance over variance */
+function slope(a,m){var x=mean(a),z=mean(m),c=0,v=0;for(var j=0;j<a.length;j++){c+=(a[j]-x)*(m[j]-z);v+=(m[j]-z)*(m[j]-z);}return c/v;}
+/* the two betas of a line: as it is drawn against the real index; and both at the target volatility */
+function betas(dates,b,cash,m,i,target,scaled){var s=i+born(b.y,cash,i,b.sharpe),real=months(dates,m,null,s,'excess');
+  if(real.length<12)return [NaN,NaN];
+  var up=months(dates,atVol(b.y,cash,i,b.sharpe,target,b.vt).y,null,s,'excess');
+  return [slope(scaled?up:months(dates,b.y,cash,s,b.sharpe),real),slope(up,months(dates,atVol(m,null,s,'excess',target).y,null,s,'excess'))];}
+return {startIndex:startIndex,stats:stats,born:born,atVol:atVol,rebased:rebased,drawdown:drawdown,day:day,months:months,slope:slope,betas:betas};})();
 """
 
 _DRAW_JS = r"""
@@ -598,6 +609,14 @@ var CFG={responsive:true,displaylogo:false,showSendToCloud:false,displayModeBar:
 var H=!!D.holdings,K=!!D.compact,V=!!(D.same_vol&&D.same_vol.open),ONLY=!!(D.same_vol&&D.same_vol.only),TV=D.same_vol?(100*D.same_vol.target).toFixed(0)+'%':'';
 function pct(v,d){if(v==null||isNaN(v))return '—';return (v>=0?'+':'')+(100*v).toFixed(d==null?1:d)+'%';}
 var VIS={},HV=(D.holdings&&D.holdings.view)||'sleeve',HM='stack',S=D.dates[0],GD=document.getElementById(ID+'_fig'),HPOS=[];
+/* a line the site added may start hidden; it is in the table only while it is drawn */
+D.books.forEach(function(b){if(b.hide)VIS['b:'+b.key]='legendonly';});
+function shown(b){return !b.ref||seen('b:'+b.key)===true;}
+function listed(f){return D.books.map(f).filter(function(x,n){return shown(D.books[n]);});}
+/* the two beta cells of a line, when the page carries the S&P 500 (D.market) */
+var BH=D.market?['贝塔：真实标普','贝塔：同波动标普']:[];
+function betaCells(b,i){if(!D.market)return [];
+  return C.betas(D.dates,b,D.cash,D.market.y,i,D.same_vol?D.same_vol.target:0.1,V).map(function(v){return isFinite(v)?v.toFixed(2):'—';});}
 if(H){var a=D.holdings.at,q=0;for(var k=0;k<D.dates.length;k++){while(q+1<a.length&&a[q+1]<=k)q++;HPOS.push(q);}}
 function pick(i){var out=[i];if(!D.plot){for(var k=i+1;k<D.dates.length;k++)out.push(k);}else D.plot.forEach(function(k){if(k>i)out.push(k);});return out;}
 function take(arr,ks){return ks.map(function(k){return arr[k];});}
@@ -617,11 +636,11 @@ function holdTraces(x,ks){var h=D.holdings,items=HV==='sleeve'?h.layers:h.ticker
 function shortTable(SH,i){
   /* a column too narrow for one line per book takes the phone's form: one line per number (tall_table) */
   var box=document.getElementById(ID+'_tab').clientWidth,TALL=NARROW||(box>0&&box<(D.tall_table||0));
-  var head=['夏普','最大回撤','每年','每年波动','卡玛','最差月份','累计','t'],books=D.books.map(function(b,n){
+  var head=['夏普','最大回撤','每年','每年波动','卡玛','最差月份','累计','t'].concat(BH),books=listed(function(b,n){
     var s0=C.born(b.y,D.cash,i,b.sharpe),q=C.stats(D.dates,SH[n].y,V?null:D.cash,i+s0,V?'excess':b.sharpe,b.vt);
     return {name:'<span class="bc-sw" style="background:'+b.line.color+'"></span>'+b.name+(s0?'（'+D.dates[i+s0+1]+' 才开始，数字从那天算）':''),
       cells:[isFinite(q.sharpe)?q.sharpe.toFixed(2)+(b.sharpe==='raw'?'*':''):'—',pct(q.max_dd),pct(q.cagr),(100*q.vol).toFixed(1)+'%',
-        isNaN(q.calmar)?'—':q.calmar.toFixed(2),pct(q.worst_month),pct(q.total),isFinite(q.sharpe_t)?q.sharpe_t.toFixed(1):'—']};});
+        isNaN(q.calmar)?'—':q.calmar.toFixed(2),pct(q.worst_month),pct(q.total),isFinite(q.sharpe_t)?q.sharpe_t.toFixed(1):'—'].concat(betaCells(b,i))};});
   var rows=TALL?head.map(function(h,k){return [h].concat(books.map(function(b){return b.cells[k];}));}):books.map(function(b){return [b.name].concat(b.cells);});
   var top=TALL?[''].concat(books.map(function(b){return b.name;})):['账本'].concat(head);
   return '<table class="bc-table"><thead><tr>'+top.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr></thead><tbody>'
@@ -631,7 +650,7 @@ function draw(s,kept){
   var i=C.startIndex(D.dates,s),ks=pick(i),x=take(D.dates,ks),tr=[];
   var SH=D.books.map(function(b){return V?C.atVol(b.y,D.cash,i,b.sharpe,D.same_vol.target,b.vt):{y:b.y,k:1};});
   D.books.forEach(function(b,n){var gd=C.rebased(SH[n].y,i),ddd=C.drawdown(gd),k0=ks.map(function(k){return k-i;}),g=take(gd,k0),dd=take(ddd,k0),v=seen('b:'+b.key);
-    tr.push({x:x,y:g,customdata:dd,name:b.name,meta:'b:'+b.key,visible:v,legendgroup:b.key,mode:'lines',line:b.line,yaxis:'y',hovertemplate:b.name+'：%{y:.3f}　回撤 %{customdata:.1%}<extra></extra>'});
+    tr.push({x:x,y:g,customdata:dd,name:b.name+(b.ref?'（仅作对照）':''),meta:'b:'+b.key,visible:v,legendgroup:b.key,mode:'lines',line:b.line,yaxis:'y',hovertemplate:b.name+'：%{y:.3f}　回撤 %{customdata:.1%}<extra></extra>'});
     tr.push({x:x,y:dd,name:b.name,meta:'b:'+b.key,visible:v,legendgroup:b.key,showlegend:false,mode:'lines',line:{color:b.line.color,dash:b.line.dash,width:Math.min(b.line.width,2)},yaxis:'y2',hoverinfo:'skip'});});
   if(H)tr=tr.concat(holdTraces(x,ks));
   var shapes=[],ann=[];
@@ -652,13 +671,13 @@ function draw(s,kept){
     if(NARROW){L.xaxis.ticklabelstandoff=6;L.margin.b=36;}} /* a phone: the first year stays clear of the lowest loss */
   Plotly.react(ID+'_fig',tr,L,CFG);
   var MU=document.getElementById(ID+'_mult');
-  if(MU&&D.same_vol)MU.textContent=V?'每条线都调到一年 '+TV+' 波动，好坏才比得了。倍数：'+D.books.map(function(b,n){return b.name+' ×'+SH[n].k.toFixed(2);}).join('；')+'。'
-    :'现在是原样：每条线冒的险不一样大，线高不等于更好。一年波动：'+D.books.map(function(b){return b.name+' '+(100*D.same_vol.target/C.atVol(b.y,D.cash,i,b.sharpe,D.same_vol.target,b.vt).k).toFixed(1)+'%';}).join('；')+'。';
+  if(MU&&D.same_vol)MU.textContent=V?'每条线都调到一年 '+TV+' 波动，好坏才比得了。倍数：'+listed(function(b,n){return b.name+' ×'+SH[n].k.toFixed(2);}).join('；')+'。'
+    :'现在是原样：每条线冒的险不一样大，线高不等于更好。一年波动：'+listed(function(b){return b.name+' '+(100*D.same_vol.target/C.atVol(b.y,D.cash,i,b.sharpe,D.same_vol.target,b.vt).k).toFixed(1)+'%';}).join('；')+'。';
   var SY=document.getElementById(ID+'_say');if(SY)SY.textContent=V?SY.getAttribute('data-on'):'现在是原样：每条线冒的险不一样大，线高不等于更好。';
   if(K){document.getElementById(ID+'_tab').innerHTML=shortTable(SH,i);}else{
-  var t='<table class="bc-table"><thead><tr><th>账本</th>'+(V&&!ONLY?'<th>放大倍数</th>':'')+'<th>累计</th><th>每年</th><th>每年波动</th><th>最大回撤</th><th>卡玛</th><th>最差月份</th><th>夏普</th><th>t</th></tr></thead><tbody>';
-  D.books.forEach(function(b,n){var s0=C.born(b.y,D.cash,i,b.sharpe),q=C.stats(D.dates,SH[n].y,V?null:D.cash,i+s0,V?'excess':b.sharpe,b.vt);
-    t+='<tr><td><span class="bc-sw" style="background:'+b.line.color+'"></span>'+b.name+(s0?'（'+D.dates[i+s0+1]+' 才开始，数字从那天算）':'')+'</td>'+(V&&!ONLY?'<td>×'+SH[n].k.toFixed(2)+'</td>':'')+'<td>'+pct(q.total)+'</td><td>'+pct(q.cagr)+'</td><td>'+(100*q.vol).toFixed(1)+'%</td><td>'+pct(q.max_dd)+'</td><td>'+(isNaN(q.calmar)?'—':q.calmar.toFixed(2))+'</td><td>'+pct(q.worst_month)+'</td><td>'+(isFinite(q.sharpe)?q.sharpe.toFixed(2)+(b.sharpe==='raw'?'*':''):'—')+'</td><td>'+(isFinite(q.sharpe_t)?q.sharpe_t.toFixed(1):'—')+'</td></tr>';});
+  var t='<table class="bc-table"><thead><tr><th>账本</th>'+(V&&!ONLY?'<th>放大倍数</th>':'')+'<th>累计</th><th>每年</th><th>每年波动</th><th>最大回撤</th><th>卡玛</th><th>最差月份</th><th>夏普</th><th>t</th>'+BH.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr></thead><tbody>';
+  D.books.forEach(function(b,n){if(!shown(b))return;var s0=C.born(b.y,D.cash,i,b.sharpe),q=C.stats(D.dates,SH[n].y,V?null:D.cash,i+s0,V?'excess':b.sharpe,b.vt);
+    t+='<tr><td><span class="bc-sw" style="background:'+b.line.color+'"></span>'+b.name+(s0?'（'+D.dates[i+s0+1]+' 才开始，数字从那天算）':'')+'</td>'+(V&&!ONLY?'<td>×'+SH[n].k.toFixed(2)+'</td>':'')+'<td>'+pct(q.total)+'</td><td>'+pct(q.cagr)+'</td><td>'+(100*q.vol).toFixed(1)+'%</td><td>'+pct(q.max_dd)+'</td><td>'+(isNaN(q.calmar)?'—':q.calmar.toFixed(2))+'</td><td>'+pct(q.worst_month)+'</td><td>'+(isFinite(q.sharpe)?q.sharpe.toFixed(2)+(b.sharpe==='raw'?'*':''):'—')+'</td><td>'+(isFinite(q.sharpe_t)?q.sharpe_t.toFixed(1):'—')+'</td>'+betaCells(b,i).map(function(c){return '<td>'+c+'</td>';}).join('')+'</tr>';});
   document.getElementById(ID+'_tab').innerHTML=t+'</tbody></table>';}
   document.getElementById(ID+'_from').textContent=x[0];
   document.getElementById(ID+'_start').value=s<D.dates[0]?D.dates[0]:s;}
@@ -671,7 +690,9 @@ document.querySelectorAll('#'+ID+' button[data-v]').forEach(function(b){b.addEve
 document.getElementById(ID+'_start').addEventListener('change',function(e){var t=e.target.value.trim(),s=t?C.day(t,D.dates[0],D.dates[D.dates.length-1]):D.dates[0];
   if(s===null)e.target.value=S;else draw(s);});
 document.querySelectorAll('#'+ID+' button[data-s]').forEach(function(b){b.addEventListener('click',function(){draw(b.getAttribute('data-s'));});});
-draw(D.dates[0]);__LINES__})();
+draw(D.dates[0]);
+/* a click in the legend shows or hides an added line: the table follows */
+if(typeof GD.on==='function'&&D.books.some(function(b){return b.ref;}))GD.on('plotly_restyle',function(){draw(S);});__LINES__})();
 """
 
 #: The names over a compact chart without holdings are its legend: a click hides a book in both panels, another brings it
@@ -806,23 +827,29 @@ def _names_hide(data: Mapping[str, Any]) -> bool:
 
 def _line_key(data: Mapping[str, Any]) -> str:
     """The lines of a compact chart, named in ordinary text. Where the names hide lines, the part before 「：」 is a button."""
-    hide, out = _names_hide(data), []
+    hide, out, unseen = _names_hide(data), [], False
     for b in data["books"]:
-        dash = "dashed" if b["line"]["dash"] != "solid" else "solid"
+        dash = {"solid": "solid", "dot": "dotted"}.get(b["line"]["dash"], "dashed")
         swatch = (
             '<i style="display:inline-block;width:18px;vertical-align:4px;margin-right:6px;border-top:2px '
             f'{dash} {_html.escape(b["line"]["color"])}"></i>'
         )
+        tag = "（仅作对照）" if b.get("ref") else ""
         if not hide:
-            out.append(f"<span>{swatch}{_html.escape(b['name'])}</span>")
+            out.append(f"<span>{swatch}{_html.escape(b['name'] + tag)}</span>")
             continue
         name, colon, rest = b["name"].partition("：")
+        look = "bc-line bc-ref" if b.get("ref") else "bc-line"
+        off = bool(b.get("hide"))
+        unseen = unseen or off
         out.append(
-            f'<span class="bc-item"><button type="button" class="bc-line" data-line="b:{_html.escape(b["key"])}" '
-            f'aria-pressed="true">{swatch}{_html.escape(name)}</button>{_html.escape(colon + rest)}</span>'
+            f'<span class="bc-item"><button type="button" class="{look}{" bc-off" if off else ""}" '
+            f'data-line="b:{_html.escape(b["key"])}" aria-pressed="{"false" if off else "true"}">'
+            f"{swatch}{_html.escape(name + tag)}</button>{_html.escape(colon + rest)}</span>"
         )
     if hide:
-        out.append('<span class="bc-note">点名字可以藏起一条线，再点一下放回来。</span>')
+        hint = "点名字显示或藏起一条线，灰色的现在没画。" if unseen else "点名字可以藏起一条线，再点一下放回来。"
+        out.append(f'<span class="bc-note">{hint}</span>')
     return "".join(out)
 
 

@@ -2138,7 +2138,12 @@ def test_every_line_of_the_chart_can_be_hidden(world):
     """G301, the owner's use: a click on a name hides that line. The names stand at every width of screen."""
     html = ask(world, f"go=1&s={POOL}&s={LONG}")
     named = re.findall(r'data-line="b:(\w+)" aria-pressed="true"', html)
-    assert named == ["basket", "pool", "market"]
+    # where the price lake is there, the site's benchmark lines follow the page's own (G312)
+    assert [n for n in named if not n.startswith("ref_")] == [
+        "basket",
+        "pool",
+        "market",
+    ]
     # the page before kept the names off a wide screen, where the labels at the lines' ends stood for them
     assert not re.search(r"\.bc-key[^{}]*\{[^{}]*display: none", html)
 
