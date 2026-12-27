@@ -1699,14 +1699,16 @@ def _side_by_side(r: Result) -> str:
         return said
 
     body = [[zh, *(cell(k, key, show) for k in cols)] for zh, key, show in ROWS]
-    # beside the beta, which is the last of ROWS: the same over the S&P held at the same 10%, over the same months
-    spy = float(t.at["market", "beta"]) if "market" in cols else math.nan
-    body.append(
-        [
-            "贝塔，对同样调到 10% 波动的标普",
-            *(_two(t.at[k, "beta"] / spy) if spy > 0 else "—" for k in cols),
-        ]
-    )
+    # beside the beta, which is the last of ROWS: against the S&P held at the same 10%, month by month over the same months,
+    # by the arithmetic of the shared chart's table below (G312). Dividing by the S&P's own first beta is not the same: a
+    # month of a scaled series is not that many times a month of the S&P.
+    second = pd.Series(math.nan, index=cols)
+    if "market" in cols:
+        months = bk.monthly(r.lines[cols])
+        second = (
+            months.apply(lambda x: x.cov(months["market"])) / months["market"].var()
+        )
+    body.append(["贝塔，对同样调到 10% 波动的标普", *(_two(second[k]) for k in cols)])
     if not _no(r.sold):
         whole = {"basket": _two(r.sold)}
         if all(i.traded for i in r.pool):
@@ -2980,7 +2982,7 @@ def _how(r: Result, looked: int, base: str) -> str:
             + (f"（这里是 {r.bad_months} 个月）" if r.bad_months else "")
             + "里，平均每月赚赔多少。",
             f"贝塔：标普涨跌 1%，它平均跟着涨跌百分之几{'' if beta == '—' else f'，{beta} 就是 {beta}%'}。标普自己调到 10% 波动后仓位不满，所以不是 1；"
-            "第二个贝塔把它除以标普自己的这个数，标普自己就是 1。",
+            "第二个贝塔同样按月算，只是对着调到 10% 波动的标普，所以标普自己就是 1。",
         ),
         (
             "减掉现金",

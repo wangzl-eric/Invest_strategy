@@ -61,3 +61,6 @@
   the same series held at one size over the same months, computed when the page is served. No method changes.
 - Files: `alpha_research/research_pack/home/basket.py`, `tests/unit/test_basket_page.py`, `docs/guides/research_home_page.md`
 - Status: COMPLETE (pull request open, not merged).
+- After main (PR 503) was merged in, the second beta read 0.32 here and 0.31 in the shared chart's table below for the pool:
+  one divided the two first betas, the other regresses on the S&P held at 10%. The page now takes the chart's arithmetic;
+  what 10% means does not change.

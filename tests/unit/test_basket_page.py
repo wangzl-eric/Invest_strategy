@@ -1464,8 +1464,8 @@ def test_the_pool_of_one_strategy_says_why_its_figure_is_not_that_of_its_record(
 
 
 def test_a_second_beta_is_read_against_the_sp500_at_the_same_volatility(world):
-    """The owner's second number, beside the beta to the S&P as it is: the same against the S&P held at 10%, which is the
-    first over the S&P's own first. The S&P's own is exactly 1, and the line beside its first says why that one is not.
+    """The owner's second number, beside the beta to the S&P as it is: the same against the S&P held at 10%, month by month.
+    The S&P's own is exactly 1, and the line beside its first says why that one is not.
     """
     r = worked(world, POOL, LONG)
     table = seen(basket._side_by_side(r))
@@ -1475,24 +1475,68 @@ def test_a_second_beta_is_read_against_the_sp500_at_the_same_volatility(world):
         return (1 + x).groupby(x.index.to_period("M")).prod() - 1
 
     m = month(market)
-    first = {
-        k: month(r.lines[k]).cov(m) / m.var() for k in ("basket", "pool", "market")
-    }
-    said = re.search(r"贝塔，对同样调到 10% 波动的标普 (\S+) (\S+) (\S+)", table)
-    assert said.groups() == (
-        f"{first['basket'] / first['market']:.2f}",
-        f"{first['pool'] / first['market']:.2f}",
-        "1.00",
-    )
+    first = month(r.lines["market"]).cov(m) / m.var()
+    held = month(r.lines["market"])  # the S&P at 10%, month by month
+    second = [month(r.lines[k]).cov(held) / held.var() for k in ("basket", "pool")]
+    line = r"贝塔，对同样调到 10% 波动的标普 (\S+) (\S+) (\S+)"
+    assert re.search(line, table).groups() == (*(f"{v:.2f}" for v in second), "1.00")
+    odd = r.table.copy()
+    odd[
+        "beta"
+    ] = 7.0  # the second number is read from the series, not worked out of the first ones
+    other = seen(basket._side_by_side(replace(r, table=odd)))
+    assert re.search(line, other).groups() == re.search(line, table).groups()
     money = 0.10 / (market.std(ddof=1) * np.sqrt(252))  # one multiple the whole period
-    assert f"{first['market']:.2f} 10% 波动下只投约 {money:.0%} 的钱" in table
+    assert f"{first:.2f} 10% 波动下只投约 {money:.0%} 的钱" in table
     assert 0.5 < money < 0.7  # a market of 17% a year, held at 10%
     assert table.index("对真实的标普") < table.index("对同样调到") < table.index("实际波动")
-    assert "第二个贝塔把它除以标普自己的这个数" in seen(basket._how(r, 1, ""))
+    assert "第二个贝塔同样按月算，只是对着调到 10% 波动的标普" in seen(basket._how(r, 1, ""))
     by = {i.key: i for c in world.desk.cards(world.v) for i in c.items}
     blind = basket.work([by[POOL], by[LONG]], [by[POOL]], None, None, "equal_vol")
     without = seen(basket._side_by_side(blind))  # no market data: no second number
     assert "贝塔，对同样调到 10% 波动的标普 — —" in without and "投约" not in without
+
+
+RUN_THE_BETAS = """
+const d = JSON.parse(process.argv[1]), C = BookChartCore;
+const of = (k, y) => C.betas(d.dates, {y: y, sharpe: 'excess', vt: d.times[k]}, null, d.market, 0, 0.1, true)[1];
+console.log(JSON.stringify(Object.fromEntries(Object.entries(d.lines).map(([k, y]) => [k, of(k, y)]))));
+"""
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
+def test_the_second_beta_is_the_one_the_shared_chart_under_it_prints(world):
+    """One page, one number: the table of the shared chart (G312) stands right under ours, and its own JavaScript, on the
+    same series, gives the same second beta.
+    """
+    from knowledge.shared import book_chart
+
+    r = worked(world, POOL, LONG)
+    days = [r.lines.index[0] - pd.Timedelta(days=1), *r.lines.index]
+
+    def grown(x):
+        return [1.0, *(1 + x).cumprod()]
+
+    data = {
+        "dates": [f"{d:%Y-%m-%d}" for d in days],
+        "market": grown(MARKET.reindex(r.lines.index)),  # as it is; the chart scales it
+        "lines": {k: grown(r.lines[k]) for k in ("basket", "pool", "market")},
+        "times": {
+            k: r.times.get(k, 1.0) for k in ("basket", "pool", "market")
+        },  # as the page hands them to the chart
+    }
+    got = subprocess.run(
+        ["node", "-e", book_chart._CORE_JS + RUN_THE_BETAS, json.dumps(data)],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    chart = json.loads(got.stdout)
+    table = seen(basket._side_by_side(r))
+    said = re.search(r"贝塔，对同样调到 10% 波动的标普 (\S+) (\S+) (\S+)", table)
+    assert said.groups() == tuple(
+        f"{chart[k]:.2f}" for k in ("basket", "pool", "market")
+    )
 
 
 def test_the_closed_block_explains_what_is_shown(world):

@@ -802,7 +802,8 @@ free to leave for that reason, and the shelf says so.
   1e-9; otherwise 持仓没有存下来，对不上，所以不写, and a book of futures has no classes. VIX values, the days above 25 and the holdings
   are read when the page is served; none is kept in the repository. 全部数字 holds every table and the list of kept baskets. Its
   first table gives two betas to the S&P 500 (owner, 2026-12-27): against the S&P as it is, and against the S&P held at the
-  same 10% volatility, which is the first over the S&P's own first, so that the S&P's is 1. Beside the S&P's own first
+  same 10% volatility, month by month, by the same arithmetic as the shared chart's table below it, so that the two read
+  alike; the S&P's own is 1. Beside the S&P's own first
   stands the money it holds at that volatility, the reason it is not 1.
   这些数怎么来的 holds the simple hurdle (它自己每份风险至少要赚 x 才值得放，它赚 y), the paper figure where the replay is lower, the sizes
   chosen with the whole period known (事后定大小), the volatility the basket really had, how each number is made and the
