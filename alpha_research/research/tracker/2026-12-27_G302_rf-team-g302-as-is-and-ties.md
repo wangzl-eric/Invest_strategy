@@ -46,7 +46,7 @@
   Treasuries, not 3.3 (t 1.5), and 16 of 20 books left out (not 15) move with shares or Treasuries; in the combination study
   its row falls to Sharpe 0.67, t 2.2 and 0.9. That study now reads the repaired days itself (`optimizers.MENDED`): figure 4,
   table 4 and the comparison of 37 books were computed again (430 comparisons of optimizers with equal volatility: from 6
-  better and 50 worse to 4 and 61). With the old book the same code gives the old `results.json` back in every number.
+  better and 50 worse to 4 and 51). With the old book the same code gives the old `results.json` back in every number.
 - HYG has no price before 2007-04-12, so its half of the place earned nothing until then. From that day, above cash: 6.42%,
   11.29%, 0.57 repaired, 4.83%, 8.34%, 0.58 as recorded. The first day with a return is 2003-10-03
   in the repaired book and 2004-02-04 in the old one; each was bought at the open of the session before.
