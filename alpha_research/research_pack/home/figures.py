@@ -883,6 +883,16 @@ def _say(v: float, log: bool, percent: bool) -> str:
 
 #: the width of one Chinese character of a drawing's label, in drawing units: page.CSS sets the labels in that size
 GLYPH = 13
+#: the baseline of the labels under a drawing, above its lower edge: a cover rounds its corners there
+FOOT = 6
+#: how wide a browser sets each sign of a number in the label font, as a share of GLYPH; a sign not named here takes
+#: 0.64, the widest digit (measured at 13 px: "0.001" is 33 units, "-100%" 40)
+SIGNS = {".": 0.29, "1": 0.46, "-": 0.47, "k": 0.54, "7": 0.58, "M": 0.87, "%": 0.92}
+
+
+def _number_wide(text: str) -> float:
+    """How wide a number on an axis is, in drawing units, sign by sign."""
+    return sum(SIGNS.get(c, 0.64) for c in text) * GLYPH
 
 
 def _wide(text: str) -> float:
@@ -891,9 +901,11 @@ def _wide(text: str) -> float:
 
 
 def _fit(text: str, room: float) -> str:
-    """The label, cut with … where it is wider than ``room`` drawing units."""
+    """The label; where it is wider than ``room`` drawing units, without its spaces, or else cut with …."""
     if _wide(text) <= room + 2:
         return text
+    if _wide(text.replace(" ", "")) <= room + 2:
+        return text.replace(" ", "")
     while text and _wide(text + "…") > room + 2:
         text = text[:-1]
     return text + "…"
@@ -914,7 +926,7 @@ def _steps(lo: float, hi: float) -> List[float]:
     return got
 
 
-def svg(f: Figure, w: int = 300, h: int = 128) -> str:
+def svg(f: Figure, w: int = 260, h: int = 111) -> str:
     """The figure as a small chart in the page's own colours (classes f0 to f4: grey, then one colour per series)."""
     if (
         f.growth
@@ -978,6 +990,13 @@ def svg(f: Figure, w: int = 300, h: int = 128) -> str:
         and len(f.x_words) <= 6
     )
     pt += 8 if named else 0  # the first name stands clear of the label in the corner
+    ticks = _steps(lo, hi) if f.growth and f.y_log else _ticks(lo, hi, 4 if big else 3)
+    # the numbers stand left of the drawing: the room there follows the longest of them
+    if not f.lying:
+        widest = max(
+            (_number_wide(_say(t, f.y_log, f.y_percent)) for t in ticks), default=0
+        )
+        pl = max(pl, 8 + round(widest))
     long, tall = w - pl - pr, h - pt - pb
 
     def across(
@@ -997,17 +1016,15 @@ def svg(f: Figure, w: int = 300, h: int = 128) -> str:
             out.append(
                 f'<rect class="fband" x="{left:.1f}" y="{pt}" width="{max(right - left, 0.8):.1f}" height="{tall}"/>'
             )
-    for t in (
-        _steps(lo, hi) if f.growth and f.y_log else _ticks(lo, hi, 4 if big else 3)
-    ):
+    for t in ticks:
         at, zero = along(t), "one" if t == 0 else "gl"
         label = html.escape(_say(t, f.y_log, f.y_percent))
         if f.lying:
             # a number at the right end stays inside the drawing
-            put = min(at, w - _wide(_say(t, f.y_log, f.y_percent)) / 2)
+            put = min(at, w - pr - _number_wide(_say(t, f.y_log, f.y_percent)) / 2)
             out.append(
                 f'<line class="{zero}" x1="{at:.1f}" x2="{at:.1f}" y1="{pt}" y2="{h - pb}"/>'
-                f'<text class="ax" x="{put:.1f}" y="{h - 4}" text-anchor="middle">{label}</text>'
+                f'<text class="ax" x="{put:.1f}" y="{h - FOOT}" text-anchor="middle">{label}</text>'
             )
         else:
             out.append(
@@ -1101,7 +1118,7 @@ def _beside(f: Figure, w: int, tall: int) -> bool:
         and f.x_kind == "words"
         and 0 < n <= 6
         and tall / n < GLYPH + 8
-        and max(map(len, f.x_words)) <= 9
+        and max(map(_wide, f.x_words)) <= 9 * GLYPH
     )
 
 
@@ -1135,7 +1152,7 @@ def _words(
                 for i, t in enumerate(f.x_words)
             )
         return "".join(
-            f'<text class="ax" x="{across(i):.1f}" y="{h - 4}" text-anchor="middle">{html.escape(_fit(t, size))}</text>'
+            f'<text class="ax" x="{across(i):.1f}" y="{h - FOOT}" text-anchor="middle">{html.escape(_fit(t, size))}</text>'
             for i, t in enumerate(f.x_words)
         )
     if f.lying:
@@ -1146,6 +1163,6 @@ def _words(
     else:
         ends = [_say(v, f.x_log, f.x_percent) for v in (a, b)]
     return (
-        f'<text class="ax" x="{pl}" y="{h - 4}">{html.escape(ends[0])}</text>'
-        f'<text class="ax" x="{w - pr}" y="{h - 4}" text-anchor="end">{html.escape(ends[1])}</text>'
+        f'<text class="ax" x="{pl}" y="{h - FOOT}">{html.escape(ends[0])}</text>'
+        f'<text class="ax" x="{w - pr}" y="{h - FOOT}" text-anchor="end">{html.escape(ends[1])}</text>'
     )

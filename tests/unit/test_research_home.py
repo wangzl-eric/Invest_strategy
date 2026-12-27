@@ -17,6 +17,7 @@ from urllib.parse import quote
 
 import pytest
 import yaml
+from matplotlib.colors import CSS4_COLORS
 
 from alpha_research.research_pack.__main__ import main as cli
 from alpha_research.research_pack.home import basket, bridge, charter
@@ -24,6 +25,7 @@ from alpha_research.research_pack.home import cli as home_cli
 from alpha_research.research_pack.home import (
     curves,
     effort,
+    figures,
     findings_view,
     friends,
     page,
@@ -35,6 +37,7 @@ from alpha_research.research_pack.home import (
 )
 from alpha_research.research_pack.home import words as word_list
 from alpha_research.research_pack.home.gitsrc import SGT, Commit, GitSource, when
+from knowledge.shared import page_look
 
 pytestmark = pytest.mark.unit
 ROOT = Path(__file__).resolve().parents[2]
@@ -1750,7 +1753,10 @@ def test_a_new_card_reaches_the_page_by_itself(home, tmp_path):
     )
     got = tile()
     assert "探索图，不是检验结果" in got and "<polyline" in got and 'data-rank="4"' in got
-    assert "还没做过正式检验 · 最近 2026-12-18" in got and quote(name) in got
+    words = re.sub(
+        r"<[^>]+>", "", got
+    )  # a date is set in a span of its own, so the words are read without tags
+    assert "还没做过正式检验 · 最近 2026-12-18" in words and quote(name) in got
     assert (
         "建议screen" not in got
     )  # a decision word never reaches the page in English (G284)
@@ -3104,6 +3110,233 @@ def test_no_sentence_is_cut():
     for css in (page.CSS, basket.CSS, findings_view.CSS, findings_view.MARKET_CSS):
         assert "line-clamp" not in css and "text-overflow" not in css
         assert not re.search(r"overflow(-y)?:\s*hidden[^}]*line", css)
+
+
+# ---- G272: what the look of the pages may not break. A rule with a test stays; one without it is undone by the next PR --
+def _rules(css):
+    """Each innermost rule of a style sheet as (selector, declarations), without comments and the @ lines around them."""
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    return [
+        (" ".join(sel.split()), body)
+        for sel, body in re.findall(r"([^{}]*)\{([^{}]*)\}", css)
+    ]
+
+
+def _declarations(body):
+    for one in body.split(";"):
+        prop, colon, value = one.partition(":")
+        if colon:
+            yield prop.strip(), re.sub(r"\"[^\"]*\"|'[^']*'", '""', value.strip())
+
+
+def _written_colours(value):
+    """The colours a value writes out: #hex, rgb() and the like, and colour names (``white``, ``red``)."""
+    found = re.findall(
+        r"#[0-9a-fA-F]{3,8}\b|(?:rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\([^)]*\)",
+        value,
+    )
+    named = [
+        w
+        for w in re.findall(r"(?<![-\w#.])[a-zA-Z]+(?![-\w(])", value)
+        if w.lower() in CSS4_COLORS
+    ]
+    return [c.lower() for c in found + named]
+
+
+#: the book chart is a white card of its own, light even in the dark frame (G139): its colours are written out
+_BOOK_CARD = {
+    "#fff",
+    "#222",
+    "#1553a8",
+    "#555",
+    "#e6e8ec",
+    "#f6f7f9",
+    "#0c3a75",
+    "#eef4fc",
+    "#c8c8c8",
+}
+
+
+#: the sheets of the two tabs in look B so far; 发现库 and 研报探索 join when their pages take the look (step 3)
+def _look_b_sheets():
+    return (page.CSS, findings_view.MARKET_CSS)
+
+
+def test_every_colour_of_the_pages_comes_from_the_shared_look():
+    """A written colour stays the same in the dark frame and drifts from the look: the rules say var(--…), and the
+    variables are the shared ones (page_look.DESK) and the chart colours."""
+    sets = (page_look.DESK, page_look.DESK_DARK, page._CHART_LIGHT, page._CHART_DARK)
+    allowed = {c for d in sets for v in d.values() for c in _written_colours(v)}
+    for css in _look_b_sheets():
+        for selector, body in _rules(css):
+            for prop, value in _declarations(body):
+                for colour in _written_colours(value):
+                    if prop.startswith("--"):
+                        assert colour in allowed, (selector, prop, colour)
+                    else:
+                        assert ".rh-bcw" in selector and colour in _BOOK_CARD, (
+                            selector,
+                            prop,
+                            colour,
+                        )
+
+
+def _font_size(prop, value):
+    """The size a ``font-size`` or ``font`` declaration asks for, as written ('' when it asks for none)."""
+    got = re.search(r"var\(--desk-size-[a-z]+\)|[\d.]+(?:px|rem|em|%)", value)
+    return got[0] if got and prop in ("font-size", "font") else ""
+
+
+def test_no_text_of_the_pages_is_under_13_px():
+    """A drawing's labels are in its own units and grow with it: the steps of a cover's width are counted apart."""
+    for name, value in page_look.DESK.items():
+        assert (
+            not name.startswith("--desk-size-") or float(value.removesuffix("px")) >= 13
+        ), name
+    css = re.sub(r"/\*.*?\*/", "", page.CSS, flags=re.S)
+    step = r"@container \(min-width: (\d+)px\) \{ \.rh \.rh-gal \.rh-cv \.rh-ax \{ font-size: ([\d.]+)px; \} \}"
+    steps = [(int(width), float(size)) for width, size in re.findall(step, css)]
+    assert steps == sorted(steps) and len(steps) >= 3
+    css = re.sub(step, "", css)
+    assert "@container" not in css  # every step was read above
+    tile = re.search(r"\.rh-gal \{[^}]*minmax\(min\((\d+)px", css)
+    edge = re.search(r"\.rh-sc \.rh-cv \{ margin: (\d+)px (\d+)px 0; ", css)
+    cover = int(tile[1]) - 2 * int(edge[2])  # the drawing's width in the narrowest tile
+    drawn = 260  # the width of a cover's drawing, figures.svg and page._svg
+    for width, size in [(cover, figures.GLYPH), *steps]:
+        assert size * width / drawn >= 13, (width, size)
+    for sheet in (css, *_look_b_sheets()[1:]):
+        for selector, body in _rules(sheet):
+            for prop, value in _declarations(body):
+                size = _font_size(prop, value)
+                if size.startswith("var("):
+                    continue  # one of the shared sizes, checked above
+                if size:
+                    assert size.endswith("px") and float(size[:-2]) >= 13, (
+                        selector,
+                        value,
+                    )
+    ax = [
+        v
+        for sel, body in _rules(css)
+        if sel == ".rh .rh-cv .rh-ax"
+        for p, v in _declarations(body)
+        if p == "font"
+    ]
+    # the drawings keep room for labels of this size
+    assert ax and _font_size("font", ax[0]) == f"{figures.GLYPH}px"
+
+
+def test_every_class_drawn_on_the_home_page_has_a_rule(app):
+    """A rule that is dropped or misspelt leaves its part of the page unstyled, with no other sign."""
+    for path in ("/", "/embed"):
+        text = app.get(path)[2].decode()
+        css = "".join(re.findall(r"<style>(.*?)</style>", text, re.S))
+        body = re.sub(r"<(script|style)>.*?</\1>", "", text, flags=re.S)
+        drawn = {n for m in re.findall(r'class="([^"]*)"', body) for n in m.split()} - {
+            "rh"
+        }
+        # ":not(.x)" styles no x
+        ruled = set(re.findall(r"\.(rh-[\w-]+)", re.sub(r":not\([^)]*\)", "", css)))
+        assert sorted(drawn - ruled - _MARKS) == [], path
+
+
+#: classes with no look of their own, on main as here: state words that look like every other grey chip (only blocked,
+#: owner and the three results have their own), and hooks that the script or a test reads
+_STATES = "done end method pick pool queue queued review running stop"
+_HOOKS = "base eg ep ew neg rp-sw z"
+_MARKS = {f"rh-{s}" for s in f"{_STATES} {_HOOKS}".split()}
+
+
+@pytest.mark.parametrize(
+    "label, prop",
+    [("pass", "color"), ("fail", "color"), ("open", "border"), ("owner", "color")],
+)
+def test_each_result_and_the_owners_label_look_different_from_the_rest(label, prop):
+    mine = [
+        body
+        for selector, body in _rules(page.CSS)
+        if f".rh .rh-pill.rh-{label}" in [s.strip() for s in selector.split(",")]
+    ]
+    assert any(p == prop for body in mine for p, _ in _declarations(body)), label
+
+
+def test_a_day_on_a_cover_does_not_break_at_its_hyphen(gallery_home):
+    text = page.home(gallery_home.view(NOW), page.Links(""))
+    lines = re.findall(
+        r'<div class="rh-(?:prov[\w -]*|riv)"[^>]*>(.*?)</div>', text, re.S
+    )
+    assert any('<span class="rh-nb">20' in line for line in lines)
+    loose = [re.sub(r'<span class="rh-nb">[^<]*</span>', "", line) for line in lines]
+    assert [d for line in loose for d in re.findall(r"20\d\d-\d\d", line)] == []
+    assert page._days("最近 2026-12-22 · 2026-12") == (
+        '最近 <span class="nb">2026-12-22</span> · <span class="nb">2026-12</span>'
+    )
+    assert (
+        page._days("sig_209@h3_2026-12-22 run-2026-01")
+        == "sig_209@h3_2026-12-22 run-2026-01"
+    )
+
+
+def _a_browser():
+    """A headless browser for the checks that need a layout, or the test is skipped (CI has no browser)."""
+    api = pytest.importorskip("playwright.sync_api")
+    try:
+        pw = api.sync_playwright().start()
+    except (
+        Exception
+    ) as err:  # a broken install (no driver): start() raises AttributeError, not the api's Error
+        pytest.skip(f"playwright does not start here: {err!r}")
+    try:
+        return pw, pw.chromium.launch()
+    except api.Error:
+        shells = sorted(
+            Path.home().glob(
+                "Library/Caches/ms-playwright/chromium_headless_shell-*/*/*headless*shell"
+            )
+        )
+        shells += sorted(
+            Path.home().glob(
+                ".cache/ms-playwright/chromium_headless_shell-*/*/*headless*shell"
+            )
+        )
+        for shell in reversed(shells):
+            try:
+                return pw, pw.chromium.launch(executable_path=str(shell))
+            except api.Error:
+                continue
+    pw.stop()
+    pytest.skip("no headless browser on this computer")
+
+
+def test_the_pages_are_no_wider_than_the_window(app):
+    """At 320, 375 and 1440 px, with every tab and fold open and a long id inside each fold (a run id once widened
+    the card pages on a phone)."""
+    pw, browser = _a_browser()
+    show = """() => { const s = document.createElement('style');
+        s.textContent = '.rh .rh-pane, .rh .rh-view { display: block !important }'; document.head.appendChild(s);
+        document.querySelectorAll('details').forEach(d => d.open = true);
+        document.querySelectorAll('.rh-body').forEach(b => {
+          const p = document.createElement('p'); p.textContent = 'sig_' + 'x'.repeat(160); b.appendChild(p); }); }"""
+    try:
+        pages = {
+            path: app.get(path)[2].decode()
+            for path in ("/", "/topic/IDEA-205", "/find?q=card-20")
+        }
+        for width in (320, 375, 1440):
+            tab = browser.new_page(viewport={"width": width, "height": 800})
+            tab.route("**/*", lambda route: route.abort())  # no request leaves the test
+            for path, text in pages.items():
+                tab.set_content(text, wait_until="domcontentloaded")
+                tab.evaluate(show)
+                assert tab.evaluate("document.documentElement.scrollWidth") <= width, (
+                    path,
+                    width,
+                )
+            tab.close()
+    finally:
+        browser.close()
+        pw.stop()
 
 
 # ------------------------------------------------------------------- today's page and the six entries (G272 step 4)

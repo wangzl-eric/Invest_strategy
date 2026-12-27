@@ -117,7 +117,7 @@ def _by_hand(v: "state.View", links: "page.Links", path: str) -> str:
 
 
 def market_line(v: "state.View", links: "page.Links") -> str:
-    """The market explorations as small blocks over the strategy cards ('' when there is none): a name and a day."""
+    """The market explorations over the strategy cards, folded ('' when there is none): a name and a day each."""
     pages = market_pages(v, links)
     if not pages:
         return ""
@@ -130,9 +130,11 @@ def market_line(v: "state.View", links: "page.Links") -> str:
         for x in pages
     )
     return (
-        f'<style>{MARKET_CSS}</style><h3 class="rh-mhead">整个市场的探索（不属于哪张卡）'
-        + (f'<span class="mute small">　{note}</span>' if note else "")
-        + f'</h3><div class="rh-market">{blocks}</div>'
+        f'<style>{MARKET_CSS}</style><details data-k="markets-gal" class="rh-mfold">'
+        f"<summary>整个市场的探索（{len(pages)} 个，不属于哪张卡）</summary>"
+        '<div class="rh-body">'
+        + (f'<p class="rh-mute rh-small">{note}</p>' if note else "")
+        + f'<div class="rh-market">{blocks}</div></div></details>'
     )
 
 
@@ -274,13 +276,13 @@ def card_block(card: str, v: "state.View", links: "page.Links") -> str:
 
 
 MARKET_CSS = (
-    ".rh .rh-mhead{margin:0 0 8px}"
-    # equal columns that share the row (ten stand side by side at 1440 px); a long name takes a second line
-    ".rh .rh-market{display:grid;grid-template-columns:repeat(auto-fill,minmax(8em,1fr));gap:8px;margin:0 0 14px}"
-    ".rh .rh-market a{display:block;padding:8px 12px;border-radius:12px;background:var(--card);"
+    # as wide as their names: ten stand side by side from 1440 px on; the day and 本机 share the line under the name
+    ".rh .rh-market{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}"
+    ".rh .rh-market b,.rh .rh-market a>span{display:block;white-space:nowrap}"
+    ".rh .rh-market a{display:block;padding:8px;border-radius:12px;background:var(--card);"
     "box-shadow:0 3px 0 var(--line);margin-bottom:3px}"
     ".rh .rh-market a:hover{background:var(--say);text-decoration:none}"
-    ".rh .rh-market b{display:block;font-size:14px;font-weight:600}.rh .rh-market span{font-size:13px;color:var(--tx2)}"
+    ".rh .rh-market b{font-size:14px;font-weight:600}.rh .rh-market span{font-size:13px;color:var(--tx2)}"
 )
 
 CSS = (
