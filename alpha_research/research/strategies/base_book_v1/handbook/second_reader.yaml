@@ -48,3 +48,12 @@ readings:
       - 3ea337c068
       - bb1f1066da
       - 77a94cde74
+  - 'on': '2026-12-28'
+    by: 研究主管
+    why: One word changed, 过线 to 达标, the word the repo uses for a test result (words_zh.yaml); no number and no
+      meaning changed.
+    words:
+      alpha_research/research/strategies/base_book_v1/handbook/2026-12-27_IDEA-037_底仓说明书_复核.html:
+      - 3ea337c068
+      - bb1f1066da
+      - 77a94cde74

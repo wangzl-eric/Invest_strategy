@@ -61,13 +61,15 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `official/positions/cftc_cot/native` | success 2026-12-07 · rows 529,297, sessions 1986-01-15 → 2026-12-01 | WARN 2026-12-07 | WARN 2026-12-07 | — |
 | `official/positions/sec_insider/native` | success 2026-12-11 · rows 7,353,719, sessions 2006-01-03 → 2026-09-30 | WARN 2026-12-11 | WARN 2026-12-11 | — |
 | `pysystemtrade/futures_chain/pst/native` | success 2026-12-11 · rows 14,621,626, sessions 1969-12-01 → 2024-03-29 | WARN 2026-12-11 | WARN 2026-12-12 | — |
+| `yfinance/bars/benchmark_etf/1d` | success 2026-12-27 · rows 14,272, sessions 1998-01-20 → 2026-12-24 | FAIL 2026-12-27 | — | benchmark-dividends |
 | `yfinance/bars/etf_us/1d` | success 2026-12-21 · rows 636,840, sessions 1993-01-29 → 2026-12-18 | WARN 2026-12-21 | WARN 2026-12-21 | ETF-KI-2, ETF-KI-3, ETF-KI-6, ETF-KI-7 |
 | `yfinance/bars/vix_etp/1d` | success 2026-12-12 · rows 20,124, sessions 2011-01-04 → 2026-12-11 | FAIL 2026-12-12 | WARN 2026-12-13 | ETP-KI-1, ETP-KI-2, ETP-KI-3 |
+| `yfinance/corporate_actions/benchmark_etf/1d` | success 2026-12-27 · rows 435 (dividends, capital gains, splits; 2 symbols) | — | — | — |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-12-21 · rows 10,138 (dividends, capital gains, splits; 6 symbols) | — | WARN 2026-12-10 | ETF-KI-4, ETF-KI-5 |
 | `yfinance/corporate_actions/vix_etp/1d` | success 2026-12-12 · rows 30 (dividends, capital gains, splits; 6 symbols) | — | — | — |
 | `yfinance/estimates/earnings_watch/1d` | success 2026-12-22 · rows 3,744, 26 companies, as of 2026-12-22 | WARN 2026-12-22 | WARN 2026-12-22 | EST-KI-1, EST-KI-2 |
 
-## Open known issues (45)
+## Open known issues (46)
 
 - **VOLIDX-KI-1** (`cboe/bars/vol_indices/1d`, issue, since 2026-12-12) — VVIX in 2006: six closes do not fit their neighbours (2006-03-15, 16, 17, 20, 21 and 2006-11-13), and six gaps of 8 to 21 days between March and August.
   - workaround: Use VVIX from 2006-11-14 on.
@@ -154,6 +156,9 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - workaround: research.load takes Mkt-RF from the 3-factor tables only. Do not use Mkt-RF of ff5_monthly.
 - **VA-008** (`official/auctions/us_treasury/native`, vendor, since 2026-11-03) — Treasury results press release R_20090126_1 (13-week bill 912795L66, auction 2009-01-26) does not add up: primary dealer + direct + indirect accepted = $26,385,980,500 but total competitive is printed $26,395,980,500 ($10mn). Fiscal Data reproduces the release as published; total-accepted identity and SOMA are intact.
   - workaround: listed in verify_treasury_auctions.KNOWN_SOURCE_ERRORS: reported as WARN, not FAIL; bidder-class splits of this one auction are off by $10mn
+- **benchmark-dividends** (`yfinance/bars/benchmark_etf/1d`, issue, since 2026-12-27) — Four vendor dividend rows are wrong: QQQ 2010-06-25 doubled, QQQ 2011-12-27 extra, QQQ 2020-09-21 missing, DIA October 2014 missing. Calendar years: QQQ 2010 +0.24, 2011 +0.09, 2020 -0.22, DIA 2014 -0.10 points. DIA fiscal 1998 and 1999 also differ from the filings.
+  - workaround: Used as the vendor gives them; nothing patched.
+  - fix: Open: correct the rows or note them on the charts (lead and owner).
 - **ETF-KI-2** (`yfinance/bars/etf_us/1d`, issue, since 2026-11-30) — CPER bad print 2014-12-04: close 13.05 (19.52 the day before, 19.56 the day after) on zero volume, so a -33% day then +50%; found by the IDEA-058 EDA (UP-21 pilot). Any 252-session moment of CPER (skew, kurtosis, vol) carries it until 2015-12; the EDA score jumped to 13 that day.
   - workaround: Treat CPER 2014-12-04 as missing (forward-fill the close) in research that uses higher moments; the pilot EDA reports it and does not patch the lake.
   - fix: Re-pull CPER from a second source (IBKR) for 2014-12 and replace the row, or add a zero-volume / reversal filter to QC preflight.
@@ -185,6 +190,16 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - workaround: use eps_norm_* or eps_gaap_* throughout, both are stored
 
 ## Log
+
+### 2026-12-27
+
+- `ingest success` `yfinance/bars/benchmark_etf/1d` — rows 14,272, sessions 1998-01-20 → 2026-12-24 ([ref](../../data_lake/clean/yfinance/bars/benchmark_etf/1d/_ingest_manifest.json))
+- `ingest success` `yfinance/corporate_actions/benchmark_etf/1d` — rows 435 (dividends, capital gains, splits; 2 symbols) ([ref](../../data_lake/clean/yfinance/bars/benchmark_etf/1d/_ingest_manifest.json))
+- `verify FAIL` `yfinance/bars/benchmark_etf/1d` — FAIL: QQQ_calendar_year_returns WARN, DIA_calendar_year_returns FAIL, second_vendor_daily SKIP ([ref](../../data/verification/yfinance/bars/benchmark_etf/1d/2026-12-28/report.md))
+- `note` `yfinance/bars/benchmark_etf/1d` — G312 verification of the comparison-line funds: FAIL on one check, DIA's 2000 total return is 1.19 points under the prospectus NAV figure (limit 1.00, fixed before the values were read). The year-end close of 2000 stands 1.0% under DJIA/100; with closes on the index level all early years agree within 0.15 points. Display data only, not signed off. ([ref](history/2026-12-28_benchmark_etf_verification.md))
+- `verify FAIL` `yfinance/bars/benchmark_etf/1d` — FAIL: QQQ_dividends_per_fiscal_year FAIL, QQQ_dividend_schedule WARN, QQQ_calendar_year_returns WARN, DIA_dividends_per_fiscal_year FAIL, DIA_dividend_schedule WARN, DIA_calendar_year_returns FAIL, second_vendor_daily SKIP ([ref](../../data/verification/yfinance/bars/benchmark_etf/1d/2026-12-28/report.md))
+- `issue` `yfinance/bars/benchmark_etf/1d` **benchmark-dividends** — Four vendor dividend rows are wrong: QQQ 2010-06-25 doubled, QQQ 2011-12-27 extra, QQQ 2020-09-21 missing, DIA October 2014 missing. Calendar years: QQQ 2010 +0.24, 2011 +0.09, 2020 -0.22, DIA 2014 -0.10 points. DIA fiscal 1998 and 1999 also differ from the filings. ([ref](history/2026-12-28_benchmark_etf_verification.md))
+- `note` `yfinance/bars/benchmark_etf/1d` — G312 review: checks of dividends per fiscal year (SEC filings) and of the ex-date schedule added. Result now FAIL on both funds' dividends and DIA's 2000 return (PASS 16, WARN 3, FAIL 3, SKIP 1). Replaces the earlier 'one check' note. Not signed off. ([ref](history/2026-12-28_benchmark_etf_verification.md))
 
 ### 2026-12-24
 
