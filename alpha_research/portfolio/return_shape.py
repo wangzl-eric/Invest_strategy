@@ -53,6 +53,8 @@ TAIL_FROM = -0.015  # the picture of the big losses shows the bars under this
 
 #: beside the pictures: what the size is
 SIZE_NOTE = "每条策略都乘上同一个数，让它按天算的一年波动正好是 10%。"
+#: beside the t after the market: which day of the S&P 500 was taken out
+SAME_CLOCK = "大盘用和这条策略同样的时间算：开盘到开盘，或收盘到收盘"
 #: near the top of the page: what t asks of the daily returns, and what it does not
 T_NOTE = "t 是平均收益除以它的误差。它不要求每天的收益是 t 分布或钟形，靠的是很多天的平均；" "单日两头很长时要多看一眼，所以每条都画了分布。"
 #: near the top of the page: what the red line is not
@@ -540,8 +542,19 @@ def many_big_losses(daily: Spread) -> bool:
     return _far_more(daily.tails[0])
 
 
+def _deeper_far_more(daily: Spread) -> Optional[Tail]:
+    """The deepest of -3% and -4% where the days are far more than the bell curve's (:func:`_far_more`, its days taken
+    as at least 1 here), or None. The days below -4% are what the open bar at the left holds.
+    """
+    open_bar = daily.bars[0]
+    deeper = (daily.tails[1], Tail(-DAY_EDGE, open_bar.count, open_bar.bell))
+    found = [t for t in deeper if _far_more(Tail(t.level, t.count, max(t.bell, 1.0)))]
+    return found[-1] if found else None
+
+
 def tail_says(daily: Spread) -> str:
     two, three = daily.tails
+    deep = _deeper_far_more(daily)
     few = two.count <= two.bell / 2 and two.bell - two.count >= 3
     worst = (
         f"最差一天亏 {-daily.worst:.1%}（{daily.worst_when}）。"
@@ -552,13 +565,18 @@ def tail_says(daily: Spread) -> str:
         f"亏超过 2% 的有 {two.count} 天，钟形曲线说{_expected(two.bell)}；"
         f"亏超过 3% 的有 {three.count} 天，钟形曲线说{_expected(three.bell)}。"
     )
+    if deep and deep.level < three.level:
+        both = (
+            both[:-1]
+            + f"；亏超过 {-deep.level:.0%} 的有 {deep.count} 天，钟形曲线说{_expected(deep.bell)}。"
+        )
     if two.count == 0:
         said = f"一天亏超过 2% 的日子一天也没有（钟形曲线说{_expected(two.bell)}）。"
     elif many_big_losses(daily):
         said = f"大跌的日子比钟形曲线说的多得多：{both}拿钟形曲线估大跌，会估得太少。"
-    elif _far_more(three):  # as many as the bell curve's at -2%, far more deeper down
+    elif deep:  # not far more below -2%, far more deeper down
         near = "比钟形曲线说的少" if few else "和钟形曲线说的差不多"
-        said = f"亏超过 2% 的日子{near}，亏超过 3% 的却多得多：{both}拿钟形曲线估最深的大跌，会估得太少。"
+        said = f"亏超过 2% 的日子{near}，亏超过 {-deep.level:.0%} 的却多得多：{both}拿钟形曲线估最深的大跌，会估得太少。"
     elif few:
         said = f"大跌的日子比钟形曲线说的少：{both}"
     else:
@@ -593,7 +611,7 @@ def average_title(average: Average) -> str:
     if average.side > 0:
         return "平均收益在红线右边，不太像运气"
     if average.side < 0:
-        return "平均收益在左边的红线以外，稳定地亏"
+        return "平均收益在左边的红线以外，平均在亏"
     return "平均收益没有到红线，分不出是不是运气"
 
 
@@ -664,7 +682,7 @@ def market_says(shape: Shape) -> str:
         said = "没到红线：上面的平均有一部分是跟着股市涨赚来的。"
     else:
         said = "没到红线：扣掉股市以后，分不出是不是运气。"
-    return f"{lead}，{said}"
+    return f"{lead}，{said}（{SAME_CLOCK}）"
 
 
 def luck_sentence(looked: int, right: int) -> str:
@@ -702,5 +720,8 @@ def ranking_says(looked: int, right: int, left: int) -> str:
             "不过这些策略彼此相像，又都用过同一段数据，不能一条一条都当成本事。"
         )
     if left:
-        said += f"另有 {left} 条在左边的红线以外（全都没有本事的话，光靠运气大约也会有 {by_luck:g} 条落在那边）。"
+        said += (
+            f"另有 {left} 条的 t 低于 −{Z}（左边对称的位置，图里没画线）；"
+            f"全都没有本事的话，光靠运气大约也会有 {by_luck:g} 条低于它。"
+        )
     return "说明什么：" + said

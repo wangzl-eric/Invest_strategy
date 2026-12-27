@@ -415,6 +415,44 @@ def test_the_deepest_losses_are_not_hidden_behind_those_of_two_per_cent(tails, w
     )  # the count of small_says is of -2%
 
 
+def _deep(three, bell3, four, bell4, two=60, bell2=58.0):
+    """A spread with these days below -2%, -3% and -4%; the last are what the open bar at the left holds."""
+    base = _spread(tails=_tails(two, bell2, three, bell3))
+    open_bar = replace(base.bars[0], count=four, bell=bell4)
+    assert (open_bar.low, open_bar.high) == (None, -0.04)
+    return replace(base, bars=(open_bar,) + base.bars[1:])
+
+
+def test_far_more_days_at_a_deeper_bar_is_not_called_about_as_many():
+    # made-up counts in the proportions of one book: below -3% 29 days against 15.07 (1.92 times, short of twice),
+    # below -4% 12 days against 1.6 (7.5 times, 10 days more)
+    said = rs.tail_says(_deep(29, 15.07, 12, 1.6))
+    assert "亏超过 2% 的日子和钟形曲线说的差不多，亏超过 4% 的却多得多" in said
+    assert "亏超过 4% 的有 12 天，钟形曲线说该有 1.6 天" in said and "会估得太少" in said
+    assert "大跌的日子和钟形曲线说的差不多" not in said
+    # the counts at -2% and -3% stay; those at -4% are added to them
+    assert "亏超过 2% 的有 60 天，钟形曲线说该有 58 天" in said
+    assert "亏超过 3% 的有 29 天，钟形曲线说该有 15 天" in said
+    # the deepest depth where it holds is the one printed
+    assert "亏超过 4% 的有 12 天" in rs.tail_says(_deep(31, 15.0, 12, 1.6))
+    only_three = rs.tail_says(_deep(31, 15.0, 3, 1.6))
+    assert "亏超过 3% 的有 31 天，钟形曲线说该有 15 天" in only_three and "4%" not in only_three
+    # where -2% is far more already, the same: the deepest depth that holds is printed
+    many = rs.tail_says(_deep(29, 15.07, 12, 1.6, two=40, bell2=10.0))
+    assert "多得多" in many and "亏超过 4% 的有 12 天" in many
+    # the bell's days count as at least 1: 4 days are 3 more than that, 3 days are not
+    assert "亏超过 4% 的却多得多" in rs.tail_says(_deep(5, 4.0, 4, 0.1))
+    assert "差不多" in rs.tail_says(_deep(5, 4.0, 3, 0.0))
+
+
+def test_about_as_many_stays_where_no_depth_has_far_more():
+    # 29 against 15.07 is short of twice, and 3 against 1.6 is neither twice nor 3 more
+    said = rs.tail_says(_deep(29, 15.07, 3, 1.6))
+    assert "大跌的日子和钟形曲线说的差不多" in said and "多得多" not in said
+    assert "亏超过 2% 的有 60 天，钟形曲线说该有 58 天" in said
+    assert "亏超过 3% 的有 29 天，钟形曲线说该有 15 天" in said
+
+
 def test_a_series_that_never_lost_a_day_says_so():
     said = rs.tail_says(_spread(worst=0.001, tails=_tails(0, 0.0)))
     assert "没有亏钱的日子" in said and "该有不到 1 天" in said
@@ -465,7 +503,7 @@ def test_what_the_average_says(t, yearly, words):
         (2.33, "红线右边，不太像运气"),
         (0.8, "分不出是不是运气"),
         (-0.8, "分不出是不是运气"),
-        (-2.5, "稳定地亏"),
+        (-2.5, "平均在亏"),
     ],
 )
 def test_the_title_of_the_average(t, words):
@@ -484,7 +522,7 @@ def test_a_negative_average_gets_the_mirror_line_too():
         (0, 0, "一条也没有"),
         (4, 0, "差得不多"),  # by luck 2 of 40: up to twice that is not told apart
         (5, 0, "多得多"),
-        (5, 2, "另有 2 条在左边"),
+        (5, 2, "另有 2 条的 t 低于 −1.645（左边对称的位置，图里没画线）"),
     ],
 )
 def test_what_all_strategies_against_one_line_say(right, left, words):
@@ -492,7 +530,8 @@ def test_what_all_strategies_against_one_line_say(right, left, words):
     assert said.startswith("说明什么：") and words in said
     assert "看过很多回数据才留下" not in said
     assert ("又都用过同一段数据" in said) == (right > 4)
-    assert ("光靠运气大约也会有 2 条落在那边" in said) == bool(left)
+    assert ("光靠运气大约也会有 2 条低于它" in said) == bool(left)
+    assert "左边的红线" not in said  # that picture draws the right line only
 
 
 def test_how_to_read_all_strategies():
@@ -552,6 +591,7 @@ def test_what_is_left_after_the_market_says(t, own, words):
     after = rs.AfterMarket(t=t, yearly=0.01, beta=0.5, days=500, lags=5)
     said = rs.market_says(_shape(average=_average(own), market=after))
     assert words in said and "S&P 500" in said
+    assert said.endswith("（大盘用和这条策略同样的时间算：开盘到开盘，或收盘到收盘）")
 
 
 def test_a_loss_after_the_market_is_not_called_steady():
