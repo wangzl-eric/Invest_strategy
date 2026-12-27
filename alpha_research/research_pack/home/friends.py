@@ -505,7 +505,7 @@ def _principles(v: state.View, cards: Collection[str]) -> str:
         out.append(
             f'<div class="rule"><b>{i[1:]}．{html.escape(str(e.get("text", "")))}</b>{rows}</div>'
         )
-    return "".join(out)
+    return page._rule_cards(out)
 
 
 def _findings_pane(v: state.View, links: FriendLinks) -> str:

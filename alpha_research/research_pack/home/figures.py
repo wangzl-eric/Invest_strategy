@@ -948,10 +948,11 @@ def svg(f: Figure, w: int = 260, h: int = 111) -> str:
     # the small one is a cover: its label stands above the drawing, not on it
     pl, pr, pt, pb = (120 if f.lying and big else 34), 8, (12 if big else 30), 18
     beside = _beside(f, w, h - pt - pb)
-    if (
-        beside
-    ):  # a row per name: the drawing takes the height it can, the names need 13 units each
+    grown = False
+    if beside:  # a row per name, a line apart: the drawing is as tall as the names take
         pl, pt, pb = 12 + round(max(map(_wide, f.x_words))), 26, 16
+        rows = pt + pb + len(f.x_words) * (GLYPH + 1)
+        h, grown = max(h, rows), rows > h
     bars = [s for s in f.series if s.kind == "bars"]
     sizes = [q for s in f.series for q in s.y if q is not None]
     sizes += [v for v, _ in f.refs]
@@ -1086,7 +1087,7 @@ def svg(f: Figure, w: int = 260, h: int = 111) -> str:
     what = short(f) if f.growth or f.own else f.title or short(f)
     said = html.escape(f"{LABEL}：{what}" + (f"（{names}）" if names else ""))
     return (
-        f'<svg viewBox="0 0 {w} {h}" role="img" aria-label="{said}"><title>{said}</title>'
+        f'<svg{" class=" + chr(34) + "tall" + chr(34) if grown else ""} viewBox="0 0 {w} {h}" role="img" aria-label="{said}"><title>{said}</title>'
         + "".join(out)
         + "</svg>"
     )

@@ -641,10 +641,13 @@ function shortTable(SH,i){
     return {name:'<span class="bc-sw" style="background:'+b.line.color+'"></span>'+b.name+(s0?'（'+D.dates[i+s0+1]+' 才开始，数字从那天算）':''),
       cells:[isFinite(q.sharpe)?q.sharpe.toFixed(2)+(b.sharpe==='raw'?'*':''):'—',pct(q.max_dd),pct(q.cagr),(100*q.vol).toFixed(1)+'%',
         isNaN(q.calmar)?'—':q.calmar.toFixed(2),pct(q.worst_month),pct(q.total),isFinite(q.sharpe_t)?q.sharpe_t.toFixed(1):'—'].concat(betaCells(b,i))};});
-  var rows=TALL?head.map(function(h,k){return [h].concat(books.map(function(b){return b.cells[k];}));}):books.map(function(b){return [b.name].concat(b.cells);});
-  var top=TALL?[''].concat(books.map(function(b){return b.name;})):['账本'].concat(head);
-  return '<table class="bc-table"><thead><tr>'+top.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr></thead><tbody>'
+  var rows=TALL?head.map(function(h,k){return [h.replace('：','：<wbr>').replace('波动标普','波动<wbr>标普')].concat(books.map(function(b){return b.cells[k];}));}):books.map(function(b){return [b.name].concat(b.cells);});
+  /* there a model id stays whole and only the name after it takes a second line */
+  var top=TALL?[''].concat(books.map(function(b){return b.name.replace(/(M-\d+)/,'<span class="bc-id">$1</span>');})):['账本'].concat(head);
+  return '<table class="bc-table'+(TALL?' bc-tall':'')+'"><thead><tr>'+top.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr></thead><tbody>'
     +rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+c+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table>';}
+/* a table wider than its column says so and keeps its first column in view (a narrow phone, or many books) */
+function goesOn(el){if(el&&el.classList)el.classList.toggle('bc-more',el.scrollWidth>el.clientWidth+1);}
 function draw(s,kept){
   S=s;if(!kept)remember();
   var i=C.startIndex(D.dates,s),ks=pick(i),x=take(D.dates,ks),tr=[];
@@ -674,7 +677,7 @@ function draw(s,kept){
   if(MU&&D.same_vol)MU.textContent=V?'每条线都调到一年 '+TV+' 波动，好坏才比得了。倍数：'+listed(function(b,n){return b.name+' ×'+SH[n].k.toFixed(2);}).join('；')+'。'
     :'现在是原样：每条线冒的险不一样大，线高不等于更好。一年波动：'+listed(function(b){return b.name+' '+(100*D.same_vol.target/C.atVol(b.y,D.cash,i,b.sharpe,D.same_vol.target,b.vt).k).toFixed(1)+'%';}).join('；')+'。';
   var SY=document.getElementById(ID+'_say');if(SY)SY.textContent=V?SY.getAttribute('data-on'):'现在是原样：每条线冒的险不一样大，线高不等于更好。';
-  if(K){document.getElementById(ID+'_tab').innerHTML=shortTable(SH,i);}else{
+  if(K){var TB=document.getElementById(ID+'_tab');TB.innerHTML=shortTable(SH,i);goesOn(TB);}else{
   var t='<table class="bc-table"><thead><tr><th>账本</th>'+(V&&!ONLY?'<th>放大倍数</th>':'')+'<th>累计</th><th>每年</th><th>每年波动</th><th>最大回撤</th><th>卡玛</th><th>最差月份</th><th>夏普</th><th>t</th>'+BH.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr></thead><tbody>';
   D.books.forEach(function(b,n){if(!shown(b))return;var s0=C.born(b.y,D.cash,i,b.sharpe),q=C.stats(D.dates,SH[n].y,V?null:D.cash,i+s0,V?'excess':b.sharpe,b.vt);
     t+='<tr><td><span class="bc-sw" style="background:'+b.line.color+'"></span>'+b.name+(s0?'（'+D.dates[i+s0+1]+' 才开始，数字从那天算）':'')+'</td>'+(V&&!ONLY?'<td>×'+SH[n].k.toFixed(2)+'</td>':'')+'<td>'+pct(q.total)+'</td><td>'+pct(q.cagr)+'</td><td>'+(100*q.vol).toFixed(1)+'%</td><td>'+pct(q.max_dd)+'</td><td>'+(isNaN(q.calmar)?'—':q.calmar.toFixed(2))+'</td><td>'+pct(q.worst_month)+'</td><td>'+(isFinite(q.sharpe)?q.sharpe.toFixed(2)+(b.sharpe==='raw'?'*':''):'—')+'</td><td>'+(isFinite(q.sharpe_t)?q.sharpe_t.toFixed(1):'—')+'</td>'+betaCells(b,i).map(function(c){return '<td>'+c+'</td>';}).join('')+'</tr>';});
@@ -691,6 +694,8 @@ document.getElementById(ID+'_start').addEventListener('change',function(e){var t
   if(s===null)e.target.value=S;else draw(s);});
 document.querySelectorAll('#'+ID+' button[data-s]').forEach(function(b){b.addEventListener('click',function(){draw(b.getAttribute('data-s'));});});
 draw(D.dates[0]);
+/* a table drawn inside a closed fold is measured again when the fold opens, and on every change of the width */
+if(K&&window.ResizeObserver){var TBOX=document.getElementById(ID+'_tab');new ResizeObserver(function(){requestAnimationFrame(function(){goesOn(TBOX);});}).observe(TBOX);}
 /* a click in the legend shows or hides an added line: the table follows */
 if(typeof GD.on==='function'&&D.books.some(function(b){return b.ref;}))GD.on('plotly_restyle',function(){draw(S);});__LINES__})();
 """
@@ -724,6 +729,21 @@ _LINE_STYLE = """<style>
 .bc-key button.bc-line:focus-visible{outline:2px solid #1f5fbf;outline-offset:1px}
 .bc-key button.bc-line.bc-off{opacity:.45;text-decoration:line-through}
 .bc-key>.bc-note{align-self:center}
+@media (max-width:760px){.bc-key .bc-item button.bc-line{min-height:40px}}
+</style>"""
+
+#: Only for the compact chart (a card's page and /basket of the home page). On a narrow column its table turns round (one
+#: line per number): a column per book stays narrow, a number stays whole and a name takes more than one line. Where the
+#: books still do not fit, the first column stays in view and a line says that the table goes on.
+_COMPACT_STYLE = """<style>
+.bc-table.bc-tall{font-size:13px}
+div.bc-scroll>table.bc-table.bc-tall th,div.bc-scroll>table.bc-table.bc-tall td{padding:5px 2px}
+.bc-scroll .bc-table.bc-tall th{word-break:normal}.bc-table.bc-tall td{white-space:nowrap}
+.bc-table.bc-tall td:first-child{white-space:normal;word-break:keep-all}
+.bc-table.bc-tall th .bc-sw{display:block;margin:0 0 2px auto}.bc-table.bc-tall .bc-id{white-space:nowrap}
+.bc-scroll.bc-more::before{content:'表比屏幕宽：左右滑动看后面几列';display:block;position:sticky;left:0;font-size:13px;color:#5f5f5f;margin:0 0 4px}
+.bc-scroll.bc-more .bc-table tr>:first-child{position:sticky;left:0;z-index:1;background:var(--desk-sheet,#fff);box-shadow:4px 0 5px -4px rgba(0,0,0,.3)}
+@media (max-width:760px){.bc-ctl button,.bc-ctl input{min-height:40px}}
 </style>"""
 
 _FREQ_WORDS = {
@@ -1052,7 +1072,7 @@ def book_chart(
             else ""
         )
         line_style = _LINE_STYLE if _names_hide(data) else ""
-        return f"""{_STYLE if include_style else ''}{line_style}<div id="{element_id}" class="book-chart" {MARKER} {state}>
+        return f"""{_STYLE + _COMPACT_STYLE if include_style else ''}{line_style}<div id="{element_id}" class="book-chart" {MARKER} {state}>
 <p class="bc-cap">{_html.escape(fig_label)}　{_html.escape(caption)}</p>
 <div class="bc-ctl">起点：{start_box} {buttons}</div>
 {vol_ctl}{hold_ctl}<div class="bc-key">{_line_key(data)}</div><div id="{element_id}_fig"></div>

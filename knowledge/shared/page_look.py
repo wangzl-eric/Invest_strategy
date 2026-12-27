@@ -267,9 +267,14 @@ ROOT .rh-warn { color: var(--desk-ink); font-weight: 600; }
 
 @media (max-width: 760px) {
   ROOT .rh-tabs { flex-wrap: wrap; overflow: visible; }
-  ROOT .rh-tabs label, ROOT .rh-tabs a { font-size: 13px; padding: 6px 6px 7px; }  /* seven entries on one row */
+  ROOT .rh-tabs label, ROOT .rh-tabs a { display: inline-flex; align-items: center; min-height: 40px; font-size: 13px;
+    padding: 6px 6px 7px; }  /* seven entries on one row */
   ROOT .rh-panel, ROOT .rh-thead { border-radius: 24px; }
   ROOT .rh-panel { padding: 18px 16px 20px; }
+  /* a finger needs about 40 px: the tabs, the boxes, the keys and the folds are that high on a phone */
+  ROOT input[type=search], ROOT input[type=text], ROOT select, ROOT .rh-find input { min-height: 40px; }
+  ROOT button.rh-copy, ROOT a.rh-mini, ROOT span.rh-mini { min-height: 40px; }
+  ROOT summary { min-height: 40px; padding-top: 9px; padding-bottom: 9px; }
 }
 """
 

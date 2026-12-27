@@ -730,6 +730,39 @@ def test_the_compact_table_says_what_the_full_one_says():
     assert abs(sharpe[1.25] - sharpe[1.0]) > 0.1  # a table that forgot it would show
 
 
+@pytest.mark.skipif(not HAS_NODE, reason="node not installed")
+def test_the_phone_table_keeps_names_whole_and_says_when_it_goes_on():
+    """A phone cut the compact table at its right edge with no sign of more columns (G272): the narrow form keeps a
+    model id in one piece, lets the long label break, and marks a box it does not fit.
+    """
+    g, cash = uneven()
+    two = specs()
+    two["a"] = replace(two["a"], name="M-002 一号账")
+    html = bc.book_chart(g, two, kind="growth", cash=cash, compact=True)
+    assert ".bc-scroll.bc-more::before" in html
+    assert ".bc-scroll.bc-more::before" not in bc.book_chart(
+        g, two, kind="growth", cash=cash
+    )
+    # a phone 375 px wide whose box is 300 px, with a table that needs 400
+    stub = (
+        "const cells={},marks={};const el=id=>cells[id]||(cells[id]={addEventListener(){},getAttribute:()=>'',data:[],"
+        "clientWidth:300,scrollWidth:400,classList:{toggle(c,on){marks[id+' '+c]=on;}}});"
+        "globalThis.window={innerWidth:375};globalThis.Plotly={react(){}};"
+        "globalThis.document={getElementById:el,querySelectorAll:()=>[]};"
+    )
+    code = ";".join(re.findall(r"<script>(.*?)</script>", html, re.S))
+    end = ";console.log(Object.keys(marks).join()+'='+Object.values(marks).join());" + (
+        "console.log(Object.keys(cells).filter(k=>k.endsWith('_tab')).map(k=>cells[k].innerHTML)[0])"
+    )
+    said = subprocess.run(
+        ["node", "-e", stub + code + end], capture_output=True, text=True, check=True
+    ).stdout
+    mark, table = said.split("\n", 1)
+    assert mark.endswith("_tab bc-more=true")
+    assert 'class="bc-table bc-tall"' in table
+    assert '<span class="bc-id">M-002</span> 一号账' in table
+
+
 def test_a_compact_chart_of_curves_at_one_volatility_has_no_switch_and_no_words_about_one():
     g, cash = uneven()
     own = {k: replace(s, excess=True) for k, s in specs().items()}
