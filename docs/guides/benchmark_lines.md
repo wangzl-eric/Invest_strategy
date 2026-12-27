@@ -34,8 +34,10 @@ line starts hidden. The website reads the list at every page, so a change shows 
 ## Add a line
 
 1. Register the model in `alpha_research/research/lineage/models.yaml` (kind `benchmark`, with a `short` name).
-2. Add one line to the list: model, `made_of` (fund and weight, the weights add to 1), `show`, colour.
-3. The funds' daily bars must be in the lake under a folder of `FOLDERS` in `benchmark_lines.py`, checked and signed off.
+2. Add one line to the list: model, `made_of` (fund and weight, the weights add to 1), `show`, colour. A fund is a symbol of
+   the dataset `etf_us`, or `dataset/SYMBOL`, for example `benchmark_etf/QQQ`.
+3. The funds' daily bars must be in the lake and the dataset signed off in the data ledger. Until then `check` and `show`
+   refuse `on` and `click`.
 4. Run `check`.
 
 ## How it works

@@ -22,7 +22,7 @@ import os
 import re
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional, Sequence
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Set, Tuple
 
 import yaml
 
@@ -32,9 +32,9 @@ from knowledge.shared import same_vol
 
 LIST = Path(__file__).with_name("benchmark_lines.yaml")
 WAYS = ("on", "click", "off")
-#: where the price folders of the lake are searched, in order
-FOLDERS = ("data_lake/clean/yfinance/bars/etf_us/1d",)
-BARS = "symbol={}/part-000.parquet"
+LAKE = "data_lake/clean/yfinance/bars"
+BARS = "{}/1d/symbol={}/part-000.parquet"
+FUNDS = "etf_us"  # the dataset of a fund the list names by its symbol alone
 MARKET = {"SPY": 1.0}  # the real S&P 500 of the two betas
 SAME_LINE = (
     0.998  # correlation of daily returns above cash from which two lines are one line
@@ -87,12 +87,27 @@ def root() -> Path:
     )
 
 
-def _file(symbol: str) -> Optional[Path]:
-    for folder in FOLDERS:
-        path = root() / folder / BARS.format(symbol)
-        if path.is_file():
-            return path
-    return None
+def _where(fund: str) -> Tuple[str, str]:
+    """(dataset, symbol) of a fund as the list names it: ``SPY``, or ``benchmark_etf/QQQ`` for another dataset."""
+    dataset, _, symbol = fund.rpartition("/")
+    return dataset or FUNDS, symbol
+
+
+def _file(fund: str) -> Optional[Path]:
+    path = root() / LAKE / BARS.format(*_where(fund))
+    return path if path.is_file() else None
+
+
+def _signed_off() -> Set[str]:
+    """The price datasets the owner has signed off in the data ledger; the last word on each counts."""
+    from alpha_research.quant_data import tracker
+
+    said = {
+        e["dataset"]: e.get("status")
+        for e in tracker.read_events()
+        if e["kind"] == "signoff"
+    }
+    return {dataset for dataset, status in said.items() if status != "FAIL"}
 
 
 @functools.lru_cache(maxsize=16)
@@ -157,7 +172,7 @@ def check(path: Optional[Path] = None) -> List[str]:
     """Every problem of the list. Prices are asked for only where the lake exists."""
     listed = read(path)
     known = registry()
-    lake = any((root() / f).is_dir() for f in FOLDERS)
+    lake, signed = (root() / LAKE).is_dir(), _signed_off()
     out, seen = [], set()
     if listed["max_drawn"] < 1:
         out.append("max_drawn must be at least 1")
@@ -174,8 +189,11 @@ def check(path: Optional[Path] = None) -> List[str]:
             out.append(f"{model}: the weights of made_of do not add to 1")
         if not _COLOUR.match(str(x.get("color", ""))):
             out.append(f"{model}: color {x.get('color')!r} is not #rrggbb")
-        if lake and show in ("on", "click"):
-            missing = [s for s in made if _file(s) is None]
+        if show in ("on", "click"):
+            for dataset in sorted({_where(s)[0] for s in made}):
+                if f"yfinance/bars/{dataset}/1d" not in signed:
+                    out.append(f"{model}: the prices of {dataset} are not signed off")
+            missing = [s for s in made if lake and _file(s) is None]
             if missing:
                 out.append(f"{model}: no prices in the lake for {', '.join(missing)}")
     return out
@@ -417,7 +435,7 @@ def on_page(blob: bytes) -> bytes:
 
 
 def switch(model: str, way: str, path: Optional[Path] = None) -> None:
-    """Change the one word of a line of the list; the comments stay."""
+    """Change the one word of a line of the list; the comments stay. A line that ``check`` refuses stays as it was."""
     path = Path(path or LIST)
     text = path.read_text(encoding="utf-8")
     new, n = re.subn(
@@ -426,6 +444,10 @@ def switch(model: str, way: str, path: Optional[Path] = None) -> None:
     if n != 1:
         raise ValueError(f"{model} is not one line of {path.name}")
     path.write_text(new, encoding="utf-8")
+    wrong = [p for p in check(path) if p.startswith(f"{model}:")]
+    if wrong:
+        path.write_text(text, encoding="utf-8")
+        raise ValueError("\n".join(wrong))
 
 
 def _listing() -> str:

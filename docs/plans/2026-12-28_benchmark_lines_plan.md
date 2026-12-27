@@ -65,8 +65,8 @@ lines:
   - {model: M-002, made_of: {SPY: 1.0}, show: on, color: "#9c2f73"}
   - {model: M-001, made_of: {SPY: 0.6, IEF: 0.4}, show: on, color: "#b08a3e"}
   - {model: M-253, made_of: {IEF: 1.0}, show: click, color: "#45a89e"}
-  - {model: M-254, made_of: {QQQ: 1.0}, show: off, color: "#5f8f3f"}   # 价格还没入库、没签收
-  - {model: M-255, made_of: {DIA: 1.0}, show: off, color: "#7a5a44"}   # 价格还没入库、没签收
+  - {model: M-254, made_of: {benchmark_etf/QQQ: 1.0}, show: off, color: "#5f8f3f"}   # 价格还没签收
+  - {model: M-255, made_of: {benchmark_etf/DIA: 1.0}, show: off, color: "#7a5a44"}   # 价格还没签收
 ```
 
 YAML reads a bare `on` / `off` as true / false: accept both forms. `check` refuses: an unregistered or repeated model, a
@@ -79,7 +79,7 @@ without prices in the lake (only where the lake exists).
   solid is a strategy, dashed is the page's own comparison, dotted is a line the site added.
 - `growth(made_of)`: growth of 1 from total returns (`ret_total`), on the days all symbols have, set back to the weights
   every day (as `curves._mix` and the handbook's `r_m001`). Root of the lake: `IBKR_SHARED_ROOT`, else the repo root.
-  Folders searched in order: a tuple with `yfinance/bars/etf_us/1d` today. Cache by file time.
+  A bare symbol is a fund of `etf_us`; another dataset is named, `benchmark_etf/QQQ`. Cache by file time.
 - `on_dates(line, dates)`: that growth at each date of the chart, last value carried over a day without trading, 1 at the
   first date. `None` if the prices start after the chart's first date or end more than 5 days before its last. **Nothing
   after the chart's last day goes into a page.**

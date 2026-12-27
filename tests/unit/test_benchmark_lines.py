@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from alpha_research.quant_data import tracker
 from alpha_research.research_pack.home import server, state
 from knowledge.shared import benchmark_lines as bl
 from knowledge.shared import book_chart as bc
@@ -70,7 +71,7 @@ CASH = pd.Series(0.00008, index=DAYS[1:])
 
 
 def put(root: Path, symbol: str, returns: pd.Series) -> None:
-    path = root / bl.FOLDERS[0] / bl.BARS.format(symbol)
+    path = root / bl.LAKE / bl.BARS.format(*bl._where(symbol))
     path.parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(
         {"session_date": returns.index.date, "ret_total": returns.to_numpy()}
@@ -157,6 +158,35 @@ def test_check_refuses_a_wrong_line(tmp_path, lake):
         "no prices in the lake for QQQ",
     ):
         assert words in said
+
+
+def test_a_fund_of_another_dataset_is_named_and_needs_its_sign_off(
+    tmp_path, lake, monkeypatch
+):
+    """The list says dataset and symbol. Prices the owner has not signed off cannot be switched on."""
+    put(lake, "benchmark_etf/QQQ", SPY)
+    copy = tmp_path / "list.yaml"
+    text = bl.LIST.read_text(encoding="utf-8")
+    copy.write_text(text, encoding="utf-8")
+    word = {"kind": "signoff", "dataset": "yfinance/bars/benchmark_etf/1d"}
+    events = [{**word, "dataset": "yfinance/bars/etf_us/1d", "status": "WARN"}]
+    monkeypatch.setattr(tracker, "read_events", lambda: events)
+    for status in (None, "WARN", "FAIL"):  # no word yet, signed off, taken back
+        if status:
+            events.append({**word, "status": status})
+        copy.write_text(text, encoding="utf-8")
+        if status == "WARN":
+            bl.switch("M-254", "on", copy)
+            assert {x["model"]: x["show"] for x in bl.read(copy)["lines"]}[
+                "M-254"
+            ] == "on"
+            continue
+        with pytest.raises(ValueError, match="benchmark_etf are not signed off"):
+            bl.switch("M-254", "on", copy)
+        assert copy.read_text(encoding="utf-8") == text
+    line = bl.growth({"benchmark_etf/QQQ": 1.0})
+    assert line.iloc[-1] == pytest.approx(float((1 + SPY).prod()))
+    assert bl.growth({"QQQ": 1.0}) is None  # not looked for in another dataset
 
 
 def test_one_word_switches_a_line_and_the_comments_stay(tmp_path):

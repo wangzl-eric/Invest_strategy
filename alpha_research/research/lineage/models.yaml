@@ -2531,7 +2531,7 @@
   short: 一直拿纳斯达克100
   kind: benchmark
   parent: null
-  change: 只拿 QQQ，不调仓；网站增长图上的参考线，价格还没入库
+  change: 只拿 QQQ，不调仓；网站增长图上的参考线
   card: null
   studies: []
   prs: []
@@ -2543,7 +2543,7 @@
   short: 一直拿道琼斯
   kind: benchmark
   parent: null
-  change: 只拿 DIA，不调仓；网站增长图上的参考线，价格还没入库
+  change: 只拿 DIA，不调仓；网站增长图上的参考线
   card: null
   studies: []
   prs: []
