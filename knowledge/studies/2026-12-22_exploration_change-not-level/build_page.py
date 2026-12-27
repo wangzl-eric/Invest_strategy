@@ -228,9 +228,12 @@ def head_box() -> str:
         "other trend books positive in all five",
     )
     need(J["d"]["n_change_positive"] - J["d"]["n_change_t2"] == 9, "nine more gain")
+    need(0.9 < J["d"]["trio_share_fixed"] < 1, "nine tenths and more from the tilt")
+    need(0.75 < J["d"]["trio_share_stock_bond"] < 0.85, "about eight tenths")
+    need(0.05 < J["d"]["trio_share_metal_commodity"] < 0.15, "about one tenth")
     need(-25.5 < J["d"]["trio_y2009_min"] and J["d"]["trio_y2009_max"] < -13.5, "2009")
     d, x = "by.dollar_trend_idea051", "by.tsmom_12_1_track_a"
-    return f"""<div class='box'><b>先看这里</b><ol><li><b>{N('d.n_books', '.0f')} 个策略里，靠换仓赚到钱、而且不太像碰巧的只有一个：国债拍卖周期。</b>另外 9 个换仓也赚了，但可能只是运气；其余的换仓是亏的。</li><li>三个趋势策略（跟着涨跌走的）夏普约 0.2，几乎全部来自一直拿着股票和债券；换仓的贡献接近零（{S('d.trio_change_min')} 到 {S('d.trio_change_max')}）。</li><li><b>但趋势策略的换仓像一份保险。</b>股市最差的那些月份（最差的一成），换仓每月赚 {M('d.trio_bad_change_min')} 到 {M('d.trio_bad_change_max')}；平时每月付出 0.2% 到 0.3%。扣掉交易成本，全部时间加起来大致打平（每年 {N(x + '.left_pct', '+.2f', unit='%')} 到 {N('by.breakout_multi_track_a.left_pct', '+.2f', unit='%')}）。去掉 2008 和 2020 两次危机，最差的月份里换仓仍然赚。这里只看最差的月份，和看整段时间的数不能直接比。</li><li><b>这份保险靠不住的地方：</b>五次大跌里，其中一个（12-1 动量）只有 2 次赚到；市场急反弹时还要还回去，2009 年全年三个的换仓部分各亏 14% 到 25%：年初大跌时还赚，3 月起急反弹时亏得更多。</li><li>美元趋势赚了钱（夏普 {S(d + '.sharpe')}），当初却没过：每天的排序对不对，平均下来接近没有本事。它的钱有 {N('d.dollar_best5_share', '.0f', 100, '%')} 来自最好的 5 个月。12 月 27 日更正：旧账把美元指数看早了几天，改正以前它也算“不太像碰巧”，现在不算了。</li><li>这一页只是把记录过的结果拆开看，没有新的检验，任何结论不变。</li></ol></div>"""
+    return f"""<div class='box'><b>先看这里</b><ol><li><b>{N('d.n_books', '.0f')} 个策略里，靠换仓赚到钱、而且不太像碰巧的只有一个：国债拍卖周期。</b>另外 9 个换仓也赚了，但可能只是运气；其余的换仓是亏的。</li><li>三个趋势策略（跟着涨跌走的）夏普约 0.2。三个合起来，平均赚的钱九成多来自一直偏着拿的仓位，其中股票和债券约八成，黄金、白银和商品约一成；换仓的贡献接近零（{S('d.trio_change_min')} 到 {S('d.trio_change_max')}）。</li><li><b>但趋势策略的换仓像一份保险。</b>股市最差的那些月份（最差的一成），换仓每月赚 {M('d.trio_bad_change_min')} 到 {M('d.trio_bad_change_max')}；平时每月付出 0.2% 到 0.3%。扣掉交易成本，全部时间加起来大致打平（每年 {N(x + '.left_pct', '+.2f', unit='%')} 到 {N('by.breakout_multi_track_a.left_pct', '+.2f', unit='%')}）。去掉 2008 和 2020 两次危机，最差的月份里换仓仍然赚。这里只看最差的月份，和看整段时间的数不能直接比。</li><li><b>这份保险靠不住的地方：</b>五次大跌里，其中一个（12-1 动量）只有 2 次赚到；市场急反弹时还要还回去，2009 年全年三个的换仓部分各亏 14% 到 25%：年初大跌时还赚，3 月起急反弹时亏得更多。</li><li>美元趋势赚了钱（夏普 {S(d + '.sharpe')}），当初却没过：每天的排序对不对，平均下来接近没有本事。它的钱有 {N('d.dollar_best5_share', '.0f', 100, '%')} 来自最好的 5 个月。12 月 27 日更正：旧账把美元指数看早了几天，改正以前它也算“不太像碰巧”，现在不算了。</li><li>这一页只是把记录过的结果拆开看，没有新的检验，任何结论不变。</li></ol></div>"""
 
 
 def section_how() -> str:

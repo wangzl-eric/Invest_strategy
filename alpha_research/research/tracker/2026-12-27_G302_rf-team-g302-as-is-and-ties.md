@@ -128,3 +128,16 @@
   intended: that copy now has the corrected numbers and no lead's box. The box must be put back.
 - Open: a second reader (E-10) for every page whose words changed.
 - Status: COMPLETE
+
+### 2026-12-27 — G302: eleven sentences the next reader found wrong are repaired (repair agent)
+- change-not-level: the trend books' average money is nine tenths and more the fixed tilt, of which stocks and bonds are
+  about eight tenths and gold, silver and commodities about one tenth (now computed by the script). Ladder page: how far
+  the splits are from equal, and why 60/40 is ahead. Module page: what the trend score alone does to the deepest fall,
+  its share of the daily variance, how large the Treasury block is, the rules of 0.5 were tried the same day. Allocator
+  review: why the volatility-timed credit block is worse; the empty slot for the lead's reading is removed. IDEA-051 and
+  IDEA-017 pages: the English text was written 2026-11-09. No run, no trial, no verdict changed.
+- The same sentences were also repaired in the lesson K-03, the audit page that prints it, and the 2026-12-16 modular-book
+  page and builder.
+- The page builder of `mdhtml.py` no longer takes a later day from a page's name (test added; guide updated). Ten other
+  signal and exploration pages still show a day one to three days late: not changed, each has a second reading on file.
+- Status: COMPLETE

@@ -280,6 +280,7 @@ def measures(W, R, s, wbar, cost, spy):
             for a in top
         ],
         "wbar": {a: float(v) for a, v in wbar.dropna().items()},
+        "by_asset": {a: float(v * 100) for a, v in contrib.items()},
         "known": {
             "from": str(k.index[0].date()),
             "total": float(k.total.mean() * 252 / vol),
@@ -406,6 +407,11 @@ def pool_books(spy):
 #: books whose signal reads CME futures curves: their numbers stay on this Mac (page and data/ only)
 LOCAL = {"commodity_carry_xs_idea053", "policy_path_zq_idea050"}
 TRIO = ("tsmom_12_1_track_a", "ewmac_multi_track_a", "breakout_multi_track_a")
+#: the two classes the page's words name for the trend books; every asset they hold is in one of them
+CLASSES = {
+    "stock_bond": "SPY IWM EFA EEM EWJ SHY IEF TLT TIP LQD HYG EMB".split(),
+    "metal_commodity": "GLD SLV DBO USO CPER DBA GSG".split(),
+}
 
 
 def derived(books, pool):
@@ -433,6 +439,14 @@ def derived(books, pool):
     span("full_bad_change", lambda b: b["worst_slot"]["full"]["change"]["bad"])
     span("left", lambda b: b["left"])
     span("y2009", lambda b: b["yearly"]["2009"]["change"])
+    # of the three books' average return together: the constant positions, and those in each class
+    total = sum(by[n]["total_pct"] for n in TRIO)
+    out["trio_share_fixed"] = sum(by[n]["fixed_pct"] for n in TRIO) / total
+    held_assets = {a for n in TRIO for a in by[n]["by_asset"]}
+    assert held_assets <= {a for c in CLASSES.values() for a in c}, held_assets
+    for key, assets in CLASSES.items():
+        part = sum(by[n]["by_asset"].get(a, 0.0) for n in TRIO for a in assets)
+        out[f"trio_share_{key}"] = part / total
     out["n_change_t2"] = sum(b["t_change"] >= 1.96 for b in books)
     out["n_change_positive"] = sum(b["change"] > 0 for b in books)
     out["n_change_above_fixed"] = sum(abs(b["change"]) > abs(b["fixed"]) for b in books)
