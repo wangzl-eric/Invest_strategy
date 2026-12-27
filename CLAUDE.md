@@ -261,15 +261,18 @@ The mandatory path from idea to pool (philosophy & methodology:
 3. Create `alpha_research/research/pool/<strategy_id>/manifest.yaml`
    (schema: `alpha_research/backtests/strategies/manifest.py`). Declare `n_trials`
    honestly — it feeds the DSR gate. Promotion rules are pre-committed here.
-   **Gate rule sets (UP-26 / UP-29, owner decisions DX50/DX51/DX95):** a new `signal.yaml`
-   declares `gate_rules: 3` and a new pool `manifest.yaml` `gate_rules: 2`, the current rule sets
-   in `factory_config.yaml` (`gate_rules.{screen|review}.current`); a recorded screen and a new
-   review refuse another value. A spec recorded under an earlier set keeps it and is only replayed
+   **Gate rule sets (UP-26 / UP-29 / G300, owner decisions DX50/DX51/DX95/DX131/DX195/DX212):** a new
+   `signal.yaml` declares `gate_rules: 4` and a new pool `manifest.yaml` `gate_rules: 5`, the current
+   rule sets in `factory_config.yaml` (`gate_rules.{screen|review}.current`); a recorded screen and a
+   new review refuse another value. A spec recorded under an earlier set keeps it and is only replayed
    there; the same idea under the current set is a new spec and a new counted trial. Rule sets are
    owner-only and frozen once in the config. Screen rule set 3 (DX95) keeps set 2's gates and costs
    the books differently: a no-trade band of 25% of an equal slot, each ETF's measured cost with a
-   2 bp floor, a 2x cost line shown and not gated. Guide: `docs/guides/strategy_pool_workflow.md`
-   ("Gate rule sets").
+   2 bp floor, a 2x cost line shown and not gated. Screen rule set 4 and review rule set 5 (DX195,
+   DX212) add five rules: cash is charged in full; an old method plus a switch must beat itself
+   without the switch (`switch:` in the spec); a target of zero is sold in full; a card's earlier tries
+   count but never help; the review's equal-weight book holds only funds listed that day. Guide:
+   `docs/guides/strategy_pool_workflow.md` ("Gate rule sets").
 4. `python -m alpha_research.review run <manifest>` — runs QC preflight, a vectorized
    backtest (the screen), an **integer-share replay on the native engine at design and
    first-live capital** (the promotion numbers, `replay.json`, D7), walk-forward segments, PSR/DSR/MinBTL/bootstrap CI, cost (1×/2×/3×) and

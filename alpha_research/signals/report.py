@@ -134,6 +134,40 @@ def rule_set_3_cost_lines(r: Dict[str, Any], judge: bool = False) -> List[str]:
     return lines + ([""] if lines else [])
 
 
+def rule_set_4_lines(
+    r: Dict[str, Any], fdr: Optional[Dict[str, Any]] = None
+) -> List[str]:
+    """Which DX195 rules a battery and its ledger pass were read under (screen rule set 4);
+    no line for a run that carries none of them (sets 1 to 3)."""
+    lines: List[str] = []
+    if r.get("cash_accrual") == "sessions_252":
+        lines.append(
+            "- **Cash**: the T-bill rate / 252 a session, so a year of sessions earns or "
+            "pays the whole annual rate."
+        )
+    if r.get("zero_target") == "full_exit":
+        lines.append(
+            "- **Zero target**: sold in full that day; every other target keeps the "
+            "no-trade band."
+        )
+    sw = r.get("switch")
+    if sw:
+        u = sw["ungated"]
+        lines.append(
+            f"- **Switch**: compared with its own score without the switch (`{u['fn']}` "
+            f"{u['params']}) in one joint spanning α with the other baselines, t > "
+            f"{sw['min_tstat']:g}: {'passed' if sw['passed'] else 'failed'}"
+            + (f" ({sw['reason']})." if sw.get("reason") else ".")
+        )
+    n = (fdr or r.get("fdr") or {}).get("n_own_count_only")
+    if n is not None:
+        lines.append(
+            f"- **The card's own earlier tries**: {n} other specs of the family name the "
+            "same card; they count in the BH pass with p = 1."
+        )
+    return lines + ([""] if lines else [])
+
+
 def render_verdict(
     m: SignalManifest,
     r: Dict[str, Any],
@@ -231,6 +265,7 @@ def render_verdict(
     lines += [""]
     set3 = rule_set_3_cost_lines(r)
     lines += set3
+    lines += rule_set_4_lines(r)
     if fold.get("available"):
         ics = ", ".join(_f(fd["mean_ic"], ".3f") for fd in fold["folds"])
         lines.append(
@@ -250,7 +285,8 @@ def render_verdict(
         "## Caveats",
         "",
         (
-            "- Quick screen only: measured costs inside a no-trade band (rule set 3), no integer sizing, "
+            "- Quick screen only: measured costs inside a no-trade band "
+            f"(rule set {max(3, r.get('gate_rules', 3))}), no integer sizing, "
             "no compliance check — the formal review and executable replay decide promotion."
             if set3
             else "- Quick screen only: flat costs, no integer sizing, no compliance check — the formal review and "
@@ -264,4 +300,4 @@ def render_verdict(
     return "\n".join(lines)
 
 
-__all__ = ["render_verdict", "rule_set_3_cost_lines"]
+__all__ = ["render_verdict", "rule_set_3_cost_lines", "rule_set_4_lines"]

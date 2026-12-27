@@ -881,8 +881,34 @@ def _say(v: float, log: bool, percent: bool) -> str:
     return f"{v:.3g}" if abs(v) < 1000 else f"{v:.0f}"
 
 
-def _cut(text: str, n: int) -> str:
-    return text if len(text) <= n else text[: n - 1] + "…"
+#: the width of one Chinese character of a drawing's label, in drawing units: page.CSS sets the labels in that size
+GLYPH = 13
+#: the baseline of the labels under a drawing, above its lower edge: a cover rounds its corners there
+FOOT = 6
+#: how wide a browser sets each sign of a number in the label font, as a share of GLYPH; a sign not named here takes
+#: 0.64, the widest digit (measured at 13 px: "0.001" is 33 units, "-100%" 40)
+SIGNS = {".": 0.29, "1": 0.46, "-": 0.47, "k": 0.54, "7": 0.58, "M": 0.87, "%": 0.92}
+
+
+def _number_wide(text: str) -> float:
+    """How wide a number on an axis is, in drawing units, sign by sign."""
+    return sum(SIGNS.get(c, 0.64) for c in text) * GLYPH
+
+
+def _wide(text: str) -> float:
+    """How wide a label is, in drawing units: a Chinese character takes a whole one, a letter or digit just over half."""
+    return sum(1.0 if ord(c) >= 0x2E80 else 0.56 for c in text) * GLYPH
+
+
+def _fit(text: str, room: float) -> str:
+    """The label; where it is wider than ``room`` drawing units, without its spaces, or else cut with …."""
+    if _wide(text) <= room + 2:
+        return text
+    if _wide(text.replace(" ", "")) <= room + 2:
+        return text.replace(" ", "")
+    while text and _wide(text + "…") > room + 2:
+        text = text[:-1]
+    return text + "…"
 
 
 def _tone(s: Series, i: int) -> str:
@@ -900,7 +926,7 @@ def _steps(lo: float, hi: float) -> List[float]:
     return got
 
 
-def svg(f: Figure, w: int = 300, h: int = 128) -> str:
+def svg(f: Figure, w: int = 260, h: int = 111) -> str:
     """The figure as a small chart in the page's own colours (classes f0 to f4: grey, then one colour per series)."""
     if (
         f.growth
@@ -920,10 +946,12 @@ def svg(f: Figure, w: int = 300, h: int = 128) -> str:
     ):  # bars whose names would be cut: on their side each name has a line of its own
         f = replace(f, lying=True)
     # the small one is a cover: its label stands above the drawing, not on it
-    pl, pr, pt, pb = (120 if f.lying and big else 34), 8, (12 if big else 28), 18
+    pl, pr, pt, pb = (120 if f.lying and big else 34), 8, (12 if big else 30), 18
     beside = _beside(f, w, h - pt - pb)
-    if beside:
-        pl = 12 + 9 * max(map(len, f.x_words))
+    if (
+        beside
+    ):  # a row per name: the drawing takes the height it can, the names need 13 units each
+        pl, pt, pb = 12 + round(max(map(_wide, f.x_words))), 26, 16
     bars = [s for s in f.series if s.kind == "bars"]
     sizes = [q for s in f.series for q in s.y if q is not None]
     sizes += [v for v, _ in f.refs]
@@ -962,6 +990,13 @@ def svg(f: Figure, w: int = 300, h: int = 128) -> str:
         and len(f.x_words) <= 6
     )
     pt += 8 if named else 0  # the first name stands clear of the label in the corner
+    ticks = _steps(lo, hi) if f.growth and f.y_log else _ticks(lo, hi, 4 if big else 3)
+    # the numbers stand left of the drawing: the room there follows the longest of them
+    if not f.lying:
+        widest = max(
+            (_number_wide(_say(t, f.y_log, f.y_percent)) for t in ticks), default=0
+        )
+        pl = max(pl, 8 + round(widest))
     long, tall = w - pl - pr, h - pt - pb
 
     def across(
@@ -981,20 +1016,20 @@ def svg(f: Figure, w: int = 300, h: int = 128) -> str:
             out.append(
                 f'<rect class="fband" x="{left:.1f}" y="{pt}" width="{max(right - left, 0.8):.1f}" height="{tall}"/>'
             )
-    for t in (
-        _steps(lo, hi) if f.growth and f.y_log else _ticks(lo, hi, 4 if big else 3)
-    ):
+    for t in ticks:
         at, zero = along(t), "one" if t == 0 else "gl"
         label = html.escape(_say(t, f.y_log, f.y_percent))
         if f.lying:
+            # a number at the right end stays inside the drawing
+            put = min(at, w - pr - _number_wide(_say(t, f.y_log, f.y_percent)) / 2)
             out.append(
                 f'<line class="{zero}" x1="{at:.1f}" x2="{at:.1f}" y1="{pt}" y2="{h - pb}"/>'
-                f'<text class="ax" x="{at:.1f}" y="{h - 4}" text-anchor="middle">{label}</text>'
+                f'<text class="ax" x="{put:.1f}" y="{h - FOOT}" text-anchor="middle">{label}</text>'
             )
         else:
             out.append(
                 f'<line class="{zero}" x1="{pl}" x2="{w - pr}" y1="{at:.1f}" y2="{at:.1f}"/>'
-                f'<text class="ax" x="{pl - 4}" y="{at + 3:.1f}" text-anchor="end">{label}</text>'
+                f'<text class="ax" x="{pl - 4}" y="{at + GLYPH * 0.35:.1f}" text-anchor="end">{label}</text>'
             )
     base_up: Dict[float, float] = {}
     base_down: Dict[float, float] = {}
@@ -1057,9 +1092,9 @@ def svg(f: Figure, w: int = 300, h: int = 128) -> str:
     )
 
 
-def _room(w: int, n: int) -> int:
-    """How many characters fit under each of ``n`` standing bars."""
-    return max(3, int((w - 42) / max(n, 1) / 9))
+def _room(w: int, n: int) -> float:
+    """How wide a name can be under each of ``n`` standing bars, in drawing units."""
+    return max(3 * GLYPH, (w - 42) / max(n, 1))
 
 
 def _too_long(f: Figure, w: int) -> bool:
@@ -1070,7 +1105,7 @@ def _too_long(f: Figure, w: int) -> bool:
         and 0 < n <= (14 if w > 400 else 6)
         and any(s.kind == "bars" for s in f.series)
         and all(s.kind != "line" for s in f.series)
-        and max(map(len, f.x_words)) > _room(w, n)
+        and max(map(_wide, f.x_words)) > _room(w, n) + 2
     )
 
 
@@ -1082,8 +1117,8 @@ def _beside(f: Figure, w: int, tall: int) -> bool:
         and w <= 400
         and f.x_kind == "words"
         and 0 < n <= 6
-        and tall / n < 18
-        and max(map(len, f.x_words)) <= 9
+        and tall / n < GLYPH + 8
+        and max(map(_wide, f.x_words)) <= 9 * GLYPH
     )
 
 
@@ -1106,17 +1141,18 @@ def _words(
             return ""
         if f.lying and not big and not beside:
             return "".join(
-                f'<text class="ax" x="{pl}" y="{across(i) - 3:.1f}">{html.escape(_cut(t, 24))}</text>'
+                f'<text class="ax" x="{pl}" y="{across(i) - 3:.1f}">{html.escape(_fit(t, w - pl - pr))}</text>'
                 for i, t in enumerate(f.x_words)
             )
         size = _room(w, len(f.x_words))
         if f.lying:
             return "".join(
-                f'<text class="ax" x="{pl - 6}" y="{across(i) + 3:.1f}" text-anchor="end">{html.escape(_cut(t, 14))}</text>'
+                f'<text class="ax" x="{pl - 6}" y="{across(i) + GLYPH * 0.35:.1f}" text-anchor="end">'
+                f"{html.escape(_fit(t, pl - 6))}</text>"
                 for i, t in enumerate(f.x_words)
             )
         return "".join(
-            f'<text class="ax" x="{across(i):.1f}" y="{h - 4}" text-anchor="middle">{html.escape(_cut(t, size))}</text>'
+            f'<text class="ax" x="{across(i):.1f}" y="{h - FOOT}" text-anchor="middle">{html.escape(_fit(t, size))}</text>'
             for i, t in enumerate(f.x_words)
         )
     if f.lying:
@@ -1127,6 +1163,6 @@ def _words(
     else:
         ends = [_say(v, f.x_log, f.x_percent) for v in (a, b)]
     return (
-        f'<text class="ax" x="{pl}" y="{h - 4}">{html.escape(ends[0])}</text>'
-        f'<text class="ax" x="{w - pr}" y="{h - 4}" text-anchor="end">{html.escape(ends[1])}</text>'
+        f'<text class="ax" x="{pl}" y="{h - FOOT}">{html.escape(ends[0])}</text>'
+        f'<text class="ax" x="{w - pr}" y="{h - FOOT}" text-anchor="end">{html.escape(ends[1])}</text>'
     )
