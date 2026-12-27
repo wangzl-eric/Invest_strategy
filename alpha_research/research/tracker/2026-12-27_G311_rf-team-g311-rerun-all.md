@@ -67,3 +67,12 @@
 - The second reader's answers are recorded in `second_reader.yaml`. The reader read the page before these repairs;
   nobody but the repairing agent has read the rebuilt page.
 - Status: IN PROGRESS (push and PR are the next steps)
+
+### 2026-12-28 — RF-TEAM G311: the lead's look, and a program behind the June steps (研究主管)
+- The lead compared every row of both tables with the result files by a separate program (37 of 37) and put a box on the
+  page. The seven steps of the June 2026 review and the split of its longer history stood in `causes.yaml` as typed
+  numbers; `june_steps.py` now computes them with the repo's engine (`june_steps.json`), and a unit test keeps both equal
+  (DX204). All numbers came back as written.
+- Files: `knowledge/studies/2026-12-27_rerun_all/{june_steps.py,june_steps.json,causes.yaml,second_reader.yaml}` and the
+  page's box, `tests/unit/test_g311_rerun_causes.py`
+- Status: [COMPLETE]

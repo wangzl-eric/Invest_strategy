@@ -87,8 +87,9 @@ causes:
       Not proven: 4 of 741 weekly targets (2025-01-31, 2025-06-20, 2026-03-27, 2026-04-02) differ even on saved prices, because
       the VIX of June 2026 was not saved. Ruled out: VIX one session early or late, a lost Friday value, the strategy file.
       The full history adds 13 years before 2012, in which the same book, on today's prices, has a net Sharpe of
-      -0.03 (from 2012: -0.96), so the step is the longer period, not a better book or corrected data (the second
-      person's own vectorised book, which puts the step at -0.958 to -0.437).
+      -0.03 (from 2012: -0.96), so the step is the longer period, not a better book or corrected data. june_steps.py
+      computes every step and both parts again with the repo's engine (june_steps.json); the second person's own
+      vectorised book puts the longer period at -0.958 to -0.437.
     sure: false
   - test: 995752b0
     vendor: false
@@ -209,7 +210,8 @@ page_numbers:
   reserve_drain_idea016: {weeks: 29}
   611aceeb:
     # net Sharpe after each step, in order: the record, today's prices and VIX, the full price history, excess over cash,
-    # fills at the next open, whole shares with a band, the withdrawn holding rule
+    # fills at the next open, whole shares with a band, the withdrawn holding rule. Rounded from june_steps.json, which
+    # june_steps.py writes; a unit test keeps the two equal
     steps: [-0.972, -0.956, -0.436, -0.436, -0.284, -0.278, -0.149]
     history_from: 1999
     history_was: 2012

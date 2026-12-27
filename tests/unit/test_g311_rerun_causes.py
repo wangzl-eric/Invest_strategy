@@ -2,6 +2,7 @@
 
 import copy
 import importlib.util
+import json
 from pathlib import Path
 
 import pytest
@@ -78,3 +79,21 @@ def test_the_short_books_are_counted_apart_from_the_gates():
     assert got["screen_and_condition"] == {"tests": 3, "with_an_etf_short": 1}
     with pytest.raises(ValueError):
         _module("count").held_short([row("screen", None)])
+
+
+@pytest.mark.unit
+def test_the_june_steps_are_the_programs_numbers(loader):
+    """The steps the page tells are rounded from june_steps.json, which june_steps.py writes with the repo's engine."""
+    facts = loader.load()["open_points"]["611aceeb"]
+    saved = json.loads((FOLDER / "june_steps.json").read_text(encoding="utf-8"))
+    longer = saved["longer_history"]
+    assert facts["steps"] == pytest.approx(
+        [s["net_sharpe"] for s in saved["steps"]], abs=0.00055
+    )
+    assert facts["before_history_was"] == pytest.approx(
+        longer["before"]["net_sharpe"], abs=0.0055
+    )
+    assert int(longer["from"][:4]) == facts["history_from"]
+    assert int(longer["before"]["to"][:4]) == facts["history_was"] - 1
+    # the added years do not change the years of the record
+    assert longer["since"]["net_sharpe"] == saved["steps"][1]["net_sharpe"]
