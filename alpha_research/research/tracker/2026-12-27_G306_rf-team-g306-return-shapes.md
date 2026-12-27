@@ -15,3 +15,18 @@
   run saved or that rebuild to its saved turnover; the deepest losses are read at -3% as well as -2%; wordings,
   page order, phone layout; tests that read where the pictures stand.
 - Status: COMPLETE on the branch; not pushed, no PR
+
+### 2026-12-27 — G306: last repairs on the research lead's decisions (researcher session research lead)
+- What changed, and why: the sentence on large losses reads -3% and -4% as well as -2%, so that it no longer says
+  "about as many" where the deepest days are far more than the bell curve's; the deepest such count is printed beside
+  the others. All books were checked by script: beyond that sentence, one picture title changed. Wordings: 平均在亏 for
+  a mean past the left line; the line about the left side says that no line is drawn there; the t after the market says
+  that S&P 500 is taken on the book's own clock (the clock stays as built). A book without saved positions says so in
+  its block. 通过 is marked only on the book that can be held, by the basket page's own rule (`basket.Item.held`).
+- Days aside compared with `alpha_research/portfolio/held.py` for every book: where held.py proves a book, the counts
+  agree day by day, except IDEA-051, whose saved run has a known fault and whose curve the page reads from the study's
+  corrected days. held.py cannot prove the books the page already calls without saved positions. No code change.
+- main merged again (the basket page's files).
+- Files: `alpha_research/portfolio/return_shape.py`, `alpha_research/research_pack/home/shapes.py`,
+  `tests/unit/test_return_shape.py`, `tests/unit/test_home_returns.py`, `docs/guides/research_home_page.md`
+- Status: COMPLETE on the branch; not pushed, no PR
