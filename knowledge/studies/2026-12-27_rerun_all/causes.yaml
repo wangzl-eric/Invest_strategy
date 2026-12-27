@@ -1,0 +1,247 @@
+# 2026-12-28: created by Claude (workflow agent, goal G311). Why old numbers do not come back, and why a test would come
+# out differently under today's rules. The owner's page (build_page.py) reads this file through load_causes.py.
+# Columns: recorded = as written then, never changed; again = raw data to result with today's code and data under the rule
+# set of that time; now = by today's rules (screen set 4, review set 5, universe rules 2), computed from the data SAVED
+# with each test (stages 01 and 03, a review's saved prices and weights). Only `again` reads today's data. `now` is not a
+# verdict.
+# A test on licensed exchange prices (vendor: true) carries words only, no number of it.
+schema: rerun_causes/1
+run:
+  commit: aba020dd
+  note: >-
+    Every test was run at this commit, which contains main. Against the first complete run (commit 065afa6d), only four
+    reviews give other numbers, all from two repairs of the command: a review's `now` column takes today's universe rules,
+    and every review is compared with the pool run its own record names. The count of ETFs held short is new.
+came_back:
+  # No compared number differs between recorded and again (`differs_from_record` is empty).
+  from_raw_data:
+    - auction_cycle_ts_idea074_rs3
+    - breakout_multi_track_a
+    - cc1feaca
+    - commodity_carry_xs_idea053
+    - cond_rv_stress_gate_equity_rp
+    - cond_sbcorr_gate_6040_bond_leg
+    - cond_thresh_disp_gate_track_a_rp
+    - cond_trend_gate_6040_equity_leg
+    - cond_trend_gate_equity_rp
+    - cond_vix_term_gate_equity_rp
+    - cond_vol_blend_track_a_rp
+    - d8cba4eb
+    - duration_carry_ts_idea049
+    - duration_carry_xs_idea049
+    - ewmac_multi_track_a
+    - lt_reversal_country_idea062
+    - oil_shock_idea054
+    - policy_path_zq_idea050
+    - rebalance_flow_6040_idea006
+    - seasonality_xs_idea056
+    - stock_bond_corr_regime_idea001
+    - stock_bond_hmm_regime_idea001
+    - trend_saturation_track_a_idea040
+    - tsmom_12_1_track_a
+    - vol_spike_idea052
+  # Held to one run on their data: `again` starts from the saved input, so a data revision cannot show here.
+  from_saved_data:
+    - credit_equity_wedge_idea017
+    - currency_carry_xs_idea067
+    - dollar_trend_idea051
+    - momentum_after_gain_xs_idea070
+causes:
+  - test: 20d2ae78
+    vendor: false
+    kind: code
+    moved: "31 numbers; net Sharpe -0.299 to -0.080, turnover 31.5 to 15.5 a year. Outcome unchanged (gates KILL)."
+    cause: >-
+      A minimum holding rule, in the engine after this review (commit 82dd2d5e, 2026-11-17) and since withdrawn. It halves the
+      trading and so the cost. The strategy did not get better. `again` applies it, because it is one of the rules of that
+      time; `now` does not.
+    proof: >-
+      Prices, opens, cash rate, VIX and target weights loaded today equal the saved ones (0 differences). With the holding
+      rule off, the net Sharpe is -0.2986 (the number of `now`) and the daily returns match on every day; against the pool run
+      the review used (d8cba4eb), 0 of 31 numbers are left. The later change of the strategy file (8a9134f1) moves nothing.
+    sure: true
+  - test: dbc75d7c
+    vendor: false
+    kind: data_date
+    moved: "33 numbers; net Sharpe 0.7467 to 0.7464. Outcome unchanged (gates KILL)."
+    cause: >-
+      The consumer price index (CPIAUCSL) is now used 8 to 15 days later: its publication lag went from 45 to 56 days (commit
+      0d1fd431, 2026-12-21). No value was revised.
+    proof: >-
+      0 of 157 values differ, every one is dated later. The target weights change at 4 month-ends (2014-01-31, 2018-02-28,
+      2021-02-26, 2024-06-28), by at most 0.022. With only the saved CPI series put back, no weight differs and, against the
+      review's own pool run (d8cba4eb), 0 numbers are left.
+    sure: true
+  - test: 611aceeb
+    vendor: false
+    kind: code
+    moved: "35 numbers; net Sharpe -0.972 to -0.149. Recorded REVISE, today a kill limit is breached."
+    cause: >-
+      A June 2026 run made before most of today's review engine. Four changes carry the move: the full price history is read
+      (2b9e6b1a), trades fill at the next open (74d9a9e9), whole shares with a trading band (ab473af1), the minimum holding
+      rule, since withdrawn (82dd2d5e). The kill limits came later as well (191bb842).
+    proof: >-
+      Step by step, net Sharpe: record -0.972; today's prices and VIX from 2012 -0.956; history from 1999 instead of 2012
+      -0.436; excess over cash -0.436; next open -0.284; whole shares -0.278; holding rule -0.149, which is the number of the
+      column again. With the saved prices and positions and the old settings the record comes back on 3,568 of 3,568 days.
+      Not proven: 4 of 741 weekly targets (2025-01-31, 2025-06-20, 2026-03-27, 2026-04-02) differ even on saved prices, because
+      the VIX of June 2026 was not saved. Ruled out: VIX one session early or late, a lost Friday value, the strategy file.
+      The full history adds 13 years before 2012, in which the same book, on today's prices, has a net Sharpe of
+      -0.03 (from 2012: -0.96), so the step is the longer period, not a better book or corrected data (the second
+      person's own vectorised book, which puts the step at -0.958 to -0.437).
+    sure: false
+  - test: 995752b0
+    vendor: false
+    kind: code
+    moved: "The same 35 numbers as 611aceeb."
+    cause: "The same run saved twice: its saved prices, weights and daily returns equal those of 611aceeb."
+    proof: "The three saved tables are identical; every step of 611aceeb holds here, and so does its unproven part."
+    sure: false
+  - test: issuance_mix_xs_idea005
+    vendor: false
+    kind: data_date
+    moved: "113 numbers; net Sharpe -0.163 to -0.152. Outcome unchanged (fail)."
+    cause: >-
+      The Federal Reserve's weekly balance sheet (TREAS1T5, TREAS5T10, TREAS10Y) is now used one session later in weeks with a
+      Thursday holiday (commit 82c4cace, 2026-12-23). No value was revised.
+    proof: >-
+      The dates differ in 34 weeks between 2003-11-28 and 2024-11-29, the values in none. With only the saved series put back,
+      0 of 113 numbers are left; with only the old two-day rule for the three series, also 0.
+    sure: true
+  - test: reserve_drain_idea016
+    vendor: false
+    kind: data_date
+    moved: "91 numbers, all small; net Sharpe 0.0784 both times, mean IC 0.14811 to 0.14817. Outcome unchanged (fail)."
+    cause: >-
+      The same holiday rule (commit 82c4cace) on bank reserves (WRESBAL): one session later. No value was revised.
+    proof: >-
+      The dates differ in 29 weeks between 2005-11-25 and 2024-11-29, the values in none. Saved series back: 0 of 91 left; old
+      two-day rule for this series: also 0.
+    sure: true
+  - test: oil_beta_diffusion_idea055
+    vendor: false
+    kind: rounding
+    moved: "4 numbers (two fold accuracies, two score autocorrelations). Net Sharpe and outcome unchanged (fail)."
+    cause: >-
+      Rounding in the newer calculation libraries (switch from Python 3.10 on Intel to 3.12 on Apple chips, commit 523a92c2).
+      The scores differ by at most 4e-15, which is enough to break ties of scores that are zero.
+    proof: "The input data are identical. The same code and data in the old environment: 0 numbers differ. Which library does it was not separated."
+    sure: true
+  - test: bab_equity_xs_idea008
+    vendor: false
+    kind: rounding
+    moved: "2 numbers (score autocorrelation over 1 and 21 days). Net Sharpe and outcome unchanged (fail)."
+    cause: "The same switch of libraries; the scores differ by at most 1.2e-14."
+    proof: "The input data are identical. The same code and data in the old environment: 0 numbers differ. Which library does it was not separated."
+    sure: true
+third_column:
+  # A row whose today's-rules number reads very differently with no change of outcome: what moves it.
+  - test: rebalance_flow_6040_idea006
+    why: >-
+      Only the cost charge: the measured cost of each ETF (2 bp floor) is below the flat charge of the recorded set.
+      The signal is unchanged.
+    proof: >-
+      All of today's screen rules: net Sharpe -0.121 to 0.035. All of them but the cost rules: -0.121. All of them but
+      the no-trade band: 0.035. Before cost the Sharpe is 0.14 under the recorded set and under today's.
+outcomes:
+  - test: duration_carry_ts_idea049
+    recorded: "PASS (screen rule set 1)"
+    today: "Fails one gate, the comparison with simple portfolios. The other three pass."
+    rule: >-
+      One regression on the equal-weight, inverse-volatility and 12-1 momentum portfolios together, whose alpha must reach t
+      1.645. A time-series screen is asked this way since screen rule set 2 (DX50/DX51, 2026-12-01); set 1 asked,
+      portfolio by portfolio, for a higher mean IC and an alpha above zero, which it still has.
+    proof: >-
+      Joint alpha 1.0% a year, t 1.607, short of 1.645 by 0.038. Alone, the t is 1.31 against equal weight, 1.16 against inverse
+      volatility and 1.92 against momentum, so the two simple holding portfolios are what it does not clearly beat. The record's
+      own joint t was 1.513, shown and not gated. The gate fails under sets 2, 3 and 4 (t 1.513, 1.391, 1.607) and passes under
+      set 1. Of the nine rules switched off one at a time, only this one makes all gates pass.
+  - test: momentum_after_gain_xs_idea070
+    recorded: "PASS (screen rule set 3)"
+    today: "Fails one gate, the comparison with simple portfolios. The other three pass."
+    rule: >-
+      A score with an on/off switch is also compared with itself without the switch (screen rule set 4, DX195).
+    proof: >-
+      Mean IC and the test against zero are unchanged. In one regression on inverse volatility, momentum and the ungated score
+      the alpha is 0.19% a year, t 0.30 against 1.645. The record's joint t was 0.33; set 3 did not
+      ask for it, only for a higher mean IC than each portfolio and an alpha above zero against each.
+      Of the four rules new since set 3, only this one makes all gates pass when switched off. The own-tries count
+      moves the adjusted p from 0.026 to 0.052 (limit 0.067), still a pass.
+  - test: credit_equity_wedge_idea017
+    recorded: "FAIL (screen rule set 1)"
+    today: "Refused before the test."
+    rule: "A cross-sectional book that goes empty between its first and last day must declare a switch (screen rule set 4, DX195)."
+    proof: "One empty day, 2017-10-13: all three scores are zero. With the refusal set aside all four gates fail, whichever single rule is off."
+  - test: oil_beta_diffusion_idea055
+    recorded: "FAIL (screen rule set 1)"
+    today: "Refused before the test."
+    rule: "The same rule of screen rule set 4."
+    proof: >-
+      Seven empty days between 2010-08-11 and 2019-09-13. On each the 21-day oil move is exactly zero, so all scores are zero and
+      tie. With the refusal set aside all four gates fail, whichever single rule is off.
+  - test: dbc75d7c
+    recorded: "NON_TRADABLE, gates KILL (drawdown)"
+    today: "No kill limit breached and no limit outside the gates; still fails three gates (dsr, minbtl, spanning_alpha)."
+    rule: >-
+      The drawdown limit of a long-only book is measured against its benchmark (review rule set 2, DX50/DX51). The label
+      outside the gates is gone.
+    proof: >-
+      Largest drawdown -34.8%, the benchmark's -33.7%: 1.1 points worse, allowed are 10. Under the old fixed limit of -30% it is
+      a kill. Of the three rules of the current set, switching off this one alone brings the kill back.
+  - test: 611aceeb
+    recorded: "REVISE"
+    today: "Three kill limits are breached; also fails five gates. Its book holds ETFs short, which universe rules 2 refuse."
+    rule: "Kill limits did not exist when it was recorded (commit 191bb842, 2026-10-01): net Sharpe at least 0.3, and above 0 at three times the cost."
+    proof: >-
+      The recorded net Sharpe of -0.97 already breaches the 0.3 limit, so the limit alone changes the outcome, whatever the engine.
+      Again -0.15 and now -0.97 breach it too. None of the three rules of the current set changes it. 11 ETFs are held short.
+  - test: 995752b0
+    recorded: "REVISE"
+    today: "As 611aceeb."
+    rule: "As 611aceeb."
+    proof: "The same run saved twice."
+page_numbers:
+  # The sizes the owner's page shows. Each one stands in the words of its test under `causes` or `outcomes`
+  # (tests/unit/test_g311_rerun_page.py holds that).
+  20d2ae78: {turnover_before: 31.5, turnover_after: 15.5}
+  dbc75d7c: {days_later_min: 8, days_later_max: 15, month_ends: 4, drawdown: -34.8, benchmark_drawdown: -33.7, allowed: 10, old_limit: -30}
+  issuance_mix_xs_idea005: {weeks: 34}
+  reserve_drain_idea016: {weeks: 29}
+  611aceeb:
+    # net Sharpe after each step, in order: the record, today's prices and VIX, the full price history, excess over cash,
+    # fills at the next open, whole shares with a band, the withdrawn holding rule
+    steps: [-0.972, -0.956, -0.436, -0.436, -0.284, -0.278, -0.149]
+    history_from: 1999
+    history_was: 2012
+    before_history_was: -0.03
+    targets_unexplained: 4
+    targets: 741
+  duration_carry_ts_idea049: {alpha: 1.0, t: 1.607, line: 1.645, short_by: 0.038}
+  momentum_after_gain_xs_idea070: {alpha: 0.19, t: 0.30, line: 1.645, record_t: 0.33}
+  rebalance_flow_6040_idea006: {gross: 0.14}
+  credit_equity_wedge_idea017: {empty_days: 1}
+  oil_beta_diffusion_idea055: {empty_days: 7}
+  lessons: {series_redated: 5}  # CPIAUCSL, TREAS1T5, TREAS5T10, TREAS10Y, WRESBAL
+gates_today:
+  # Generated numbers are in counts.json (count.py); this sentence repeats them and the loader checks nothing else is claimed.
+  words: >-
+    24 screens: 2 are refused before the test, 1 passes all gates, 21 fail at least one. The 3 on licensed data are left out
+    of every count by gate. Of the other 19 judged, 18 fail the comparison with simple portfolios, 16 the multiple-test p,
+    12 the non-overlapping t, 11 the half-life. 2 fail exactly one gate, both the comparison with simple portfolios
+    (duration_carry_ts_idea049, momentum_after_gain_xs_idea070). 7 conditional tests: 1 passes,
+    6 fail the multiple-test p and 2 of these also the improvement gate; 4 fail exactly one gate, always the multiple-test p.
+lessons:
+  - sentence: "The comparison with simple portfolios decides more than any other gate."
+    evidence: "18 of the 19 judged screens without licensed data fail it (the multiple-test p: 16), and it is the only gate failed by both screens that passed when recorded and would not all pass today."
+  - sentence: "The data changes seen here are mostly in the day a number may be used, not in the number."
+    evidence: "3 of the 33 tests run from raw data moved for that reason; in the five series behind them 0 values were revised, and no outcome changed. The 4 run from saved data cannot show it."
+  - sentence: "A run that does not save all its inputs cannot be fully explained later."
+    evidence: "The two June 2026 reviews saved no VIX, no opening prices and no cash rate: 4 of 741 weekly targets stay unexplained, while the other old reviews close to 0 differing numbers."
+open_points:
+  - "Today's universe rules take ETFs long only. 23 of the 24 screens and 0 of the 7 conditional tests hold an ETF short in their recorded book. It is counted beside the columns and is no gate: the third column shows the screen's gates on the book as recorded."
+  - "611aceeb and 995752b0 hold no alpha test in their record, so it names no run of the pool strategy their correlations list: today's alpha test is computed without it, and the column says so."
+  - "The four tests held to one run (IDEA-017, 051, 067, 070) start from saved data. A re-dated series would not show for them; the dollar index behind IDEA-051 was re-dated on 2026-12-23. Not checked."
+  - "dbc75d7c: its high-yield spread (BAMLH0A0HYM2) starts only in November 2023, in the record and today, so that input was empty from 2012 on. 15 days of November 2023 have since dropped out of the lake (known issue FRED-KI-1); they change no weight."
+  - "611aceeb and 995752b0: four weekly targets stay unexplained."
+  - "Rounding: whether numpy, pandas or the processor breaks the ties was not separated."
+  - "The rule that refuses an empty book also stops two recorded fails whose scores merely tie on 1 and 7 days."

@@ -1,0 +1,53 @@
+# 2026-12-28: created by Claude (workflow agent, goal G311), on the owner's decision DX214 to run every recorded backtest
+# once more with today's method. The run records nothing: no trial, no ledger row, no verdict.
+id: 2026-12-27_rerun_all
+date: 2026-12-27
+title: "G311: every recorded backtest once more with today's method"
+question: "Do the recorded numbers of the 37 saved tests come back with today's code and data, and which tests would come out differently under today's rules?"
+status: complete
+data_cutoff: 2026-06-11
+cutoff_override: >-
+  Two reviews recorded in June 2026 (611aceeb, 995752b0) used prices to 2026-06-11 and are repeated on their own window. Every
+  other test stops at its recorded clock, 2025-09-30 at the latest. Nothing past a test's recorded window is read, and no rule,
+  parameter or window is chosen here.
+inputs:
+  - name: "saved inputs and results of 37 recorded tests (24 screens, 7 conditional tests, 6 reviews)"
+    source: "data/signal_runs, data/backtest_runs and the signal ledger, read only"
+    series: [recorded runs]
+    read_from: none
+    check: spot-checked
+    note: "compared number by number with the repeat; three screens on licensed exchange prices are counted and named, never with a number"
+  - name: "ETF daily bars of the recorded tests"
+    dataset: yfinance/bars/etf_us/1d
+    series: all
+    read_from: 1993-01-29
+    frequency: daily
+    check: signed-off
+  - name: "macro series of the recorded tests"
+    dataset: fred/macro/global/native
+    series: [DTB3, VIXCLS, VXVCLS, BAA10Y, GDP, NCBEILQ027S, DTWEXBGS, DGS2, DGS5, DGS10, DGS30, T10Y2Y, CPIAUCSL, BAMLH0A0HYM2, TREAS1T5, TREAS5T10, TREAS10Y, TLAACBW027SBOG, WRESBAL]
+    read_from: 1993-02-01
+    frequency: [daily, weekly, monthly, quarterly]
+    check: signed-off
+    note: "DTB3, the cash rate, from 1990-01-03; each value used from its publication day"
+  - name: "US Treasury auction results (two of the recorded screens)"
+    dataset: official/auctions/us_treasury/native
+    series: [Bill, Note, Bond]
+    read_from: 2002-07-02
+    check: signed-off
+  - name: "CME futures settles (three of the recorded screens; words only, no number in the repo)"
+    dataset: databento/futures_chain/cme/1d
+    series: [CL, ES, GC, HG, NG, NQ, RTY, SDA, SI, SR3, ZC, ZN, ZQ, ZS, ZW]
+    read_from: 2010-06-06
+    frequency: daily
+    check: signed-off
+report: "2026-12-28_全部策略_按现在的方法重跑_复核.html"
+ideas: []
+reviews: []
+verdict: >-
+  All 37 saved tests were computed again (10 other ledger or archive entries were not: 6 study books, 3 early reviews
+  without saved weights, 1 review without a folder); nothing recorded changes. Under the rule set of their time 35 give the recorded
+  outcome and 2 (one June 2026 review saved twice) read KILL instead of REVISE. Under today's rules no test that was not met
+  is met, 2 of the 4 that were met are not (both at the comparison with simple portfolios), and 7 outcomes read differently.
+  Not a new test: a changed line is for the owner to decide.
+next_step: "the owner decides whether any changed line is tested again, which is a new counted trial"

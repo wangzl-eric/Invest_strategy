@@ -236,6 +236,14 @@ re-run gets its own stages (`stages_vN`) and `report.vN.md` with the moved numbe
 it as a NOTE, and no adversarial or formal review starts until `signoff`. A formal review is re-run
 as a new review (`python -m alpha_research.review run`), which is already a trial.
 
+`rerun` takes one test and may write a report version and a ledger row. To see every recorded test again without
+recording anything (recorded, again under its own rules, and under today's rules), use `rerun-all`: see
+`strategy_pool_workflow.md`, "Every recorded test once more".
+
+```bash
+python -m alpha_research.research_pack rerun-all [--only ID ...] [--out DIR] [--workers N]
+```
+
 ## Forking a related problem
 
 ```bash

@@ -361,6 +361,69 @@ A time-series rule has to hold under both nulls. The zero-mean score has no edge
 the long-biased one earns the market's drift, passes the IC test almost every time, and
 only its spanning alpha can show that it has no skill.
 
+### Every recorded test once more, after a rule or code change (G311)
+
+```bash
+python -m alpha_research.research_pack rerun-all [--only ID ...] [--out DIR] [--workers N] [--fresh]
+python -m alpha_research.research_pack rerun-all --explain ID [--out DIR]   # which rule of the current set moved it
+```
+
+The owner's Chinese page of a complete run is in `knowledge/studies/2026-12-27_rerun_all/`. It is built, never edited:
+
+```bash
+python knowledge/studies/2026-12-27_rerun_all/count.py --out data/rerun_all --write          # counts.json
+python knowledge/studies/2026-12-27_rerun_all/build_page.py --extract --out data/rerun_all   # rows.json, then the page
+```
+
+A test on licensed exchange prices is counted as a test and stays out of every count that goes gate by gate, so that
+no gate of it can be got by subtraction. `rows.json` also keeps the list of what the command left out (`summary.json`),
+and for the other tests the drawdown of each column, whether today's column is comparable and a conditional test's own
+measure. A sentence about a card (closed, or picked for the pool) is checked against `IDEAS.md` when the page is built.
+`rows.json` keeps of a test on licensed exchange prices its name, day and outcome words only. The reasons a number or
+an outcome differs are written by hand in `causes.yaml`, with the sizes the page shows under `page_numbers`; a new run
+whose differences have no line there stops the build.
+
+It reads the list from the record (signal ledger rows with verdict PASS or FAIL, and formal reviews whose saved
+folder holds target weights), so a new test joins by itself. Each test gets three columns with the same signal,
+parameters, window and research clock: **recorded** (as it stands), **again** (today's code and data under the rule
+set it was recorded with: shows drift) and **now** (the saved signal and data under the current sets, all rules
+together, or "refused before the test" with the reason). Per column: net Sharpe, the test's statistic, every gate
+and the deepest fall of the net returns scaled to 10% volatility. Recorded numbers that do not come back within a
+relative 1e-6 (absolute 1e-9) are listed one by one; the cause is for a person to check.
+
+**Verdict words.** Recorded and again carry `gate_verdict` (gates and kills alone) and `verdict`. For a review the
+two can differ: tradability, a research-only book and forced runs stand outside the gates (NON_TRADABLE,
+PROVISIONAL, RESEARCH_ONLY, FORCED). `now` is never a verdict: it says whether the gates would all pass
+(`gates_today`), names those that would not, and lists the limits that apply (counts, never instrument names).
+
+**Comparable.** `now` reads saved data. It is marked `comparable` only when that data and signal give the record
+back under the recorded rules (`control` lists what moved, a changed saved portfolio included) and nothing the run
+needs was left unsaved. Reviews 611aceeb and 995752b0 saved no open prices and no cash rate: their `now` column
+fills with a 2-bar shift, starts from the saved positions taken back by that shift, and is not comparable. A review
+with no `data_lineage.json` states the window used (`window`).
+
+**Today's rules for a review and for a book.** Only `again` reads today's data. A review's `now` takes today's
+universe rules as well as today's gate rules, and every review is compared with the pool run its own record names
+(the saved run that gives back the correlation the record holds; where there is none, the column says so). Each
+result also carries `not_a_gate_etfs_held_short`, the number of ETFs its recorded book holds short: a fact, not a gate.
+
+**For the owner.** A row is flagged when the outcome of `again` or of `now` differs from the record; the line says
+which. Such a row is neither a pass nor a fail. The same idea under the current set is a new spec and a new counted
+trial, which only the owner starts.
+
+Nothing is recorded: no ledger or pool row, no stages, no report version, no card, no verdict. The only files
+written are under `--out` (default `data/rerun_all/`, git-ignored): one JSON per test and `summary.json`. An `--out`
+inside `data_lake`, `data/signal_runs`, `data/backtest_runs`, `alpha_research/research` or a spec folder is refused.
+A run that stopped goes on where it was. A finished file is used again only when the code commit (no local edits),
+the spec hash, the saved run's files and ledger row, the local tradable list and the data files it read are all
+unchanged; `--fresh` ignores finished files. `summary.json` is removed when a run starts, and counts a test as done
+only when its file is current: errors, tests not run and stale files stand in `could_not_run`. Exit code 1 means a
+chosen test stopped with an error; its file says why.
+
+Numbers that rest on CME or Cboe settles, or belong to a spec with `WITHHELD.md`, carry `vendor: true` and never
+leave the output folder. IDEA-017, 051, 067 and 070 had one run each: all their columns start from the saved signal
+stages, never from raw data.
+
 ## 3. Manage the pool
 
 ```bash

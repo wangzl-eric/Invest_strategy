@@ -1,0 +1,59 @@
+schema: second_reader/1
+readings:
+- author: G311 page agent
+  read_by: G311 second reader
+  'on': '2026-12-28'
+  words:
+    knowledge/studies/2026-12-27_rerun_all/2026-12-28_全部策略_按现在的方法重跑_复核.html:
+    - 45507cb1e1
+    - 2cec50312c
+    - 15e02840f8
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 不拿一个策略比另一个
+      answer: 每一行只和自己比，是同一次检验的三种算法，不是和对手比。时段和成本大多相同。例外有两处：6 月那次评审的“重算”从 1999 年算起，另外两个数从 2012 年算起，而且那两个数没有扣现金利息；行业反转第二次评审的“重算”多了一条已取消的持有规则。这几行的三个数不能直接比高低，修改后的页面写明了。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 当时不达标的，按今天的规则变成达标的有 0 条。
+      answer: “29 条每个数字都一样”和行情无关：数据和代码没变，就该一样，它只证明能重现，不证明策略好。其中 4 条从当时存下的数据起算，数据改了也看不出来。IDEA-006 从 −0.12 到 0.04
+        也只是成本扣得少了，扣成本前一直是 0.14。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 2012 年以后还是 −0.96
+      answer: 主结论是计数，没有最好的一年可去。去掉重复存的那一份，是 36 次检验里 35 次结论和记录一样，1 次不一样。变化最大的 6 月评审，去掉多出来的 1999 到 2011 年，只换价格时夏普从
+        −0.44 回到 −0.96。各策略去掉最好一年还剩多少，这一页没有算，是个缺口。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: 放弃线是后来才加的
+      answer: 今天的规则是在这些检验做完以后才定的，所以第三个数不是新的结论，页面写了“它不是结论”。6 月评审的放弃线也是后来加的，页面写了。把变了的行排在最前面、逐步拆解 6 月评审，是看到结果以后决定的，只影响讲法，不影响计数。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 具体是哪个库造成的，没有分开查。
+      answer: “换了计算库，末位舍入”是解释，不是量出来的；要在旧的 Python 环境里把 IDEA-055 和 IDEA-008 各跑一遍，再一个库一个库地换，才能查清。6 月评审有 4 个周目标对不上，页面归因于当时没存
+        VIX，这也是推断，要有当时那份 VIX 数据才能证实，现在补不回来。
+  note: The reader read the page before the repairs of 2026-12-28 and wrote these answers for the page as repaired.
+    The repairing agent checked that each quoted sentence is on the rebuilt page. The reader has not read the rebuilt
+    page.
+  again:
+  - 'on': '2026-12-28'
+    by: 研究主管
+    why: Only the lead's box was added, in words without a number; every number, sentence and chart of the page
+      is the one the second reader's findings were repaired into, and the lead compared all table rows with the
+      result files by a separate program.
+    words:
+      knowledge/studies/2026-12-27_rerun_all/2026-12-28_全部策略_按现在的方法重跑_复核.html:
+      - 45507cb1e1
+      - a2ab394fc6
+      - a1b2e8a4b8
+  - 'on': '2026-12-28'
+    by: 研究主管
+    why: Only the lead's box was added, in words without a number; the rest of the page is what the second reader's
+      findings were repaired into, and the lead compared all table rows with the result files by a separate program.
+    words:
+      knowledge/studies/2026-12-27_rerun_all/2026-12-28_全部策略_按现在的方法重跑_复核.html:
+      - 45507cb1e1
+      - 8e37c72a07
+      - a1b2e8a4b8
