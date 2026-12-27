@@ -552,6 +552,12 @@ def test_the_notes_name_the_panels_there_are_and_a_mix_of_hours():
     short = two["a"].name.split("：")[0]
     assert f"没有计自相关；{short}里的几本账每天收在不同的时刻，它的年波动改按每月的相关算" in mixed
     assert "折算的倍数取自整段，改了起点就是近似" in mixed
+    two["a"].vol_how = "把错开的半天也算进去了"
+    other = bc.book_chart(g, two, kind="growth", cash=cash)
+    assert "它的年波动把错开的半天也算进去了（折算的倍数取自整段" in other and "按每月的相关" not in other
+    two["b"].vol_times = 1.1
+    with pytest.raises(ValueError, match="one way of measuring"):
+        bc.book_chart(g, two, kind="growth", cash=cash)
 
 
 def test_the_switch_says_where_it_opens_and_refuses_without_cash():
