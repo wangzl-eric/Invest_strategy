@@ -84,7 +84,7 @@ def test_the_short_books_are_counted_apart_from_the_gates():
 @pytest.mark.unit
 def test_the_june_steps_are_the_programs_numbers(loader):
     """The steps the page tells are rounded from june_steps.json, which june_steps.py writes with the repo's engine."""
-    facts = loader.load()["open_points"]["611aceeb"]
+    facts = loader.load()["page_numbers"]["611aceeb"]
     saved = json.loads((FOLDER / "june_steps.json").read_text(encoding="utf-8"))
     longer = saved["longer_history"]
     assert facts["steps"] == pytest.approx(
