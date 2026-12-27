@@ -19,7 +19,6 @@ E-16:
 E-18:
   alpha_research/planted/plant.py#6b17ce274d: "copies the screen's cash rule on purpose; it changes when the screen's rule does"
   alpha_research/research/themes/trend-meta-ts/triage_g31.py#a99d442fa5: "a study run once and recorded; the rate enters its excess returns, the size of the effect was not checked"
-  alpha_research/signals/evaluate.py#d24e6b0b85: "the screen's own cash rule; a change is the owner's (next rule set)"
   knowledge/studies/2026-12-03_ml_signal_demo/mlsig.py#b341f9fcb3: "a teaching demo run once and recorded; the rate enters its excess labels, the size of the effect was not checked"
   knowledge/studies/2026-12-21_eda_treasury-butterfly/flydata.py#21498bfc8c: "the recorded run charged full ticks; the file says so above the line and keeps the values"
   knowledge/studies/2026-12-21_eda_treasury-butterfly/flydata.py#2f62783670: "the recorded run charged full ticks; the file says so above the line and keeps the values"
