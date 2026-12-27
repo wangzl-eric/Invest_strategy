@@ -162,7 +162,8 @@ value for value plus rules 1 to 4; review set 5 is set 4 value for value plus ru
 
 1. **Cash is charged in full** (`cash_accrual: sessions_252`). Each trading session charges the annual
    T-bill rate (DTB3) / 252, the review's formula, so a year of sessions charges the whole rate. Before:
-   DTB3 / 360 a session, about 70% of the rate in a year.
+   DTB3 / 360 a session, about 70% of the rate in a year. A book that is mostly long looks a little worse
+   than before, a time-series book that is often short a little better: its short side also earned too little.
 2. **An old method plus a switch must first beat itself without the switch**
    (`switch_rule: spanning_joint_with_ungated`, `switch_spanning_min_tstat: 1.645`). The same method
    without the switch joins the comparison. What the switched book earns beyond all its controls, that one
@@ -176,29 +177,44 @@ value for value plus rules 1 to 4; review set 5 is set 4 value for value plus ru
      why: "What the switch is and why it should help"                         # prose, outside the spec hash
    ```
    A cross-sectional spec whose whole target book is empty on days when its inputs exist, without a
-   `switch:` block, is refused before anything is recorded. This also catches single days on which every
-   score is equal by coincidence or a gap in the data: repair the score first. A time-series spec is not
-   refused by the code, because it already meets the joint alpha against always-long; there the pre-check
-   (skill `spec-check`) asks whether the score is an old score times a state. The code cannot see whether
-   `ungated` really is the same method without the switch either: the pre-check judges that too.
+   `switch:` block, is refused before anything is recorded. Such days count between the first and the last
+   day with a book, each one, rebalance day or not. A dry run is not refused; it warns.
+   **Known side effect: honest single days.** A score that is one market move times each fund's sensitivity
+   is zero for every fund on a day that move is exactly zero (IDEA-055: the oil fund closed where it had
+   closed 21 sessions earlier, on 7 days; IDEA-017: its gap was exactly 0 on one day). No data are missing
+   there and there is nothing to repair. The rule has no exception for it, since "a few days" would be a new
+   line the owner has not set. Do not change a correct score, and do not declare a switch that does not
+   exist: take the case to the owner. If data really are missing, repair them.
+   **What the code cannot see, so the pre-check (skill `spec-check`) asks:** whether a time-series score is an
+   old score times a state (the code does not refuse those: they already meet the joint alpha against
+   always-long); whether a switch is on in one stretch only or goes off for good (those empty days look like
+   a warm-up or an input that ends); whether a declared `switch:` exists at all, since declaring one changes
+   how the baselines are judged; and whether `ungated` really is the same method without it.
 3. **A target of zero goes to zero** (`zero_target: full_exit`). On a rebalance day, an instrument whose
-   target is exactly zero and that can trade is closed in full. Every other target keeps set 3's no-trade
+   target is zero (up to the rounding of the arithmetic) and that can trade is closed in full. Every other target keeps set 3's no-trade
    band, entries included. The same rule holds for every costed book of the screen, so an equal-weight
    comparison book behind the same switch empties too. Before: a zero target was sold only to the band's edge.
 4. **A card's own earlier tries count, and never help** (`own_tries: count_only`). Every earlier look and
    every earlier test in the same family that names the same card enters the family's multiple-testing
    correction (BH) with p = 1: it counts as a try and cannot lower the bar. The rows of other cards are
-   unchanged. The audit had found this for looks only; earlier specs of the same card open the same door, so
+   unchanged. The card is found by its name, so a spec whose `idea_ids` is empty or not spelled `IDEA-NNN`,
+   one per entry, is refused. The audit had found this for looks only; earlier specs of the same card open the same door, so
    the research lead widened the wording to both and told the owner.
 5. **An unlisted fund takes no slot** (`equal_weight_baseline: listed_only`). The review's equal-weight book
    splits its money at each rebalance only over the funds that have a price that day; a fund joins at the
-   first rebalance after its listing, and the book starts on the strategy's own first day. Before: an
-   unlisted fund kept an empty slot that earned nothing, not even interest, which set the comparison too low.
+   first rebalance after its listing. It covers the strategy's own window: it starts on the first day the
+   runner issues weights, so a runner should issue missing values, not zeros, while it warms up. A listed fund
+   whose price is missing on a rebalance day also sits out until the next one. Before: an unlisted fund kept
+   an empty slot that earned nothing, not even interest, which set the comparison too low.
 
-What they do not cover: a `condition.yaml` declares no gate rule set, so rules 1 to 4 do not reach it (its
-own test already compares the book with and without the switch and charges the full bill rate). A
-cross-sectional spec without a switch keeps set 3's baseline rule. Tests:
-`tests/unit/test_g300_rule_sets.py`.
+What they do not cover: a `condition.yaml` declares no gate rule set, so rules 1 to 4 do not reach it. Rules
+1 to 3 have nothing to repair in a book test: it charges the full bill rate, compares the book with and
+without the switch, and has no no-trade band. **Rule 4 is a gap that stays open there:** a card's own earlier
+good result can still lower the bar of its next conditional test (it happened once, IDEA-047's second test:
+adjusted p 0.348 as recorded, 0.522 with its own earlier row at 1; FAIL either way). Closing it needs an owner
+decision. The labels of a conditional test on a signal follow that signal's own rule set for cash. A
+cross-sectional spec without a switch keeps set 3's baseline rule. The planted-signal harness sizes its
+signals at DTB3 / 360 (simulated markets, a code check). Tests: `tests/unit/test_g300_rule_sets.py`.
 
 ### Universe versions (G184, owner decisions DX144, DX159 and DX163)
 

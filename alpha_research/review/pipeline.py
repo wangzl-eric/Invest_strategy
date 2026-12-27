@@ -904,7 +904,9 @@ def review_equal_weight(
     """The equal-weight comparison book of a review, under its rule set.
 
     Sets 1 to 4: a slot for every column of the universe over the whole price panel.
-    Set 5 (DX195): only listed funds share the money, from the strategy's own first day.
+    Set 5 (DX195): only funds with a price at the rebalance share the money, over the
+    strategy's own window: from the first weights its runner issues. A runner that issues
+    zeros while it warms up starts both on that day; missing values start both later.
     """
     extra: Dict[str, Any] = {}
     if rules.equal_weight_baseline == "listed_only":

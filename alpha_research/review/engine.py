@@ -255,8 +255,10 @@ def equal_weight_baseline(
     By default every column has a slot of 1/n from the first price row, also before it
     is listed (that slot earns nothing). ``listed_only`` (review rule set 5, DX195):
     each rebalance splits 1/n_t over the columns with a price that day, so a fund joins
-    at the first rebalance after its listing; ``start`` is the book's first day (the
-    strategy's own first issued weights).
+    at the first rebalance after its listing. The rule reads the price of the day and
+    nothing else: a listed fund whose price is missing on a rebalance day sits out until
+    the next one. ``start`` is the book's first day (the first weights the strategy's
+    runner issues, zeros included: the first day of the strategy's own returns).
     """
     px = prices.sort_index()
     rebal_dates = rebalance_dates(px.index, rebalance)
