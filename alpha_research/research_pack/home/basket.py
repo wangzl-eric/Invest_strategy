@@ -312,8 +312,8 @@ def _funded(told: Dict[str, Any], book: str) -> bool:
 def _cash_left(reader: curves.Reader, file: Path) -> Optional[pd.Series]:
     """What a screen's saved book still holds of the bill rate, a day at a time; None when it cannot be told.
 
-    A screen takes DTB3 / 360 a session off a book that is not self-financing: over a year's 252 sessions, 70% of the
-    rate. A review, a condition test and SPY here give up all of it (DTB3 / 252), and ``reporting/raw_sharpe.py`` reads
+    A screen up to rule set 3 takes DTB3 / 360 a session off a book that is not self-financing: over a year's 252
+    sessions, 70% of the rate (from rule set 4 on, DTB3 / 252: all of it). A review, a condition test and SPY here give up all of it (DTB3 / 252), and ``reporting/raw_sharpe.py`` reads
     every screen that way too, so a screen left as saved looks better than it is beside them. What the book held is
     built again from the run's own saved scores by the screen's own functions, and is believed only when it gives the
     saved ``gross`` back. A screen that took the whole rate off (PR #199) gets 0 here.
@@ -342,10 +342,13 @@ def _cash_left_in(reader: curves.Reader, file: Path) -> Optional[pd.Series]:
     scores = pd.read_parquet(stages / "03_scores/scores.parquet")
     scores = scores.reindex(index=label.index, columns=label.columns)
     name, held = "signal", None
+    whole = told.get("zero_target") == "full_exit"  # screen rule set 4
     if book == "signal":
-        held = ev.positions(scores, told["scope"], told["kind"])
+        held = ev.positions(scores, told["scope"], told["kind"], exact_zero=whole)
     else:
-        name, held = ev.long_only_book(scores, told["scope"], len(label.columns))
+        name, held = ev.long_only_book(
+            scores, told["scope"], len(label.columns), exact_zero=whole
+        )
     slot = (told.get("no_trade_band") or {}).get("fraction_of_equal_slot")
 
     def gross(rate: pd.Series) -> pd.Series:
@@ -357,6 +360,7 @@ def _cash_left_in(reader: curves.Reader, file: Path) -> Optional[pd.Series]:
             cost_bps=0.0,
             self_financing=False,
             band=ev.band_width(label, slot) if slot else None,
+            full_exit=whole,
         )["gross"]
 
     again = gross(taken)

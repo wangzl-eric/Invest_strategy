@@ -11,9 +11,11 @@ import dataclasses
 import numpy as np
 import pandas as pd
 import pytest
+import yaml
 
 from alpha_research.backtests.reporting.report import min_length_at
 from alpha_research.backtests.stats.minimum_backtest import minimum_backtest_length
+from alpha_research.factory import config as factory_config_module
 from alpha_research.factory.config import FactoryConfigError, ReviewRules
 from alpha_research.pool.registry import PoolRegistry
 from alpha_research.research_pack import review_pack
@@ -23,6 +25,7 @@ from alpha_research.review.pipeline import (
     require_current_review_rules,
     stats_battery,
 )
+from tests.conftest import LIVE_FACTORY_CONFIG_PATH
 from tests.unit.test_review_fail_closed import COSTS
 from tests.unit.test_review_pipeline import _make_manifest, _price_loader_factory
 from tests.unit.test_up26_gate_rules import _review_for_replay
@@ -116,14 +119,15 @@ def test_set_4_is_set_2_and_one_change(live_factory_config):
     assert (cfg.min_dsr("documented"), cfg.min_dsr("novel")) == (0.80, 0.95)
 
 
-def test_a_new_manifest_declares_set_4(live_factory_config):
-    new = _make_manifest(gate_rules=4, universe_rules=2)  # G184
-    old = _make_manifest(gate_rules=2)
+def test_a_new_manifest_declares_set_5(live_factory_config):
+    new = _make_manifest(gate_rules=5, universe_rules=2)  # G184, G300
     require_current_review_rules(new, live_factory_config, is_new_spec=True)
-    with pytest.raises(ValueError, match="set `gate_rules: 4` in the manifest"):
-        require_current_review_rules(old, live_factory_config, is_new_spec=True)
-    # a spec first reviewed under an earlier set finishes under it
-    require_current_review_rules(old, live_factory_config, is_new_spec=False)
+    for version in (2, 4):
+        old = _make_manifest(gate_rules=version, universe_rules=2)
+        with pytest.raises(ValueError, match="set `gate_rules: 5` in the manifest"):
+            require_current_review_rules(old, live_factory_config, is_new_spec=True)
+        # a spec first reviewed under an earlier set finishes under it
+        require_current_review_rules(old, live_factory_config, is_new_spec=False)
 
 
 def test_an_unknown_confidence_rule_is_refused():
@@ -131,15 +135,25 @@ def test_an_unknown_confidence_rule_is_refused():
         ReviewRules(version=5, min_length_confidence="0.80")
 
 
-def test_a_set_4_review_is_saved_and_replays_the_same(
-    tmp_path, test_db, record_under_live_rule_sets, monkeypatch
+@pytest.mark.parametrize("version", [4, 5])
+def test_a_review_reading_length_by_tier_is_saved_and_replays_the_same(
+    tmp_path, test_db, record_under_live_rule_sets, monkeypatch, version
 ):
+    # a new review declares the current set (5, G300), so set 4 is recorded under the
+    # repo's config as it was until then: the same file with review set 4 as current
+    raw = yaml.safe_load(LIVE_FACTORY_CONFIG_PATH.read_text())
+    raw["gate_rules"]["review"]["current"] = version
+    config_path = tmp_path / "factory_config.yaml"
+    config_path.write_text(yaml.safe_dump(raw, sort_keys=False))
+    monkeypatch.setattr(factory_config_module, "CONFIG_PATH", config_path)
     # the helper's market crashes; the length needs a book with a positive Sharpe
     monkeypatch.setattr(
         "tests.unit.test_up26_gate_rules._crash_loader", _price_loader_factory
     )
     _, run, gates = _review_for_replay(
-        _make_manifest(gate_rules=4, evidence_tier="documented", universe_rules=2),
+        _make_manifest(
+            gate_rules=version, evidence_tier="documented", universe_rules=2
+        ),
         tmp_path,
         PoolRegistry(session=test_db),
         monkeypatch,

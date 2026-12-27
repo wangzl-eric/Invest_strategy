@@ -29,7 +29,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Literal, Optional
 
 import yaml
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from alpha_research.factory.friction import FrictionMap, friction_spec
 from alpha_research.signals.thesis import Thesis
@@ -63,6 +63,32 @@ class SignalInput(BaseModel):
         if not v:
             raise ValueError("input ids must not be empty")
         return [str(i).upper() for i in v]
+
+
+class UngatedSignal(BaseModel):
+    """A score without its switch: what the screen computes to compare a switch with."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    fn: str  # like ``signal_fn``: a registered name or ``package.module:function``
+    params: Dict[str, Any] = Field(default_factory=dict)
+
+
+class Switch(BaseModel):
+    """``switch:`` of a signal.yaml (screen rule set 4, owner decision DX195): the score
+    is an older score plus a switch, and ``ungated`` is that older score."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    ungated: UngatedSignal
+    why: str  # what the switch is and why it should help; prose
+
+    @field_validator("why")
+    @classmethod
+    def _check_why(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("switch.why must say what the switch is")
+        return v
 
 
 class SignalManifest(BaseModel):
@@ -101,6 +127,10 @@ class SignalManifest(BaseModel):
     # DX163: how a leveraged or inverse product's costs are modelled, by ticker
     # (alpha_research/factory/friction.py). In the spec hash when declared.
     friction: FrictionMap = Field(default_factory=dict)
+    # DX195 (screen rule set 4): declared when the score is an older score plus a switch.
+    # The screen then builds the ungated score itself and the switch must beat it. What
+    # the ungated version computes is in the spec hash when declared.
+    switch: Optional[Switch] = None
     n_trials: int = 1  # declared variants tried before this spec (a floor)
     start: Optional[str] = None  # ISO date: earliest data the bundle loads
     author: str = ""
@@ -162,6 +192,18 @@ class SignalManifest(BaseModel):
         return self
 
     @model_validator(mode="after")
+    def _check_switch(self) -> "SignalManifest":
+        if self.switch is None:
+            return self
+        u = self.switch.ungated
+        if u.fn == self.signal_fn and u.params == self.params:
+            raise ValueError(
+                "switch.ungated is the spec's own signal_fn and params: it must be the "
+                "same method without the switch"
+            )
+        return self
+
+    @model_validator(mode="after")
     def _check_derived(self) -> "SignalManifest":
         d = self.derived_from
         if d is None:
@@ -207,12 +249,14 @@ class SignalManifest(BaseModel):
         if self.universe_rules != 1:
             spec["universe_rules"] = self.universe_rules
         spec.update(friction_spec(self.friction))
+        if self.switch is not None:  # `why` is prose, like the thesis
+            spec["switch"] = {"ungated": self.switch.ungated.model_dump()}
         blob = json.dumps(spec, sort_keys=True, default=str)
         return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
     def to_yaml(self) -> str:
         data = self.model_dump(mode="json")
-        for key in ("derived_from", "thesis"):
+        for key in ("derived_from", "thesis", "switch"):
             if data.get(key) is None:
                 data.pop(key, None)
         if data.get("asset_class") == "etf":
@@ -241,5 +285,7 @@ __all__ = [
     "INPUT_KINDS",
     "SignalInput",
     "SignalManifest",
+    "Switch",
+    "UngatedSignal",
     "load_signal_manifest",
 ]

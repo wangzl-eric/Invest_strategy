@@ -213,6 +213,25 @@ LABELS_RULES = LABELS.replace(
     "display(pd.DataFrame(ic_summary(ic, h, screen_rules_for(manifest).ic_tstat_method)).T)\n",
 )
 assert LABELS_RULES != LABELS
+# DX195: a rule set whose cash rate is not 1/360 a session (set 4 on) takes its own off
+# the labels. Packs of sets 2 and 3 keep LABELS_RULES exactly.
+LABELS_CASH = LABELS_RULES.replace(
+    "rf = label_rf(bundle, scores.index, manifest.asset_class)\n",
+    "from alpha_research.signals.evaluate import screen_rules_for\n"
+    "rf = label_rf(bundle, scores.index, manifest.asset_class,\n"
+    "              days=screen_rules_for(manifest).cash_days)\n",
+)
+assert LABELS_CASH != LABELS_RULES
+
+
+def _labels_cell(manifest) -> str:
+    if getattr(manifest, "gate_rules", 1) == 1:
+        return LABELS
+    from alpha_research.signals.evaluate import screen_rules_for
+
+    return LABELS_RULES if screen_rules_for(manifest).cash_days == 360 else LABELS_CASH
+
+
 IC_TEXT = (
     "## 3 · Labels and daily IC\n\nThe gate statistic is the time-series IC "
     "(an undemeaned pooled correlation) for `time_series` specs and the rank IC "
@@ -254,7 +273,7 @@ def screen_notebook(
         new_code_cell(SIGNAL_SRC),
         new_code_cell(SIGNAL_RUN),
         new_markdown_cell(IC_TEXT if rules_v1 else IC_TEXT_RULES),
-        new_code_cell(LABELS if rules_v1 else LABELS_RULES),
+        new_code_cell(_labels_cell(manifest)),
         new_markdown_cell(
             "## 4 · Evaluation battery\n\nBaselines, folds, decay, spanning α."
         ),

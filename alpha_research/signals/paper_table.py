@@ -225,13 +225,15 @@ def screen_raw_sharpe(
     r_oo = eval_frames.get("open_to_open")
     if r_oo is None or len(r_oo) == 0:
         return rs.unavailable("long-only book", "this run did not capture its returns")
+    rules = rules if rules is not None else screen_rules_for(manifest)
+    full_exit = rules.zero_target == "full_exit"
     universe = list(r_oo.columns)
     name, w = long_only_book(
         scores.reindex(index=r_oo.index, columns=universe),
         manifest.scope,
         len(universe),
+        exact_zero=full_exit,
     )
-    rules = rules if rules is not None else screen_rules_for(manifest)
     band = band_width(r_oo, rules.no_trade_band) if rules.no_trade_band else None
     book = (
         f"long-only book `{name}`, net of {cost_bps:g} bps"
@@ -261,6 +263,7 @@ def screen_raw_sharpe(
         cost_bps=cost_bps,
         self_financing=False,
         band=band,
+        full_exit=full_exit,
     )
     total = pf["net"] + cash.reindex(pf.index)  # idle cash and collateral earn cash
     try:

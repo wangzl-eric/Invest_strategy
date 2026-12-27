@@ -1,3 +1,9 @@
+# 2026-12-27: gate_rules.screen set 4 and review set 5 added and made current for new specs (owner decision DX195,
+#             2026-12-24 / G300): set 4 is set 3 value for value plus cash interest at 1/252 a session, a switch
+#             spec must beat its own ungated version, a zero target is sold in full and a card's own earlier tries
+#             count without lowering the bar; set 5 is set 4 plus an equal-weight baseline over listed funds only.
+#             In force only once the owner has said so for its PR; `gates`, `quick_screen`, `risk_limits`, the
+#             universe blocks, every earlier rule set and every other value unchanged
 # 2026-12-20: universe_rules block added (RF-TEAM G184, owner decisions DX144 and DX159): universe version 2 for new specs,
 #             current = 2. A recorded spec keeps version 1, the `universe` block below as it was. In force only once the
 #             owner has said so for its PR; `gates`, `quick_screen`, `risk_limits`, `gate_rules` and every other value unchanged
@@ -21,7 +27,7 @@
 # RULES: owner-only edits. Every change needs a STRATEGY_TRACKER.md entry.
 #        No agent may modify `gates`, `quick_screen` or `risk_limits` under any instruction.
 version: 2
-updated: 2026-12-20
+updated: 2026-12-27
 
 objective:
   target_active_streams: [3, 4]
@@ -161,7 +167,7 @@ gate_rules:
   # value): a change is a new set with the next number, and it is the owner's.
   # Evidence, simulated markets only: docs/calibration/UP-26_gate_settings_calibration.md.
   screen:
-    current: 3
+    current: 4
     sets:
       2:
         # Setting 1. A time-series spec is judged against quick_screen.must_beat_baselines by
@@ -199,8 +205,34 @@ gate_rules:
         cost_missing_bps: 5.0
         # The net results at twice the charged cost, shown in every set-3 report, never gated.
         cost_stress_multiple: 2.0
+      4:
+        # G300, owner decision DX195 (2026-12-24): the gates and costs of set 3, value for value ...
+        time_series_baseline_rule: spanning_joint
+        time_series_spanning_min_tstat: 1.645
+        ic_tstat_method: newey_west_andrews
+        nonoverlap_tstat_min: 1.282
+        no_trade_band: 0.25
+        cost_model: etf_measured
+        cost_floor_bps: 2.0
+        cost_missing_bps: 5.0
+        cost_stress_multiple: 2.0
+        # ... and four rules. (1) Cash earns and pays 1/252 of the annual T-bill rate a session,
+        # the review's formula: a year of sessions collects the whole rate, not 252/360 of it.
+        cash_accrual: sessions_252
+        # (2) A score that is an older score plus a switch declares `switch.ungated` in signal.yaml;
+        # the screen builds that score and its book itself, adds it to the baselines, and the one
+        # spanning alpha against all of them together (HAC t above the one-sided 5 % point, the line
+        # already in force for time-series specs) replaces the per-baseline rule for that spec. A
+        # cross-sectional spec whose whole book goes empty without the block is refused unrecorded.
+        switch_rule: spanning_joint_with_ungated
+        switch_spanning_min_tstat: 1.645
+        # (3) A target of exactly zero is sold in full that day; other targets keep the band.
+        zero_target: full_exit
+        # (4) Earlier looks and tests of the same card enter the family's BH adjustment with p = 1:
+        # they count as tries and never lower the bar.
+        own_tries: count_only
   review:
-    current: 4
+    current: 5
     sets:
       2:
         # Setting 5. A book that is never short is killed on drawdown only when it is below
@@ -222,6 +254,17 @@ gate_rules:
         # gates.candidate_to_paper.min_dsr (documented 0.80, novel 0.95). Sets 1 and 2 read it at
         # 0.95 for every tier, so a documented idea that passed its DSR gate could still fail here.
         min_length_confidence: evidence_tier
+      5:
+        # G300, owner decision DX195 (2026-12-24): set 4, value for value ...
+        max_drawdown:
+          rule: relative_long_only
+          reference: benchmark
+          max_excess_drawdown: -0.10
+        min_length_confidence: evidence_tier
+        # ... and the equal-weight comparison book splits only over the instruments that have a
+        # price at the rebalance, from the strategy's own first day. (Before: an unlisted fund kept
+        # an empty slot without interest, which set the comparison too low.)
+        equal_weight_baseline: listed_only
 
 wip_limits:
   quick_screen_queue: 3

@@ -19,7 +19,11 @@ from PIL import Image
 from alpha_research.research_pack import plots
 from alpha_research.research_pack.stages import StageStore
 from alpha_research.signals.evaluate import cost_label
-from alpha_research.signals.report import baseline_rule_cells, rule_set_3_cost_lines
+from alpha_research.signals.report import (
+    baseline_rule_cells,
+    rule_set_3_cost_lines,
+    rule_set_4_lines,
+)
 
 
 def _save_png(fig, path: Path) -> None:
@@ -266,6 +270,7 @@ def screen_report(
         "",
         *([BOOKS_COUNT, ""] if new else []),
         *rule_set_3_cost_lines(battery, judge=new),
+        *rule_set_4_lines(battery, saved.get("fdr")),
         *plots.same_volatility_block(
             {"cumulative": "cumulative"},
             plots.multiples(

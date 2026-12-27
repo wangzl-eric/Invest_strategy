@@ -24,6 +24,7 @@ from typing import Any, Callable, Dict, Tuple
 import numpy as np
 import pandas as pd
 
+from alpha_research.signals import trace
 from alpha_research.signals.bundle import SignalBundle
 from alpha_research.signals.spec import SignalManifest
 
@@ -128,6 +129,18 @@ def compute_scores(manifest: SignalManifest, bundle: SignalBundle) -> pd.DataFra
     return validate_scores(scores, manifest.target_universe, bundle.research_clock)
 
 
+def compute_ungated_scores(
+    manifest: SignalManifest, bundle: SignalBundle
+) -> pd.DataFrame:
+    """The scores of a switch spec's ``switch.ungated`` (screen rule set 4, DX195), under
+    the same contract as :func:`compute_scores`."""
+    ungated = manifest.switch.ungated
+    # its own capture: what it records stays out of the run's 02_features stage
+    with trace.capture():
+        scores = resolve_signal_fn(ungated.fn)(bundle, dict(ungated.params))
+    return validate_scores(scores, manifest.target_universe, bundle.research_clock)
+
+
 def validate_scores(
     scores: pd.DataFrame, universe, research_clock: pd.Timestamp
 ) -> pd.DataFrame:
@@ -156,6 +169,7 @@ def validate_scores(
 __all__ = [
     "Registered",
     "compute_scores",
+    "compute_ungated_scores",
     "feature",
     "features",
     "load_builtin",
