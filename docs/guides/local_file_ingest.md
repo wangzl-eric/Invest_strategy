@@ -92,6 +92,20 @@ reads them through `quant_data.research.load` (the loaders above do not check th
 - VXZ is refused, also with `allow_unverified=True`. VVIX starts on 2006-11-14, and UVXY's volume is empty before
   2015-05-20.
 
+## QQQ and DIA: comparison lines on charts (G312)
+
+Two funds drawn beside a book, not traded or tested (DX217). Like the VIX ETPs they come from Yahoo into a dataset of
+their own, `yfinance/bars/benchmark_etf/1d`, so that `etf_us` and every strategy universe stay as they are:
+
+```bash
+python -m alpha_research.quant_data.pipelines.ingest_etf_bars --universe benchmark_etf
+python -m alpha_research.quant_data.verify_benchmark_etf     # needs SPY of etf_us in the lake
+```
+
+The verifier compares the sessions with SPY's, rebuilds the total return, and compares calendar years with the funds'
+own prospectuses, and dividends by fiscal year with the trusts' SEC filings. 2026-12-28: FAIL (four wrong vendor
+dividend rows, used as they are for now; DIA 2000, a year-end close away from NAV); not signed off. Report: `docs/data/history/2026-12-28_benchmark_etf_verification.md`.
+
 ## Layouts that are assumed
 
 No source page read on 2026-12-12 states these; the connector docstrings mark them ASSUMED and cite the pages
@@ -189,4 +203,5 @@ python -m alpha_research.quant_data.verify_ken_french_countries
 | `pipelines/ingest_{pysystemtrade,ken_french,aqr,cboe}.py` | dataset ids, ingest and load functions, CLI |
 | `verify_{pysystemtrade,ken_french,aqr,cboe}.py` | the checks per source, CLI (`--out`, `--no-record`) |
 | `vix_term.py`, `verify_vix_etp.py` | VIX futures curve and index from settles; the VIX ETPs checked against it (G117) |
+| `verify_benchmark_etf.py` | QQQ and DIA, the comparison lines on charts (G312), checked against their prospectuses |
 | `tests/unit/test_{pysystemtrade,ken_french,aqr,cboe}_ingest.py`, `test_vix_term.py`, `test_verify_vix_etp.py` | made-up files in each layout; no network imports |
