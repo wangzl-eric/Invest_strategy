@@ -729,6 +729,7 @@ _LINE_STYLE = """<style>
 .bc-key button.bc-line:focus-visible{outline:2px solid #1f5fbf;outline-offset:1px}
 .bc-key button.bc-line.bc-off{opacity:.45;text-decoration:line-through}
 .bc-key>.bc-note{align-self:center}
+@media (max-width:760px){.bc-key .bc-item button.bc-line{min-height:40px}}
 </style>"""
 
 #: Only for the compact chart (a card's page and /basket of the home page). On a narrow column its table turns round (one
@@ -742,6 +743,7 @@ div.bc-scroll>table.bc-table.bc-tall th,div.bc-scroll>table.bc-table.bc-tall td{
 .bc-table.bc-tall th .bc-sw{display:block;margin:0 0 2px auto}.bc-table.bc-tall .bc-id{white-space:nowrap}
 .bc-scroll.bc-more::before{content:'表比屏幕宽：左右滑动看后面几列';display:block;position:sticky;left:0;font-size:13px;color:#5f5f5f;margin:0 0 4px}
 .bc-scroll.bc-more .bc-table tr>:first-child{position:sticky;left:0;z-index:1;background:var(--desk-sheet,#fff);box-shadow:4px 0 5px -4px rgba(0,0,0,.3)}
+@media (max-width:760px){.bc-ctl button,.bc-ctl input{min-height:40px}}
 </style>"""
 
 _FREQ_WORDS = {

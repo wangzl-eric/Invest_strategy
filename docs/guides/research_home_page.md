@@ -203,13 +203,26 @@ Colour says three things only:
 
 Every other status is a plain word in a round chip; 卡住 has a dark outline. A result is a small square, a state is
 round. Charts keep their own colours, which the text under them names (blue the book, grey the baseline, orange the
-pool). Nothing a reader reads on 今天 and 卡片 is smaller than 13 px, chart labels included.
+pool).
+
+**Sizes** are `DESK`'s: the answer of a page 34 px and a large figure 32, its title 30, a sheet's head 20, a name 17,
+text 16, small text 14, and 13 is the smallest (table heads, tags, stamps, chart labels). On the pages that have the
+look (steps 1 to 3) nothing a reader reads is smaller than 13 px, at any width from 320 px up.
+
+**On a phone** (760 px and below) what a finger touches is about 40 px high: the tabs, the search box, the keys, the
+folds, the view switch, the date box and line names of a growth chart, and the rows of a list of links. A link that
+stands alone gets a wider reach that moves nothing around it. A card number beside its name in a table row stays a small
+link.
+
+A card's cover whose bars carry names beside them is drawn taller when the names need it (a line each), and a card
+page's large figure is drawn at four widths, the narrowest for a phone 320 px wide.
 
 **Tests hold the look** (`tests/unit/test_research_home.py`, `test_home_figures.py`): the style sheets write no colour of
 their own (the book chart's white card apart), no size under 13 px, every class on the page has a rule, the results and
 等你决定 keep their own look, a day on a cover stays whole, every number and name of a small chart shows in full, and no
 page is wider than a window of 320, 375 or 1440 px (this last one is skipped where no headless browser is installed, as
-in CI). Step 3 adds 发现库 and 研报探索 to the sheets the tests read.
+in CI). The colour check reads the sheets of the home page, 发现库 and 研报探索; 收益分布's keys carry the colours of the
+lines they name, so only its sizes are checked.
 
 **Dark is for the dashboard's frame.** `/embed` sits in the dark IBKR Analytics app, so it is served with the dark set
 (`.rh.rh-dark`, the same names, `DESK_DARK`). A page opened by a click inside that frame (a card, 发现库, 策略篮子) turns

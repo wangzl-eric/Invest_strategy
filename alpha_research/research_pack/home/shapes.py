@@ -1506,6 +1506,8 @@ html, body { background: var(--desk-ground); }
   .rh .rh-shp-rhead, .rh button.rh-shp-row { grid-template-columns: minmax(0, 116px) minmax(0, 1fr) 38px; column-gap: 6px; }
   .rh .rh-shp-name { font-size: 13px; }
   .rh button.rh-shp-row { min-height: 40px; }
+  .rh .rh-shp-jump a { display: inline-flex; align-items: center; min-height: 40px; }
+  .rh details.rh-shp-fold > summary { min-height: 40px; padding: 8px 0; }
   .rh .rh-shp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rh .rh-shp-table, .rh .rh-shp-table tbody { display: block; }
   .rh .rh-shp-table thead { display: none; }

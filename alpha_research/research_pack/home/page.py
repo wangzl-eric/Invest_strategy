@@ -291,6 +291,7 @@ _PAGE_CSS = """
 .rh .rh-tdoor { display: inline-flex; align-items: center; gap: 5px; }
 .rh .rh-tdoor > svg { flex: none; }
 .rh .rh-cv { position: relative; aspect-ratio: 260 / 111; background: var(--bg2); }
+.rh .rh-cv:has(> svg.rh-tall) { aspect-ratio: auto; }  /* a drawing with a row per name is as tall as its names */
 /* a drawing's labels are in its own units and grow with the cover: each step of width takes a smaller size */
 .rh .rh-gal .rh-cv { container-type: inline-size; }
 @container (min-width: 290px) { .rh .rh-gal .rh-cv .rh-ax { font-size: 11.7px; } }
@@ -319,7 +320,7 @@ _PAGE_CSS = """
 .rh .rh-cvbig > div { height: 100%; }
 /* which drawing of a card's figure is shown goes by the box's own width, so its labels are never under 13 px */
 .rh .rh-cvbig { container-type: inline-size; }
-.rh .rh-atmid, .rh .rh-atnarrow { display: none; }
+.rh .rh-atmid, .rh .rh-atnarrow, .rh .rh-attiny { display: none; }
 @container (max-width: 759.98px) {
   .rh .rh-atwide { display: none; }
   .rh .rh-atmid { display: block; }
@@ -327,6 +328,10 @@ _PAGE_CSS = """
 @container (max-width: 499.98px) {
   .rh .rh-atmid { display: none; }
   .rh .rh-atnarrow { display: block; }
+}
+@container (max-width: 299.98px) {
+  .rh .rh-atnarrow { display: none; }
+  .rh .rh-attiny { display: block; }
 }
 .rh .rh-cvpic { aspect-ratio: auto; margin: 12px 0 6px; border: 1px solid var(--line2); border-radius: var(--desk-corner-key); overflow: hidden; }
 .rh .rh-cvpic .rh-shot { height: auto; max-height: 460px; }
@@ -493,10 +498,11 @@ _PAGE_CSS = """
   .rh ul.rh-run li { grid-template-columns: 1fr; gap: 4px; }
   .rh ul.rh-run .rh-pages { justify-content: flex-start; }
   .rh .rh-views { display: flex; }
-  .rh .rh-views label { flex: 1 1 auto; text-align: center; padding-left: 8px; padding-right: 8px; }
+  .rh .rh-views label { display: flex; flex: 1 1 auto; align-items: center; justify-content: center; min-height: 40px;
+    padding-left: 8px; padding-right: 8px; }
   .rh .rh-p-gal > .rh-panel:has(> .rh-views) > .rh-views { flex: 1 1 100%; }
   .rh #rh-gtog { display: inline-block; }
-  .rh .rh-gtog { display: inline-flex; align-items: center; min-height: 34px; margin: 0 10px 3px 0; padding: 4px 14px 4px 12px;
+  .rh .rh-gtog { display: inline-flex; align-items: center; min-height: 40px; margin: 0 10px 3px 0; padding: 4px 14px 4px 12px;
     border-radius: var(--desk-corner-key); background: var(--desk-sheet); box-shadow: 0 3px 0 var(--desk-well);
     font-size: var(--desk-size-small); font-weight: 600; color: var(--desk-accent-dark); cursor: pointer; }
   .rh .rh-gtog::before { content: "▸"; display: inline-block; width: 14px; color: var(--desk-ink2); }
@@ -505,6 +511,24 @@ _PAGE_CSS = """
   .rh #rh-gtog:not(:checked) + .rh-gtog + .rh-gtools { display: inline-flex; margin: 0; vertical-align: middle; }
   .rh #rh-gtog:not(:checked) + .rh-gtog + .rh-gtools > :not(.rh-gcnt) { display: none; }
   .rh .rh-v-list > details, .rh .rh-v-themes > .rh-scroll { border-radius: 24px; padding: 14px 16px 16px; }
+  /* a finger needs about 40 px (page_look has the tabs, boxes, keys and folds): the rows of a list of links are that
+     high and the link fills them; a link on its own gets a wider reach that moves nothing around it */
+  .rh ul.rh-fresh li:not(.rh-day) { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; min-height: 40px;
+    padding: 0; }
+  .rh ul.rh-fresh li > svg { margin-right: 0; }
+  .rh ul.rh-fresh li > a { display: inline-flex; align-items: center; min-height: 40px; }
+  .rh ul.rh-run li > a.rh-rc { display: block; padding: 9px 0; }
+  .rh .rh-rpts { padding-top: 2px; padding-bottom: 6px; }
+  .rh .rh-rpts a { display: inline-flex; align-items: center; min-height: 40px; }
+  .rh table.rh-stack td[data-h="报告"] { display: flex; flex-wrap: wrap; align-items: center; column-gap: 20px; }
+  .rh table.rh-stack td[data-h="报告"] br { display: none; }
+  .rh table.rh-stack td[data-h="报告"] a { display: inline-flex; align-items: center; min-height: 40px; }
+  .rh li.rh-ev .rh-meta a, .rh .rh-brand a, .rh .rh-idl a, .rh p > a:only-child, .rh .rh-v-themes td a { display: inline-block;
+    padding: 10px 6px; margin: -10px -6px; }
+  .rh .rh-wdo > a:not(.rh-mini), .rh li.rh-wait summary, .rh .rh-p-gal .rh-swt, .rh .rh-thead .rh-keys > a,
+  .rh .rh-tmain .rh-bcw input[type=text], .rh :is(.rh-tcols, .rh-side) .rh-blk p > b > a { min-height: 40px; }
+  .rh .rh-v-list > details > summary { min-height: 40px; padding: 5px 0; }
+  .rh :is(.rh-tcols, .rh-side) .rh-blk li > a { display: inline-block; padding: 10px 0; }
   .rh .rh-thead { padding: 16px 16px 18px; }
   .rh .rh-thead > .rh-find { float: none; margin: 0 0 10px; }
   .rh .rh-thead > .rh-find input { width: 100%; }
@@ -2641,12 +2665,13 @@ def _figure_cover(f: figures.Figure) -> str:
 
 
 def _both_widths(draw) -> str:
-    """Drawings for a phone, a narrow column and a wide one, the one that fits the box shown (the stylesheet's
-    @container rules): a drawing squeezed to a column would draw its labels under 13 px.
+    """Drawings for a small phone, a phone, a narrow column and a wide one, the one that fits the box shown (the
+    stylesheet's @container rules): a drawing squeezed to a column would draw its labels under 13 px.
     """
     return (
         f'<div class="cv cvbig"><div class="atwide">{draw(760, 220)}</div>'
-        f'<div class="atmid">{draw(500, 220)}</div><div class="atnarrow">{draw(300, 220)}</div></div>'
+        f'<div class="atmid">{draw(500, 220)}</div><div class="atnarrow">{draw(300, 220)}</div>'
+        f'<div class="attiny">{draw(260, 220)}</div></div>'
     )
 
 

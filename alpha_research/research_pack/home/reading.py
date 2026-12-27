@@ -420,7 +420,9 @@ CSS = (
     ".rh .rh-rdbreak{flex-basis:100%;height:0}"
     "@media (max-width:760px){.rh .rh-rdbox,.rh .rh-rdgrid>details,.rh .rh-rdgrid>details>summary,"
     ".rh .rh-rdfilters{border-radius:22px}.rh .rh-rdbox,.rh .rh-rdgrid>details>summary{padding:12px 16px 10px}"
-    ".rh .rh-rdgrid>details>.rh-body{padding:4px 16px 14px}.rh .rh-rd p.rh-lead{font-size:var(--desk-size-name)}}"
+    ".rh .rh-rdgrid>details>.rh-body{padding:4px 16px 14px}.rh .rh-rd p.rh-lead{font-size:var(--desk-size-name)}"
+    ".rh .rh-rdfilters{row-gap:0}.rh .rh-rdfilters label{display:inline-flex;align-items:center;min-height:40px}"
+    ".rh li>a:only-child{display:inline-block;padding:9px 0}}"
 )
 
 SCRIPT = """
