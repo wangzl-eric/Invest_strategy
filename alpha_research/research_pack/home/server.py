@@ -35,7 +35,7 @@ from alpha_research.research_pack.home import (
     readclone,
 )
 from alpha_research.research_pack.home import reading as column
-from alpha_research.research_pack.home import reports, state
+from alpha_research.research_pack.home import reports, shapes, state
 from alpha_research.research_pack.home.gitsrc import SGT
 
 PORT = 8765
@@ -94,6 +94,7 @@ class App:
 
         self.home, self.data, self.reports, self.css = home, data, reports, CSS
         self.basket = basket.Desk(home, data)
+        self.returns = shapes.Returns(self.basket)  # 收益分布 (G306)
         self._said: Dict[
             tuple, str
         ] = {}  # a page's own short answer, until main or the file moves
@@ -184,12 +185,23 @@ class App:
             v = self.home.view()
             query = urlsplit(raw).query
             return self._html(self.basket.page(v, self.links("", v), query))
+        if path in (
+            "/returns",
+            "/returns/",
+        ):  # every strategy's return distribution (G306)
+            v = self.home.view()
+            query = urlsplit(raw).query
+            return self._html(self.returns.page(v, self.links("", v), query))
         if topic:
             v = self.home.view()
             th = self.home.thread(v, topic[1], bool(topic[2]))
             if th:
+                links = self.links("", v)
+                folded = page._safe(
+                    "收益分布", lambda: self.returns.card_block(v, th["row"].id, links)
+                )
                 return self._html(
-                    page.topic(v, th, self.links("", v), family=bool(topic[2]))
+                    page.topic(v, th, links, family=bool(topic[2]), extra=folded)
                 )
         elif path.startswith("/repo/"):
             return self._repo(path[len("/repo/") :], "raw=1" in urlsplit(raw).query)
@@ -492,6 +504,7 @@ def serve(port: int = PORT, fetch: bool = True) -> None:
             if sha != warmed[0]:
                 v = app.home.view()
                 app.basket.page(v, app.links("", v), "")
+                app.returns.books(v)
                 warmed[0] = sha
         except (
             Exception
