@@ -65,3 +65,35 @@ readings:
       quote: 长下跌里卖得晚的持有人；平时来回震荡时付给市场
       answer: 谁在付钱是猜的，没有量过。量到的是：三本账的换仓部分在标普最差的一成月份每月赚 1.4% 到 3.2%，其余月份亏 0.2% 到 0.3%；2009 年到 3 月 9 日赚 13% 到 15%，之后亏
         30% 到 39%。要查是谁，需要基金资金进出和期货持仓。
+- author: G302 repair agent
+  read_by: G302 last reader of 2026-12-28
+  'on': '2026-12-28'
+  words:
+    knowledge/studies/2026-12-22_exploration_change-not-level/findings.yaml:
+    - a288819a2a
+    - 258f22bac6
+    - def7c6e154
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 随信号换仓的部分在全期平均接近零
+      answer: （四条都由前一位读者读过并重算；他最后一题引的话不在正文里，所以我再答一遍。）对照是同一本账自己的平均仓位，日子和基金相同，没扣成本。我重算三本账的换仓部分每年是 +0.61%、+0.38%、−0.51%。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 九成多来自一直偏着拿的仓位
+      answer: 基金多半在涨，跟着趋势走就会长期偏多，所以固定部分大是做法带来的，不说明选得准。我另写程序拆出来是 93.3%，黄金、白银和商品那一成几乎全是黄金（11.3%），白银和农产品略亏。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 五次大跌里 12 个月动量只赚到两次
+      answer: 去掉 2008 年 6 月到 2009 年 2 月和 2020 年 2 到 4 月，三本账在最差月份的换仓部分仍有每月 1.1% 到 1.6%，这是研究说明里的数，我没有重算。去掉 2022 年那次，12
+        个月动量五次加起来是负的。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: 换仓部分的钱几乎都来自最好的 5 个月，去掉它们就所剩无几
+      answer: 美元这本账是从 20 本里挑出来单独讲的，这句没有写。改正旧账的公布日期是看过旧数以后做的，写了 12 月 27 日；改正以后更依赖那 5 个月，从占六成到占 96%。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 年初大跌时还赚，3 月起急反弹时亏得更多
+      answer: 这句是量出来的先后，没有说明是谁在付钱。“谁付钱”那一栏写的卖得晚的持有人是猜的，要查需要基金的资金进出和期货持仓。

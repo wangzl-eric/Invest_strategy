@@ -1,0 +1,34 @@
+schema: second_reader/1
+readings:
+- author: G302 repair agent
+  read_by: G302 last reader of 2026-12-28
+  'on': '2026-12-28'
+  words:
+    knowledge/studies/2026-12-16_allocator_literature/allocator_review.html:
+    - 899b9823b6
+    - a3cb4fecc8
+    - b03faab78f
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 静态组合夏普 1.48，加上样本外择时 1.51
+      answer: （全文由前一位读者读过，改过的句子由我核对。）这是同一篇论文里同一段日子的比较，但没扣成本，页面写了成本超过万分之 1.8 好处就没了。这些数引自论文，我没有对照原文。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 训练期标准误 = √(2×0.1/16.3) = √0.0123 = 0.11
+      answer: 这是按年数和相关 0.9 算出来的，和市场怎么走无关，所以 0.22 这条线对任何择时办法都一样。我重算 0.11、0.22、0.23 和 0.46，都对；0.22 是 0.03 的七倍多。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 也没扣成本，好处只来自最后五年，仍不到 0.22
+      answer: 多出的 0.17 去掉最后五年就几乎不剩，这是页面表 4 的说法。我们自己的信用债我重算了：去掉 2020 年，大小不变 0.69，跟着波动调 0.56；全期是 0.63 和 0.36。方向不变，差距小了一半。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: 还有两处把 0.03 说成文献里最好的结果，它只是最接近我们问题的那项研究
+      answer: 这两处和信用债那句都是看过结果以后改的，页面写了日期。“最接近我们问题”是写的人自己的判断，两个数现在都摆出来了，你可以自己看。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 更要紧的是大跌后波动大，它拿得少，错过了反弹
+      answer: 这句是解释，但有数支持。我调到同样波动再比：2008 年 12 月到 2009 年底少赚 23 个点，2020 年 4 到 12 月少赚 16 个点；2020 年 2 月下旬到 3 月 23 日多亏
+        9 个点。2008 年 9 到 11 月反而少亏 4 个点。
