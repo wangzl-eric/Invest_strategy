@@ -709,6 +709,11 @@ years the two share, with the whole-share replay where one is saved and it cover
    the period more than 1 point deeper (`SLACK`).
 3. **收益不拖累:** each unit of risk earns at least as much with it.
 
+**A book with a gate is read beside the method without it** (G293, 2026-12-28). A condition test saves both books of one
+run. Under a gated book of the group (加了门控的账) a second line, 不加门控时：, gives the three ticks of the book without the gate,
+against the same pool, above the same bill rate and from its own replay; where only one of the two has a replay the line
+says which basis it is read on. A tick both have is not the gate's doing. The ranking is unchanged.
+
 A card stands in the group when one of its books has all three. The book that takes most off the deepest fall stands for the
 card, the largest such gain first. The line under the group says how it was picked and that a card is not passed by it:
 从 N 份账里按同一段历史挑出来的，有运气成分；卡片还是没通过，放进策略池前要单独检验一次 (N: the books that could be judged;
@@ -740,7 +745,10 @@ free to leave for that reason, and the shelf says so.
   words say so (夏普，按整股买卖), as the tables below start from paper, and how many of the books have no replay and stand
   in it with their paper returns (（3 条按纸面）); a knob off the end of its rail carries an arrow;
 - up to a few short remarks: few months to compare, a book that can only be compared (with its reason when the headline
-  speaks of more than one newcomer), paper much better than the replay, two books of one idea ticked together;
+  speaks of more than one newcomer), paper much better than the replay, two books of one idea ticked together. Where the
+  pool is one strategy, the first remark says why its figure here is not the one its own record has (G293, 2026-12-28):
+  the page sizes it again every month from its past 36 months, and the same saved series held at one size over the same
+  months has the second figure, worked out when the page is served;
 - the chart, with its own start-month control (its caption says that every line stands at 10% volatility; the names
   over it are buttons at every width: a click hides a line in both panels, a second brings it back, hiding the last one
   shows all (G301), and the labels at the lines' ends and the fill follow the lines shown), and two thin
@@ -786,7 +794,10 @@ free to leave for that reason, and the shelf says so.
   its clock over the same days. **Holdings** are said by class of fund, as parts of the strategy's own money, before the
   basket's share and before the scaling to 10%, only where the run's saved holdings give back its saved daily series to
   1e-9; otherwise 持仓没有存下来，对不上，所以不写, and a book of futures has no classes. VIX values, the days above 25 and the holdings
-  are read when the page is served; none is kept in the repository. 全部数字 holds every table and the list of kept baskets.
+  are read when the page is served; none is kept in the repository. 全部数字 holds every table and the list of kept baskets. Its
+  first table gives two betas to the S&P 500 (owner, 2026-12-27): against the S&P as it is, and against the S&P held at the
+  same 10% volatility, which is the first over the S&P's own first, so that the S&P's is 1. Beside the S&P's own first
+  stands the money it holds at that volatility, the reason it is not 1.
   这些数怎么来的 holds the simple hurdle (它自己每份风险至少要赚 x 才值得放，它赚 y), the paper figure where the replay is lower, the sizes
   chosen with the whole period known (事后定大小), the volatility the basket really had, how each number is made and the
   count of baskets looked at. From the sixth basket on, that count also stands beside the answer.

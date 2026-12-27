@@ -171,6 +171,8 @@ class Item:
     kind: str = ""  # of that run: review, screen, condition or late
     #: a book of futures: it books close to close and has no classes of fund
     futures: bool = False
+    #: of the gated book of a condition test: the same method without its gate, as the same run saved it; never ticked
+    plain: Optional["Item"] = None
 
     @property
     def traded(self) -> bool:
@@ -448,6 +450,25 @@ def _above(
     return days["net"] - rest.reindex(days.index).fillna(0.0) * days["exposure"]
 
 
+def _ungated(reader: curves.Reader, c: curves.Cover, gated: Item) -> Item:
+    """The book of a condition test without its gate: saved by the same run, on the same days, above the same bill rate,
+    with its own replay. The group sets the two side by side."""
+    run = (reader.data / c.path).parent
+    file = run / "returns_ungated.parquet"
+    daily = reader._parquet(file)["value"].reindex(c.daily.index).dropna()
+    daily = daily - c.cash.reindex(daily.index).fillna(0.0)
+    replay = {"replay": None, "capital": 0.0, "no_replay": "没有回放"}
+    replay.update(_replayed(reader, run.parent, "ungated", lambda: c.cash))
+    return replace(
+        gated,
+        key=f"{gated.key}~ungated",  # its own place in the memo
+        name=f"{gated.name}（不加门控）",
+        daily=daily,
+        saved=file,
+        **replay,
+    )
+
+
 def saved_books(
     c: curves.Cover,
     reader: curves.Reader,
@@ -481,22 +502,23 @@ def saved_books(
             what = f"{what}，{form}" + "，期货" * futures
             held = futures or form == "只做多"
         ties = not futures  # futures take margin, and more of them no loan
-        return [
-            Item(
-                key,
-                name,
-                what,
-                daily,
-                "close",
-                held,
-                tier,
-                funded=ties,
-                futures=futures,
-                saved=reader.data / c.path,
-                kind=c.kind,
-                **replay,
-            )
-        ]
+        item = Item(
+            key,
+            name,
+            what,
+            daily,
+            "close",
+            held,
+            tier,
+            funded=ties,
+            futures=futures,
+            saved=reader.data / c.path,
+            kind=c.kind,
+            **replay,
+        )
+        if c.kind == "condition":
+            item = replace(item, plain=_ungated(reader, c, item))
+        return [item]
     told = reader._json(run.parents[1] / "signal_eval.json")
     futures = told.get("asset_class") == "futures"
     # a band keeps a little of a fund whose target is zero (screen rule set 3); from set 4 a zero is sold in full
@@ -783,6 +805,9 @@ class Result:
     down: Optional[Tuple[pd.DataFrame, pd.DataFrame]]  # bk.down_together of each pair
     bad_months: int
     notes: List[str]
+    spy_money: float = (
+        math.nan
+    )  # the money in the S&P at 10% volatility: the one multiple its line is drawn with
 
     @property
     def names(self) -> List[str]:
@@ -813,10 +838,15 @@ class Result:
         return self.corr["month"].n
 
 
-def _at_target(daily: pd.DataFrame) -> pd.DataFrame:
+def _scaled(daily: pd.DataFrame) -> Tuple[pd.DataFrame, pd.Series]:
+    """Each column at 10% volatility, and the multiple it took."""
     from knowledge.shared.book_chart import to_volatility
 
-    return to_volatility(daily, bk.TARGET)[0]
+    return to_volatility(daily, bk.TARGET)
+
+
+def _at_target(daily: pd.DataFrame) -> pd.DataFrame:
+    return _scaled(daily)[0]
 
 
 def _alone(
@@ -916,6 +946,8 @@ class Fit:
     ticks: Tuple[bool, bool, bool]
     a: bk.Added  # the replay's where the run saved one, as it counts there; else the paper book's
     replayed: bool
+    #: of a gated book with all three: what the same method without its gate does to the same pool
+    plain: Union["Fit", bk.BasketError, None] = None
 
     @property
     def fits(self) -> bool:
@@ -951,18 +983,29 @@ def fits_of(
         return out
     for c in cards:
         for i in c.items if c.tier != "pool" else []:
-            if not i.held:
-                continue
-            told = _judge(i, pool, mkt, bk.DEFAULT, memo)
-            if isinstance(told, bk.BasketError):
-                out[i.key] = told
-                continue
-            paper, real = told
-            a = (
-                paper if real is None else real
-            )  # the whole-share replay counts where there is one
-            out[i.key] = Fit(bk.three_ticks(a, limit), a, real is not None)
+            if i.held:
+                out[i.key] = _fit(i, pool, mkt, limit, memo)
     return out
+
+
+def _fit(
+    i: Item,
+    pool: Sequence[Item],
+    mkt: Optional[pd.Series],
+    limit: float,
+    memo: Memo,
+) -> Union[Fit, bk.BasketError]:
+    told = _judge(i, pool, mkt, bk.DEFAULT, memo)
+    if isinstance(told, bk.BasketError):
+        return told
+    paper, real = told
+    # the whole-share replay counts where there is one
+    a = paper if real is None else real
+    ticks = bk.three_ticks(a, limit)
+    plain = None
+    if i.plain is not None and all(ticks):
+        plain = _fit(i.plain, pool, mkt, limit, memo)
+    return Fit(ticks, a, real is not None, plain)
 
 
 def helpers(cards: Sequence[Card], fits: Fits) -> List[Tuple[Card, Item]]:
@@ -1014,13 +1057,14 @@ def work(
         before = bk.basket(frame[mine], method, clocks)
         lines["pool"], times["pool"] = before.daily, before.vol_times
         after["pool"] = bk.hindsight(frame.loc[days, mine], method, clocks)
-    spy = _covering(mkt, days)
+    spy, spy_money = _covering(mkt, days), math.nan
     if spy is None:
         why = "读不到标普 500 的数据" if mkt is None else "标普 500 的数据盖不住这些年份"
         notes.append(f"{why}，和它有关的几格是空的")
     else:
         it = spy.reindex(days).fillna(0.0).to_frame("market")
-        lines["market"] = _at_target(it)["market"]
+        scaled, multiple = _scaled(it)
+        lines["market"], spy_money = scaled["market"], float(multiple["market"])
 
     replays = {i.name: _over(i.replay, frame.index) for i in chosen}
     replays = {n: daily for n, daily in replays.items() if daily is not None}
@@ -1080,6 +1124,7 @@ def work(
         down=None if spy is None else bk.down_together(each, spy),
         bad_months=corr["worst"].n if "worst" in corr else 0,
         notes=notes,
+        spy_money=spy_money,
     )
 
 
@@ -1147,7 +1192,7 @@ ROWS = (
     ("多赚的除以最多跌的（卡玛）", "calmar", _two),
     ("最差一个月", "worst_month", _pct),
     ("股市大跌时，平均每月", "bad", _pct),
-    ("跟着股市动多少（贝塔）", "beta", _two),
+    ("跟着股市动多少（贝塔，对真实的标普）", "beta", _two),
 )
 #: the three that stand on top, large
 SCORE = (
@@ -1423,9 +1468,23 @@ def _aside(r: Result) -> str:
     )
 
 
+def _sized_again(r: Result) -> List[str]:
+    """Why the pool's figure here is not the one its own record has: the page sizes the book again every month. Said where
+    the pool is one strategy; the second figure is that strategy's saved series, at one size, over the same months.
+    """
+    if len(r.pool) != 1:
+        return []
+    own = r.frame.loc[r.lines.index, r.pool[0].name]
+    here = _two(r.table.at["pool", "sharpe"])
+    kept = _two(bk.numbers(own.to_frame("it"), None).at["it", "sharpe"])
+    if here == kept:
+        return []
+    return [f"这里的{_call(*r.pool)}每个月按过去三年的起伏重新定大小，所以夏普是 {here}；一直按同一个大小拿着是 {kept}。"]
+
+
 def _remarks(r: Result) -> List[str]:
-    """What the reader must know of this very basket and no other line has said; mostly there is nothing."""
-    said = []
+    """What the reader must know of this very basket and no other line has said."""
+    said = _sized_again(r)
     if r.months < bk.SHORT_MONTHS:
         said.append(f"能比的只有 {r.months} 个月，上面的数都很不准。")
     one = (
@@ -1633,9 +1692,21 @@ def _side_by_side(r: Result) -> str:
         said = show(t.at[k, key])
         if key == "max_dd" and not _no(t.at[k, key]):
             said += f"<small>{_trough(r.lines[k])} 见底</small>"
+        if key == "beta" and k == "market" and not _no(r.spy_money):
+            # why it is not 1, beside the number and not only under 这些数怎么来的
+            verb = "只" if r.spy_money < 1 else "要"
+            said += f"<small>10% 波动下{verb}投约 {r.spy_money:.0%} 的钱</small>"
         return said
 
     body = [[zh, *(cell(k, key, show) for k in cols)] for zh, key, show in ROWS]
+    # beside the beta, which is the last of ROWS: the same over the S&P held at the same 10%, over the same months
+    spy = float(t.at["market", "beta"]) if "market" in cols else math.nan
+    body.append(
+        [
+            "贝塔，对同样调到 10% 波动的标普",
+            *(_two(t.at[k, "beta"] / spy) if spy > 0 else "—" for k in cols),
+        ]
+    )
     if not _no(r.sold):
         whole = {"basket": _two(r.sold)}
         if all(i.traded for i in r.pool):
@@ -2908,7 +2979,8 @@ def _how(r: Result, looked: int, base: str) -> str:
             "股市大跌时：标普 500 跌得最多的那十分之一月份"
             + (f"（这里是 {r.bad_months} 个月）" if r.bad_months else "")
             + "里，平均每月赚赔多少。",
-            f"贝塔：标普涨跌 1%，它平均跟着涨跌百分之几{'' if beta == '—' else f'，{beta} 就是 {beta}%'}。标普自己调到 10% 波动后仓位不满，所以不是 1。",
+            f"贝塔：标普涨跌 1%，它平均跟着涨跌百分之几{'' if beta == '—' else f'，{beta} 就是 {beta}%'}。标普自己调到 10% 波动后仓位不满，所以不是 1；"
+            "第二个贝塔把它除以标普自己的这个数，标普自己就是 1。",
         ),
         (
             "减掉现金",
@@ -3135,7 +3207,10 @@ def _stamp(items: Iterable[Item], mkt: Optional[pd.Series]) -> tuple:
             else (len(s), s.index[0], s.index[-1], float(s.sum()))
         )
 
-    return (one(mkt), *((i.key, i.clock, one(i.daily), one(i.replay)) for i in items))
+    books = [
+        x for i in items for x in (i, i.plain) if x is not None
+    ]  # and the books without a gate
+    return (one(mkt), *((i.key, i.clock, one(i.daily), one(i.replay)) for i in books))
 
 
 @lru_cache(maxsize=1)
@@ -3719,7 +3794,24 @@ def _third(c: Card, main: Optional[Item], fits: Fits, grouped: bool) -> str:
     # no-break spaces: the line turns only at a comma
     said = f"最深回撤\xa0{_fall(f.a.before['max_dd'])}\xa0→\xa0{_fall(f.a.after['max_dd'])}，一起动\xa0{_two(f.a.moves)}"
     mark = f"<small>{PRIVATE}</small>" if main.private else ""
-    return f'<span class="bkdoes">{said}{mark}</span>'
+    return f'<span class="bkdoes">{said}{mark}</span>' + (
+        _ungated_line(f) if grouped else ""
+    )
+
+
+def _ungated_line(f: Fit) -> str:
+    """Under a gated book of the group: the three ticks of the same method without its gate, so that what the gate adds can
+    be read off. '' for a book with no gate."""
+    p = f.plain
+    if p is None:
+        return ""
+    if isinstance(p, bk.BasketError):
+        said = "算不了"
+    else:
+        said = " ".join(f"{'✓' if y else '✗'}\xa0{t}" for y, t in zip(p.ticks, TICKS))
+        if p.replayed != f.replayed:  # the two are then not read the same way
+            said += f"（{WHOLE if p.replayed else '纸面'}）"
+    return f'<span class="bkdoes">不加门控时：{said}</span>'
 
 
 def _decimals(x: float, y: float, usual: int, kind: str) -> int:

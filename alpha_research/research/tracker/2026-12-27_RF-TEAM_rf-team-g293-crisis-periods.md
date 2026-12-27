@@ -46,3 +46,18 @@
   holdings would be shown as 对不上.
 - Files: `alpha_research/research_pack/home/basket.py`, `tests/unit/test_basket_page.py`, `docs/guides/research_home_page.md`
 - Status: COMPLETE (pull request open, not merged).
+
+### 2026-12-28 — RF-TEAM: G293: a second beta, and the gated books of the group beside their method without the gate (researcher session strategy-basket)
+- The owner asked for two betas in the number table: against the S&P 500 as it is, and against the S&P 500 held at the same
+  10% volatility (the first over the S&P's own first, so the S&P's is 1). The money the S&P holds at that volatility, the
+  reason its first number is not 1, now stands beside the number instead of only in the notes under the table.
+- A gated book in 没通过，但能帮池子分散 now shows the three ticks of the same method without its gate, from the same run and its
+  own replay. No ranking changes.
+- The page's remembered answers are now keyed on the books without a gate too; a test found that a change in one of them
+  alone would have left an old line on the page.
+- Not covered: a switch screen of screen rule set 4 saves only its baseline book without the gate, and none is saved yet.
+- Added at the research lead's request: the owner had met two Sharpe ratios for the old base book under one name. Under the
+  three scales one sentence now says that the pool of one strategy is sized again every month here, and gives the figure of
+  the same series held at one size over the same months, computed when the page is served. No method changes.
+- Files: `alpha_research/research_pack/home/basket.py`, `tests/unit/test_basket_page.py`, `docs/guides/research_home_page.md`
+- Status: COMPLETE (pull request open, not merged).

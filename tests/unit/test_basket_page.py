@@ -1435,6 +1435,66 @@ def test_the_worse_number_of_the_basket_speaks_first(world):
     assert r.sold == pytest.approx(r.table.at["basket", "sharpe"], abs=1e-9)
 
 
+def test_the_pool_of_one_strategy_says_why_its_figure_is_not_that_of_its_record(world):
+    """Here the pool is sized again every month; its record held at one size has another Sharpe ratio. Both stand in one
+    sentence under the three scales, the second worked out from the saved series over the same months.
+    """
+    by = {i.key: i for c in world.desk.cards(world.v) for i in c.items}
+    mkt = basket.market(world.desk.reader)
+    x = by[POOL].daily.copy()  # made up: calm and doing well, then four times as loud
+    x.loc[:"2017-12-31"] += 0.0004
+    x.loc["2018-01-01":] *= 4
+    pool = replace(by[POOL], daily=x)
+
+    def one_size(y):
+        return f"{y.mean() / y.std(ddof=1) * np.sqrt(252):.2f}"
+
+    r = basket.work([by[LONG]], [pool], None, mkt, "equal_vol")
+    here = one_size(walked(x).reindex(r.lines.index))
+    kept = one_size(x.reindex(r.lines.index))
+    assert here != kept  # or there would be nothing to explain
+    said = f"每个月按过去三年的起伏重新定大小，所以夏普是 {here}；一直按同一个大小拿着是 {kept}。"
+    assert said in seen(basket._mind(r))
+    alone = basket.work([pool], [pool], None, mkt, "equal_vol")  # the pool by itself
+    assert "每个月按过去三年的起伏重新定大小" in seen(basket._mind(alone))
+    two = basket.work([by[LONG]], [pool, by[SHORT]], None, mkt, "equal_vol")
+    none = basket.work([by[LONG]], [], None, mkt, "equal_vol")
+    for other in (two, none):  # several strategies, or no pool: no sentence
+        assert "重新定大小" not in seen(basket._mind(other))
+
+
+def test_a_second_beta_is_read_against_the_sp500_at_the_same_volatility(world):
+    """The owner's second number, beside the beta to the S&P as it is: the same against the S&P held at 10%, which is the
+    first over the S&P's own first. The S&P's own is exactly 1, and the line beside its first says why that one is not.
+    """
+    r = worked(world, POOL, LONG)
+    table = seen(basket._side_by_side(r))
+    market = MARKET.reindex(r.lines.index)  # above cash, as the lake's gives it
+
+    def month(x):
+        return (1 + x).groupby(x.index.to_period("M")).prod() - 1
+
+    m = month(market)
+    first = {
+        k: month(r.lines[k]).cov(m) / m.var() for k in ("basket", "pool", "market")
+    }
+    said = re.search(r"贝塔，对同样调到 10% 波动的标普 (\S+) (\S+) (\S+)", table)
+    assert said.groups() == (
+        f"{first['basket'] / first['market']:.2f}",
+        f"{first['pool'] / first['market']:.2f}",
+        "1.00",
+    )
+    money = 0.10 / (market.std(ddof=1) * np.sqrt(252))  # one multiple the whole period
+    assert f"{first['market']:.2f} 10% 波动下只投约 {money:.0%} 的钱" in table
+    assert 0.5 < money < 0.7  # a market of 17% a year, held at 10%
+    assert table.index("对真实的标普") < table.index("对同样调到") < table.index("实际波动")
+    assert "第二个贝塔把它除以标普自己的这个数" in seen(basket._how(r, 1, ""))
+    by = {i.key: i for c in world.desk.cards(world.v) for i in c.items}
+    blind = basket.work([by[POOL], by[LONG]], [by[POOL]], None, None, "equal_vol")
+    without = seen(basket._side_by_side(blind))  # no market data: no second number
+    assert "贝塔，对同样调到 10% 波动的标普 — —" in without and "投约" not in without
+
+
 def test_the_closed_block_explains_what_is_shown(world):
     r = worked(world, POOL, LONG)
     text = seen(basket._how(r, 1, ""))
@@ -2785,6 +2845,56 @@ def test_the_three_ticks_are_read_from_the_whole_share_replay_where_there_is_one
     replayed(world.data, "signal_runs/sig_906/h1", top_25=made_up(11, 2.0, 0.08))
     html = ask(world)
     assert good in group_of(html) and "，按整股买卖" in seen(line_of(html, good))
+
+
+def switched(world, card, gated, ungated):
+    """A condition test on the shelf whose book without the gate is ``ungated``, above cash. Its run's folder."""
+    signal_id = "cond_" + card[-3:]
+    told = condition(world.data, signal_id, gated)
+    folder = world.data / "signal_runs" / signal_id / "h1"
+    write(
+        (ungated + BILL).to_frame("value"),
+        folder / "stages/05_portfolio/returns_ungated.parquet",
+    )
+    world.v.covers[card] = world.desk.reader.signal_run(told, card)
+    world.v.rows.append(row(card, f"第 {card[-3:]} 张卡", "fail"))
+    return f"signal_runs/{signal_id}/h1"
+
+
+def test_a_gated_book_of_the_group_is_read_beside_the_method_without_its_gate(world):
+    good = made_up(11, 2.5, 0.08)  # all three, as the group's own test has it
+    twin = FIXED + made_up(12, 0.0, 0.01)  # moves as the pool's one member does
+    switched(world, "IDEA-908", good, twin)
+    other = another(world, "IDEA-906", good)  # a screen's book: there is no gate
+    limited(world)
+    html = ask(world)
+    assert {"IDEA-908", other} <= set(group_of(html))
+    said = seen(line_of(html, "IDEA-908"))
+    assert "不加门控时：✗ 动得不一样" in said
+    assert "回撤不加深" in said and "收益不拖累" in said.split("不加门控时：")[1]
+    assert "不加门控时" not in seen(line_of(html, other))
+    book = {i.key: i for c in world.desk.cards(world.v) for i in c.items}["IDEA-908"]
+    plain = book.plain  # the same run's book, the same days, above the same bill rate
+    assert plain.daily.index.equals(book.daily.index)
+    assert np.allclose(plain.daily, twin.loc[plain.daily.index])
+    assert plain.replay is None and plain.plain is None
+
+
+def test_the_method_without_its_gate_is_read_from_its_own_replay(world):
+    good = made_up(11, 2.5, 0.08)
+    run = switched(world, "IDEA-908", good, good)  # on paper the gate changes nothing
+    limited(world)
+
+    def line():
+        return seen(line_of(ask(world), "IDEA-908")).split("不加门控时：")[1]
+
+    assert line().startswith("✓ 动得不一样 ✓ 回撤不加深 ✓ 收益不拖累")
+    lost = made_up(11, -2.5, 0.08)  # in whole shares the method alone loses
+    replayed(world.data, run, gated=good + BILL, ungated=lost + BILL)
+    assert "✗ 收益不拖累" in line() and "（纸面）" not in line().split("最深回撤")[0]
+    # the gated book has a replay and the other has none: the two are not read the same way, and the line says so
+    (world.data / run / "stages/05b_native/native_returns_ungated.parquet").unlink()
+    assert line().startswith("✓ 动得不一样 ✓ 回撤不加深 ✓ 收益不拖累（纸面）")
 
 
 def test_a_strategy_by_itself_reads_the_same_in_both_tables(world):
