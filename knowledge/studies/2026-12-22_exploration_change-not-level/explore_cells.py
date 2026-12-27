@@ -79,7 +79,7 @@ spy = spy.loc[:"2025-09-30"]
 names = sorted({p.parts[-3] for p in C.RUNS.glob("*/*/scores.parquet")})
 books = {}
 for n in names:
-    if n in C.LOCAL:
+    if n in C.LOCAL | C.LATER:
         continue
     m, run, W, R, err, cost = C.book(n)
     s, wbar = C.split(W, R)

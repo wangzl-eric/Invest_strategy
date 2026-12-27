@@ -41,6 +41,7 @@ checks (on `main`, nothing tracked edited, no commit of its own) still hold.
 | `/reading` | 研报探索: what was learned from research reports, from files kept on this computer only (G298, below) |
 | `/reading/file/<path>` | the original PDF of one note's report (G298) |
 | `/basket` | 策略篮子: tick saved strategies and see them held together (G278, below) |
+| `/returns` | 收益分布: every saved strategy's daily returns, its t and its Sharpe ratio (G306, below); linked from the head of 卡片 |
 | `/research_browser/index.html` | the research browser, at its old address |
 | `/repo/<path>` | a committed report page or notebook, read from `origin/main`, with the band (below); a page left out of git for its size (an episode page) comes from the folder of the same name in the reports folder, so a committed page links to it with a relative link (G274) |
 | `/reports/<name>` | a page of the owner's reports folder (`RESEARCH_REPORTS_DIR`), sub-folders too, with the band |
@@ -133,8 +134,8 @@ without anyone touching the page:
   card that did not pass is never only 检验达标: the tile says 检验达标 with 但… under it (`page._result`), and the caption
   under the chart and the backtest door say 检验达标，但…，所以没通过 (`page._blocked_pass`; the reason in at most 12
   characters).
-- The key stands under the board's heading, and again on 策略卡片, with a fold that says what each word means
-  (`page._labels`).
+- The key is a fold above the cards on 卡片 (and on the friends' edition's covers): the two labels, then what each word
+  means (`page._labels`).
 - **等你决定 never stands alone.** Beside it: one sentence on what is to be chosen and the reply that settles it, on the
   tile and on the card page (`page._choice`), from the question in the lead's file that names the card, else from the card's
   `ask:` with its `reply:`. The card's page also shows the whole question under the reason (`page._whole_question`), which
@@ -169,11 +170,16 @@ What a person writes once, all optional, in `card_reasons_zh.yaml` beside `zh` a
 
 A theme's Chinese name is `zh:` in its `theme.yaml`; a model's short name is `short:` in the lineage registry (at most 12 characters).
 
-## The look (G272 step 2, 2026-12-24, DX183)
+## The look (look B, since 2026-12-26, DX202)
 
-The home page, card pages, 发现库 and 策略篮子 are light: white paper, thin rules, the system font with PingFang SC,
-numbers in DIN Alternate. The page a reader comes from is white too (reports keep their own white pages). The colours are
-tokens at the top of `page.CSS`; change a colour there, not in a rule.
+The look of the basket page is the look of every page: a tinted desk with white sheets on it, large round corners, one
+accent, air instead of lines, details folded. The whole description is section 1 of
+[`docs/plans/2026-12-23_research_pages_redesign.md`](../plans/2026-12-23_research_pages_redesign.md). Every colour, size and
+corner is a variable of `DESK` in `knowledge/shared/page_look.py` (`DESK_DARK` in the dashboard's frame); the parts every
+page shares (header, sheets, keys, folds, tables, chips, inputs, notes, focus ring) are `page_look.desk_parts()`. Change
+a colour there, not in a rule of `page.CSS`; `page.CSS` keeps only its layout, and its short names (`--tx`, `--line`, …)
+are read from the same variables. Step 1 (G272) gave it to 今天, 卡片 and the shared parts; card pages, 发现库, 研报探索,
+团队, 规则, the served reports and the page builders follow in later steps.
 
 Colour says three things only:
 
@@ -181,12 +187,19 @@ Colour says three things only:
 - **green**: a passed gate (the word 通过 on a card);
 - **red**: a failed gate (the word 没通过).
 
-Every other status is plain words in a thin frame; 卡住 has a stronger frame. Charts keep their own colours, which the
-text under them names (blue the book, grey the baseline, orange the pool).
+Every other status is a plain word in a round chip; 卡住 has a dark outline. A result is a small square, a state is
+round. Charts keep their own colours, which the text under them names (blue the book, grey the baseline, orange the
+pool). Nothing a reader reads on 今天 and 卡片 is smaller than 13 px, chart labels included.
+
+**Tests hold the look** (`tests/unit/test_research_home.py`, `test_home_figures.py`): the style sheets write no colour of
+their own (the book chart's white card apart), no size under 13 px, every class on the page has a rule, the results and
+等你决定 keep their own look, a day on a cover stays whole, every number and name of a small chart shows in full, and no
+page is wider than a window of 320, 375 or 1440 px (this last one is skipped where no headless browser is installed, as
+in CI). Step 3 adds 发现库 and 研报探索 to the sheets the tests read.
 
 **Dark is for the dashboard's frame.** `/embed` sits in the dark IBKR Analytics app, so it is served with the dark set
-(`.rh.rh-dark`, the same tokens, the dashboard's grounds). A page opened by a click inside that frame (a card, 发现库,
-策略篮子) turns dark by a small script (`page._FRAMED`); the static copy and the friends' edition have none.
+(`.rh.rh-dark`, the same names, `DESK_DARK`). A page opened by a click inside that frame (a card, 发现库, 策略篮子) turns
+dark by a small script (`page._FRAMED`); the static copy and the friends' edition have none.
 
 **Nothing is cut.** No `line-clamp`, no `…`, no scrolling inside a panel: a long name wraps and the page scrolls. A test
 holds it (`test_no_sentence_is_cut`).
@@ -226,10 +239,12 @@ other.
 - **卡片**, one list of cards in three views: **封面** (the gallery, one card per IDEAS card, method cards left out; see
   "Strategy cards" below), **清单** (each card's reason and date, the stage counts (table 4) and the pool (table 2); a
   state has one name and one count on every page, `page.group`, read off the card's pill: 推进中 (等你决定, 可以入池 and
-  在做), 已在策略池, 排队, 停着, 已结束, 方法卡) and **主题** (the themes table, table 3). Above the views stands the key to the two labels, the state and the result, with
-  a fold that says what each word means. A card's state is one of 等你决定 (an open question names it, or its own reason
+  在做), 已在策略池, 排队, 停着, 已结束, 方法卡) and **主题** (the themes table, table 3). Above the views stand two folds
+  side by side (`page._folds`): the key to the two labels, the state and the result, which says what each word means, and,
+  on 封面 only, the market explorations. On a phone the search and filters of 封面 are folded too. A cover is at least
+  272 px wide, and the labels of its chart stay between 13 and 16 px however wide it is (`@container` steps in `page.CSS`). A card's state is one of 等你决定 (an open question names it, or its own reason
   waits for the owner), 在做 (someone works on it, or the lead is checking it), 可以入池 (passed, not in the pool yet),
-  已在策略池, 停着, 排队 and 已结束; each is a word in a thin frame, so colour never carries the meaning alone.
+  已在策略池, 停着, 排队 and 已结束; each is a word in a round chip, so colour never carries the meaning alone.
 - **团队**: the week's trials (with the weekly cap when the lead's plan file gives one) and merged PRs, then the queue's
   table with the status as a pill. Two folds follow: **精力分布** (figure 1, trials and predictive looks, table 1; figure 2,
   merged PRs by kind, stacked; hover or keyboard focus on a bar gives its week, kind and value) and **数据从哪来** (the
@@ -329,7 +344,10 @@ tool cannot see: the check below names it.
 
 The owner reads Chinese pages. English that a tool wrote or that was committed before stays as the record, under
 `英文原文（<day> 写的，原样放在这里）`, or, when the file holds a dated correction from after that day (G291),
-`英文原文（<day> 写的，后来加过带日期的更正，最近一次 <day>）`. What stands above it comes from one of these:
+`英文原文（<day> 写的，后来加过带日期的更正，最近一次 <day>）`. The first `<day>` is the day in the page's name (else its
+folder's), and never later than the day git first had the Markdown (G302, 2026-12-27): a page named for the day it was
+renamed does not say the text was written then. Pages already on file change only when they are written again.
+What stands above it comes from one of these:
 
 | page | where its front comes from |
 |---|---|
@@ -526,7 +544,7 @@ and restart at once (the commands above).
 reason that no longer fits because the ledger moved, stands in red in the table of 来源 with the card's id, and so does a
 page or notebook that could not be read. `test_a_new_card_reaches_the_page_by_itself` walks a made-up card through all stages.
 
-- **At the same volatility (G275, 2026-12-23; DX160, DX162).** Both lines are the daily return above cash, each times one
+- **At the same volatility (G275, 2026-12-23; DX160, DX162; since DX206, 2026-12-27, the one yardstick: the deepest fall stands beside it and is no target).** Both lines are the daily return above cash, each times one
   number that brings it to 10% volatility a year, so the two carry the same risk and the steeper line has the higher
   Sharpe. Until then the covers drew the saved returns as they were: 14 of the 24 with a line to beat compared two books at
   different volatility, up to 3.5 times apart. A screen's saved series are above cash already; a condition test uses the bill
@@ -664,8 +682,8 @@ ticks strategies like a cart; the answer, the numbers and the curve follow at on
 Plan and reasons: [`docs/plans/2026-12-23_strategy_basket.md`](../plans/2026-12-23_strategy_basket.md).
 
 **Look B** (the owner chose it on 2026-12-24, 「用 B」): a desk with one white sheet. On the left the shelf of strategies,
-on the right the answer. Its colours, sizes and corners are named once in `knowledge/shared/page_look.py`, so that the rest of
-the site can take the same look later.
+on the right the answer. Its colours, sizes and corners are named once in `knowledge/shared/page_look.py`; since 2026-12-26 (DX202) the
+rest of the site takes the same look, step by step (see "The look" above).
 
 | On the shelf, in this order | From |
 |---|---|
@@ -732,7 +750,26 @@ free to leave for that reason, and the shelf says so.
   shows all (G301), and the labels at the lines' ends and the fill follow the lines shown), and two thin
   bars, 钱怎么分 and 风险怎么分; the switch 算上相关性 from three strategies on; 恢复成现有池子, which restores the way of
   sharing too, and 存下这个篮子, with a link to the baskets saved before;
-- two closed blocks at the end. 全部数字 holds every table and the list of kept baskets. 这些数怎么来的 holds the simple
+- three closed blocks at the end. **拆开看这个篮子** (G293 follow-up, 2026-12-27) takes apart whatever basket is on the
+  page; it is worked out only while it is open (`?part=deep`, a read), so ticking stays fast while it is closed. It has
+  four parts, each with one sentence on what to look at: **去掉它以后** (the basket without each strategy in turn, over the
+  same days and by the same rule: Sharpe, also in whole shares where a saved replay covers the years, and deepest fall,
+  each gap in Sharpe with two errors beside it. A row is marked 夏普掉得最多 or 夏普反而更高 only where its paper gap is
+  0.05 or more and, where whole shares are counted, they say the same: the same row falls most there too, or stands
+  higher there too. A row whose books have no replay counts its paper figure in the whole-share column; a row that
+  cannot be counted in whole shares gets no mark. A book that may only be compared says so; these baskets are not
+  counted in 看过几个篮子; the sentence names the first of the days every row uses and says that unticking a strategy
+  may move them; and the basket's own row says when a column's volatility is counted with monthly correlations, naming
+  the column where it is only one of the two: books booked at different hours on paper, or in whole shares a replayed
+  account, valued at the close, beside books booked at the open), **每一年** (each calendar year beside 旧底仓, losing
+  years marked), **最深的三次下跌** (from the high to the low and back, and each strategy's part in points, which add up
+  to the fall; a fall already under way on the first day says 已经在跌 under that date)
+  and **股票和国债一起跌的月份** (whole months with SPY and IEF total return both below zero: how many, and what the basket
+  and 旧底仓 did in them). Everything stands on the saved books at 10% volatility, like the chart (a review's book is
+  already whole shares, the rest are paper, and the small print names them; 旧底仓 is scaled to 10% over the basket's
+  own window, so its numbers change a little from basket to basket); a book whose numbers may not leave this computer
+  is named at its head. 全部数字 holds every table and
+  the list of kept baskets. 这些数怎么来的 holds the simple
   hurdle (它自己每份风险至少要赚 x 才值得放，它赚 y), the paper figure where the replay is lower, the sizes chosen with the
   whole period known (事后定大小), the volatility the basket really had, how each number is made and the count of baskets
   looked at. From the sixth basket on, that count also stands beside the answer.
@@ -773,6 +810,12 @@ free to leave for that reason, and the shelf says so.
 - **Correlations** by month: all months, SPY's worst tenth, and after the part that moves with SPY is taken out; by day too,
   for reference. A screen's day runs open to open and a review's close to close, so daily correlations between the two are too
   low. In SPY's worst months the page counts first in how many of them both lost money.
+- **A closer look** (`without`, `sharpe_gap_error`, `yearly`, `parts` with `deepest_falls`, `both_fell`). Without a
+  strategy: the others sized by the same rule over the same days; a set that cannot be held says why. How sure a gap in
+  Sharpe is: each month's return over its own book's volatility, one book's minus the other's, and the Newey-West error
+  of the mean of that difference times sqrt(12); the page shows two of them (the same convention as 值不值得加). A fall runs from a high to the first
+  day back at it, and each strategy's part of a day is weighed by the money held that day, so the parts add up to the
+  fall exactly. A fall that began with the first day shown has no high in these days, and the table says so. A month counts only when the basket holds all of it and both SPY and IEF lost money over it.
 - **All of the bill rate.** A screen takes only 70% of it (DTB3 / 360 a session; known issue G6, PR #199 is with the owner)
   off the books that owe it, which are all but the long-short one of a cross-sectional signal and the books of a futures run;
   reviews, conditions, M-020 and SPY give up all of it. The page takes the rest off, worked out from the run's own saved
@@ -789,7 +832,11 @@ its reason); such a run is offered nowhere. `fixed` (a time with its offset) bri
 after that time (`stages_v<n>`). `corrected` (book → a committed CSV or CSV.gz with `date`, `net`, `exposure`) brings back a
 curve that a study computed again: only those books, with no replay, the rest of the bill rate taken off the money held. Then
 `note` stands on the strategy's line and `told` in its details, and the card's recorded verdict does not change. All files of
-one run are read, or the run stays out. First use: IDEA-051 (its dollar index was read a few days early).
+one run are read, or the run stays out. First use: IDEA-051 (its dollar index was read a few days early). Second:
+IDEA-017 (2026-12-27, G302: the two credit funds share one score, and the saved best-one book bought neither). Every book of
+the run that should stay on the page is named, also one the fault did not touch. The sentence on the card
+(`home/strengths.py`) reads the corrected long-only book too. The card's cover (`home/curves.py`) draws the corrected `signal`
+book when it differs from the saved one, and says so beside its numbers with the Sharpe ratio recorded then (G302).
 
 **What moved on 2026-12-24 (G293).** Old: one size for each strategy, read from all the years at once, from 2005-09. New: sizes
 month by month from what was known, so the first 36 months only set the first sizes and the walk starts in 2008-09; 事后定大小
@@ -810,7 +857,8 @@ with public data are listed. A figure in brackets is the whole-share replay.
 
 Why they differ, in two steps. From the old column to 事后定大小 is the years: the first three, mostly calm, are gone, so
 the autumn of 2008 now falls at the very start of the walk. From 事后定大小 to the new column is the sizes: they now follow the
-volatility that was known at each month end, instead of one size read from all the years. The last row has a third step: IDEA-051's curve is the corrected one now (its dollar index was read a few days early) and has no replay, so the bracket holds it on paper. With the old curve the new method would give 0.75 (0.67) and a deepest fall of −15.9%. The other two rules of the old menu (最分散, 等本金) are gone: kept baskets that name them are read by
+volatility that was known at each month end, instead of one size read from all the years. The row "M-010 + 017 long only"
+was made with the book that stood empty when the two credit funds tied; it has not been made again since the correction of 2026-12-27. The last row has a third step: IDEA-051's curve is the corrected one now (its dollar index was read a few days early) and has no replay, so the bracket holds it on paper. With the old curve the new method would give 0.75 (0.67) and a deepest fall of −15.9%. The other two rules of the old menu (最分散, 等本金) are gone: kept baskets that name them are read by
 风险平分 and marked 旧办法.
 
 **存下的篮子.** 「存下这个篮子」 adds the basket, with the date and the numbers shown, to the owner's own list; a click on its name
@@ -831,13 +879,65 @@ another curve now (a corrected one, or a new run), the list says 存的时候用
 has no marks; it says so where one of its strategies has a corrected curve now, since that page had none.
 
 **Speed.** The chart library is a file of its own (`/assets/plotly-<version>.min.js`, kept by the browser for a year), and a
-tick, the switch or the start date changes the results in place (`?part=1`) without reloading the page. The server keeps each
+tick or the switch changes the results in place (`?part=1`) without reloading the page (the start date redraws the chart
+in the browser), and 拆开看这个篮子 is asked for by itself (`?part=deep`) when its fold is opened, for the basket then
+ticked, and again at each tick while it is open. The server keeps each
 read by its file's stamp, and after it fetches a new commit it builds this page once in the background, so the owner's first
 visit is not the slow one (that build records no look). Without the script the
 form still works: tick, then 算一下 (no chart).
 
 **Taking a picture of it.** Pictures of `/basket` are taken from a server of one's own with `RESEARCH_BASKETS_FILE` set to a scratch file,
 never from the live page: opening that one counts as a look of the owner's.
+
+### 收益分布: the shape of every strategy's returns (G306, owner by voice, 2026-12-27)
+
+`/returns`, and a folded block 收益分布 on the page of every card that has a saved daily series. Display only: no
+strategy is run again, nothing is written, no gate or verdict hangs on a number here, nothing is simulated or resampled.
+Every number is worked out when the page is served, so a new card appears by itself and no number of a strategy stands
+in code. It is not in the friends' edition, which builds its own pages and has neither the address nor the block.
+
+- **Which series.** The saved books the strategy basket offers (`basket.Desk.cards`: the run on each card's cover, 只买
+  and 有买有卖 apart) and the base book. A card without one says nothing. Yardsticks: S&P 500 and 60/40 from the base
+  book study's file (after costs, above cash, to 2025-09-30).
+- **Definitions** are in `alpha_research/portfolio/return_shape.py`: each series times one number so that its daily
+  volatility is 10% a year (`average a year`, t, the pictures); Newey-West standard error at
+  `spanning.newey_west_lags` (a book near the line can change side with another lag); the red line at 1.645 standard
+  errors, a two-sided 10% level, a drawing and not a rule. A mean left of the mirror line is titled 平均在亏, no
+  stronger: with this many books about two lie there by luck.
+- **The sentence on big losses** reads the deeper bars too: below -3% and below -4%, the days counted against the bell
+  curve's. At either depth, at least twice the bell curve's days (taken as at least 1) and at least 3 days more make it
+  say the big losses are far more frequent, and the deepest such depth is printed. (Below -2% the same "far more" is
+  twice and 3 more.)
+- **The basket page reads another Sharpe ratio off the same book**, and `/returns` says so near the top: `/basket`
+  sets each book's size again every month from the 36 months before it, starts after those 36 months, and where a
+  whole-share replay is saved reads the book that way too and keeps the lower of the two (`portfolio/basket.py`).
+- **t after S&P 500** (`spanning.spanning_alpha`, the lake's SPY above cash, cut to the strategy's days) is on the
+  book's own clock: from one open to the next for a screen's book (`shapes.open_market`), from close to close for every
+  other book and for a screen of futures, which fills at the settle. An open-to-open day set against a close-to-close
+  S&P 500 makes beta too small and the t wrong in both directions. The sentence with this t says that the S&P 500 is
+  read on the strategy's own clock.
+- **Days aside** are days with no position, from what the run saved (`shapes.holdings`: a screen's book built again from
+  its saved scores by the screen's own functions, and used only when it gives the saved turnover back; a review's
+  weights; a condition test's targets). Where a run saved nothing of it, a day with a return of 0 counts as aside, and
+  the book's block says in one line that no daily positions were saved (and, where it has such days, that their count
+  is not the exact one). `portfolio/held.py`, a second calculation that proves holdings against the saved series, was
+  run beside it on 2026-12-27: on every book it can prove, the counts agree day by day, except for a book whose curve a study corrected, where
+  `held.py` can only prove the uncorrected run and the page rightly reads the corrected days.
+- **夏普 and correlations** (owner: they matter): above cash and after costs; with the old base book (M-010) on the days
+  both have; correlations from calendar months, the same months both sides.
+- **The page**, in this order, with links to each part at the top: what to look at, how many strategies would pass the
+  line by luck alone and what t asks of the daily returns; one row a strategy against one red line, in the order of t,
+  a card that passed marked 通过 (only on the book the basket page says can be held, `basket.Item.held`); Sharpe against the correlation with the old base book, with the line
+  Sharpe = correlation x the base book's Sharpe (above it a small addition raises the mix's Sharpe), all dots on one
+  stretch of days, chosen by `return_shape.common_window`, those without it named; small pictures; a table that sorts by
+  any column in either direction (folded on a phone). Under each picture one sentence of how to read it, the rest folded.
+  A click opens one strategy's pictures: days with the bell curve, the big losses, the two bell curves of the average,
+  months. `?open=<key>` opens one directly, and `/topic/IDEA-NNN#shp` opens a card's block.
+- **On a card's page** the pictures are asked for when the block is opened (`/returns?part=card&card=IDEA-NNN`), so the
+  page itself is not slower.
+- **Code and tests.** `home/shapes.py` (reading and drawing), one route in `server.py`, the `extra` block of
+  `page.topic`; `tests/unit/test_home_returns.py` and `tests/unit/test_return_shape.py`. The server makes the books
+  when it starts and when main moves.
 
 ### Mounting it in the IBKR Analytics app
 
@@ -957,7 +1057,7 @@ concluded by 2026-12-22 were filled in once, from their conclusions, chain table
 and nothing recomputed.
 
 **Market explorations (G259, 2026-12-22).** An exploration of a whole market belongs to no card, so no card page leads to it.
-The page lists them itself, in one line above the strategy cards and in the block 「整个市场的探索」 at the top of `/findings`:
+The page lists them itself, in a fold above the strategy cards and in the block 「整个市场的探索」 at the top of `/findings`:
 every `日期_短名_数据探索.html` without a card number under `knowledge/studies/`, then those that exist only in the owner's reports
 folder, marked 「只在这台电脑上」 (a page with exchange numbers is never committed). The file name is all that puts a page there.
 The study of such a page names it in its `findings.yaml` (`page: <file name>`), so its findings open the page; it also keeps a

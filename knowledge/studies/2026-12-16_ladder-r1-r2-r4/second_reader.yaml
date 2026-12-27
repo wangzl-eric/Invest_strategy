@@ -1,0 +1,33 @@
+schema: second_reader/1
+readings:
+- author: G302 repair agent
+  read_by: G302 last reader of 2026-12-28
+  'on': '2026-12-28'
+  words:
+    knowledge/studies/2026-12-16_ladder-r1-r2-r4/2026-12-16_IDEA-096_底仓拆独立模块_回测.html:
+    - 2fab6868c1
+    - 9177ea4185
+    - be81844519
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 都调到同样 10% 波动后，第一个原因就没有了，剩下的差距来自夏普
+      answer: （全文由前一位读者读过，改过的句子由我核对。）日子和波动都一样，我重算 3.61 元对 1.66 到 1.85 元。不对等的一处：60/40 没扣交易成本，各级扣了；60/40 几乎不换仓，补上也不会改变先后。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 这条上限在 96% 以上的月份都碰到
+      answer: 各级看起来差不多，一半是这条上限造成的：不管怎么分，最后都被压到 1.5 倍。所以“分不出高下”说的是这套规则下的结果，不能说成怎么分钱都一样。次数取自存下的文件，没有重跑。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 测试年里夏普 0.56
+      answer: 我逐年去掉一年重算：R1 的夏普在 0.41（去掉 2010 年）到 0.64（去掉 2013 年）之间，60/40 在 1.03 到 1.26 之间。所以 60/40 领先不靠某一年。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: R1、R2、R4 的结果已知之后才写下它们的设定
+      answer: R3 和 R5 的设定是看过前三种结果以后写的，页面写明了。和 60/40 的差距那段是第三次改，原来说波动只解释三成，那个比例会随计算先后变，现在不再分成数。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 因为它学到的主要是“股票下跌、波动跳升时少拿信用债”，而每一级本来就开着的 VIX 开关已经在做这件事
+      answer: 这是解释。支持它的是信用债每年都选了少拿，但没有把 VIX 开关关掉再跑。关掉以后看 R5 比 R2 多多少，就能知道。“八次独立的压力”只数了股票跌超 10% 的几段，我数到的也是八次。

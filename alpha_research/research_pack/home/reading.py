@@ -398,6 +398,8 @@ CSS = (
     ".rh .rh-rdbox{border:1px solid var(--line2);border-radius:var(--r);padding:10px 14px;min-width:0;"
     "scroll-margin-top:110px}"
     ".rh .rh-rdgrid>details{margin:0;min-width:0;scroll-margin-top:110px}"
+    # an entry fills its cell; the title is bold, the line under it is not (the shared fold key is bold and narrow)
+    ".rh .rh-rdgrid>details>summary{display:block;font-weight:400}"
     ".rh .rh-rdsum{display:inline-block;width:calc(100% - 18px);vertical-align:top}"
     ".rh .rh-rdsum>span{display:block;max-width:50em}.rh .rh-rdsum b{color:var(--tx);font-size:14px}"
     ".rh .rh-rdsum .rh-rdnext{color:var(--tx)}"

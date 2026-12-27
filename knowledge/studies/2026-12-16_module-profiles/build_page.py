@@ -184,6 +184,9 @@ NOTATION = [
 ]
 
 
+LADDER_LINK = '<a href="../2026-12-16_ladder-r1-r2-r4/2026-12-16_IDEA-096_底仓拆独立模块_回测.html">阶梯那一页</a>'
+
+
 def main() -> None:
     r = json.loads((RES / "profile.json").read_text())
     st = pd.read_csv(RES / "streams.csv.gz", index_col=0, parse_dates=True)
@@ -195,6 +198,18 @@ def main() -> None:
     )
     r0 = json.loads((G142 / "r0.json").read_text())
     F, O, R, E = r["features"], r["overlays"], r["roles"], r["rule_evidence"]
+    # the deepest fall of each saved step: A1 has no trend score, A2 has it, the book has every later step too
+    steps = pd.read_csv(G142 / "r0_daily.csv.gz", index_col=0, parse_dates=True).fillna(
+        0.0
+    )
+
+    def deepest(col):
+        grown = (1.0 + steps[col]).cumprod()
+        return float((grown / grown.cummax().clip(lower=1.0) - 1.0).min())
+
+    # the Treasury block holds two parts that are scaled already, so its second multiplier is not its size
+    held = mh.loc["DURATION"].abs().sum(axis=1)
+    held = held[held > 0]
     FX, MULT = r["fixed_features"], r["multiplier"]
     cor = r["corr"]
     bind = r["limits_bind"]
@@ -203,6 +218,11 @@ def main() -> None:
     K = E["candidate_K"]
     sfac = E["candidate_stock_factor_mean"]
     nid = [0]
+    # how far the credit module was scaled up, at the month-ends the text names (G302: the peak was not before 2020-03)
+    up = mh.loc["CREDIT"].sum(axis=1)
+    if up.idxmax().strftime("%Y-%m") != "2018-08":
+        raise SystemExit("the credit module was not largest in August 2018")
+    feb = up[up.index.strftime("%Y-%m") == "2020-02"].iloc[0]
 
     def chart(
         cols: dict,
@@ -322,7 +342,7 @@ def main() -> None:
         [
             "趋势弱就少拿",
             "一直在跌的东西，被迫卖的人还在卖，先让开；代价是错过一部分反弹",
-            f"平时每年 {p(O['TREND']['calm_years_mean'], 2)}，四次大跌一共 {p(O['TREND']['falls_sum'])}。没有它，底仓最深跌从 −7.3% 变成 −10.3%，候选从 −13.3% 变成 −34.7%",
+            f"平时每年 {p(O['TREND']['calm_years_mean'], 2)}，四次大跌一共 {p(O['TREND']['falls_sum'])}。加上它，底仓最深跌从 {p(deepest('recorded|A1'), 1)} 减到约 {p(deepest('recorded'), 0)}；候选从 {p(deepest('candidate|A1'), 1)} 减到 {p(deepest('candidate|A2'), 1)}，减到 {p(deepest('candidate'), 1)} 还靠仓位上限和恐慌时换国债",
             "有证据",
         ],
         [
@@ -347,7 +367,7 @@ def main() -> None:
     ladder = [
         ["第一级", "只看波动大小分钱，不看各块是不是一起涨跌", "$w_j \\propto 1/\\hat\\sigma_j$", "5 个"],
         [
-            "第二级（默认）",
+            "第二级（当时的默认）",
             "每一块冒一样大的险，股票不再单独加码",
             "$w_j(\\Sigma w)_j = \\tfrac{1}{5}\\,w^\\top\\Sigma w$",
             "15 个",
@@ -463,7 +483,7 @@ def main() -> None:
             "好公司的债、信用差一些的公司的债、新兴市场的美元债，三只基金。",
             f"公司可能还不上钱，最差的时候银行和保险被迫卖，敢买的人有报酬。每年比现金多赚 {p(F['CREDIT']['excess'], 1, False)}，夏普 {n(F['CREDIT']['sharpe'])}。",
             f"和股票一起跌。2020 年 3 月一个月 {p(F['CREDIT']['2020-03'])}，2008 年 {p(F['CREDIT']['2008'])}。",
-            f"按波动定大小，对它是危险的：平静时放大到 {n(MULT['CREDIT']['median'], 1)} 倍，最高 {n(MULT['CREDIT']['max'], 1)} 倍，崩的时候正好拿得最多。如果大小一直不变，夏普是 {n(FX['CREDIT']['sharpe'])}。",
+            f"按波动定大小，对它是危险的：平静时会放大，中间的数是 {n(MULT['CREDIT']['median'], 1)} 倍，2018 年 8 月最高，{n(MULT['CREDIT']['max'], 1)} 倍；2020 年 3 月大跌开始时是 {n(feb, 1)} 倍，不是最高，但仍比平时多。如果大小一直不变，夏普是 {n(FX['CREDIT']['sharpe'])}，跟着波动调只有 {n(F['CREDIT']['sharpe'])}：大跌前波动小，它拿得比平时多；更要紧的是大跌后波动大，它拿得少，错过了反弹。",
         ),
         "COMMOD": (
             "原油、铜、农产品、综合商品四只基金。",
@@ -480,7 +500,7 @@ def main() -> None:
         "TREND": (
             f"每只基金有一个 0 到 1 的趋势分，涨得稳就高，跌就低，按分数拿，剩下的放现金。平均只有 {n(O['TREND']['score_mean'])}，{p(O['TREND']['zero_share'], 0, False)} 的时间是 0。",
             f"它不是用来赚钱的，是保险。加减本身每年 {p(F['TREND']['excess'], 2)}，2008 年 {p(F['TREND']['2008'])}。",
-            "大跌以后的快速反弹里亏得最多；几天就跌完的崩盘，它也来不及反应。",
+            f"大跌以后的快速反弹里亏得最多。事先还担心几天就跌完的崩盘它来不及反应，这些年没有看到：2015 年 8 月、2018 年底、2020 年 3 月它都小赚（{p(F['TREND']['2015-08'])}、{p(F['TREND']['2018 Q4'])}、{p(F['TREND']['2020-03'])}）。",
             f"平时花得很少（每年 {p(O['TREND']['calm_years_mean'], 2)}），四次大跌一共补回 {p(O['TREND']['falls_sum'])}。",
         ),
         "STRESS": (
@@ -634,7 +654,12 @@ def main() -> None:
         turn = ""
         if is_prem:
             mm = MULT[k]
-            turn += f'<p class="note">这一块放大几倍：最少 {mm["min"]:.2f}，中间 {mm["median"]:.2f}，最多 {mm["max"]:.2f}。实际波动是每年 {p(F[k]["vol"], 1, False)}，比 10% 高，因为波动突然变大时，要到下个月末才减下来。</p>'
+            lead = "这一块放大几倍"
+            if k == "DURATION":
+                lead = "这一块总共拿本金的几倍"
+                mm = {"min": held.min(), "median": held.median(), "max": held.max()}
+            digits = (2, 1, 1) if k == "DURATION" else (2, 2, 2)
+            turn += f'<p class="note">{lead}：最少 {mm["min"]:.{digits[0]}f}，中间 {mm["median"]:.{digits[1]}f}，最多 {mm["max"]:.{digits[2]}f}。实际波动是每年 {p(F[k]["vol"], 1, False)}，比 10% 高，因为波动突然变大时，要到下个月末才减下来。</p>'
             turn += share_panel(k, i)
             t = r["turnover"][k]
             turn += f'<p class="note">这一块里每月换掉 {p(t["monthly"], 1, False)}，相当于一只基金平均拿 {t["holding_months"]:.0f} 个月。</p>'
@@ -647,7 +672,7 @@ def main() -> None:
             )
         else:
             role_txt = {
-                "TREND": f"两本账都用：底仓每年 {p(ra['A2 + TREND timing']['mean'], 2)}，候选 {p(ca['A2 + TREND timing']['mean'], 2)}。平均几乎是零，但每天的走势主要由它决定。",
+                "TREND": f"两本账都用：底仓每年 {p(ra['A2 + TREND timing']['mean'], 2)}，候选 {p(ca['A2 + TREND timing']['mean'], 2)}。平均几乎是零，但每天的波动里它占四到五成多；平均持仓占得更多。",
                 "STRESS": f"只有候选用，每年 {p(ca['A4 + STRESS (deep VIX line)']['mean'], 2)}。底仓没有它。",
                 "DD": f"两本账都有：底仓一次都没用到，候选每年 {p(ca['A5 + DD tiers = R0']['mean'], 2)}。",
             }[k]
@@ -828,7 +853,7 @@ def main() -> None:
         ["五块按当时以前的波动调大小后的每日收益；三条规则用在这五块上", "这次新算，只用到 2021-12-31"],
         ["看过整段历史再定大小的那一行（表 1a 到 5a 第二行）", "读保存的结果，只作比较"],
         ["各块的特点、相关、换手，占多少钱、多少风险", "这次新算，只是描述"],
-        ["还没做的五级做法", "只有设计，没有算过"],
+        ["0.5 节的五级做法", f"当天已经试过，见{LADDER_LINK}，没有一种明显更好；这一页不重算"],
     ]
     toc = " ".join(f'<a href="#m{k}">{CN[k]}</a>' for k in [*order, "LIMITS", "VOLT"])
     formulas = f"""<ol>
@@ -865,7 +890,7 @@ def main() -> None:
 </ol>
 <h3>0.2 候选：有四处不同</h3>
 <ol>
-<li><b>股票单独多拿。</b>放大之前平均占 10% 的钱，风险压到 40% 以下。</li>
+<li><b>股票单独多拿。</b>先按平均占 10% 的钱来定，再把它的风险压到 40% 以下（平均乘 {n(sfac)}）；整体放大、设上限以后，平均约占 {p(cand['EQ']['capital_mean'], 0, False)}。</li>
 <li><b>整体放大 {K:.2f} 倍。</b>这个倍数是看过整段历史以后定的。趋势分之前平均 {n(bind['candidate']['gross_before_score'])} 倍，之后 {n(bind['candidate']['gross_after_score'])} 倍。</li>
 <li><b>上限放在趋势分之后。</b>{p(bind['candidate']['etf_cap_share'], 0, False)} 的月份有基金碰到 25%，{p(bind['candidate']['gross_cap_share'], 0, False)} 的月份碰到 1.5 倍。<b>也就是说，候选账实际上大多由仓位上限决定，不由它自己的规则决定。</b></li>
 <li><b>恐慌时把信用债换成国债</b>，拿 20 天。一共 {O['STRESS']['on_days']} 个交易日在用。</li>
@@ -880,8 +905,8 @@ def main() -> None:
 {says("占的钱和占的风险常常差很多：国债钱多，但每一块钱的风险小。", "底仓的风险 45% 在国债，股票只有 14%；候选反过来，46% 在股票。这是平均数，每个月不同：股票在底仓里从 0 到 19%，在候选里从 0 到 79%。")}
 <h3>0.4 每条规则有没有道理</h3>
 {table(reason_rows, ["规则", "为什么这样做", "这些年的结果", "有没有证据"], "表 0.2　规则的理由和证据", cards=True)}
-<h3>0.5 以后可能换掉的规则（都还没有试）</h3>
-<p>现在的规则是起点。想法是一级一级试，每一级都要明显比上一级好、而且跌得不更深，才换上去。</p>
+<h3>0.5 当时想换掉的规则（当天已经试过，见阶梯那一页，没有一种明显更好）</h3>
+<p>现在的规则是起点。想法是一级一级试，每一级都要明显比上一级好、而且跌得不更深，才换上去。2026-12-16 当天五级都试过了，结果见{LADDER_LINK}。</p>
 {fold(table(ladder, ["哪一级", "改什么", "公式", "要从数据里估几个数"], "表 0.3　五级做法"), "点开看五级做法")}
 {''.join(sections)}
 <h2>出处</h2>

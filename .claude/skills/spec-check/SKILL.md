@@ -86,9 +86,16 @@ and what you found, with file:line where it helps.
      come from the product's own prices, otherwise hold. See also the card's *tradable via*.
    - Baseline: name the `quick_screen.must_beat_baselines` the spec must beat and say whether the
      score could beat them by drift alone (VERDICT-014 in `knowledge/brain/VERDICTS.md`); a
-     time-series score on long-only ETFs with no drift control is a `note`. (Under rule set 2 a
+     time-series score on long-only ETFs with no drift control is a `note`. (Since rule set 2 a
      time-series spec is judged on its spanning α against the baseline books together, t > 1.645:
      that is the screen's drift control. Say which rule set the spec declares.)
+   - Switch (rule set 4, owner decisions DX195 and DX212): four questions the code cannot answer.
+     (1) `switch:` declared: is `ungated` really the same method without the switch, on the same
+     universe? (2) Does the declared switch exist, or was it declared to change how the baselines are
+     judged? (3) None declared: is a time-series score an older score times a state? (4) Is the switch on
+     in one stretch only, or off for good from some day on, so that its empty days look like a warm-up or
+     an input that ends? A wrong or missing declaration is a hold. A day on which every fund honestly
+     scores zero is not a switch: hold, and name it as a case for the owner.
    - One-sign check: a higher score must mean what the thesis predicts (higher forward return for
      signals; a positive primary delta for gates). Check `params` such as `sign`, the order of a
      difference, and the gate's `direction`. A sign that contradicts the thesis is a hold.
@@ -119,9 +126,9 @@ and what you found, with file:line where it helps.
      `signal.yaml` too. The signal function's file is committed and unmodified.
    - Not committed, modified, or not pushed is a hold (the CLI refuses a `clear` in that case anyway).
    - Rule set (`signal.yaml` only; a `condition.yaml` has none): `gate_rules` equals
-     `gate_rules.screen.current` in `factory_config.yaml` (3 since owner decision DX95's config
-     PR; 2 from DX51, 2026-12-01). A missing field means rule set 1. Any other value than the current set is a
-     hold: the recorded screen would refuse the spec, and the fix (`gate_rules: 3`) changes its
+     `gate_rules.screen.current` in `factory_config.yaml` (4 since the G300 PR, owner decisions DX195 and
+     DX212; 3 from DX95's config PR; 2 from DX51, 2026-12-01). A missing field means rule set 1. Any other value than the current set is a
+     hold: the recorded screen would refuse the spec, and the fix (`gate_rules: 4`) changes its
      hash, so it needs a new check.
 
 7. **`eda`** — the card's EDA came first (DX42, UP-21; design `docs/plans/2026-11-19_eda_step_design.md`).

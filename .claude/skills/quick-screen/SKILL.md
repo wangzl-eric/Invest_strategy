@@ -46,12 +46,12 @@ from **not iterating** — every re-run of a tweaked spec is another trial in th
   one, or an instrument outside it. Part of the spec hash. Never add it to a spec with a recorded run.
   A leveraged or inverse product also needs its `friction` entry (grammar:
   `docs/guides/strategy_pool_workflow.md`, "Universe versions").
-- **`gate_rules: 3`** in the yaml: the rule set the spec is judged under, kept for life (UP-26,
-  UP-29; owner decisions DX50, DX51, DX95). It must be the config's current screen set
-  (`factory_config.yaml` → `gate_rules.screen.current`, 3 since the DX95 config PR; 2 from
+- **`gate_rules: 4`** in the yaml: the rule set the spec is judged under, kept for life (UP-26,
+  UP-29, G300; owner decisions DX50, DX51, DX95, DX195, DX212). It must be the config's current screen set
+  (`factory_config.yaml` → `gate_rules.screen.current`, 4 since the G300 PR; 3 from the DX95 config PR; 2 from
   2026-12-01): a recorded screen refuses any other value before a trial is spent. It is
   part of the spec hash. Never add it to a spec that already has a recorded run: that run stays
-  under its rule set and is only replayed there. Screening an earlier idea again under rule set 3
+  under its rule set and is only replayed there. Screening an earlier idea again under rule set 4
   is a **new** spec (a new folder and `signal_id`, its own pre-check) and a new counted
   trial. Do it only for a card the research lead's plan names; the earlier screen is a spec of the
   same idea, so the `n_trials` rule below counts it.
@@ -89,7 +89,7 @@ python -m alpha_research.signals screen alpha_research/research/signals/<signal_
   `screened-fail`), a FAIL sets `screened-fail` unless the card is already `screened-pass`, so a
   card with several specs keeps its PASS. A card at `proposal` or later, or in `graveyard`, keeps
   its status and only gains the line.
-- PASS under **rule set 2** (and rule set 3, which a new spec declares) = all four:
+- PASS under **rule set 2** (and rule sets 3 and 4; a new spec declares 4) = all four:
   - BH-adjusted p ≤ `quick_screen.bh_adjusted_p_max`, the IC t-stat on a Newey-West lag that
     follows the IC's own persistence (Andrews), never below the horizon;
   - the baselines in `must_beat_baselines` are beaten. A **time-series** spec: one regression of
@@ -104,7 +104,7 @@ python -m alpha_research.signals screen alpha_research/research/signals/<signal_
   replays only) = the first three, with the lag at the horizon and every baseline judged on a
   higher IC and a positive spanning α; the non-overlapping t is shown, not a condition.
 
-  **Rule set 3** (UP-29, owner decision DX95; what a new spec declares): the same four
+  **Rule set 3** (UP-29, owner decision DX95; specs from 2026-12-07 to the G300 PR): the same four
   conditions, but the books
   are costed differently. Every costed book trades inside a no-trade band of 25% of an equal slot
   (to the band's edge, starting flat), each ETF pays its measured one-way cost from the dated
@@ -112,6 +112,22 @@ python -m alpha_research.signals screen alpha_research/research/signals/<signal_
   listed in `verdict.md`; a futures spec keeps 5 bp), and `verdict.md` shows the net results at
   2× the charged cost beside the 1× line. The 2× line is never a gate. Guide:
   `docs/guides/strategy_pool_workflow.md` ("Gate rule sets").
+
+  **Rule set 4** (G300, owner decisions DX195 and DX212; what a new spec declares): set 3 plus four
+  rules. (1) Cash is charged in full, DTB3 / 252 a session. (2) An old method plus a switch must beat
+  itself without the switch: one joint spanning α beyond all its controls, t > 1.645; for such a spec
+  this replaces "a higher primary IC and a positive spanning α against each baseline". (3) On a
+  rebalance day a target of zero is sold in full, not to the band's edge. (4) Every earlier look and
+  test that names the same card counts in the family with p = 1, so it can never lower the bar; a spec
+  whose `idea_ids` is empty or not spelled `IDEA-NNN` is refused.
+
+  **`switch:` in the yaml** (rule set 4): declare it when the score is an older method plus a gate, a
+  stop or a state that empties the book: `ungated: {fn, params}` is the method without the switch and
+  `why` says in prose what the switch is. The screen builds that score and its book itself. A
+  cross-sectional spec whose whole target book is empty on days when its inputs exist is refused
+  without the block, before anything is recorded. Never declare a switch that does not exist, and
+  never change a correct score to get past the refusal: a day on which every fund honestly scores
+  zero is a case for the owner.
 
 ## 3. Read the verdict honestly
 

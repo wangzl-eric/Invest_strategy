@@ -226,7 +226,11 @@ OTHERS_UP = sum(r["t"] > 2 for r in OTHERS)
 OTHERS_LOW = sum(r["t"] < -2 for r in OTHERS)
 MV_ALL = [one(set=q, method="MV") for q in ("a", "a3", "c", "b1", "b")]
 assert (len(T), len(OTHERS)) == (460, 430), (len(T), len(OTHERS))
-assert max(abs(r["t"]) for r in MV_ALL) < 2 and sum(r["diff"] > 0 for r in MV_ALL) == 2
+assert (
+    max(abs(r["t"]) for r in MV_ALL) < 2
+)  # "none of it clear", said twice on the page
+MV_UP = "零一两三四五"[sum(r["diff"] > 0 for r in MV_ALL)]
+MV_DOWN = "零一两三四五"[sum(r["diff"] <= 0 for r in MV_ALL)]
 BIG = "大组（37 个）"
 
 
@@ -242,14 +246,15 @@ def conclusion() -> str:
         "（夏普比率：比现金多赚的钱除以波动，越高越划算）。拿出一成风险给 070（ETF 动量只做多），纸面上（假设金额能任意拆）是 "
         f"{nu(at('paper', 0.1))}，等于没变；按整股回放（只买整股、扣佣金，开关关掉时全部卖掉）是 {nu(at('replay', 0.1))}，给得越多越低，给一半时只剩 {nu(at('replay', 0.5))}"
         f"（{FULL}）。另外读了 {N['count']} 个存下来的组合，{N['above_lift_line']} 个看上去够用；扣掉底仓和标普 500 的涨跌以后，"
-        f"只剩 {N['t2_with_spy']} 个还明显，而它是 {N['count']} 个里挑出来最好的，不能当真（第 4 节）。</li>"
+        "没有一个还明显（第 4 节）。</li>"
         "<li><b>权重照旧用“同样波动”：每个成员先放到一样的波动，再平分。</b>"
         f"另外七种分法一共比了 {len(OTHERS)} 次，明显更好的 {OTHERS_UP} 次，明显更差的 {OTHERS_LOW} 次"
-        f"（五组成员，最长的一组从 {about['b']['first']} 起，最晚到 {about['a']['last']}）。更差的大多是看相关性的几种，几乎都输在成员最多的那一组。</li>"
+        f"（五组成员，最长的一组从 {about['b']['first']} 起，最晚到 {about['a']['last']}）。更差的大多是看相关性的几种，也大多输在成员最多的那一组。"
+        "12 月 27 日改正了 017 和 051 两张卡的账（第 4 节），改正以前是 6 次和 50 次。</li>"
         "<li><b>过去的收益说不准以后。</b>前三年谁波动大，后三年多半还是谁；前三年谁赚得多，后三年留下的次序很少"
         f"（1 是名次完全不变，0 是毫无关系：波动 {nu(pr['volatility']['mean'])}，同涨同跌 {nu(pr['correlation']['mean'])}，赚钱多少 {nu(pr['sharpe']['mean'])}；"
         f"{pr['first']} 到 {pr['last']}）。所以按过去收益定权重，事后看最漂亮，真用时缩水最多：在 070 的两种和两本底仓这四个成员上，夏普从 "
-        f"{nu(in_mv['sharpe'])} 缩到 {nu(drawn_mv['sharpe'])}（{about['a']['first']} 到 {about['a']['last']}）。和“同样波动”比，五组成员里它两组好、三组差，都不明显。</li>"
+        f"{nu(in_mv['sharpe'])} 缩到 {nu(drawn_mv['sharpe'])}（{about['a']['first']} 到 {about['a']['last']}）。和“同样波动”比，五组成员里它{MV_UP}组好、{MV_DOWN}组差，都不明显。</li>"
         "<li><b>下一个成员要带来三样东西：</b>扣掉标普 500 的涨跌以后还有收益；和底仓的相关性在 0.2 以下；自己的夏普接近 0.4。"
         f"相关性 0.2 时，给它四分之一的风险，自己的夏普要到 {nu(N['lift_at']['0.2'])}，才能把整体抬高 0.05（按底仓 {FULL}的夏普算）。</li></ul></div>"
     )
@@ -589,9 +594,12 @@ def sec_needed() -> str:
     like = sum(r["corr_spy"] > 0.4 for r in over)
     own = sum(r["corr_spy"] > 0.4 and group(r) == "own" for r in over)
     strong = [r for r in enough if r["t"] >= 2]
-    assert len(strong) == N["t2"] and N["t2_with_spy"] == 1
-    near = next(r for r in enough if (r["card"], r["form"]) == (b["card"], b["form"]))
-    assert b["form"] == "多空" and nu(near["t"], 1) == "2.0" and near["t"] < 2
+    assert len(strong) == N["t2"] and N["t2_with_spy"] == 0
+    top = next(
+        r for r in N["books"] if (r["card"], r["form"]) == (b["card"], b["form"])
+    )
+    assert b["card"] == "IDEA-051" and b["form"] == "多空" and top not in enough
+    long051 = next(r for r in enough if r["card"] == "IDEA-051")
     failed = sum(r["verdict"] == "FAIL" for r in enough)
     m = K["over_m020"]
     return (
@@ -627,10 +635,21 @@ def sec_needed() -> str:
             ],
         )
         + read(
-            "t 值是剩下的平均收益除以它的误差，2 以上算明显。“带开关”是条件不好时离场。年份：2005-09 或 2006-04 起，到 2025 年。",
-            f"只扣掉底仓，有 {len(strong)} 个在 2 以上（{b['card'][5:]} 多空是 {nu(near['t'])}，差一点，不算）；再扣掉标普 500，它们全掉到 2 以下。再扣以后唯一在 2 以上的是美元趋势（{b['card'][5:]}）多空，{nu(b['t'], 1)}。"
-            f"它是 {N['count']} 个里最好的一个：把“挑了 {N['count']} 次”算进去，纯靠运气也有约 {100 * b['p_times']:.0f}% 的机会见到，不能当真。"
-            f"这 {len(enough)} 个里有 {failed} 个自己的检验不达标，它也在内。",
+            "t 值是剩下的平均收益除以它的误差，2 以上算明显。“带开关”是条件不好时离场。年份：2005-09 或 2006-05 起，到 2025 年。",
+            f"只扣掉底仓，有 {len(strong)} 个在 2 以上；再扣掉标普 500，没有一个还在 2 以上。"
+            f"{N['count']} 个里 t 值最高的是美元趋势（{b['card'][5:]}）多空，也只有 {nu(b['t'], 1)}；它自己的夏普是 {nu(top['sharpe'])}，不到够用线，所以不在表里。"
+            f"这 {len(enough)} 个里有 {failed} 个自己的检验不达标。",
+        )
+        + p(
+            "<b>2026-12-27 更正：</b>017 只做多那本账记错了：两只公司债基金分数一样时，旧账两只都没买，258 次调仓里有 155 次空着。各买一半以后，"
+            "这一页用到它的地方（图 4、表 4、第 5 节的 37 本账）都重新算过。表 4 这一行原来是夏普 0.74，和底仓相关 0.22，和标普相关 0.48，"
+            "扣掉底仓 t 2.6，再扣标普 t 1.8。它还在够用线以上。"
+        )
+        + p(
+            "<b>同一天也更正了 051 的两本账：</b>美联储每周一才公布上一周的美元指数，旧账当成第二天就知道，看早了几天。按公布的日子重做以后，"
+            f"多空那本的夏普从 0.30 变成 {nu(top['sharpe'])}，再扣标普的 t 从 2.9 变成 {nu(top['t_spy'], 1)}，掉到了够用线以下；"
+            f"只做多那本的夏普从 0.61 变成 {nu(long051['sharpe'])}，扣掉底仓的 t 从 2.3 变成 {nu(long051['t'], 1)}，再扣标普的 t 从 1.5 变成 {nu(long051['t_spy'], 1)}。"
+            "这一页以前写过“还有一个明显，就是美元趋势”，这句话不对，现在一个都没有。其余的结论没有变。"
         )
         + table(
             "给新成员四分之一的风险，想让整体夏普高 0.05，它自己要多好（公式算出，底仓夏普 0.59）",
@@ -862,7 +881,7 @@ def sec_why() -> str:
             f"从哪个月开始切是随意的，所以 {len(q['sharpe']['starts'])} 个起始月都算了一遍：每个灰圈是一个起始月的平均，蓝点是它们的平均。灰圈之间用的月份大多重叠，不是独立的证据。成员是大组里当时已有的。",
             f"波动的名次留得住（{nu(q['volatility']['mean'])}）；同涨同跌的关系留下一半多（{nu(q['correlation']['mean'])}）；"
             f"赚钱多少的名次留下得很少（平均 {nu(q['sharpe']['mean'])}，起始月不同，在 {nu(q['sharpe']['low'])} 到 {nu(q['sharpe']['high'])} 之间）。"
-            "所以波动可以拿来定权重，相关性要打折扣。用到过去收益的，事后看最漂亮、真用时缩水最多；好坏随成员变：五组里两组比“同样波动”好，三组差，都不明显（表 9）。",
+            f"所以波动可以拿来定权重，相关性要打折扣。用到过去收益的，事后看最漂亮、真用时缩水最多；好坏随成员变：五组里{MV_UP}组比“同样波动”好，{MV_DOWN}组差，都不明显（表 9）。",
             300,
         )
         + p(
@@ -1126,7 +1145,7 @@ def build() -> Path:
         "<p>底仓 M-010、070 号卡和另外约二十张卡 · 2005 年 9 月到 2025 年 9 月（优化器从 2004 年起，图 6 从 2001 年起） · 做于 2026-12-23</p></header>"
         "<p class='small'><b>2026-12-24 更正：</b>096 号卡那本账（把底仓拆成几块）存下来时已经扣过现金利息，算的时候又扣了一次，"
         "它 2010 到 2021 年的夏普被算成 0.45，应是 0.66。改掉以后，只有含它的两组（37 本账、一张卡一本）的数动了一点，"
-        "主要结论不变：430 次里明显更好 6 次、明显更差 50 次。过去赚钱多少的排名相关，最高值从 0.40 变成 0.39。</p>"
+        "主要结论不变：430 次里明显更好 6 次、明显更差 50 次。过去赚钱多少的排名相关，最高值从 0.40 变成 0.39。（这是当天的数，12 月 27 日又改了 017 和 051 的账，见第 4 节。）</p>"
         + conclusion()
         + toc
         + "".join(body)

@@ -1,0 +1,33 @@
+{
+ "made_from": "saved series, training years to 2021-12-31",
+ "limit": {
+  "vol_now": 0.0254,
+  "times_to_target": 3.94,
+  "held_mean": 0.499,
+  "held_max": 0.967,
+  "wanted_mean": 1.97,
+  "months_over_limit": 0.651,
+  "vol_with_limit": 0.0625,
+  "times_with_limit": 2.98
+ },
+ "trend_step_at_10": {
+  "without_timing": {
+   "sharpe": 0.5875,
+   "max_dd": -0.3953
+  },
+  "book": {
+   "sharpe": 0.59502,
+   "max_dd": -0.2636
+  }
+ },
+ "trend_score": {
+  "mean_of_six": 0.384,
+  "by_book_size": 0.443,
+  "lowest": 0.196,
+  "highest": 0.502
+ },
+ "candidate_held": {
+  "stocks_mean": 0.232,
+  "all_mean": 1.142
+ }
+}
