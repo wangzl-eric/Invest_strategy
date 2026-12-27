@@ -1,0 +1,34 @@
+schema: second_reader/1
+readings:
+- author: base-book
+  read_by: second reader (G307)
+  'on': '2026-12-28'
+  words:
+    alpha_research/research/strategies/saved_basket_v1/handbook/2026-12-28_存的篮子说明书_复核.html:
+    - ad8ebe028f
+    - 98db19297d
+    - 042293e89e
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 同样比较的账都放到一年 10% 波动，夏普都先扣掉现金利息。
+      answer: 风险、日子、现金利息是一样的，挑法和借钱不一样：篮子是事后从 94 个组合里挑的，60/40 没有挑过。篮子还要借钱，扣掉利息后是 0.78 到 0.80，低于 60/40 的 0.86；卖空的借券费还没算。两边真正对等的话，结论会从打平偏向略差，不过差距仍在一次正常误差以内。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 但它是 94 个组合里最好的一个，这些数都要打折扣。
+      answer: 篮子的夏普好看，有一部分是挑法决定的：从 94 个里取最好的，换什么行情都会挑出一个显得不错的。两边波动一样是缩放出来的，不是成绩。016 空得越久被放得越大，也是配钱的办法决定的。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 去掉 2020 年，它是 0.75，60/40 是 0.89，标普是 0.83。
+      answer: 打平这个结论离不开 2020 年：去掉它，照存的篮子是 0.75，比 60/40 的 0.89 低 0.14。就算让 60/40 也去掉它自己最好的两年（2019 和 2020），篮子去掉同样两年是
+        0.68，60/40 是 0.79。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: 六条策略是看着这些年挑的，篮子又是从 94 个组合里挑最好的
+      answer: 最大的两次事后挑选，这一页开头就说了。和 60/40 的混法写明是看数之前定的；两个和标普各放一半的数是后来换了量法补上的，不算看数之前定的。去掉哪一年，是知道哪一年最好以后才选的，只能当解释，不能当检验。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 为什么帮得这么少，可能是因为 60/40 的大半早就在篮子里了
+      answer: 这一句是解释，没有量过，页面用了可能是因为。相关 0.51 只说明两边有一部分一起动，说明不了大半已经在里面。要量的话，可以把 086 从篮子里拿掉，再和 60/40 各放一半，看帮的幅度变多少。

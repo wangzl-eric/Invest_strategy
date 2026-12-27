@@ -23,8 +23,9 @@ its Sharpe ratios 0.88 and 0.81 where the basket page says 0.94 and 0.80. Sectio
 
 "How many times the capital" is counted as the 1.5 limit of the whole account counts it (`allocator.py`): bought plus
 sold, one fund netted over the six strategies, cash funds (BIL, SGOV) left out. Column `held`, made by
-`with_the_limits_count`. The loan of section 11 is counted strategy by strategy, longs only, not netted; the page says
-what netting would change (`netted` in `numbers.json`).
+`with_the_limits_count`; what stays sold short (`shorts_netted`) is counted the same way. The loan of section 11 is
+counted strategy by strategy, longs only, not netted; the page says what netting would change (`netted` in
+`numbers.json`).
 
 ## Rebuild
 
@@ -44,12 +45,13 @@ pytest tests/unit/test_saved_basket_handbook.py
 | `basket_handbook_page.py` | the words, tables and charts of the page |
 | `daily.csv.gz`, `sizes.csv`, `exposure.csv.gz`, `sources.json` | written by `data` |
 | `numbers.json` | written by `numbers`; the figures of the page's sentences |
-| `second_reader.yaml` | not there yet; written by the second reader, never by the builder's author |
+| `second_reader.yaml` | the second reader's record: five answers in Chinese, each with a sentence of the page, and the fingerprint of the page they read; the answers are the reader's own words, never the author's |
 
 ## Provisional
 
-- The numbers were recomputed by a second person; the page's words have had no second reader. The page says so until
-  `second_reader.yaml` exists.
+- The numbers were recomputed by a second person with programs of their own, and the same person read every sentence. A
+  change of a number, of the conclusions or of an explaining sentence makes `second_reader.yaml` out of date: the page
+  has to be read again (`python -m knowledge.shared.guards read <page>`).
 - Typed in the page module, not read from `numbers.json`: the publication lags of section 12 (`LAGS`, read from the
   runs' own stage data), "divided by 360, about 252 sessions, so about 70%", and what the cards say in words. Of these
   "a little over 20%" for 070 while its switch is off is tested from the files; "two thirds, one third" for 017 was read

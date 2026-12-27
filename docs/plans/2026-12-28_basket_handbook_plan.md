@@ -202,7 +202,7 @@ having seen a result) all give them:
 | 2022 | -0.1859 | -0.1494 | -0.1881 | -0.1730 | -0.1838 |
 
 What it says: the basket is better with 60/40 than without. But the version that can be bought, half and half and after the loan, earns per unit of risk exactly what 60/40 earns alone
-(0.86 and 0.86), and 2022 is no better. As saved the half and half is 0.10 ahead of 60/40 after the loan, less than one error (0.12 by the tool's formula, 0.14 by the second person's), and it needs short positions that may not be held.
+(0.86 and 0.86), and 2022 is no better. As saved the half and half is 0.10 ahead of 60/40 after the loan (on the page's one ruler 0.06, section 11), less than one error (0.12 by the tool's formula, 0.14 by the second person's), and it needs short positions that may not be held.
 Why so little: 60/40 is in the basket already (086 is a 60/40 with a switch, 049 and 016 hold Treasuries, 070 and 017 shares), so the months of the two move together at 0.70; and the year
 that hurts one hurts the other. One table, one bar chart (Sharpe before and after the loan: basket, 60/40, half, seventh; can-be-bought first), no growth curve, so no new model id.
 Say in section 8 that these four mixes were looked at after the 94, to answer the owner's question. **No further mix.**
@@ -274,5 +274,17 @@ the saved basket's Sharpe after the loan is 0.784 instead of 0.780.
 - 017: two gauges, not one; the recorded run bought nothing whenever its two credit funds tied.
 - 086: the switch moves shares only, the 40% of Treasuries stays; it trades at the next open, only its account is valued at the close.
 - Whole shares were replayed for 070, 049 and 086 only.
-- Half and half with 60/40 as saved is 0.14 ahead of 60/40 before the loan (one error 0.12) and 0.06 after it.
+- Half and half with 60/40 as saved is 0.14 ahead of 60/40 before the loan, about one error (0.12 by the tool's formula, 0.14 by another), and 0.06 after it.
 - The basket's own worst month is 2018-02 (-13.3%), a month in which the S&P 500 at the same volatility lost 2.2%.
+
+**Second reading, the same day.** The second person recomputed the count of sizes, the days above 4 times, 016's part, the loan with one fund netted, 070's days with the switch off, 016's
+size month by month, the basket's worst month and the error of the half and half with a program of their own, before seeing the page's numbers: all agree. Five sentences were corrected:
+
+- What 017 and 016 hold (shares on a third of the days; shares and Treasuries when it is on), in the reason why 60/40 helps so little.
+- The line on the fair rival names what is not alike: the basket has to borrow, and it was picked, 60/40 was not.
+- The two halves with the S&P 500 were added later, not fixed beforehand; the ways with 60/40 were.
+- What stays sold short is counted netted like every other size: 0.27 on average, 1.50 at most (strategy by strategy 0.31 and 1.54).
+- The last factor to 10% leaves the Sharpe before the loan alone, not the one after it.
+
+The row of the small account in whole shares was computed again with the second person's sizing code: 0.850 and 0.770 on the one ruler, 0.871 and 0.743 on the basket page's. Without 016 the
+deepest fall is 23.07% with the history from 2006-09-06, the first common day of the six; from the five others' own first day (2006-05-08) it would be 23.20%.

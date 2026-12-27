@@ -74,12 +74,14 @@ def test_the_limits_count_nets_one_fund_and_leaves_cash_out():
     # day 1: SPY 2 - 0.5 and SHY 0.5; day 2: SPY 1 - 0.5 and HYG 0.5, a's BIL left out; day 3: b's SHY 3, BIL left out
     assert got["saved:held"].tolist() == [2.0, 1.0, 3.0]
     assert got["buy_only:money_netted"].tolist() == [2.0, 1.0, 3.0]
+    assert got["saved:shorts_netted"].tolist() == [0.0, 0.0, 0.0]
     # a fund short after netting is held (the limit counts it) but no money is spent on it: SPY -1, IEF 1
     short = both.iloc[:1] * 0.0
     for v in VERSIONS:
         short[[f"{v}:shares", f"{v}:treasuries", f"{v}:gross_netted"]] = -1.0, 1.0, 2.0
     got = bb.with_the_limits_count(short)
     assert (got["saved:held"].iloc[0], got["saved:money_netted"].iloc[0]) == (2.0, 1.0)
+    assert got["saved:shorts_netted"].iloc[0] == 1.0
 
 
 def test_a_fund_in_no_list_stops_the_build():
@@ -523,6 +525,13 @@ def test_the_loan_when_a_short_is_first_set_against_a_long(found):
     assert buy["netted"]["sharpe_after"] == pytest.approx(
         buy["with_shy"]["sharpe_after"]
     )
+    # what stays sold short then, the count of section 10: held less bought, one fund netted over the strategies
+    short = found["s10_what_is_missing"]["shorts"]
+    held = found["s3_holdings"]["exposure"]["saved"]["columns"]["held"]["mean"]
+    assert short["saved"]["mean"] == pytest.approx(held - saved["netted"]["mean"])
+    assert short["saved"]["mean"] == pytest.approx(0.2686, abs=1e-4)
+    assert short["saved"]["most"] == pytest.approx(1.4980, abs=1e-4)
+    assert short["buy_only"] == {"mean": 0.0, "most": 0.0}
 
 
 def test_what_016_added_on_the_day_and_what_070_keeps_when_off(ruled, found):
@@ -628,3 +637,8 @@ def test_the_page_says_the_words_have_one_reader_until_the_record_is_there(found
     page = bb.page_file(found).read_text(encoding="utf-8")
     record = (FOLDER / "second_reader.yaml").is_file()
     assert ("这一页的话还没有第二个人读过" in page) is not record
+
+    module = bb._load("basket_handbook_page", FOLDER / "basket_handbook_page.py")
+    assert "还没有第二个人读过" in module.second_reader_line(None)
+    read = "readings:\n- 'on': '2026-12-28'\n- 'on': '2026-12-29'\n"
+    assert module.second_reader_line(read).endswith("第二个人在 2026-12-29 从头读过一遍。")

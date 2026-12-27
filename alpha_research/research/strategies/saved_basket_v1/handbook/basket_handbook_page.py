@@ -440,7 +440,7 @@ class Page:
             f"能打平，主要靠 2020 年。这一年照存的篮子赚了 {pc(y20['saved'], 0)}（60/40 是 {pc(y20['sixty'], 0)}）：051 在二三月靠做空赚钱，049 在一季度靠国债赚钱，016 从四月起重新买进股票基金和国债基金。"
             f"去掉 2020 年，它是 {nm(w20['saved'])}，60/40 是 {nm(w20['sixty'])}，标普是 {nm(w20['spy'])}。只去掉 2017 年，还是差不多（{nm(w17['saved'])}、{nm(w17['sixty'])}、{nm(w17['spy'])}）；"
             f"两年都去掉是 {nm(both['saved'])}、{nm(both['sixty'])}、{nm(both['spy'])}。"
-            f"{n['s2_by_year']['count']} 个日历年里，它赢 60/40 {ahead['sixty']} 年，赢标普 {ahead['spy']} 年。",
+            f"{n['s2_by_year']['count']} 个日历年里，它有 {ahead['sixty']} 年赢过 60/40，{ahead['spy']} 年赢过标普。",
             f"2022 年以后，照存的跟放现金差不多，只买不卖的不如放现金。2022 年到 {self.w['last']}，夏普照存 {nm(late['saved'])}，只买不卖 {nm(late['buy_only'])}，60/40 {nm(late['sixty'])}，标普 {nm(late['spy'])}。"
             f"只买不卖那一版从 {day(bottom['first'])} 跌到 {day(bottom['bottom'])}，跌了 {pc(-bottom['depth'])}，到数据结束还没回到原来的高点；其中 049 占了 {part(bottom, 'IDEA-049.long')} 个点。"
             "那一段股票和国债一起跌，只买不卖这一版里没有一条赚钱。",
@@ -465,7 +465,7 @@ class Page:
         items = "".join(f"<li>{p}</li>" for p in points)
         chosen = (
             "<p>先说一句：这一页的数是事后挑出来的，挑了两次（六条策略是看着这些年挑的，篮子又是从 "
-            f"{s8['mixes_looked_at']} 个组合里挑最好的），所以篮子的数都偏好看。这里没有一个是没见过的数据上的检验。</p>"
+            f"{s8['mixes_looked_at']} 个组合里挑最好的），所以篮子的成绩多半偏好看。这里没有一个是没见过的数据上的检验。</p>"
         )
         self.claim(all(x["above_1.5"] > 0.25 for x in ex.values()), "两版都常常超过上限")
         explain = (
@@ -598,7 +598,7 @@ class Page:
             f"<h2 id='s2'>2. 一样颠簸的时候，谁赚得多</h2><p class='lead'>{lead}</p>{frag}"
             f"<p class='small'>{self.stamp()}</p>{two('图 1 上面是每一块钱长成多少，下面是从高点跌了多少；可以换起始日期。四条线都已放大或缩小到一年 10% 的波动。手机上，表往左滑还有几列。', means)}"
             "<p class='small'>篮子里五条的账从开盘算到开盘，086 的账从收盘算到收盘，同一个日期的涨跌错开了半天，直接把每天的数加起来会显得比真的稳。所以量篮子的波动时，把错开的那半天也算进去（算法在第 12 节）。</p>"
-            "<p class='small'>下面这一句是核对用的，说明和 60/40 比得公平：日子、成本、现金利息、波动两边都一样。里面两个百分比是按每个月的涨跌量的波动，不是收益，所以都不到 10%。</p>"
+            "<p class='small'>下面这一句是核对用的：两边的日子、成本、现金利息、波动一样。不一样的有两样：篮子要借钱（第 11 节），篮子是从好多个组合里挑出来的，60/40 没有挑过。里面两个百分比是按每个月的涨跌量的波动，不是收益，所以都不到 10%；起点写的是第一个月的月底。</p>"
             f"<p class='small'>{esc(line)}</p>"
             f"{yt}<div class='tw wide books'>{books_table(specs, self.tab_number())}</div>"
         )
@@ -1129,10 +1129,11 @@ class Page:
             and own["spy"] > max(r["spy"] for r in ten.values()),
             "自己最差的一个月，标普只小跌，不在标普最差的十个月里",
         )
+        self.claim(b["lost"]["sixty"] == b["months"], "60/40 每个月都亏")
         lead = "标普最差的十个月，它亏得少；股票和国债一起跌的月份，它帮不上；它自己最差的一个月，标普只小跌。"
         means = (
             f"标普最差的十个月，照存平均每月 {pc(a['mean']['saved'])}，60/40 {pc(a['mean']['sixty'])}；"
-            f"股票和国债同时跌的 {b['months']} 个月，照存 {pc(b['mean']['saved'])}，60/40 {pc(b['mean']['sixty'])}，{b['lost']['saved']} 个月在亏。"
+            f"股票和国债同时跌的 {b['months']} 个月，照存平均 {pc(b['mean']['saved'])}，有 {b['lost']['saved']} 个月在亏；60/40 平均 {pc(b['mean']['sixty'])}，{b['lost']['sixty']} 个月全亏。"
             f"三样一起跌只有 {c3['months']} 个月，数太少，看一眼就好：照存 {pc(c3['mean']['saved'])}，60/40 {pc(c3['mean']['sixty'])}。"
             f"它自己最差的一个月是 {own['month']}：照存 {pc(own['saved'])}，那个月标普 {pc(own['spy'])}（第 6 节第一次跌）。"
         )
@@ -1332,7 +1333,7 @@ class Page:
             f"<p>看过 {s['mixes_looked_at']} 个组合才挑到它。t 值是“这个数离零有几个误差”，通常超过 2 才算有点把握；"
             f"照存的 {nm(after['saved']['alpha_t'])} 超过 2，只买的 {nm(after['buy_only']['alpha_t'])} 不到。可是挑过这么多个，两个 t 都偏高；"
             f"而且挑的时候看的是存篮子那页的夏普，那页给它的数本身就高了 {nm(said_there - sv['sharpe'])}（第 1 节）。"
-            f"在那 {s['mixes_looked_at']} 个之后，为了回答你的问题，又看了五个加 60/40 的（第 9 节，其中一个是旧底仓）和两个加标普的（第 1 节第 5 条），算法事先定好，没有试别的比例。</p>"
+            f"在那 {s['mixes_looked_at']} 个之后，又看了五个加 60/40 的（第 9 节，为了回答你的问题，算法是看到数字之前定好的；其中一个是旧底仓），和两个加标普的（第 1 节第 5 条，后来补的，照同样的办法算）。没有试别的比例。</p>"
         )
         return (
             "<h2 id='s8'>8. 这个平均数有多可靠</h2>"
@@ -1370,8 +1371,8 @@ class Page:
         )
         before = v["saved"]["half"]["gap_to_sixty"]
         self.claim(
-            0 < gap < err_saved < before < 1.5 * err_saved,
-            "照存的各半，扣利息前领先比一次误差大一点，扣利息后比它小",
+            0 < gap < err_saved and abs(before - err_saved) < 0.03,
+            "照存的各半，扣利息前领先跟一次误差差不多，扣利息后比它小",
         )
         title = "加上 60/40 会好一点；可是只买不卖的那一版，扣掉利息以后，跟只拿 60/40 一样。"
         cells = []
@@ -1482,7 +1483,7 @@ class Page:
             fig,
             "每种做法两根：浅色是扣利息前，深色是扣借款利息后。虚线是只拿 60/40 扣利息后的数。",
             f"只买不卖的各放一半扣利息后是 {nm(v['buy_only']['half']['sharpe_after_loan']['with_shy'])}，只拿 60/40 是 {nm(sx['sharpe_after_loan']['with_shy'])}。"
-            f"照存的各放一半，扣利息前领先 {nm(before)}，比一次正常的误差（{nm(err_saved)}）大一点；扣利息后只领先 {nm(gap)}，比它小。而且它要卖空，按现在的规矩（基金只买不卖）做不了。",
+            f"照存的各放一半，扣利息前领先 {nm(before)}，跟一次正常的误差（{nm(err_saved)}）差不多；扣利息后只领先 {nm(gap)}，比它小。而且它要卖空，按现在的规矩（基金只买不卖）做不了。",
             520,
         )
         half = s9["old_base_book"]
@@ -1504,7 +1505,7 @@ class Page:
         corr_s = s1["saved"]["corr_sixty_monthly"]
         self.claim(corr_b > corr_s, "只买不卖的和 60/40 更像")
         why = (
-            f"<p>为什么帮得这么少，可能是因为 60/40 的大半早就在篮子里了（086 就是带开关的 60/40，049 和 016 拿着国债，070 和 017 拿着股票），两边每个月的涨跌本来就一起动："
+            f"<p>为什么帮得这么少，可能是因为 60/40 的大半早就在篮子里了：086 就是带开关的 60/40，049 拿国债，070 拿股票，016 有持仓的时候股票和国债都拿，017 三分之一的日子拿标普。两边每个月的涨跌本来就一起动，"
             f"相关是照存 {nm(corr_s)}、只买 {nm(corr_b)}。</p>"
             f"<p>2022 年两边一起亏：照存 {pc(y22['saved'])}，只买 {pc(y22['buy_only'])}，60/40 {pc(sx['year_2022'])}。各放一半也躲不开：照存 {pc(y22s[0])}，只买 {pc(y22s[1])}，"
             "都比单独拿篮子亏得多，和只拿 60/40 差不多。因为合在一起平时抖得小，要再放大一点才到 10% 波动。</p>"
@@ -1642,7 +1643,7 @@ class Page:
         lags = "".join(f"<li>{x}</li>" for x in LAGS)
         told = [
             "五次检验原来扣现金利息，是把一年的利率除以 360、每个交易日扣一份；一年只有约 252 个交易日，所以只扣到约七成。这一页把剩下的也扣了，这里的数都扣了全部利息。",
-            "最后那个把整段调到 10% 波动的倍数用到了整段数据。它不改变夏普，会改变最深的跌、拿着的钱和借的钱。",
+            "最后那个把整段调到 10% 波动的倍数用到了整段数据。它不改变扣借款利息前的夏普；会改变最深的跌、拿着的钱和借的钱，扣利息后的夏普也跟着变。",
             "这些数里每个月给各条重定大小是不收钱的；卖空的钱按国库券利息收钱、不付借券费。真实的成本会更高。",
             "一次跌从高点的第二天开始数（2018-01-29），高点本身是 2018-01-26。",
         ]
@@ -1702,16 +1703,11 @@ class Page:
 
 
 def second_reader_line(text) -> str:
+    checked = "主要的数字第二个人用另写的程序重算过，都对得上；"
     if text is None:
-        return "主要的数字第二个人用另写的程序重算过，都对得上；这一页的话还没有第二个人读过。"
-    said = yaml.safe_load(text)
-    out = []
-    for r in said["readings"]:
-        found = "；".join(
-            f"{a['question']} {a['answer']}" for a in r["answers"].values()
-        )
-        out.append(f"{r['read_by']} 在 {r['on']} 读过这一页：{found}")
-    return "数字第二个人重算过。" + esc("　".join(out))
+        return checked + "这一页的话还没有第二个人读过。"
+    last = yaml.safe_load(text)["readings"][-1]
+    return checked + f"这一页的话，第二个人在 {last['on']} 从头读过一遍。"
 
 
 def page(n: dict, s, b, second) -> str:

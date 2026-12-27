@@ -559,11 +559,12 @@ def data(here: Path = HERE) -> None:
 
 
 def with_the_limits_count(exposure: pd.DataFrame) -> pd.DataFrame:
-    """Two more columns for each version, from the saved ones.
+    """Three more columns for each version, from the saved ones.
 
     ``held``: what the limit of the whole account counts (``allocator.py``): bought and sold, one fund netted over the
     strategies, cash funds left out. The one count of size on the page. ``money_netted``: what is bought when one
-    strategy's short is first set against another's long; SHY counted, cash funds left out.
+    strategy's short is first set against another's long; SHY counted, cash funds left out. ``shorts_netted``: what is
+    then still sold short.
     """
     out = exposure.copy()
     for v in VERSIONS:
@@ -572,6 +573,7 @@ def with_the_limits_count(exposure: pd.DataFrame) -> pd.DataFrame:
         net = sum(exposure[f"{v}:{g}"] for g in GROUPS)  # a group is bought less sold
         out[f"{v}:held"] = gross - cash
         out[f"{v}:money_netted"] = (gross + net) / 2 - cash
+        out[f"{v}:shorts_netted"] = ((gross - net) / 2).round(12)
     return out
 
 
@@ -1128,8 +1130,8 @@ def compute(files: SimpleNamespace, made_on: str) -> dict:
     }
     for v in VERSIONS:
         loans[v]["shorts"] = {
-            "mean": exp[v]["shorts"].mean(),
-            "most": exp[v]["shorts"].max(),
+            "mean": exp[v]["shorts_netted"].mean(),
+            "most": exp[v]["shorts_netted"].max(),
         }
 
     # --- 1
