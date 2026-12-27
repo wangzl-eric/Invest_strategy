@@ -334,11 +334,11 @@ _PAGE_CSS = """
 /* topic page */
 .rh .rh-thead { padding: 22px 28px; margin-bottom: 14px; }
 .rh .rh-idl { font-size: 13px; color: var(--tx2); }
+/* a card number never breaks at its hyphen */
+.rh .rh-nb, .rh .rh-cards td:first-child > a, .rh a.rh-rc > b, .rh a.rh-fcard { white-space: nowrap; }
 .rh .rh-thead h1 { font-size: 22px; margin: 6px 0 8px; }
-.rh .rh-steps { display: flex; flex-wrap: wrap; gap: 0; margin: 10px 0; }
-.rh .rh-steps span { font-size: 13px; color: var(--tx2); padding: 4px 12px; margin-right: 2px; background: var(--bg2); }
-.rh .rh-steps span:first-child { border-radius: 999px 0 0 999px; }
-.rh .rh-steps span:last-child { border-radius: 0 999px 999px 0; }
+.rh .rh-steps { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0; }
+.rh .rh-steps span { font-size: 13px; color: var(--tx2); padding: 4px 12px; background: var(--bg2); border-radius: 999px; }
 .rh .rh-steps .rh-skip { background: transparent; outline: 1px dashed var(--line); outline-offset: -1px; }
 .rh .rh-steps .rh-here { color: var(--bg); background: var(--tx); font-weight: 600; }
 .rh .rh-verdict { font-size: var(--desk-size-small); color: var(--tx2); }
@@ -367,6 +367,13 @@ _PAGE_CSS = """
 .rh .rh-bcw tbody th, .rh .rh-bcw tbody td { white-space: nowrap; }
 .rh .rh-bcw tr:hover td { background: #f6f7f9; }
 .rh .rh-bcw summary, .rh .rh-bcw summary:hover { color: #0c3a75; background: #eef4fc; }
+.rh .rh-tmain .rh-bcw table { font-size: 13px; }
+.rh .rh-tmain .rh-bcw th, .rh .rh-tmain .rh-bcw td { padding-left: 6px; padding-right: 6px; }
+.rh .rh-tmain .rh-bcw input[type=text] { width: auto; min-height: 0; padding: 2px 8px; font-size: 13px; color: #222;
+  background: #fff; border: 1px solid #c8c8c8; border-radius: 4px; }
+.rh .rh-tmain table.rh-fit th { white-space: normal; vertical-align: bottom; }
+.rh .rh-tmain table.rh-fit th, .rh .rh-tmain table.rh-fit td { padding-left: 6px; padding-right: 6px; }
+.rh .rh-tmain table.rh-fit td:first-child { min-width: 8em; }
 .rh .rh-tcols { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 14px; align-items: start; }
 .rh ol.rh-tl { list-style: none; padding: 0; margin: 0; }
 .rh li.rh-ev { display: grid; grid-template-columns: 44px 18px minmax(0, 1fr); gap: 0 10px; }
@@ -405,6 +412,8 @@ _PAGE_CSS = """
   .rh .rh-views label { flex: 1 1 auto; text-align: center; padding-left: 8px; padding-right: 8px; }
   .rh .rh-v-list > details, .rh .rh-v-themes > .rh-scroll { border-radius: 24px; padding: 14px 16px 16px; }
   .rh .rh-thead { padding: 16px 16px 18px; }
+  .rh .rh-thead > .rh-find { float: none; margin: 0 0 8px; }
+  .rh .rh-thead > .rh-find input { width: 100%; }
   .rh li.rh-ev { grid-template-columns: 44px 18px minmax(0, 1fr); gap: 0 6px; }
   /* a table with sentences: each row a block, its cells under each other */
   .rh table.rh-stack, .rh table.rh-stack tbody { display: block; }
@@ -3429,7 +3438,7 @@ def topic(
     theme = next((t["zh"] or t["theme"] for t in v.themes if row.id in t["cards"]), "")
     why = esc(verdict_said(row)) + _why(row, fold=False)
     search = _find_box(links.base + "/find")
-    head = f'<div class="thead tmain">{search}<div class="ttext"><div class="idl">{a(links.base + "/#gal", "← 研究主页")}　{row.id}' + (
+    head = f'<div class="thead tmain">{search}<div class="ttext"><div class="idl">{a(links.base + "/#gal", "← 研究主页")}　<span class="nb">{row.id}</span>' + (
         f"　主题：{esc(theme)}" if theme else ""
     ) + f"</div><h1>{esc(row.zh or row.slug)}</h1>" f'<div class="keys">{_pill(card_state(row, owner_cards(v)))}' + _outcome_pill(
         row
@@ -3493,7 +3502,7 @@ def topic(
         listed = (
             "<ul>"
             + "".join(
-                f"<li>{a(links.topic(r.id), r.id)} {esc(r.zh or r.slug)} <span class=mute>· {stands(r, owner_cards(v))}</span></li>"
+                f"<li><span class=nb>{a(links.topic(r.id), r.id)}</span> {esc(r.zh or r.slug)} <span class=mute>· {stands(r, owner_cards(v))}</span></li>"
                 for r in fam
             )
             + "</ul>"

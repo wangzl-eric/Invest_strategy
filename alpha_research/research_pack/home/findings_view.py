@@ -274,8 +274,9 @@ def card_block(card: str, v: "state.View", links: "page.Links") -> str:
 
 MARKET_CSS = (
     ".rh .rh-mhead{margin:0 0 8px}"
-    ".rh .rh-market{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}"
-    ".rh .rh-market a{display:block;padding:8px 14px;border-radius:12px;background:var(--card);"
+    # equal columns that share the row (ten stand side by side at 1440 px); a long name takes a second line
+    ".rh .rh-market{display:grid;grid-template-columns:repeat(auto-fill,minmax(8em,1fr));gap:8px;margin:0 0 14px}"
+    ".rh .rh-market a{display:block;padding:8px 12px;border-radius:12px;background:var(--card);"
     "box-shadow:0 3px 0 var(--line);margin-bottom:3px}"
     ".rh .rh-market a:hover{background:var(--say);text-decoration:none}"
     ".rh .rh-market b{display:block;font-size:14px;font-weight:600}.rh .rh-market span{font-size:13px;color:var(--tx2)}"
@@ -283,7 +284,7 @@ MARKET_CSS = (
 
 CSS = (
     "ul.rh-flist{list-style:none;margin:0;padding:0}"
-    ".rh-fitem{padding:10px 0;border-bottom:1px solid var(--line2)}"
+    ".rh-fitem{padding:10px 0;border-bottom:1px solid var(--line)}"
     ".rh-fzh{font-size:15px;line-height:1.6}"
     ".rh-fmeta{margin:4px 0}"
     ".rh-fchip{display:inline-block;margin:0 6px 4px 0;padding:1px 8px;border-radius:10px;font-size:12px;"

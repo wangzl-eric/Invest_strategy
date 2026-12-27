@@ -246,6 +246,7 @@ ROOT tr:hover td { background: var(--desk-accent-soft); }
 ROOT .rh-pill, ROOT .rh-tag { display: inline-flex; align-items: center; font-size: 13px; line-height: 20px;
   padding: 0 10px; border-radius: var(--desk-corner-round); border: 1px solid transparent; white-space: nowrap; }
 ROOT .rh-pill { font-weight: 600; color: var(--desk-ink2); background: var(--desk-fill); }
+ROOT.rh-dark .rh-pill { background: var(--desk-well); }  /* on a dark sheet the fill is too close to it */
 ROOT .rh-tag { color: var(--desk-accent-dark); background: var(--desk-accent-soft); margin-right: 4px; }
 ROOT .rh-tag.rh-rec { color: var(--desk-ink); border-color: var(--desk-ink2); }
 ROOT .rh-pill.rh-blocked { color: var(--desk-ink); border-color: var(--desk-ink2); }
@@ -254,6 +255,8 @@ ROOT .rh-pill.rh-pass, ROOT .rh-pill.rh-fail, ROOT .rh-pill.rh-open { border-rad
 ROOT .rh-pill.rh-pass { color: var(--desk-good); background: var(--desk-good-soft); }
 ROOT .rh-pill.rh-fail { color: var(--desk-bad); background: var(--desk-bad-soft); }
 ROOT .rh-pill.rh-open { background: transparent; border: 1px dashed var(--desk-ink2); }
+
+ROOT input::placeholder { color: var(--desk-ink2); opacity: 1; }
 
 /* notes: 怎么看 and 说明什么, plain words under what they explain */
 ROOT .rh-read { font-size: var(--desk-size-small); color: var(--desk-ink2); margin: 10px 0 4px; }

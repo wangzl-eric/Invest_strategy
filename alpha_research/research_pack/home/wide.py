@@ -15,7 +15,7 @@ CSS = f"""
 @media (min-width: {WIDE_FROM}px) {{
   .rh .rh-top .rh-in, .rh .rh-panes {{ max-width: none; padding-left: {SIDE}; padding-right: {SIDE}; }}
   .rh .rh-panes :is(p, li, .rh-verdict, .rh-passn, .rh-edge, .rh-dflt, .rh-fzh, .rh-fsub) {{ max-width: {LINE}; }}
-  .rh .rh-panes li:is(.rh-ev, .rh-fitem), .rh .rh-panes ul.rh-run li {{ max-width: none; }}
+  .rh .rh-panes li:is(.rh-ev, .rh-fitem), .rh .rh-panes :is(ul.rh-run, ul.rh-fresh) li {{ max-width: none; }}
   .rh .rh-panes p.rh-full {{ max-width: none; }} /* one line over a full row of blocks, not a paragraph to read */
   /* a card's page: its words and its curve on the left; the two reports, the steps, what the curve says and the
      comparison on the right */

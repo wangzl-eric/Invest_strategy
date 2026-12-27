@@ -575,7 +575,7 @@ def card_page(v: state.View, row: pipeline.Row, links: FriendLinks) -> str:
         page._why(row) if row.reason_zh else ""
     )
     head = (
-        f'<div class="thead tmain"><div class="ttext"><div class="idl"><a href="{links.up}index.html#gal">← 研究主页</a>　{row.id}</div>'
+        f'<div class="thead tmain"><div class="ttext"><div class="idl"><a href="{links.up}index.html#gal">← 研究主页</a>　<span class="nb">{row.id}</span></div>'
         f"<h1>{html.escape(row.zh or row.slug)}</h1>"
         f'<div class="keys">{page._pill(page.card_state(row))}{page._outcome_pill(row)}</div>'
         f"{page._pass_note(row)}"
