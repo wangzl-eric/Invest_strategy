@@ -17,9 +17,8 @@ E-08:
 E-16:
   alpha_research/research/conditions/cond_vol_blend_track_a_rp/report.md#679cdb5e0f: "this scale never reached zero in the saved run (lowest 0.21), so the book was never switched off"
 E-18:
-  alpha_research/planted/plant.py#6b17ce274d: "copies the screen's cash rule on purpose; it changes when the screen's rule does"
+  alpha_research/planted/plant.py#6b17ce274d: "the cash rule of screen rule sets 1 to 3, on purpose: it sizes the planted signal in simulated markets, a code check; rule set 4 (DX195) uses / 252 and does not read this line"
   alpha_research/research/themes/trend-meta-ts/triage_g31.py#a99d442fa5: "a study run once and recorded; the rate enters its excess returns, the size of the effect was not checked"
-  alpha_research/signals/evaluate.py#d24e6b0b85: "the screen's own cash rule; a change is the owner's (next rule set)"
   knowledge/studies/2026-12-03_ml_signal_demo/mlsig.py#b341f9fcb3: "a teaching demo run once and recorded; the rate enters its excess labels, the size of the effect was not checked"
   knowledge/studies/2026-12-21_eda_treasury-butterfly/flydata.py#21498bfc8c: "the recorded run charged full ticks; the file says so above the line and keeps the values"
   knowledge/studies/2026-12-21_eda_treasury-butterfly/flydata.py#2f62783670: "the recorded run charged full ticks; the file says so above the line and keeps the values"

@@ -26,6 +26,7 @@ from alpha_research.signals.evaluate import (
     long_only_book,
     positions,
     risk_free_daily,
+    screen_rules_for,
 )
 from alpha_research.signals.registry import compute_scores
 from alpha_research.signals.spec import SignalManifest
@@ -58,11 +59,15 @@ def screen_native(
     sc = scores.reindex(columns=uni)
     close = bundle.etf("tr_index").reindex(columns=uni)
     op = adjusted_open(bundle, uni)
-    rf = risk_free_daily(bundle, close.index)
+    # the screen's own cash rate: 1/360 a session up to rule set 3, 1/252 from set 4
+    rules = screen_rules_for(manifest)
+    rf = risk_free_daily(bundle, close.index, days=rules.cash_days)
+    ez = rules.zero_target == "full_exit"  # a zero target is zero, not rounding noise
     rb = manifest.rebalance_days
-    lo_name, lo = long_only_book(sc, manifest.scope, len(uni))
+    lo_name, lo = long_only_book(sc, manifest.scope, len(uni), exact_zero=ez)
+    signal = positions(sc, manifest.scope, manifest.kind, exact_zero=ez)
     books = {
-        "signal": (held(positions(sc, manifest.scope, manifest.kind), rb), True),
+        "signal": (held(signal, rb), True),
         lo_name: (held(lo, rb), False),
     }
     out: Dict[str, Any] = {}
