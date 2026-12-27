@@ -133,8 +133,8 @@ without anyone touching the page:
   card that did not pass is never only 检验达标: the tile says 检验达标 with 但… under it (`page._result`), and the caption
   under the chart and the backtest door say 检验达标，但…，所以没通过 (`page._blocked_pass`; the reason in at most 12
   characters).
-- The key stands under the board's heading, and again on 策略卡片, with a fold that says what each word means
-  (`page._labels`).
+- The key is a fold above the cards on 卡片 (and on the friends' edition's covers): the two labels, then what each word
+  means (`page._labels`).
 - **等你决定 never stands alone.** Beside it: one sentence on what is to be chosen and the reply that settles it, on the
   tile and on the card page (`page._choice`), from the question in the lead's file that names the card, else from the card's
   `ask:` with its `reply:`. The card's page also shows the whole question under the reason (`page._whole_question`), which
@@ -194,7 +194,13 @@ Colour says three things only:
 
 Every other status is a plain word in a round chip; 卡住 has a dark outline. A result is a small square, a state is
 round. Charts keep their own colours, which the text under them names (blue the book, grey the baseline, orange the
-pool). Nothing a reader reads is smaller than 13 px, chart labels included.
+pool). Nothing a reader reads on 今天 and 卡片 is smaller than 13 px, chart labels included.
+
+**Tests hold the look** (`tests/unit/test_research_home.py`, `test_home_figures.py`): the style sheets write no colour of
+their own (the book chart's white card apart), no size under 13 px, every class on the page has a rule, the results and
+等你决定 keep their own look, a day on a cover stays whole, every number and name of a small chart shows in full, and no
+page is wider than a window of 320, 375 or 1440 px (this last one is skipped where no headless browser is installed, as
+in CI). Step 3 adds 发现库 and 研报探索 to the sheets the tests read.
 
 **Dark is for the dashboard's frame.** `/embed` sits in the dark IBKR Analytics app, so it is served with the dark set
 (`.rh.rh-dark`, the same names, `DESK_DARK`). A page opened by a click inside that frame (a card, 发现库, 策略篮子) turns
@@ -238,8 +244,10 @@ other.
 - **卡片**, one list of cards in three views: **封面** (the gallery, one card per IDEAS card, method cards left out; see
   "Strategy cards" below), **清单** (each card's reason and date, the stage counts (table 4) and the pool (table 2); a
   state has one name and one count on every page, `page.group`, read off the card's pill: 推进中 (等你决定, 可以入池 and
-  在做), 已在策略池, 排队, 停着, 已结束, 方法卡) and **主题** (the themes table, table 3). Above the views stands the key to the two labels, the state and the result, with
-  a fold that says what each word means. A card's state is one of 等你决定 (an open question names it, or its own reason
+  在做), 已在策略池, 排队, 停着, 已结束, 方法卡) and **主题** (the themes table, table 3). Above the views stand two folds
+  side by side (`page._folds`): the key to the two labels, the state and the result, which says what each word means, and,
+  on 封面 only, the market explorations. On a phone the search and filters of 封面 are folded too. A cover is at least
+  272 px wide, and the labels of its chart stay between 13 and 16 px however wide it is (`@container` steps in `page.CSS`). A card's state is one of 等你决定 (an open question names it, or its own reason
   waits for the owner), 在做 (someone works on it, or the lead is checking it), 可以入池 (passed, not in the pool yet),
   已在策略池, 停着, 排队 and 已结束; each is a word in a round chip, so colour never carries the meaning alone.
 - **团队**: the week's trials (with the weekly cap when the lead's plan file gives one) and merged PRs, then the queue's
@@ -969,7 +977,7 @@ concluded by 2026-12-22 were filled in once, from their conclusions, chain table
 and nothing recomputed.
 
 **Market explorations (G259, 2026-12-22).** An exploration of a whole market belongs to no card, so no card page leads to it.
-The page lists them itself, in one line above the strategy cards and in the block 「整个市场的探索」 at the top of `/findings`:
+The page lists them itself, in a fold above the strategy cards and in the block 「整个市场的探索」 at the top of `/findings`:
 every `日期_短名_数据探索.html` without a card number under `knowledge/studies/`, then those that exist only in the owner's reports
 folder, marked 「只在这台电脑上」 (a page with exchange numbers is never committed). The file name is all that puts a page there.
 The study of such a page names it in its `findings.yaml` (`page: <file name>`), so its findings open the page; it also keeps a

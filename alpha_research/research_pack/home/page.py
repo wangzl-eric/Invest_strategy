@@ -148,6 +148,7 @@ _PAGE_CSS = """
 .rh .rh-pane.rh-solo { display: block; }
 
 .rh .rh-body :is(a, p) { overflow-wrap: anywhere; } /* a run's long name must not push a phone sideways */
+.rh .rh-body { overflow-wrap: break-word; }
 .rh .rh-scroll { overflow-x: auto; }
 .rh .rh-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; font-size: var(--desk-size-small); }
 .rh .rh-words { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; font-size: var(--desk-size-small); }
@@ -198,9 +199,19 @@ _PAGE_CSS = """
 
 /* a fold that stands on the desk is a white key */
 .rh .rh-today > .rh-panel:first-child > details > summary, .rh .rh-p-gal > .rh-panel > details > summary,
-.rh .rh-view > details > summary { background: var(--desk-sheet); box-shadow: 0 3px 0 var(--desk-well); margin-bottom: 3px; }
+.rh .rh-folds > details > summary, .rh .rh-view > details > summary { background: var(--desk-sheet); box-shadow: 0 3px 0 var(--desk-well); margin-bottom: 3px; }
 .rh .rh-today > .rh-panel:first-child > details > summary:hover, .rh .rh-p-gal > .rh-panel > details > summary:hover,
-.rh .rh-view > details > summary:hover { background: var(--desk-accent-soft); }
+.rh .rh-folds > details > summary:hover, .rh .rh-view > details > summary:hover { background: var(--desk-accent-soft); }
+
+/* 卡片: what stands between the title and the cards, folded (G272): the labels and the market explorations */
+.rh .rh-folds { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 12px; margin: 0 0 10px; }
+.rh .rh-folds > details { margin: 0; min-width: 0; }
+.rh .rh-folds > details[open] { flex: 1 1 100%; }
+.rh #rh-view-list:checked ~ .rh-folds > .rh-mfold, .rh #rh-view-themes:checked ~ .rh-folds > .rh-mfold { display: none; }
+/* the title and the three views on one line */
+.rh .rh-p-gal > .rh-panel:has(> .rh-views) { display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; }
+.rh .rh-p-gal > .rh-panel:has(> .rh-views) > * { flex: 1 1 100%; min-width: 0; }
+.rh .rh-p-gal > .rh-panel:has(> .rh-views) > .rh-phead, .rh .rh-p-gal > .rh-panel:has(> .rh-views) > .rh-views { flex: 0 1 auto; }
 
 /* 卡片: its title on the desk, the three views of one pane as one switch, chosen by radios (no script needed) */
 .rh .rh-p-gal > .rh-panel { background: transparent; border-radius: 0; padding: 8px 0 0; }
@@ -226,6 +237,7 @@ _PAGE_CSS = """
 
 /* the strategy gallery: one card per idea card, its cover the curve of its recorded run */
 .rh .rh-gtools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 14px 0; }
+.rh .rh-gtog { display: none; }
 .rh .rh-gtools input[type=search] { width: 310px; max-width: 100%; }
 .rh .rh-gtools label { font-size: var(--desk-size-small); color: var(--tx2); }
 .rh .rh-swt { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: var(--desk-size-small); color: var(--tx2);
@@ -238,7 +250,7 @@ _PAGE_CSS = """
 .rh .rh-sbx:not(:checked) ~ .rh-gal .rh-sandbox .rh-cv > svg { display: none; }
 .rh .rh-sbx:not(:checked) ~ .rh-gal .rh-sandbox .rh-cv .rh-hid { display: flex; }
 .rh .rh-gcnt { font-size: 13px; color: var(--tx2); }
-.rh .rh-gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(316px, 100%), 1fr)); gap: 14px; }
+.rh .rh-gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(272px, 100%), 1fr)); gap: 14px; }
 .rh .rh-sc { display: flex; flex-direction: column; color: var(--tx); }
 .rh .rh-sc:hover { box-shadow: 0 3px 0 var(--desk-well); }
 .rh .rh-sc.rh-hide { display: none; }
@@ -247,8 +259,15 @@ _PAGE_CSS = """
   font-size: var(--desk-size-small); }
 .rh .rh-tdoor { display: inline-flex; align-items: center; gap: 5px; }
 .rh .rh-tdoor > svg { flex: none; }
-.rh .rh-cv { position: relative; aspect-ratio: 300 / 128; background: var(--bg2); }
-.rh .rh-sc .rh-cv { margin: 8px 8px 0; border-radius: 20px; overflow: hidden; }
+.rh .rh-cv { position: relative; aspect-ratio: 260 / 111; background: var(--bg2); }
+/* a drawing's labels are in its own units and grow with the cover: each step of width takes a smaller size */
+.rh .rh-gal .rh-cv { container-type: inline-size; }
+@container (min-width: 290px) { .rh .rh-gal .rh-cv .rh-ax { font-size: 11.7px; } }
+@container (min-width: 330px) { .rh .rh-gal .rh-cv .rh-ax { font-size: 10.3px; } }
+@container (min-width: 380px) { .rh .rh-gal .rh-cv .rh-ax { font-size: 8.9px; } }
+@container (min-width: 440px) { .rh .rh-gal .rh-cv .rh-ax { font-size: 7.7px; } }
+@container (min-width: 500px) { .rh .rh-gal .rh-cv .rh-ax { font-size: 6.8px; } }
+.rh .rh-sc .rh-cv { margin: 6px 6px 0; border-radius: 20px; overflow: hidden; }
 .rh .rh-cv svg { display: block; width: 100%; height: auto; }
 .rh .rh-cvbig { aspect-ratio: auto; margin: 12px 0 6px; border: 1px solid var(--line2); border-radius: var(--desk-corner-key); overflow: hidden; }
 .rh .rh-cv .rh-ax { fill: var(--tx2); font: 13px var(--sans); }
@@ -303,7 +322,7 @@ _PAGE_CSS = """
 .rh .rh-edge b { font-weight: 600; margin-right: 6px; }
 .rh .rh-edge .rh-en { color: var(--tx2); }
 .rh .rh-edge + .rh-scroll { margin-top: 10px; }
-.rh .rh-nums { display: grid; grid-template-columns: 4fr 4fr 6fr; gap: 6px; margin-top: 2px; }
+.rh .rh-nums { display: grid; grid-template-columns: 3fr 4fr 6fr; gap: 8px; margin-top: 2px; }
 .rh .rh-nums div { font-size: 13px; color: var(--tx2); }
 .rh .rh-nums b { display: block; font: 600 20px/1.3 var(--num); color: var(--tx); }
 .rh .rh-nums b.rh-long { font-size: 14px; line-height: 1.85; }
@@ -361,6 +380,7 @@ _PAGE_CSS = """
 .rh .rh-thead h2.rh-gap { font-size: var(--desk-size-head); margin: 28px 0 10px; }
 .rh .rh-steps { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0; }
 .rh .rh-steps span { font-size: 13px; color: var(--tx2); padding: 4px 12px; background: var(--bg2); border-radius: 999px; }
+.rh .rh-steps .rh-past { color: var(--tx); }
 .rh .rh-steps .rh-skip { background: transparent; outline: 1px dashed var(--line); outline-offset: -1px; }
 .rh .rh-steps .rh-here { color: var(--bg); background: var(--tx); font-weight: 600; }
 .rh .rh-verdict { font-size: var(--desk-size-small); color: var(--tx2); }
@@ -439,6 +459,15 @@ _PAGE_CSS = """
   .rh ul.rh-run .rh-pages { justify-content: flex-start; }
   .rh .rh-views { display: flex; }
   .rh .rh-views label { flex: 1 1 auto; text-align: center; padding-left: 8px; padding-right: 8px; }
+  .rh .rh-p-gal > .rh-panel:has(> .rh-views) > .rh-views { flex: 1 1 100%; }
+  .rh .rh-gtog { display: inline-flex; align-items: center; min-height: 34px; margin: 0 10px 3px 0; padding: 4px 14px 4px 12px;
+    border-radius: var(--desk-corner-key); background: var(--desk-sheet); box-shadow: 0 3px 0 var(--desk-well);
+    font-size: var(--desk-size-small); font-weight: 600; color: var(--desk-accent-dark); cursor: pointer; }
+  .rh .rh-gtog::before { content: "▸"; display: inline-block; width: 14px; color: var(--desk-ink2); }
+  .rh #rh-gtog:checked + .rh-gtog::before { content: "▾"; }
+  .rh #rh-gtog:focus-visible + .rh-gtog { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .rh #rh-gtog:not(:checked) + .rh-gtog + .rh-gtools { display: inline-flex; margin: 0; vertical-align: middle; }
+  .rh #rh-gtog:not(:checked) + .rh-gtog + .rh-gtools > :not(.rh-gcnt) { display: none; }
   .rh .rh-v-list > details, .rh .rh-v-themes > .rh-scroll { border-radius: 24px; padding: 14px 16px 16px; }
   .rh .rh-thead { padding: 16px 16px 18px; }
   .rh .rh-thead > .rh-find { float: none; margin: 0 0 10px; }
@@ -1557,10 +1586,11 @@ def _labels(fold: str = "labels") -> str:
     """The two labels a card can carry, every word of them, with a fold that says what each means (G292)."""
     states = "".join(_pill(k) for k in LIVE)
     results = "".join(_pill(k, words.RESULT[k]) for k in words.RESULT)
-    return f'<div class="keys">状态 {states}　结果 {results}</div>' + _fold(
+    return _fold(
         fold,  # its own on each tab, so that opening one leaves the other as it was
         "一张卡最多两个标签：状态和结果。每个词是什么意思",
-        '<dl class="words">'
+        f'<div class="keys">状态 {states}　结果 {results}</div>'
+        + '<dl class="words">'
         + "".join(f"<dt>{esc(w)}</dt><dd>{esc(m)}</dd>" for w, m in words.MEANS.items())
         + "</dl>",
     )
@@ -2614,11 +2644,20 @@ def _figure_block(
     )
 
 
+def _days(text: str) -> str:
+    """A day or a month stays whole on one line: it would break at its hyphen (``text`` is escaped already)."""
+    return re.sub(
+        r"(?<![A-Za-z0-9_/.-])(20\d\d-\d\d(?:-\d\d)?)(?![A-Za-z0-9_-])",
+        r'<span class="nb">\1</span>',
+        text,
+    )
+
+
 def _pct(x: Optional[float]) -> str:
     return "—" if x is None else f"{x * 100:.1f}%"
 
 
-def _svg(c: "curves.Cover", lo: float, hi: float, w: int = 300, h: int = 128) -> str:
+def _svg(c: "curves.Cover", lo: float, hi: float, w: int = 260, h: int = 111) -> str:
     """The cover: growth of 1 on one log scale shared by every card; the thin grey line is what it has to beat."""
     import math
 
@@ -2658,8 +2697,8 @@ def _svg(c: "curves.Cover", lo: float, hi: float, w: int = 300, h: int = 128) ->
         f'<svg viewBox="0 0 {w} {h}" role="img" aria-label="{esc(title)}">'
         f"<title>{esc(title)}</title>{grid}{bench}"
         f'<polyline class="ln" points="{path(c.curve)}"/>'
-        f'<text class="ax" x="{pl}" y="{h - 3}">{c.span[0][:4]}</text>'
-        f'<text class="ax" x="{w - pr}" y="{h - 3}" text-anchor="end">{c.span[1][:4]}</text></svg>'
+        f'<text class="ax" x="{pl}" y="{h - figures.FOOT}">{c.span[0][:4]}</text>'
+        f'<text class="ax" x="{w - pr}" y="{h - figures.FOOT}" text-anchor="end">{c.span[1][:4]}</text></svg>'
     )
 
 
@@ -2904,21 +2943,21 @@ def _scard(
                 f"夏普 {theirs}，最大回撤 {_pct(c.bench_dd)}</div>"
             )
         elif c.told:
-            nums += f'<div class="riv">{esc(c.told)}</div>'
+            nums += f'<div class="riv">{_days(esc(c.told))}</div>'
         nums += (
-            f'<div class="prov">{c.date} {c.kind_zh}'
+            f'<div class="prov">{_days(c.date)} {c.kind_zh}'
             + ("，试算" if c.sandbox else "")
             + ("，都按 10% 波动画" if c.same_vol else "")
             + "</div>"
         )
     else:
         said = [_foot(r, f, tried, lost), f"最近 {r.date}" if r.date else ""]
-        nums = f'<div class="prov">{esc(" · ".join(filter(None, said)))}</div>'
+        nums = f'<div class="prov">{_days(esc(" · ".join(filter(None, said))))}</div>'
         if f:
             told = figures.tile(f)
             nums = (
                 _keys(figures.keys(f, _shorts(v)))
-                + f'<div class="prov cap1" title="{esc(told)}">图：{esc(told)}</div>'
+                + f'<div class="prov cap1" title="{esc(told)}">图：{_days(esc(told))}</div>'
                 + nums
             )
     hay = " ".join(
@@ -3001,8 +3040,18 @@ def gallery_rows(v: state.View) -> List[pipeline.Row]:
     return rows
 
 
+def _folds(v: state.View, links: Links, labels: str) -> str:
+    """What stands between the title of 卡片 and its cards, folded (G272): the two labels and the market explorations."""
+    return (
+        '<div class="folds">'
+        + _labels(labels)
+        + _safe("整个市场的探索", lambda: findings_view.market_line(v, links))
+        + "</div>"
+    )
+
+
 def _gallery(v: state.View, links: Links, live: bool = True, key: bool = True) -> str:
-    """The covers. ``key``: with the key to the two labels; 卡片 has it above its three views instead (G272)."""
+    """The covers. ``key``: with the two folds over them; 卡片 has those above its three views instead (G272)."""
     owners = owner_cards(v)
     facts = card_facts(v)
     rows = gallery_rows(v)
@@ -3039,12 +3088,14 @@ def _gallery(v: state.View, links: Links, live: bool = True, key: bool = True) -
         + ('<label class="swt" for="rh-sbx">显示试算的曲线</label>' if sandbox else "")
         + f'<span class="gcnt" id="rh-gcnt">{len(rows)} 张卡</span></div>'
     )
-    return findings_view.market_line(
-        v, links
+    return (
+        _folds(v, links, "labels-gal") if key else ""
     ) + '<p class="read full"><b>怎么看：</b>蓝线是这本账，灰线是对照，都按 10% 波动画，越陡越好。' "左上角写着“探索图”的不是检验结果。“通过”只给能进策略池的。</p>" + (
-        _labels("labels-gal") if key else ""
-    ) + (
         '<input type="checkbox" class="sbx" id="rh-sbx" checked>' if sandbox else ""
+    ) + (
+        '<input type="checkbox" class="viewin" id="rh-gtog"><label class="gtog" for="rh-gtog">搜索、筛选和排序</label>'
+        if live
+        else ""
     ) + tools + '<div class="gal" data-drawn>' + "".join(
         _tile_of(
             r, cov.get(r.id), v.figures.get(r.id), links, owners, facts, lo, hi, v=v
@@ -3158,7 +3209,7 @@ def _cards(v: state.View, links: Links, live: bool = True) -> str:
         + '<nav class="views" aria-label="卡片的看法">'
         + "".join(f'<label for="rh-view-{k}">{t}</label>' for k, t in VIEWS)
         + "</nav>"
-        + _labels()
+        + _folds(v, links, "labels")
         + "".join(f'<div class="view v-{k}">{views[k]}</div>' for k, _ in VIEWS)
     )
 

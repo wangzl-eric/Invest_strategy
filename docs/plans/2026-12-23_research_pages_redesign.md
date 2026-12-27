@@ -41,7 +41,8 @@ and takes every colour, size and corner from the variables.
 | good, bad | `#17703f`, `#ad2f27` | `#6fce97`, `#ff938a` | only the word of a passed or a failed gate |
 
 **Type.** The system font with PingFang SC. The answer 34, a page's title 30, a section 20, a name 17, text 16, small 14;
-nothing under 13, chart labels included. Key numbers 32 in Avenir Next.
+nothing under 13, chart labels included (step 1: 今天 and 卡片; 发现库 and
+研报探索 in step 3). Key numbers 32 in Avenir Next.
 
 **Shapes.** Sheet corners 36 px (24 on a phone), tiles 28, keys 12, chips and inputs round. Gaps 4, 8, 14, 20, 28, 36.
 
