@@ -252,3 +252,43 @@ def test_what_a_pass_rests_on_follows_the_reason_it_passed(lake):
     covers = {"IDEA-201": cover()}  # no passed test, nothing to explain
     strengths.attach(covers, [row], [{**run, "verdict": "FAIL"}], reader)
     assert covers["IDEA-201"].edge.why == ""
+
+
+def test_a_long_only_book_booked_again_is_read_from_its_corrected_days(tmp_path):
+    """IDEA-017's saved book stood empty where two funds tied (G302): the sentence reads the corrected days, and the
+    run's own again once a re-run stands in its place."""
+    run = "credit_equity_wedge_idea017/6b4613fc0728" + "0" * 52
+    for stages, mended in (("stages", True), ("stages_v2", False)):
+        folder = tmp_path / "signal_runs" / run / stages / "05_portfolio"
+        folder.mkdir(parents=True)
+        saved = folder / "portfolio_top_1.parquet"
+        pd.DataFrame({"net": own(0.0003, 5)}).to_parquet(saved)
+        assert (strengths._corrected(saved) is not None) == mended
+    other = tmp_path / "signal_runs/s/h/stages/05_portfolio/portfolio_top_1.parquet"
+    assert strengths._corrected(other) is None
+
+
+def test_a_cover_of_a_book_booked_again_draws_the_corrected_days_and_says_so(tmp_path):
+    """IDEA-051's cover drew the recorded book, made with the dollar index before its release (G302)."""
+    reader = curves.Reader(tmp_path)
+
+    def cover(run, book, days):
+        c = curves.Cover("IDEA-051", run, "screen", "signals", "2026-11-09", "FAIL")
+        c.sharpe, c.sharpe_basis = 0.27, "信号组合扣成本后"
+        spec = run.replace("@", "/") + "0" * 52
+        c.path = f"signal_runs/{spec}/stages/05_portfolio/portfolio_{book}.parquet"
+        return c, reader._booked_again(c, days)
+
+    saved = own(0.0003, 5)
+    c, drawn = cover("dollar_trend_idea051@7c5b5f792e13", "signal", saved)
+    assert len(drawn) == 4835 and round(c.sharpe, 2) == 0.18
+    assert c.mended == "这本账后来改正过，当时记下的夏普是 0.27"
+    assert c.sharpe_basis.endswith(c.mended)
+    c, drawn = cover("other@7c5b5f792e13", "signal", saved)
+    assert drawn is saved and c.sharpe == 0.27 and not c.mended
+    # IDEA-017's long-short book is listed there too, but the fault did not touch it: nothing is said
+    run = "credit_equity_wedge_idea017@6b4613fc0728"
+    same = strengths._corrected(tmp_path / cover(run, "signal", saved)[0].path)
+    same.index = pd.to_datetime(same.index)
+    c, drawn = cover(run, "signal", same)
+    assert drawn is same and c.sharpe == 0.27 and not c.mended

@@ -15,7 +15,7 @@
   "events": "few_or_shared",
   "reason": "no_prediction",
   "readers": 2,
-  "lesson": "只有三只债券基金可排，方向反了（t −1.51，2004-04 到 2025-03）。"
+  "lesson": "只有三只债券基金可排，看不出预测力（t −1.51，2004-04 到 2025-03）。"
  },
  "IDEA-006": {
   "in_pool": false,
@@ -51,7 +51,7 @@
   "events": "few_or_shared",
   "reason": "no_prediction",
   "readers": 2,
-  "lesson": "预测方向反了（t −1.60，2003-09 到 2025-03）。只做多的账赚了钱，原因没有查清。"
+  "lesson": "信号没分出股票和公司债谁会赢（t −1.60，2003-09 到 2025-03）。只做多的账改正以后，多半跟着股票走。"
  },
  "IDEA-036": {
   "in_pool": false,
@@ -195,7 +195,7 @@
   "events": "few_or_shared",
   "reason": "no_prediction",
   "readers": 2,
-  "lesson": "长期跌得多的国家后来继续更差（t −3.13，2001-03 到 2025-03），方向反了。"
+  "lesson": "长期跌得多的国家后来继续更差（t −3.13，2001-03 到 2025-03），和想的相反。"
  },
  "IDEA-063": {
   "in_pool": false,
@@ -240,7 +240,7 @@
   "events": "few_or_shared",
   "reason": "no_prediction",
   "readers": 2,
-  "lesson": "按日历月的习惯排名，方向略反（t −1.11，到 2021-12）。"
+  "lesson": "按日历月的习惯排名，看不出预测力（t −1.11，到 2021-12）。"
  },
  "IDEA-070": {
   "in_pool": true,
@@ -258,7 +258,7 @@
   "events": "not_measured",
   "reason": "no_prediction",
   "readers": 2,
-  "lesson": "信号方向反了（t −2.28，2012 到 2021）。"
+  "lesson": "信号说好的，后来反而差（t −2.28，2012 到 2021）。"
  },
  "IDEA-072": {
   "in_pool": false,
@@ -447,7 +447,7 @@
   "events": "few_or_shared",
   "reason": "reason_not_borne_out",
   "readers": 2,
-  "lesson": "两次探索看得到关系（t 3.2 和 3.4，到 2021-12），但曲线斜率自己不走趋势，说的理由不成立，所以停下。"
+  "lesson": "两次探索看得到关系（t 3.1 和 3.4，到 2021-12），但曲线斜率自己不走趋势，说的理由不成立，所以停下。"
  },
  "IDEA-098": {
   "in_pool": false,

@@ -11,6 +11,7 @@ IBKR_SHARED_ROOT set to the main checkout.
 
 import glob
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -35,6 +36,11 @@ ROOT = Path(shared_root())
 RUNS = ROOT / "data/signal_runs"
 POOL_RUNS = ROOT / "data/backtest_runs"
 SPY_FILE = ROOT / "data_lake/clean/yfinance/bars/etf_us/1d/symbol=SPY/part-000.parquet"
+#: IDEA-051 read the weekly dollar index before its release; its scores and book with the right days (G302, 2026-12-27).
+#: The gross return of the rebuilt book is held against the corrected file, as every other book against its saved one.
+MENDED = {"dollar_trend_idea051": "2026-12-24_what_gets_in"}
+#: screened after this study was made: left out, so that a second run reads the same 22 books
+LATER = {"currency_carry_xs_idea067", "momentum_after_gain_xs_idea070"}
 
 EPISODES = {
     "2008-06..2009-02": ("2008-06-01", "2009-02-28"),
@@ -63,9 +69,18 @@ def book(name):
     assert run.name == m.spec_hash(), f"{name}: spec changed since the run"
     r = pd.read_parquet(run / "stages/04_eval/open_to_open.parquet")
     rf = pd.read_parquet(run / "stages/04_eval/risk_free_daily.parquet").iloc[:, 0]
-    sc = pd.read_parquet(run / "scores.parquet").reindex(
-        columns=list(m.target_universe)
-    )
+    sc = pd.read_parquet(run / "scores.parquet")
+    rec = pd.read_parquet(run / "stages/05_portfolio/portfolio_signal.parquet")
+    if name in MENDED:
+        folder = REPO / "knowledge/studies" / MENDED[name]
+        sys.path.insert(0, str(folder))
+        import correct_051
+
+        sc = correct_051.scores_twice(run)[1]
+        rec = pd.read_csv(
+            folder / correct_051.OUT["signal"], index_col=0, parse_dates=True
+        )
+    sc = sc.reindex(columns=list(m.target_universe))
     rules = screen_rules_for(m)
     w0 = positions(sc, m.scope, m.kind).reindex(columns=r.columns).fillna(0.0)
     if rules.no_trade_band:
@@ -73,7 +88,6 @@ def book(name):
     else:
         w = held(w0, m.rebalance_days)
     ret = r if m.scope == "cross_sectional" else r.sub(rf, axis=0)
-    rec = pd.read_parquet(run / "stages/05_portfolio/portfolio_signal.parquet")
     W, R = w.shift(2).loc[rec.index], ret.loc[rec.index]
     err = float(((W * R).sum(axis=1) - rec["gross"]).abs().max())
     start = W.abs().sum(axis=1).gt(1e-12).idxmax()
@@ -266,6 +280,7 @@ def measures(W, R, s, wbar, cost, spy):
             for a in top
         ],
         "wbar": {a: float(v) for a, v in wbar.dropna().items()},
+        "by_asset": {a: float(v * 100) for a, v in contrib.items()},
         "known": {
             "from": str(k.index[0].date()),
             "total": float(k.total.mean() * 252 / vol),
@@ -311,7 +326,7 @@ def measures(W, R, s, wbar, cost, spy):
 
 def signal_books(spy):
     names = sorted(
-        {Path(p).parts[-3] for p in glob.glob(str(RUNS / "*/*/scores.parquet"))}
+        {Path(p).parts[-3] for p in glob.glob(str(RUNS / "*/*/scores.parquet"))} - LATER
     )
     out = []
     for name in names:
@@ -392,6 +407,11 @@ def pool_books(spy):
 #: books whose signal reads CME futures curves: their numbers stay on this Mac (page and data/ only)
 LOCAL = {"commodity_carry_xs_idea053", "policy_path_zq_idea050"}
 TRIO = ("tsmom_12_1_track_a", "ewmac_multi_track_a", "breakout_multi_track_a")
+#: the two classes the page's words name for the trend books; every asset they hold is in one of them
+CLASSES = {
+    "stock_bond": "SPY IWM EFA EEM EWJ SHY IEF TLT TIP LQD HYG EMB".split(),
+    "metal_commodity": "GLD SLV DBO USO CPER DBA GSG".split(),
+}
 
 
 def derived(books, pool):
@@ -419,6 +439,14 @@ def derived(books, pool):
     span("full_bad_change", lambda b: b["worst_slot"]["full"]["change"]["bad"])
     span("left", lambda b: b["left"])
     span("y2009", lambda b: b["yearly"]["2009"]["change"])
+    # of the three books' average return together: the constant positions, and those in each class
+    total = sum(by[n]["total_pct"] for n in TRIO)
+    out["trio_share_fixed"] = sum(by[n]["fixed_pct"] for n in TRIO) / total
+    held_assets = {a for n in TRIO for a in by[n]["by_asset"]}
+    assert held_assets <= {a for c in CLASSES.values() for a in c}, held_assets
+    for key, assets in CLASSES.items():
+        part = sum(by[n]["by_asset"].get(a, 0.0) for n in TRIO for a in assets)
+        out[f"trio_share_{key}"] = part / total
     out["n_change_t2"] = sum(b["t_change"] >= 1.96 for b in books)
     out["n_change_positive"] = sum(b["change"] > 0 for b in books)
     out["n_change_above_fixed"] = sum(abs(b["change"]) > abs(b["fixed"]) for b in books)

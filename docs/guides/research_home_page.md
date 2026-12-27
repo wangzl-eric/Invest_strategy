@@ -41,6 +41,7 @@ checks (on `main`, nothing tracked edited, no commit of its own) still hold.
 | `/reading` | 研报探索: what was learned from research reports, from files kept on this computer only (G298, below) |
 | `/reading/file/<path>` | the original PDF of one note's report (G298) |
 | `/basket` | 策略篮子: tick saved strategies and see them held together (G278, below) |
+| `/returns` | 收益分布: every saved strategy's daily returns, its t and its Sharpe ratio (G306, below); linked from the head of 卡片 |
 | `/research_browser/index.html` | the research browser, at its old address |
 | `/repo/<path>` | a committed report page or notebook, read from `origin/main`, with the band (below); a page left out of git for its size (an episode page) comes from the folder of the same name in the reports folder, so a committed page links to it with a relative link (G274) |
 | `/reports/<name>` | a page of the owner's reports folder (`RESEARCH_REPORTS_DIR`), sub-folders too, with the band |
@@ -349,7 +350,10 @@ tool cannot see: the check below names it.
 
 The owner reads Chinese pages. English that a tool wrote or that was committed before stays as the record, under
 `英文原文（<day> 写的，原样放在这里）`, or, when the file holds a dated correction from after that day (G291),
-`英文原文（<day> 写的，后来加过带日期的更正，最近一次 <day>）`. What stands above it comes from one of these:
+`英文原文（<day> 写的，后来加过带日期的更正，最近一次 <day>）`. The first `<day>` is the day in the page's name (else its
+folder's), and never later than the day git first had the Markdown (G302, 2026-12-27): a page named for the day it was
+renamed does not say the text was written then. Pages already on file change only when they are written again.
+What stands above it comes from one of these:
 
 | page | where its front comes from |
 |---|---|
@@ -834,7 +838,11 @@ its reason); such a run is offered nowhere. `fixed` (a time with its offset) bri
 after that time (`stages_v<n>`). `corrected` (book → a committed CSV or CSV.gz with `date`, `net`, `exposure`) brings back a
 curve that a study computed again: only those books, with no replay, the rest of the bill rate taken off the money held. Then
 `note` stands on the strategy's line and `told` in its details, and the card's recorded verdict does not change. All files of
-one run are read, or the run stays out. First use: IDEA-051 (its dollar index was read a few days early).
+one run are read, or the run stays out. First use: IDEA-051 (its dollar index was read a few days early). Second:
+IDEA-017 (2026-12-27, G302: the two credit funds share one score, and the saved best-one book bought neither). Every book of
+the run that should stay on the page is named, also one the fault did not touch. The sentence on the card
+(`home/strengths.py`) reads the corrected long-only book too. The card's cover (`home/curves.py`) draws the corrected `signal`
+book when it differs from the saved one, and says so beside its numbers with the Sharpe ratio recorded then (G302).
 
 **What moved on 2026-12-24 (G293).** Old: one size for each strategy, read from all the years at once, from 2005-09. New: sizes
 month by month from what was known, so the first 36 months only set the first sizes and the walk starts in 2008-09; 事后定大小
@@ -855,7 +863,8 @@ with public data are listed. A figure in brackets is the whole-share replay.
 
 Why they differ, in two steps. From the old column to 事后定大小 is the years: the first three, mostly calm, are gone, so
 the autumn of 2008 now falls at the very start of the walk. From 事后定大小 to the new column is the sizes: they now follow the
-volatility that was known at each month end, instead of one size read from all the years. The last row has a third step: IDEA-051's curve is the corrected one now (its dollar index was read a few days early) and has no replay, so the bracket holds it on paper. With the old curve the new method would give 0.75 (0.67) and a deepest fall of −15.9%. The other two rules of the old menu (最分散, 等本金) are gone: kept baskets that name them are read by
+volatility that was known at each month end, instead of one size read from all the years. The row "M-010 + 017 long only"
+was made with the book that stood empty when the two credit funds tied; it has not been made again since the correction of 2026-12-27. The last row has a third step: IDEA-051's curve is the corrected one now (its dollar index was read a few days early) and has no replay, so the bracket holds it on paper. With the old curve the new method would give 0.75 (0.67) and a deepest fall of −15.9%. The other two rules of the old menu (最分散, 等本金) are gone: kept baskets that name them are read by
 风险平分 and marked 旧办法.
 
 **存下的篮子.** 「存下这个篮子」 adds the basket, with the date and the numbers shown, to the owner's own list; a click on its name
@@ -885,6 +894,56 @@ form still works: tick, then 算一下 (no chart).
 
 **Taking a picture of it.** Pictures of `/basket` are taken from a server of one's own with `RESEARCH_BASKETS_FILE` set to a scratch file,
 never from the live page: opening that one counts as a look of the owner's.
+
+### 收益分布: the shape of every strategy's returns (G306, owner by voice, 2026-12-27)
+
+`/returns`, and a folded block 收益分布 on the page of every card that has a saved daily series. Display only: no
+strategy is run again, nothing is written, no gate or verdict hangs on a number here, nothing is simulated or resampled.
+Every number is worked out when the page is served, so a new card appears by itself and no number of a strategy stands
+in code. It is not in the friends' edition, which builds its own pages and has neither the address nor the block.
+
+- **Which series.** The saved books the strategy basket offers (`basket.Desk.cards`: the run on each card's cover, 只买
+  and 有买有卖 apart) and the base book. A card without one says nothing. Yardsticks: S&P 500 and 60/40 from the base
+  book study's file (after costs, above cash, to 2025-09-30).
+- **Definitions** are in `alpha_research/portfolio/return_shape.py`: each series times one number so that its daily
+  volatility is 10% a year (`average a year`, t, the pictures); Newey-West standard error at
+  `spanning.newey_west_lags` (a book near the line can change side with another lag); the red line at 1.645 standard
+  errors, a two-sided 10% level, a drawing and not a rule. A mean left of the mirror line is titled 平均在亏, no
+  stronger: with this many books about two lie there by luck.
+- **The sentence on big losses** reads the deeper bars too: below -3% and below -4%, the days counted against the bell
+  curve's. At either depth, at least twice the bell curve's days (taken as at least 1) and at least 3 days more make it
+  say the big losses are far more frequent, and the deepest such depth is printed. (Below -2% the same "far more" is
+  twice and 3 more.)
+- **The basket page reads another Sharpe ratio off the same book**, and `/returns` says so near the top: `/basket`
+  sets each book's size again every month from the 36 months before it, starts after those 36 months, and where a
+  whole-share replay is saved reads the book that way too and keeps the lower of the two (`portfolio/basket.py`).
+- **t after S&P 500** (`spanning.spanning_alpha`, the lake's SPY above cash, cut to the strategy's days) is on the
+  book's own clock: from one open to the next for a screen's book (`shapes.open_market`), from close to close for every
+  other book and for a screen of futures, which fills at the settle. An open-to-open day set against a close-to-close
+  S&P 500 makes beta too small and the t wrong in both directions. The sentence with this t says that the S&P 500 is
+  read on the strategy's own clock.
+- **Days aside** are days with no position, from what the run saved (`shapes.holdings`: a screen's book built again from
+  its saved scores by the screen's own functions, and used only when it gives the saved turnover back; a review's
+  weights; a condition test's targets). Where a run saved nothing of it, a day with a return of 0 counts as aside, and
+  the book's block says in one line that no daily positions were saved (and, where it has such days, that their count
+  is not the exact one). `portfolio/held.py`, a second calculation that proves holdings against the saved series, was
+  run beside it on 2026-12-27: on every book it can prove, the counts agree day by day, except for a book whose curve a study corrected, where
+  `held.py` can only prove the uncorrected run and the page rightly reads the corrected days.
+- **夏普 and correlations** (owner: they matter): above cash and after costs; with the old base book (M-010) on the days
+  both have; correlations from calendar months, the same months both sides.
+- **The page**, in this order, with links to each part at the top: what to look at, how many strategies would pass the
+  line by luck alone and what t asks of the daily returns; one row a strategy against one red line, in the order of t,
+  a card that passed marked 通过 (only on the book the basket page says can be held, `basket.Item.held`); Sharpe against the correlation with the old base book, with the line
+  Sharpe = correlation x the base book's Sharpe (above it a small addition raises the mix's Sharpe), all dots on one
+  stretch of days, chosen by `return_shape.common_window`, those without it named; small pictures; a table that sorts by
+  any column in either direction (folded on a phone). Under each picture one sentence of how to read it, the rest folded.
+  A click opens one strategy's pictures: days with the bell curve, the big losses, the two bell curves of the average,
+  months. `?open=<key>` opens one directly, and `/topic/IDEA-NNN#shp` opens a card's block.
+- **On a card's page** the pictures are asked for when the block is opened (`/returns?part=card&card=IDEA-NNN`), so the
+  page itself is not slower.
+- **Code and tests.** `home/shapes.py` (reading and drawing), one route in `server.py`, the `extra` block of
+  `page.topic`; `tests/unit/test_home_returns.py` and `tests/unit/test_return_shape.py`. The server makes the books
+  when it starts and when main moves.
 
 ### Mounting it in the IBKR Analytics app
 

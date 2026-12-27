@@ -105,22 +105,54 @@ readings:
     E-09:
       question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
         it is not?'
-      quote: "本页不比高低，因为页里的数只是当年犯错的例子。"
-      answer: "本页没有两本账在比收益或风险，数字是毛病和检查的个数。第四节只是改比较的规矩：两边同样波动、都扣现金利息、写明股市风险，没有拿它得出谁更好。"
+      quote: 本页不比高低，因为页里的数只是当年犯错的例子。
+      answer: 本页没有两本账在比收益或风险，数字是毛病和检查的个数。第四节只是改比较的规矩：两边同样波动、都扣现金利息、写明股市风险，没有拿它得出谁更好。
     E-10:
       question: Which number would come out like this whatever the market did, because of how it is built or picked?
-      quote: "没有一张卡的达标或不达标因此改变。"
-      answer: "部分是做法决定的：改正只管以后、旧记录不改，规则里的 6 处还没套用，所以这句不能读成新规则上线后结论也不会变。"
+      quote: 没有一张卡的达标或不达标因此改变。
+      answer: 部分是做法决定的：改正只管以后、旧记录不改，规则里的 6 处还没套用，所以这句不能读成新规则上线后结论也不会变。
     E-11:
       question: What is left of the main result without its best year or episode? Give the number.
-      quote: "合起来 29 处"
-      answer: "主结果是计数，不靠某一年。76 处里最多的两类合起来 29 处，去掉这两类还剩 47 处；70 处已改、6 处等新规则。"
+      quote: 合起来 29 处
+      answer: 主结果是计数，不靠某一年。76 处里最多的两类合起来 29 处，去掉这两类还剩 47 处；70 处已改、6 处等新规则。
     E-12:
       question: Which choice (period, group, version, line) was made after seeing the result, and does the page
         say so?
-      quote: "旧的地方没有全部补查。"
-      answer: "错的分类是看完复查结果以后归纳的，检查也是照着见过的错写的。页面说了检查只认得见过的写法，全新的错法拦不住，旧处没有全部补查。"
+      quote: 旧的地方没有全部补查。
+      answer: 错的分类是看完复查结果以后归纳的，检查也是照着见过的错写的。页面说了检查只认得见过的写法，全新的错法拦不住，旧处没有全部补查。
     E-13:
       question: Which sentence explains instead of measuring, and which data would show it?
-      quote: "按定义必然成立的，当成了证据"
-      answer: "第二节里这类说明是在解释错从哪来，不是本页量出来的；要查就得看对应那张卡的复核记录。第四节改的是章程文字和待改的规则，没有量过改了以后错会少多少。"
+      quote: 按定义必然成立的，当成了证据
+      answer: 第二节里这类说明是在解释错从哪来，不是本页量出来的；要查就得看对应那张卡的复核记录。第四节改的是章程文字和待改的规则，没有量过改了以后错会少多少。
+- author: G302 repair agent
+  read_by: G302 last reader of 2026-12-28
+  'on': '2026-12-28'
+  words:
+    knowledge/studies/2026-12-23_audit_all_experiments/2026-12-23_全部实验_复核.html:
+    - 2d2c6ec161
+    - dae8a08372
+    - 1f9815c993
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 它平均亏 3.1%；缩到同样的股市风险，只亏 0.4%
+      answer: （全文由 12 月 24 日的读者读过，这次只改了三个趋势组合那一句，由我核对。）开关那一例把同样波动和同样股市风险两种比法都给了，是公平的。改过的那句没有对手，只是把一本账拆成两部分。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 平均赚的钱，九成多来自一直偏着拿的仓位
+      answer: 这些基金这些年大多上涨，趋势规则平均下来就会偏多，所以这部分大不奇怪。我从存下的分数重建三本账，和记录的差在十的十六次方分之一以内，固定部分占 93.3%。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 跟着信号换仓的部分在全期平均接近零
+      answer: 三本账的换仓部分每年是 +0.61%、+0.38% 和 −0.51%，没扣成本。只看其中一本，结论的正负就会变，所以只能说接近零。这一页的主结果是计数，76 处去掉最多的两种 29 处还剩 47
+        处。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: 其中股票和债券约八成，黄金、白银和商品约一成
+      answer: 这个分法是看过结果以后补的，因为旧句子说几乎全来自股票和债券，漏了黄金。我重算股票和债券 82.8%，其余 10.5%。这一页没有写这一句哪天改过，改动记在仓库的记录里。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 多半只反映去年大盘往哪边走
+      answer: 这句是解释，这次没有改，我也没有重算。要查它，就把去年大盘的涨跌扣掉以后，再看赢家和输家的差还剩多少。
