@@ -224,6 +224,8 @@ WITH_SIXTY = {
     ("saved", "seventh"): (1.0156, 0.9200, 0.8944, -0.2157, -0.1494),
     ("buy_only", "half"): (0.9001, 0.8621, 0.8561, -0.2289, -0.1881),
     ("buy_only", "seventh"): (0.8416, 0.7894, 0.7794, -0.2253, -0.1730),
+    ("saved", "half_with_spy"): (1.0261, 0.9796, 0.9644, -0.1920, -0.1530),
+    ("buy_only", "half_with_spy"): (0.8827, 0.8663, 0.8616, -0.1976, -0.1573),
 }
 
 
@@ -321,14 +323,51 @@ def test_sixty_forty_alone_and_the_old_book_with_it(found):
     assert block["sixty"]["year_2022"] == pytest.approx(-0.1838, abs=0.0005)
     assert block["old_base_book"]["sharpe"] == pytest.approx(0.82, abs=0.005)
     assert block["old_base_book"]["sharpe_after_loan"] == pytest.approx(0.73, abs=0.005)
-    assert (block["mixes_after"], found["s8_how_sure"]["mixes_looked_at"]) == (4, 94)
+    assert (block["mixes_after"], found["s8_how_sure"]["mixes_looked_at"]) == (6, 94)
+
+
+def test_the_most_crowded_days_by_hand():
+    days = pd.date_range("2001-01-01", periods=5)
+    x = pd.Series([1.0, 4.5, 3.0, 5.0, 4.0], index=days)
+    out = bb.days_above(x, 4.0)  # 4.0 itself is not above
+    assert out == {"level": 4.0, "days": 2, "first": days[1], "last": days[3]}
+    none = bb.days_above(x, 6.0)
+    assert (none["days"], none["first"], none["last"]) == (0, None, None)
+
+
+def test_the_deepest_fall_was_in_the_most_crowded_months(files, found):
+    """Counted again here from the daily files: the days above four times, and 016's part of what was more than usual."""
+    gross = files.exposure["saved:gross"].dropna()
+    above = gross[gross > 4.0]
+    told = found["s3_holdings"]["exposure"]["saved"]["crowded"]
+    ends = (str(above.index[0])[:10], str(above.index[-1])[:10])
+    assert (told["days"], told["first"], told["last"]) == (len(above), *ends)
+    fall = found["s6_falls"]["falls"]["saved"][0]
+    assert told["first"] <= fall["first"] <= told["last"]
+    size = files.sizes.query("version == 'saved' and strategy == 'IDEA-016.long'")
+    size = size.set_index("month")["size"]
+    book = files.exposure.loc[gross.index, "book:IDEA-016.long"]
+    mine = book * size.reindex(book.index.strftime("%Y-%m")).to_numpy()
+    row = found["s3_holdings"]["strategies"]["saved"]["IDEA-016.long"]
+    assert row["gross_mean"] == pytest.approx(mine.mean())
+    assert row["gross_on_2018-02-05"] == pytest.approx(mine.loc["2018-02-05"])
+
+
+def test_without_016(found):
+    row = found["s8_how_sure"]["without_each"]["saved"]["IDEA-016.long"]
+    assert row["max_dd"] == pytest.approx(-0.2607, abs=0.0005)
+    assert (row["max_dd_first"], row["max_dd_bottom"]) == ("2020-03-10", "2020-03-19")
+    assert row["over_the_days_of_the_first_fall"] == pytest.approx(-0.1680, abs=0.0005)
+    # the other five in March 2020, added up: with 016 beside them, and without it
+    assert row["the_others_with_it"] == pytest.approx(2.812, abs=0.005)
+    assert row["the_others_without_it"] == pytest.approx(3.367, abs=0.005)
 
 
 # --- the page ---------------------------------------------------------------------------------------------------------
 
 #: figures a sentence of the page may type: the definitions (10% volatility, a 95% range, 1% of the S&P 500, 60/40,
-#: the limit of 1.5, what reads as a middling Sharpe) and the three numbers of the second person's first remark
-TYPED = {"10%", "95%", "1%", "60%", "40%", "1.5", "0.5", "70%", "0.953", "0.833"}
+#: the limit of 1.5) and the three numbers of the second person's first remark
+TYPED = {"10%", "95%", "1%", "60%", "40%", "1.5", "70%", "0.953", "0.833"}
 LEAD_NOTE = re.compile(r'<section id="lead-note">.*?</section>\n?', re.S)
 
 

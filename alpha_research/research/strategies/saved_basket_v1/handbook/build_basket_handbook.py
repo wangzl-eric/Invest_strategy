@@ -87,8 +87,8 @@ OLD_PAGE = {"sharpe": 0.905, "max_dd": -0.231, "whole_shares": 0.84, "paper": 0.
 #: how many mixes had been looked at when this one was picked: the basket page's own counter on the day the owner
 #: kept the basket (94; research lead, 2026-12-28)
 MIXES_LOOKED_AT = 94
-#: the four mixes with 60/40 (plan, section 9) were looked at after those 94
-MIXES_AFTER = 4
+#: the four mixes with 60/40 and the two with the S&P 500 (plan, section 9) were looked at after those 94
+MIXES_AFTER = 6
 #: the clock of 60/40: M-001 is SPY and IEF from close to close
 SIXTY_CLOCK = "close"
 
@@ -102,6 +102,10 @@ SCREEN_RUNS = {
 GATED_RUN = "cond_trend_gate_6040_equity_leg@b536673e126e"
 #: a fall of more sessions than this is shown by month
 LONG_FALL = 40
+#: the page names the days on which a version holds more than this many times the capital
+CROWDED = 4.0
+#: the day of the deepest fall the page looks at
+FALL_DAY = "2018-02-05"
 
 # ---- what each fund is. A fund in no list stops the build.
 SHARES = """SPY IWM QUAL USMV IWD IWN IWO IJH RSP MTUM SCHD XLK XLF XLE XLV XLI XLY XLP XLU XLB IYR VOX SMH IGV FDN
@@ -633,6 +637,13 @@ def fall_row(f: bk.Fall, days: pd.DatetimeIndex) -> dict:
     }
 
 
+def days_above(x: pd.Series, level: float) -> dict:
+    """How many days ``x`` is above ``level``, the first and the last of them."""
+    found = x.index[x > level]
+    ends = (found[0], found[-1]) if len(found) else (None, None)
+    return {"level": level, "days": len(found), "first": ends[0], "last": ends[1]}
+
+
 def held_on(
     day: pd.Timestamp, files: SimpleNamespace, version: str, sizes: pd.DataFrame
 ) -> dict:
@@ -781,6 +792,7 @@ def with_sixty(
     days = curves.index
     k = scale_factor(plain["sixty"].loc[days])
     money_60 = pd.Series(k, index=days)
+    money_spy = scale_factor(plain["spy"].loc[days])
     mean_60 = float(curves["sixty"].mean() * 252)
     alone_loan = loan(money_60, mean_60)
     alone = {"curve": curves["sixty"], "sharpe_after": alone_loan["sharpe_after"]}
@@ -808,6 +820,19 @@ def with_sixty(
             alone,
             spy_excess,
         )
+        x, factor, times = half_and_half(bk.parts(held[v]), curves["spy"], clocks)
+        half_spy = mix_row(
+            x,
+            times,
+            {
+                f"{label}_shy": 0.5
+                * factor
+                * (exp[f"{v}:money_{label}_shy"].loc[days] + money_spy)
+                for label in ("without", "with")
+            },
+            alone,
+            spy_excess,
+        )
         h = seventh(daily[keys], daily["r_m001"] - daily["cash"], clocks)
         need(h.daily.index.equals(days), "the seventh way has other days")
         risky = exp[[f"money:{n}" for n in keys]].set_axis(keys, axis=1)
@@ -825,7 +850,11 @@ def with_sixty(
         sizes = h.path["sixty"] * (TARGET / h.vol_before)
         row["sixty_size_mean"] = sizes.mean()
         row["sixty_size_median"] = sizes.median()
-        out["versions"][v] = {"half": half, "seventh": row}
+        out["versions"][v] = {
+            "half": half,
+            "seventh": row,
+            "half_with_spy": half_spy,
+        }
 
     old = page_scale(plain["m010"].loc[days])
     x, factor, times = half_and_half(
@@ -992,9 +1021,15 @@ def compute(files: SimpleNamespace, made_on: str) -> dict:
     books = {k: files.exposure[f"book:{k}"] for k in FORMS}
     s3 = {"strategies": {}, "exposure": {}}
     for v, keys in VERSIONS.items():
+        # what each strategy holds in the basket, times the capital: its size x its own book
+        in_basket = {
+            k: books[k].loc[days] * monthly_to_days(sizes[v][k], days) for k in keys
+        }
         s3["strategies"][v] = {
             k: {
                 "share_of_days_holding": (books[k].loc[days] > 1e-9).mean(),
+                "gross_mean": in_basket[k].mean(),
+                f"gross_on_{FALL_DAY}": in_basket[k].loc[FALL_DAY],
                 "size_mean": sizes[v][k].mean(),
                 "size_median": sizes[v][k].median(),
                 "size_most": sizes[v][k].max(),
@@ -1005,6 +1040,7 @@ def compute(files: SimpleNamespace, made_on: str) -> dict:
             for k in keys
         }
         s3["exposure"][v] = summary_of_exposure(exp[v])
+        s3["exposure"][v]["crowded"] = days_above(exp[v]["gross"], CROWDED)
     s3["gross_limit"] = hb.PARAMS["gross_cap"]
 
     # --- 4
@@ -1069,6 +1105,8 @@ def compute(files: SimpleNamespace, made_on: str) -> dict:
                     "over_the_same_days": {
                         k: total(curves[k].loc[inside]) for k in curves
                     },
+                    # the fund's own total return, at its own volatility and with the bill rate in it
+                    "ief_itself": total(ief.loc[inside]),
                     "held_the_day_before": held_on(before, files, v, sizes[v]),
                 }
             )
@@ -1176,42 +1214,28 @@ def compute(files: SimpleNamespace, made_on: str) -> dict:
             row = bk.numbers(
                 other.daily.to_frame("x"), spy_excess, {"x": other.vol_times}
             ).loc["x"]
+            deepest = bk.deepest_falls(bk.parts(other), 1)[0]
+            first_fall, month = found[v][0], pd.Period(deepest.first, "M")
             without_each[v][name] = {
                 "sharpe": row["sharpe"],
                 "max_dd": row["max_dd"],
+                "max_dd_first": deepest.first,
+                "max_dd_bottom": deepest.bottom,
+                "over_the_days_of_the_first_fall": total(
+                    other.daily.loc[first_fall.first : first_fall.bottom]
+                ),
                 "gap_one_error": bk.sharpe_gap_error(held[v].daily, other.daily),
                 "vol_times": other.vol_times,
+                # the sizes of the others in the month of that fall, added up: with this strategy and without it
+                "the_others_with_it": float(
+                    sizes[v].loc[month, other.path.columns].sum()
+                ),
+                "the_others_without_it": float(
+                    other.path.loc[month].sum() * TARGET / other.vol_before
+                ),
             }
-    left = {}
-    mixes = {}
-    bills = cash
-    two = bk.monthly(
-        pd.DataFrame({"spy": window["spy_tr"] - bills, "ief": ief - bills})
-    )
-    # the parts and the S&P 500 end their day at different hours, so on months. A rival is compounded as it was and put
-    # to 10% on its months; the basket's days are already at their sizes.
-    at_size = pd.concat(
-        [
-            months[["saved", "buy_only"]],
-            bk.monthly(pd.DataFrame({k: plain[k] for k in ("spy", "sixty")}).loc[days]),
-        ],
-        axis=1,
-    )
-    scaled = at_size / (at_size.std() * math.sqrt(12)) * TARGET
-
-    def monthly_sharpe(x: pd.Series) -> float:
-        return x.mean() * 12 / (x.std() * math.sqrt(12))
-
-    for v in VERSIONS:
-        left[v] = left_after(two.assign(y=months[v]))
-        mixes[v] = {"alone": monthly_sharpe(scaled[v])}
-        for o in ("spy", "sixty"):
-            mix = (scaled[v] + scaled[o]) / 2
-            mixes[v][f"half_with_{o}"] = {
-                "sharpe": monthly_sharpe(mix),
-                "monthly_vol_a_year": mix.std() * math.sqrt(12),
-                "corr": scaled[v].corr(scaled[o]),
-            }
+    two = bk.monthly(pd.DataFrame({"spy": window["spy_tr"] - cash, "ief": ief - cash}))
+    left = {v: left_after(two.assign(y=months[v])) for v in VERSIONS}
     s8 = {
         "band": band,
         "one_over_root_years": 1 / math.sqrt(len(days) / 252),
@@ -1231,11 +1255,6 @@ def compute(files: SimpleNamespace, made_on: str) -> dict:
         },
         "without_each": without_each,
         "after_shares_and_treasuries": left,
-        "monthly": {
-            "months": len(months),
-            "sharpe": {k: monthly_sharpe(scaled[k]) for k in scaled},
-            "mixes": mixes,
-        },
         "mixes_looked_at": MIXES_LOOKED_AT,
     }
 
