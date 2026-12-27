@@ -2867,3 +2867,658 @@ def test_a_record_says_the_line_about_the_new_base_book_under_the_base_tier(worl
     assert "换了一句" in seen(other) and 'href="/topic/IDEA-901"' in other
     assert "新底仓" not in seen(other)
     assert "新底仓" in seen(said("[half a line"))  # the file beside the module then
+
+
+# ---------------------------------------------------------------- a closer look (G293 follow-up)
+BLOCKS = ["去掉它以后", "每一年", "最深的三次下跌", "股票和国债一起跌的月份"]
+IEF = basket.SPY.replace("symbol=SPY", "symbol=IEF")
+
+
+def deep(world, *keys):
+    return ask(
+        world, "&".join(["go=1", *(f"s={k}" for k in keys), "w=equal_vol", "part=deep"])
+    )
+
+
+def block(html: str, title: str):
+    """The table of one block of the closer look: its rows as a reader sees them."""
+    part = html.split(f"<h3>{title}</h3>")[1].split("<h3>")[0]
+    rows = re.findall(r"<tr[^>]*>(.*?)</tr>", part, re.S)
+    return [
+        [
+            unescape(seen(c)).strip()
+            for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", r, re.S)
+        ]
+        for r in rows
+    ]
+
+
+def taken_away(rows) -> dict:
+    """The rows of 去掉它以后 by the strategy taken away."""
+    return {
+        re.sub(r"( (夏普掉得最多|夏普反而更高|这条只能比较))+$", "", row_[0]).removeprefix("去掉"): row_
+        for row_ in rows[2:]
+    }
+
+
+def number(cell: str) -> float:
+    return float(re.search(r"[−-]?\d+(\.\d+)?", cell).group().replace("−", "-"))
+
+
+def bonds(world) -> pd.Series:
+    """Made-up bond fund beside the made-up share fund of the fixture."""
+    total = made_up(9, 0.1, 0.07) + BILL
+    write(
+        pd.DataFrame({"session_date": DAYS, "ret_total": total.to_numpy()}),
+        world.root / IEF,
+    )
+    return total
+
+
+def test_the_closer_look_is_closed_and_empty_until_it_is_opened(world):
+    html = ask(world, f"go=1&s={POOL}&s={LONG}")
+    assert (
+        '<details class="rh-bkall" data-k="bk-deep"><summary>拆开看这个篮子</summary>' in html
+    )
+    assert "打开这一栏时才算。" in html and "去掉它以后" not in seen(html)
+    assert "打开这一栏时才算。" not in ask(
+        world, "go=1"
+    )  # nothing ticked: nothing to take apart
+
+
+def test_the_closer_look_has_four_blocks_and_each_falls_parts_add_up_to_it(world):
+    bonds(world)
+    html = deep(world, POOL, LONG, SHORT)
+    assert re.findall(r"<h3>([^<]+)</h3>", html) == BLOCKS
+    rows = block(html, "最深的三次下跌")
+    labels = [r[0] for r in rows]
+    total, parts = rows[labels.index("篮子一共跌了")], rows[labels.index("篮子一共跌了") + 1 :]
+    assert (
+        len(parts) == 3 and len(total) == 4
+    )  # no 旧底仓 in this made-up world; three falls
+    for column in (1, 2, 3):
+        assert sum(number(p[column]) for p in parts) == pytest.approx(
+            number(total[column]), abs=1e-9
+        )
+    years = [r[0][:4] for r in block(html, "每一年")[1:]]
+    assert years == [
+        str(y) for y in range(int(FIRST[:4]) + 3, 2020)
+    ]  # the first 36 months only size
+
+
+def test_the_first_row_is_the_basket_on_top_and_each_other_row_one_strategy_less(world):
+    r = worked(world, POOL, LONG, SHORT)
+    rows = block(deep(world, POOL, LONG, SHORT), "去掉它以后")
+    assert rows[0] == [
+        "拿掉哪一条",
+        "夏普",
+        "最多跌多少",
+    ]  # nothing has a replay: one Sharpe column
+    # the books here are booked at different hours, and the basket's own row says how its volatility was read
+    assert abs(r.held.vol_times - 1) > 0.001
+    assert rows[1][:2] == [
+        "都留着（现在的篮子） 波动用每月的相关算",
+        basket._two(r.table.at["basket", "sharpe"]),
+    ]
+    names = [i.name for i in r.chosen]
+    clocks = {i.name: i.clock for i in [*r.chosen, *r.pool]}
+    without = taken_away(rows)
+    assert set(without) == {i.short or i.name for i in r.chosen}
+    for i in r.chosen:
+        rest = bk.basket(
+            r.frame[[n for n in names if n != i.name]], "equal_vol", clocks
+        )
+        # the books are valued at different times of day, which the volatility is corrected for
+        sharpe = bk.numbers(rest.daily.to_frame("it"), None, {"it": rest.vol_times}).at[
+            "it", "sharpe"
+        ]
+        assert without[i.short or i.name][1].startswith(basket._two(sharpe)), i.name
+
+
+def test_with_a_replay_the_table_also_counts_in_whole_shares(world):
+    replayed(world.data, "signal_runs/sig_902/h1", top_25=TOP - 0.10 / 252)
+    r = worked(world, POOL, LONG)
+    rows = block(deep(world, POOL, LONG), "去掉它以后")
+    assert rows[0] == ["拿掉哪一条", "夏普", f"夏普，{basket.WHOLE}", "最多跌多少"]
+    assert rows[1][2] == f"{basket._two(r.sold)} 1 条按纸面"  # the old book has no replay
+    alone = basket.work(
+        [i for i in r.chosen if i.key == LONG], [], None, None, "equal_vol"
+    )
+    old = next(i for i in r.chosen if i.key == POOL)
+    # without it nothing left counts on paper
+    assert taken_away(rows)[old.short or old.name][2] == basket._two(alone.sold)
+
+
+def test_one_strategy_alone_and_none_at_all(world):
+    html = deep(world, POOL)
+    assert "只勾了一条，没有可以拿掉的。" in seen(html)
+    assert "还没有勾策略。" in seen(deep(world)) and "还没有勾策略。" in seen(deep(world, "NOPE"))
+
+
+def test_the_old_book_stands_beside_when_the_basket_holds_more_than_it(
+    world, monkeypatch
+):
+    monkeypatch.setattr(basket, "OLD", POOL)
+    bonds(world)
+    r = worked(world, POOL, LONG)
+    html = deep(world, POOL, LONG)
+    assert block(html, "每一年")[0] == ["年份", "这个篮子", "旧底仓"]
+    assert block(html, "最深的三次下跌")[-1][0] == "只拿旧底仓"
+    assert block(html, "股票和国债一起跌的月份")[0] == ["", "这个篮子", "旧底仓"]
+    old = bk.basket(HELD.to_frame("it"), bk.DEFAULT).daily
+    assert r.held.daily.index.equals(old.index)  # the same days
+    year = bk.yearly(old.to_frame("it")).at[2019, "it"]
+    assert block(html, "每一年")[-1][2] == f"{year:+.1%}".replace("-", "−")
+    assert "旧底仓" not in seen(
+        deep(world, POOL)
+    )  # it is the basket: nothing to set it beside
+
+
+def test_the_months_in_which_shares_and_bonds_both_fell(world):
+    html = deep(world, POOL, LONG)
+    assert "读不到盖住这些年份的 SPY 或 IEF 数据" in seen(html)  # no bond fund in the lake yet
+    total = bonds(world)
+    r = worked(world, POOL, LONG)
+    days = r.held.daily.index
+    month = days.to_period("M")
+    down = [
+        (1 + x.reindex(days)).groupby(month).prod() < 1 for x in (MARKET + BILL, total)
+    ]
+    calendar = DAYS.to_period("M")
+    whole = [
+        m
+        for m in month.unique()
+        if days[0] <= DAYS[calendar == m][0] and DAYS[calendar == m][-1] <= days[-1]
+    ]
+    both = (down[0] & down[1]).loc[whole]
+    lost = (1 + r.held.daily).groupby(month).prod().loc[whole][both] < 1
+    html = deep(world, POOL, LONG)
+    assert f"这 {len(whole)} 个月里有 {int(both.sum())} 个" in seen(html)
+    rows = block(html, "股票和国债一起跌的月份")
+    assert [x[0] for x in rows[1:]] == ["这些月份里，平均每月", "其中亏钱的", "最差的一个月", "其余月份里，平均每月"]
+    assert rows[2][1] == f"{int(lost.sum())} / {int(both.sum())} 个月"
+
+
+def test_the_closer_look_answers_for_the_basket_asked_not_the_one_shown_before(world):
+    alone = deep(world, POOL, SHORT)
+    ask(world, f"go=1&s={POOL}&s={LONG}&part=1")  # another basket on the screen
+    assert deep(world, POOL, SHORT) == alone
+    ask(world, f"go=1&s={POOL}&s={SHORT}&part=1")
+    assert (
+        deep(world, POOL, SHORT) == alone
+    )  # and the same taken from what was just shown
+
+
+def test_a_book_that_may_not_leave_this_computer_is_said_so_in_the_closer_look(
+    world, monkeypatch
+):
+    monkeypatch.setattr(
+        basket, "_withheld", lambda row_, run: bool(row_) and row_.id == "IDEA-902"
+    )
+    html = deep(world, POOL, LONG)
+    assert html.startswith('<p class="rh-bkonly">') and basket.PRIVATE in html
+
+
+#: the page's script with a fold that is opened: what it asks for and what it then puts into the fold
+# ---- the closer look's numbers, each worked out by hand on a few made-up days (DX204: a script before any reader)
+FOUR = pd.bdate_range("2021-01-04", periods=4)
+
+
+def four(*values):
+    return pd.Series(values, index=FOUR, dtype=float)
+
+
+def held_of(daily: pd.Series):
+    """A basket whose days are already at 10% volatility, as far as the block that reads it can tell."""
+    return SimpleNamespace(daily=daily, vol_times=1.0)
+
+
+FLAT = four(
+    0.01, -0.01, 0.01, -0.01
+)  # the basket's own days where only the errors are looked at
+
+
+def stand_in(names, only_compare="", **held):
+    """What the blocks read of a result: the chosen books, their days and the basket's own numbers."""
+    chosen = [
+        SimpleNamespace(
+            name=n,
+            short=n,
+            key=n,
+            clock="close",
+            replay=None,
+            held=n != only_compare,
+            traded=False,
+        )
+        for n in names
+    ]
+    frame = pd.DataFrame({n: four(0, 0, 0, 0) for n in names})
+    held.setdefault("held", held_of(FLAT))
+    return SimpleNamespace(
+        chosen=chosen,
+        pool=[],
+        frame=frame,
+        method="equal_vol",
+        sold=float("nan"),
+        sold_times=1.0,
+        **held,
+    )
+
+
+def shown(html: str, title: str):
+    return block(basket._true_minus(html), title)
+
+
+def numbers_row(sharpe: float, deepest: float):
+    return pd.DataFrame({"sharpe": [sharpe], "max_dd": [deepest]}, index=["basket"])
+
+
+def test_by_hand_the_sharpe_and_deepest_fall_without_each_strategy(monkeypatch):
+    # mean/std x sqrt 252, percent a day with std over n - 1: a 0.5/1.732, b 0.25/0.957, c -0.5/3.0, d 1.0/2.309
+    rest = {
+        "a": held_of(four(0.02, -0.01, 0.02, -0.01)),  # 4.58, falls 1.0%
+        "b": held_of(four(0.01, -0.01, 0.01, 0.0)),  # 4.15, falls 1.0%
+        "c": held_of(four(-0.05, 0.01, 0.01, 0.01)),  # -2.65, falls 5.0%
+        "d": held_of(
+            four(-0.01, -0.01, 0.03, 0.03)
+        ),  # 6.87, falls 2.0% (1 - 0.99 x 0.99)
+    }
+    monkeypatch.setattr(basket.bk, "without", lambda *a, **k: rest)
+    monkeypatch.setattr(
+        basket.bk, "sharpe_gap_error", lambda *a: 0.11
+    )  # worked out by hand in test_basket.py
+    r = stand_in("abcd", only_compare="d", table=numbers_row(4.60, -0.03))
+    rows = shown(basket._without(r), "去掉它以后")
+    assert rows[1] == ["都留着（现在的篮子）", "4.60", "−3.0%"]
+    # within 0.05 of 4.60: the gap is said, nothing is marked; ± is two errors
+    assert rows[2] == ["去掉a", "4.58 比现在 低 0.02 ±0.22", "−1.0% 浅 2.0 个 点"]
+    # 0.45 lower, but c takes away far more: only the largest drop is marked
+    assert rows[3] == ["去掉b", "4.15 比现在 低 0.45 ±0.22", "−1.0% 浅 2.0 个 点"]
+    assert rows[4] == ["去掉c 夏普掉得最多", "−2.65 比现在 低 7.25 ±0.22", "−5.0% 深 2.0 个 点"]
+    # a book that may only be compared says so under its name
+    assert rows[5] == ["去掉d 夏普反而更高 这条只能比较", "6.87 比现在 高 2.27 ±0.22", "−2.0% 浅 1.0 个 点"]
+
+
+def test_by_hand_every_row_says_it_keeps_the_baskets_days_and_how_volatility_was_read(
+    monkeypatch,
+):
+    rest = {n: held_of(four(0.02, -0.01, 0.02, -0.01)) for n in "ab"}
+    monkeypatch.setattr(basket.bk, "without", lambda *a, **k: rest)
+    monkeypatch.setattr(basket.bk, "sharpe_gap_error", lambda *a: 0.11)
+    r = stand_in("ab", table=numbers_row(4.58, -0.01))
+    html = basket._without(r)
+    # the basket's first day here is Monday 4 January 2021
+    assert "每一行都和现在的篮子用同样的日子（2021-01-04 起）" in html
+    assert "波动用每月的相关算" not in html  # one clock: the days show the volatility
+    r.held.vol_times = 1.056  # books that end their day at different hours
+    rows = shown(basket._without(r), "去掉它以后")
+    assert rows[1][0] == "都留着（现在的篮子） 波动用每月的相关算"
+
+
+@pytest.mark.parametrize(
+    "paper,whole,said",
+    [
+        (1.0, 1.0, ""),
+        (1.056, 1.056, " 波动用每月的相关算"),
+        # the books were booked at different hours, their accounts are all valued at the close
+        (1.056, 1.0, " 纸面的数：波动用每月的相关算"),
+        # the books were booked at the same hour, but a replayed one is an account valued at the close
+        (1.0, 1.056, " 整股那列：波动用每月的相关算"),
+    ],
+)
+def test_by_hand_the_note_says_which_column_was_counted_with_monthly_correlations(
+    monkeypatch, paper, whole, said
+):
+    rest = {n: held_of(four(0.02, -0.01, 0.02, -0.01)) for n in "ab"}
+    monkeypatch.setattr(basket.bk, "without", lambda *a, **k: rest)
+    monkeypatch.setattr(basket.bk, "sharpe_gap_error", lambda *a: 0.11)
+    monkeypatch.setattr(basket, "_sold", lambda *a: (None, 0.33))
+    r = stand_in("ab", table=numbers_row(4.58, -0.01))
+    r.held.vol_times, r.sold, r.sold_times = paper, 0.44, whole
+    r.chosen[0].replay = four(0.02, -0.01, 0.02, -0.01)
+    rows = shown(basket._without(r), "去掉它以后")
+    assert rows[1][0] == "都留着（现在的篮子）" + said
+
+
+def test_a_basket_of_books_booked_at_the_open_with_a_replay_says_so_for_that_column(
+    world,
+):
+    # both booked at the open; LONG's replay is an account valued at the close
+    replayed(world.data, "signal_runs/sig_902/h1", top_25=TOP - 0.10 / 252)
+    r = worked(world, LONG, SHORT)
+    assert r.held.vol_times == 1.0 and abs(r.sold_times - 1) > 0.001
+    rows = block(deep(world, LONG, SHORT), "去掉它以后")
+    assert rows[1][0] == "都留着（现在的篮子） 整股那列：波动用每月的相关算"
+
+
+def test_by_hand_a_row_that_changes_nothing_says_so(monkeypatch):
+    # the same four days with and without: 4.58 against 4.58, and a 1.0% fall against 1.0%
+    rest = {n: held_of(four(0.02, -0.01, 0.02, -0.01)) for n in "ab"}
+    monkeypatch.setattr(basket.bk, "without", lambda *a, **k: rest)
+    monkeypatch.setattr(basket.bk, "sharpe_gap_error", lambda *a: 0.11)
+    r = stand_in("ab", table=numbers_row(4.58, -0.01))
+    rows = shown(basket._without(r), "去掉它以后")
+    assert rows[2] == ["去掉a", "4.58 和现在 一样 ±0.22", "−1.0% 一样深"]
+
+
+def test_by_hand_the_whole_share_column_and_how_many_count_on_paper(monkeypatch):
+    rest = {n: held_of(four(0.02, -0.01, 0.02, -0.01)) for n in "ab"}
+    monkeypatch.setattr(basket.bk, "without", lambda *a, **k: rest)
+    asked = []
+
+    def sold(frame, replays, method, hours):
+        asked.append((list(frame.columns), sorted(replays)))
+        return None, 0.33
+
+    monkeypatch.setattr(basket, "_sold", sold)
+    r = stand_in("ab", table=numbers_row(4.58, -0.01))
+    r.sold = 0.44
+    r.chosen[0].replay = four(0.02, -0.01, 0.02, -0.01)  # only a has whole shares
+    rows = shown(basket._without(r), "去掉它以后")
+    assert rows[1] == ["都留着（现在的篮子）", "4.58", "0.44 1 条按纸面", "−1.0%"]
+    # without a, only b is left and it is on paper: its whole-share figure is the paper one; without b, a alone has
+    # none on paper
+    assert rows[2][2] == "4.58 都按纸面" and rows[3][2] == "0.33"
+    assert asked == [(["a"], ["a"])]
+
+
+@pytest.mark.parametrize(
+    "sharpes,whole,marks",
+    [
+        # the saved books say b is carrying, and whole shares say the same
+        ((0.40, 0.20), (0.40, 0.20), {"b": "夏普掉得最多"}),
+        # whole shares say a is the larger drop: nothing is marked
+        ((0.40, 0.20), (0.20, 0.40), {}),
+        # on the saved books b stands higher without, in whole shares it does not: no mark
+        ((0.40, 0.90), (0.40, 0.44), {"a": "夏普掉得最多"}),
+        # both ways say higher
+        ((0.40, 0.90), (0.40, 0.70), {"a": "夏普掉得最多", "b": "夏普反而更高"}),
+        # whole shares cannot be counted for these rows: nothing is marked
+        ((0.40, 0.20), (float("nan"), float("nan")), {}),
+    ],
+)
+def test_by_hand_a_mark_needs_both_ways_of_counting_to_say_so(
+    monkeypatch, sharpes, whole, marks
+):
+    # the basket's Sharpe is 0.60 on the saved books and 0.50 in whole shares; without a, then without b
+    rest = {n: held_of(four(0.02, -0.01, 0.02, -0.01)) for n in "ab"}
+    monkeypatch.setattr(basket.bk, "without", lambda *a, **k: rest)
+    values = iter(sharpes)
+    monkeypatch.setattr(
+        basket.bk,
+        "numbers",
+        lambda *a: numbers_row(next(values), -0.01).set_axis(["it"]),
+    )
+    monkeypatch.setattr(basket.bk, "sharpe_gap_error", lambda *a: 0.11)
+    took = dict(zip("ba", whole))  # without a the books left are [b]
+    monkeypatch.setattr(
+        basket, "_sold", lambda frame, *a: (None, took[frame.columns[0]])
+    )
+    r = stand_in("ab", table=numbers_row(0.60, -0.01))
+    r.sold = 0.50
+    for i in r.chosen:
+        i.replay = four(0.02, -0.01, 0.02, -0.01)
+    html = basket._without(r)
+    assert "（纸面上差到 0.05、整股算法也这么说才标出来）" in html
+    rows = shown(html, "去掉它以后")[2:]
+    assert {
+        row[0].split()[0].removeprefix("去掉"): row[0].split()[1]
+        for row in rows
+        if len(row[0].split()) > 1
+    } == marks
+
+
+def test_by_hand_without_whole_shares_the_saved_books_mark_alone(monkeypatch):
+    rest = {n: held_of(four(0.02, -0.01, 0.02, -0.01)) for n in "ab"}
+    monkeypatch.setattr(basket.bk, "without", lambda *a, **k: rest)
+    values = iter((0.40, 0.90))
+    monkeypatch.setattr(
+        basket.bk,
+        "numbers",
+        lambda *a: numbers_row(next(values), -0.01).set_axis(["it"]),
+    )
+    monkeypatch.setattr(basket.bk, "sharpe_gap_error", lambda *a: 0.11)
+    r = stand_in(
+        "ab", table=numbers_row(0.60, -0.01)
+    )  # nothing has a replay: there is no whole-share column
+    html = basket._without(r)
+    rows = shown(html, "去掉它以后")
+    assert rows[0] == ["拿掉哪一条", "夏普", "最多跌多少"]
+    assert [row[0] for row in rows[2:]] == ["去掉a 夏普掉得最多", "去掉b 夏普反而更高"]
+    assert "看哪一行的夏普掉得最多、哪一行反而更高（差到 0.05 才标出来）" in html
+
+
+def test_by_hand_a_row_whose_books_left_have_no_replay_is_marked_by_both_ways_too(
+    monkeypatch,
+):
+    # only a has whole shares. Without a, b is left and counted on paper: its whole-share figure is its paper one, 0.40,
+    # against 0.35 for the basket in whole shares. Saved books say 0.20 lower without a; whole shares say 0.05 higher.
+    rest = {n: held_of(four(0.02, -0.01, 0.02, -0.01)) for n in "ab"}
+    monkeypatch.setattr(basket.bk, "without", lambda *a, **k: rest)
+    values = iter((0.40, 0.55))
+    monkeypatch.setattr(
+        basket.bk,
+        "numbers",
+        lambda *a: numbers_row(next(values), -0.01).set_axis(["it"]),
+    )
+    monkeypatch.setattr(basket.bk, "sharpe_gap_error", lambda *a: 0.11)
+    monkeypatch.setattr(basket, "_sold", lambda *a: (None, 0.30))
+    r = stand_in("ab", table=numbers_row(0.60, -0.01))
+    r.sold = 0.35
+    r.chosen[0].replay = four(0.02, -0.01, 0.02, -0.01)
+    rows = shown(basket._without(r), "去掉它以后")
+    assert (
+        rows[2][0] == "去掉a" and rows[2][2] == "0.40 都按纸面"
+    )  # no mark: whole shares say higher, not lower
+
+
+def test_by_hand_each_years_return_and_how_many_lost():
+    days = pd.DatetimeIndex(["2020-12-30", "2020-12-31", "2021-01-04", "2021-01-05"])
+    r = SimpleNamespace(
+        held=SimpleNamespace(daily=pd.Series([0.10, -0.10, 0.02, 0.03], index=days))
+    )
+    html = basket._by_year(r, pd.Series([0.0, 0.0, -0.01, 0.0], index=days))
+    assert shown(html, "每一年")[1:] == [
+        [
+            "2020 12 月起",
+            "−1.0%",
+            "0.0%",
+        ],  # 1.1 x 0.9 = 0.99; nothing happened to the old book
+        ["2021 到 1 月", "+5.1%", "−1.0%"],  # 1.02 x 1.03 = 1.0506
+    ]
+    assert "亏钱的年份：篮子 1 年，旧底仓 1 年。" in seen(html)
+
+
+def test_by_hand_the_points_are_rounded_so_that_they_add_up():
+    third = -10 / 3
+    assert basket._points([third, third, third], -10.0) == [-3.3, -3.3, -3.4]
+    assert basket._points([2.05, -12.05], -10.0) == [2.1, -12.1]
+
+
+def test_by_hand_the_three_deepest_falls_and_each_strategys_points():
+    days = pd.bdate_range("2021-01-04", periods=7)
+    # the money goes 0.90, 0.81, 1.053, 1.053, 1.00035, 1.0103535, 1.0103535: falls of 19% and of 5%
+    x, y = [-0.10, 0, 0.30, 0, -0.05, 0.01, 0], [0, -0.10, 0, 0, 0, 0, 0]
+    sleeves = pd.DataFrame({"x": x, "y": y}, index=days, dtype=float)
+    r = stand_in(
+        "xy", held=SimpleNamespace(sleeves=sleeves, vol_before=basket.bk.TARGET)
+    )  # already at 10%
+    old = pd.Series([0.01, -0.02, 0, 0, 0.03, 0, 0], index=days)
+    assert shown(basket._falls(r, old), "最深的三次下跌") == [
+        ["", "最深", "第二深"],
+        ["从高点开始跌", "20 21-01-04 已经在跌", "20 21-01-07"],
+        ["跌到最低", "20 21-01-05", "20 21-01-08"],
+        ["回到原高点", "20 21-01-06", "还没回到"],
+        ["篮子一共跌了", "−19.0%", "−5.0%"],
+        ["x", "−10.0 点", "−5.0 点"],
+        ["y", "−9.0 点", "0.0 点"],
+        [
+            "只拿旧底仓",
+            "−1.0%",
+            "+3.0%",
+        ],  # 1.01 x 0.98 = 0.9898 over the first fall; the fifth day 3%
+    ]
+
+
+def monthly_days(returns):
+    """Daily returns over January to April 2021 that compound to ``returns`` month by month."""
+    days = pd.bdate_range("2021-01-01", "2021-04-30")
+    out = pd.Series(0.0, index=days)
+    for month, x in enumerate(returns, 1):
+        out[days[days.month == month][0]] = x
+    return out
+
+
+def test_by_hand_the_months_in_which_shares_and_bonds_both_fell():
+    r = SimpleNamespace(
+        held=SimpleNamespace(daily=monthly_days([0.01, -0.02, 0.006, 0.03]))
+    )
+    old = monthly_days([0.0, -0.01, -0.03, 0.01])
+    stocks = monthly_days([-0.01, -0.01, -0.01, 0.01])
+    bonds = monthly_days([0.01, -0.01, -0.01, -0.01])  # both fall in February and March
+    html = basket._joint(r, old, stocks, bonds)
+    assert shown(html, "股票和国债一起跌的月份")[1:] == [
+        ["这些月份里，平均每月", "−0.7%", "−2.0%"],  # (-2.0 + 0.6) / 2 and (-1.0 - 3.0) / 2
+        ["其中亏钱的", "1 / 2 个月", "2 / 2 个月"],
+        ["最差的一个月", "−2.0% 2021-02", "−3.0% 2021-03"],
+        ["其余月份里，平均每月", "+2.0%", "+0.5%"],  # (1 + 3) / 2 and (0 + 1) / 2
+    ]
+    assert "这 4 个月里有 2 个。" in seen(html)
+
+
+def test_by_hand_months_before_the_bond_fund_traded_are_not_counted():
+    days = pd.bdate_range("2011-01-03", periods=2600)
+    r = SimpleNamespace(held=SimpleNamespace(daily=pd.Series(0.001, index=days)))
+    stocks = pd.Series(-0.001, index=days)
+    bonds = pd.Series(
+        -0.001, index=days[60:]
+    )  # starts in the third month, 2.3% of the days short
+    assert "读不到" in seen(
+        basket._joint(r, None, stocks, bonds)
+    )  # more than 2% short: not worked out at all
+    bonds = pd.Series(
+        -0.001, index=days[50:]
+    )  # 1.9% short: worked out over the months both funds traded
+    # not whole: the month the bond fund starts in, and December 2020, where both series stop on the 18th
+    months = len(days[50:].to_period("M").unique()) - 2
+    assert f"这 {months} 个月里有 {months} 个。" in seen(basket._joint(r, None, stocks, bonds))
+
+
+def test_by_hand_years_in_which_shares_and_bonds_never_fell_together():
+    r = SimpleNamespace(
+        held=SimpleNamespace(daily=monthly_days([0.01, -0.02, 0.006, 0.03]))
+    )
+    stocks = monthly_days([-0.01, 0.01, -0.01, 0.01])
+    bonds = monthly_days(
+        [0.01, -0.01, 0.01, -0.01]
+    )  # one of the two rises in every month
+    assert "这些年份的 4 个月里，没有股票和国债同时下跌的月份。" in seen(basket._joint(r, None, stocks, bonds))
+
+
+def test_by_hand_a_month_the_basket_holds_only_in_part_is_left_out():
+    days = pd.bdate_range(
+        "2021-01-01", "2021-04-15"
+    )  # the funds go on to the end of April
+    r = SimpleNamespace(held=SimpleNamespace(daily=pd.Series(0.0, index=days)))
+    stocks = monthly_days([-0.01, 0.01, -0.01, -0.01])
+    bonds = monthly_days(
+        [-0.01, -0.01, -0.01, -0.01]
+    )  # over the half of April both fell; April is not whole
+    assert "这 3 个月里有 2 个。" in seen(basket._joint(r, None, stocks, bonds))
+
+
+@pytest.mark.parametrize(
+    "traded,replayed,pool_is_old,line,says,unsaid",
+    [
+        # the old book's saved account is the review's own whole-share one; it is the pool
+        (
+            ["o"],
+            ["o"],
+            True,
+            True,
+            ["「o」的账本来就按整股买卖，其余按纸面", "它就是上面的现有池子", "「x」「y」没有回放"],
+            [],
+        ),
+        # nothing is traded: everything is paper; another pool
+        ([], [], False, True, ["用的是存下来的账，和上面的图一样（纸面）", "换一个篮子"], ["现有池子"]),
+        # everything counted is traded: no "the rest is paper"
+        (["o", "x"], ["o", "x"], True, True, ["账本来就按整股买卖"], ["其余按纸面", "没有回放"]),
+        # nothing to set the basket beside: no word on the old book's own numbers
+        ([], [], True, False, ["（纸面）"], ["旧底仓"]),
+    ],
+)
+def test_by_hand_the_small_print_says_what_the_closer_look_counts_on(
+    traded, replayed, pool_is_old, line, says, unsaid
+):
+    days = pd.bdate_range("2021-01-04", periods=4)
+
+    def book(key):
+        replay = four(0.02, -0.01, 0.02, -0.01) if key in replayed else None
+        return SimpleNamespace(
+            key=key, name=key, short=key, traded=key in traded, replay=replay
+        )
+
+    old, x = book("o"), book("x")
+    r = SimpleNamespace(
+        span=("2021-01-04", "2021-01-07"),
+        chosen=[x]
+        if len(traded) < 2
+        else [book("o"), x],  # its own copy of the old book, as on the page
+        pool=[old if pool_is_old else book("p")],
+        sold=0.5,
+        frame=pd.DataFrame(index=days),
+    )
+    if len(r.chosen) == 1:
+        r.chosen = [x, book("y")]  # whole shares are given only for two or more
+    said = seen(basket._basis_of_closer(r, old, four(0, 0, 0, 0) if line else None))
+    assert said.count("「o」") <= 1
+    for words in says:
+        assert words in said
+    for words in unsaid:
+        assert words not in said
+
+
+RUN_THE_FOLD = """
+const toggles = [], asked = [], body = {attrs:{}, style:{}, textContent:'', innerHTML:'',
+  getAttribute(k){ return k in this.attrs ? this.attrs[k] : null; }, setAttribute(k,v){ this.attrs[k]=v; },
+  removeAttribute(k){ delete this.attrs[k]; }};
+const fold = {open: false, querySelector: q => q === '.rh-bkbody' ? body : null};
+const none = {addEventListener(){}, querySelector: () => null, querySelectorAll: () => [], style: {},
+  getBoundingClientRect: () => ({top: 0})};
+const out = {...none, querySelector: q => q === 'details[data-k="bk-deep"]' ? fold : null,
+  addEventListener(kind, f){ if (kind === 'toggle') toggles.push(f); }};
+global.window = {fetch: 1, innerHeight: 900, addEventListener(){}};
+global.document = {getElementById: id => id === 'rh-bk' ? none : id === 'rh-bkout' ? out : null,
+  querySelector: () => null};
+global.FormData = function(){ return [['go', '1'], ['s', 'M-900']]; };
+let fail = true;
+global.fetch = url => { asked.push(url); return fail ? Promise.reject(new Error('no'))
+  : Promise.resolve({ok: true, text: () => Promise.resolve('<h3>ok</h3>')}); };
+(0, eval)(process.argv[1]);
+const open = async () => { toggles.forEach(f => f()); await new Promise(r => setTimeout(r, 5)); };
+(async () => {
+  const seen = [];
+  await open(); seen.push(asked.length);                        // closed: nothing is asked
+  fold.open = true;
+  body.style.minHeight = '900px';                               // held while the closer look of the last basket stood
+  await open(); seen.push(asked.length, body.textContent);      // the request fails: it says so
+  seen.push(body.style.minHeight);                              // and the room it held is given back
+  fail = false;
+  await open(); seen.push(asked.length, body.innerHTML);        // opened again, it tries again
+  await open(); seen.push(asked.length);                        // once it has it, it asks no more
+  console.log(JSON.stringify([seen, asked[0]]));
+})();
+"""
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
+def test_the_closer_look_is_asked_for_when_its_fold_is_opened():
+    told = subprocess.run(
+        ["node", "-e", RUN_THE_FOLD, basket.SCRIPT],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    seen_, url = json.loads(told.stdout)
+    assert seen_ == [0, 1, "没算出来：收起这一栏再打开，试一次。", "", 2, "<h3>ok</h3>", 2]
+    assert url == "/basket?part=deep&go=1&s=M-900"
