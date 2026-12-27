@@ -1,0 +1,40 @@
+schema: second_reader/1
+readings:
+- author: base-book
+  read_by: second reader (G307)
+  'on': '2026-12-27'
+  words:
+    alpha_research/research/strategies/base_book_v1/handbook/2026-12-27_IDEA-037_底仓说明书_复核.html:
+    - 3ea337c068
+    - 9edbff392c
+    - 2374316f53
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 旧底仓自己也用纸面账算，夏普是 0.49，不是 0.52：同一把尺子下，它比 60/40 差得再多一点。
+      answer: 日子、10% 波动、现金利息都一样，这部分公平。60/40 没收的那点买卖费很小，一个月拉回一次夏普还有 0.60。其余几处不一样的都偏着旧底仓：它按整股算，换成纸面账只有
+        0.49；它试过 10 次才定下来；放大要借的钱没收利差，收了夏普最多 0.43，连 SHY 一起算是 0.37。这几处改公平，它只会更落后。反方向的有一处，页面没写：60/40
+        的股票只有标普 500，这些年涨得比欧洲、日本和新兴市场都多，旧底仓却几样都拿；换成全球股票的 60/40 还领先多少，没有算过。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 股票和国债那两块亏，是挑月份时就定下的，不算发现
+      answer: 60/40 的 37 个月亏 37 个也是这个道理：它只拿股票和国债，月份又是按这两样都跌挑的，换什么行情都是全亏。首页把它和旧底仓的 32 个并排放，这个 37 不说明什么；能比的是亏了多少（77
+        个点对 107 个点），还有另外三块也没顶住。2020 年 3 月那 8 天也一样：照它自己的高点和低点挑，总是它难看；整次大跌算下来，它亏得比 60/40 少。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 两本账都去掉 2008 年，是 4.9% 对 7.3%
+      answer: 主要结论是看不出它比 60/40 赚得多，去掉 2008 年只会更清楚：每年的差距从 0.9 个点变成 2.4 个点。大跌里少亏这一条，去掉最大的 2007 到 2009 年那次，其余 7
+        次它亏 29 个点，60/40 亏 73 个点，还站得住（这两个数页面没有给，是我用 daily.csv.gz 加的）。站不住的是走势开关平常年份也有用：去掉 2008 和 2022
+        两年，旧底仓合起来比不加开关的账少 15 个点。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: 走势规则是在已经知道这些年发生过什么的人手里选出来的。
+      answer: 最要紧的一处，页面到第 11 节才用一句话交代：走势规则是看过这些年的人挑的，2008 年早就知道了。所以 8 次大跌有 7 次亏得少，只能算说清过去，不能当成检验，要等以后的日子才算数。小一些的几处都当场写明了：头
+        21 天那条线是看过结果才画的，也换了别的线试；表 5、表 6 的截点是看着图切的；最深的三次跌是照它自己的高低点挑的。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 那几天大家卖东西是为了换现金，公司债、抗通胀国债、新兴市场债这些平时稳的东西一起被卖。
+      answer: 这是解释，不是量出来的，页面自己也这么写。要查清，得看 2020 年 3 月那几天 LQD、EMB、TIP 的收盘价比净值低了多少、买卖价差宽了多少，还有债券基金被赎回多少、货币基金进了多少钱。第
+        4 节“谁付钱”那几条也是解释，出处是别人的研究，这本账自己的数字证明不了。
