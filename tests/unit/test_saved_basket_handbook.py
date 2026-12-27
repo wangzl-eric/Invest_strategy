@@ -572,7 +572,7 @@ def test_without_016(found):
 
 #: figures a sentence of the page may type: the definitions (10% volatility, a 95% range, 1% of the S&P 500, 60/40)
 TYPED = {"10%", "95%", "1%", "60%", "40%"}
-LEAD_NOTE = re.compile(r'<section id="lead-note">.*?</section>\n?', re.S)
+LEAD_NOTE = re.compile(r'<section[^>]*id="lead-note"[^>]*>.*?</section>\n?', re.S)
 
 
 def test_the_saved_page_is_the_one_the_builder_makes(files, found):

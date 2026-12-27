@@ -35,7 +35,8 @@ readings:
   again:
   - 'on': '2026-12-28'
     by: 研究主管
-    why: Only the lead's box was added above section 1, in words without a number; nothing else on the page changed.
+    why: Only the lead's box was added above section 1, in words without a number, and the chart's phone table was
+      drawn with the shared chart of PR 505; no other word or number changed.
     words:
       alpha_research/research/strategies/saved_basket_v1/handbook/2026-12-28_存的篮子说明书_复核.html:
       - ad8ebe028f
