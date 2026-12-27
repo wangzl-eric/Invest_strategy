@@ -621,9 +621,30 @@ def test_a_screen_whose_missing_bills_cannot_be_told_says_so(world, broken):
     book = shelved(world)["pass", "IDEA-902"].items[0]
     assert book.key == LONG and book.unpaid
     assert np.allclose(book.daily, saved["long"] * (1 if broken == "gone" else 1.01))
-    said = "IDEA-902 只做多：检验时只扣了七成的国库券利率，剩下的三成补不上"
+    said = "IDEA-902 只做多：第 4 套规则以前的检验只扣了七成的国库券利率，剩下的三成补不上"
     assert said in seen(ask(world, f"go=1&s={POOL}&s={LONG}"))
     assert said not in seen(ask(world, f"go=1&s={POOL}&s=M-020"))
+
+
+def test_a_screen_of_rule_set_4_has_nothing_left_to_take_off(world):
+    """From screen rule set 4 on a screen takes DTB3 / 252 itself and its record says so: nothing more comes off, whether
+    or not the files to build its book again are there."""
+    run, saved, _ = screened(world.data, "sig_907", a_year=252)
+    folder = world.data / "signal_runs/sig_907/h1"
+    record = folder / "signal_eval.json"
+    told = {
+        **json.loads(record.read_text()),
+        "cash_accrual": "sessions_252",
+        "zero_target": "full_exit",
+    }
+    record.write_text(json.dumps(told))
+    (folder / "stages/03_scores/scores.parquet").unlink()
+    reader = curves.Reader(world.data)
+    world.v.covers["IDEA-902"] = reader.signal_run(run, "IDEA-902")
+    book = shelved(world)["pass", "IDEA-902"].items[0]
+    assert book.key == LONG and not book.unpaid and not book.banded
+    assert np.allclose(book.daily, saved["long"].loc[book.daily.index], atol=1e-15)
+    assert "只扣了七成的国库券利率" not in seen(ask(world, f"go=1&s={POOL}&s={LONG}"))
 
 
 def test_a_member_of_the_pool_is_read_by_its_own_run(world):
@@ -1585,6 +1606,11 @@ def test_a_no_trade_band_is_told_of_the_books_that_have_one(world):
     said = "「通过的那一条」的纸面账只调到不交易区间的边上："
     assert said in notes(POOL, LONG, SHORT)  # the other book has no replay here
     assert "不交易区间" not in notes(POOL)
+    # screen rule set 4 keeps the band but sells a target of zero in full: nothing is left over to tell of
+    file.write_text(
+        json.dumps({**json.loads(file.read_text()), "zero_target": "full_exit"})
+    )
+    assert "不交易区间" not in notes(POOL, LONG, SHORT)
 
 
 @pytest.mark.parametrize(

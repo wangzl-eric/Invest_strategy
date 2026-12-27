@@ -837,11 +837,13 @@ free to leave for that reason, and the shelf says so.
   `money_weighted`). Every window holds the days after the close of its first date up to the close of its last. Weights
   are read the way the engine reads them (a row with nothing keeps the last target; an empty cell in a row is nothing held),
   and what was held through a day is the target of the close of the session before.
-- **All of the bill rate.** A screen takes only 70% of it (DTB3 / 360 a session; known issue G6, PR #199 is with the owner)
-  off the books that owe it, which are all but the long-short one of a cross-sectional signal and the books of a futures run;
-  reviews, conditions, M-020 and SPY give up all of it. The page takes the rest off, worked out from the run's own saved
-  scores, so that all stand on one footing. A screen's Sharpe is therefore a little lower here than in its own report. When
-  the saved scores do not give the saved book back, the result says so by name.
+- **All of the bill rate.** A screen recorded from screen rule set 4 on takes all of it itself (DTB3 / 252 a session), and
+  nothing more comes off. A screen recorded before takes only 70% (DTB3 / 360; G6) off the books that owe it, which are all
+  but the long-short one of a cross-sectional signal and the books of a futures run; reviews, conditions, M-020 and SPY give
+  up all of it. The page takes the rest off such a screen, worked out from the run's own saved scores, so that all stand on
+  one footing, and its Sharpe is therefore a little lower here than in its own report. When the saved scores do not give the
+  saved book back, the result says so by name. Under screen rule set 3 the paper book also keeps a little of a fund whose
+  target is zero (the no-trade band), and the page says so by name beside a replay; from set 4 on a zero is sold in full.
 - **Days here, months in the study of the weightings.** The page 「组合和优化器」 (G281) mixes the same saved books, and the
   Sharpe ratios it compares are by months; this page counts days, as a card's cover does. The paragraph in the closed block
   says so, with the pool's ratio over the same years both ways (`sharpe_by_months`, full months only), and links to that page.

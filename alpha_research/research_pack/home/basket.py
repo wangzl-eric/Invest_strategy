@@ -334,6 +334,9 @@ def _cash_left_in(reader: curves.Reader, file: Path) -> Optional[pd.Series]:
     stages, book = file.parents[1], file.stem[len("portfolio_") :]
     saved = reader._parquet(file)["gross"]
     told = reader._json(stages.parent / "signal_eval.json")
+    # screen rule set 4 took the whole rate itself, and says so in its record
+    if told.get("cash_accrual") == "sessions_252":
+        return pd.Series(0.0, index=saved.index)
     # read once and not kept: these are the big files of a run
     taken = pd.read_parquet(stages / "04_eval/risk_free_daily.parquet").iloc[:, 0]
     if not _funded(told, book) or not taken.any():  # above cash as it comes
@@ -496,6 +499,8 @@ def saved_books(
         ]
     told = reader._json(run.parents[1] / "signal_eval.json")
     futures = told.get("asset_class") == "futures"
+    # a band keeps a little of a fund whose target is zero (screen rule set 3); from set 4 a zero is sold in full
+    banded = bool(told.get("no_trade_band")) and told.get("zero_target") != "full_exit"
     long, short = [], []
     for file in sorted(run.glob("portfolio_*.parquet")):
         book = file.stem[len("portfolio_") :]
@@ -543,7 +548,7 @@ def saved_books(
                 unpaid=left is None,
                 funded=_funded(told, book),
                 futures=futures,
-                banded=bool(told.get("no_trade_band")),
+                banded=banded,
                 saved=file,
                 kind=c.kind,
                 **(
@@ -2907,8 +2912,9 @@ def _how(r: Result, looked: int, base: str) -> str:
         ),
         (
             "减掉现金",
-            "占本金的账都减掉全部的国库券利率。检验存下的横截面多空和期货的账不占本金，也没算利息，不用减。检验当年一年只扣了七成（每个交易日按 360 天算），"
-            "剩下的三成这里补扣，所以只做多的账比检验报告里的低一点；补不上的，会在答案下面点名。总评审的账带着现金的利息，扣的本来就是十成。",
+            "占本金的账都减掉全部的国库券利率。检验存下的横截面多空和期货的账不占本金，也没算利息，不用减。第 4 套规则起的检验自己就扣十成；"
+            "更早记录的检验一年只扣了七成（每个交易日按 360 天算），剩下的三成这里补扣，所以那些只做多的账比检验报告里的低一点；"
+            "补不上的，会在答案下面点名。总评审的账带着现金的利息，扣的本来就是十成。",
             "每条自己的交易成本已经扣掉。每本账从第一次有持仓的那天算起，前面空着的日子不算。",
         ),
         (
@@ -3251,7 +3257,7 @@ class Desk:
         ]
         if unpaid:
             r.notes.append(
-                f"{'、'.join(unpaid)}：检验时只扣了七成的国库券利率，剩下的三成补不上（中间文件不全），它的夏普会偏高一点"
+                f"{'、'.join(unpaid)}：第 4 套规则以前的检验只扣了七成的国库券利率，剩下的三成补不上（中间文件不全），它的夏普会偏高一点"
             )
         return r
 

@@ -32,3 +32,17 @@
 - Known and left: a condition test of a futures book is not marked (no such run is saved).
 - Files: `alpha_research/research_pack/home/basket.py`, `tests/unit/test_basket_page.py`, `docs/guides/research_home_page.md`
 - Status: COMPLETE (pull request open, not merged).
+
+### 2026-12-27 — RF-TEAM: G293: the basket page read against screen rule set 4 (researcher session strategy-basket)
+- The research lead asked for the page and its guide to be checked against the five rules of PR #499.
+- The page said of every book on a no-trade band that a fund with a target of zero is still held a little. From rule set 4
+  on a zero is sold in full, so the note is now said of set-3 books only.
+- A set-4 screen whose saved files are incomplete would have been told that only 70% of the bill rate came off it. Its
+  record says it took the whole rate (`cash_accrual: sessions_252`), and the page now reads that before anything else.
+- The paragraph on cash, the note on missing files and the guide name the older rules where they speak of 70%.
+- No recorded number moves: no screen of rule set 4 is saved yet.
+- Left for later: the group 没通过，但能帮池子分散 does not set a book with a switch beside the same method without it.
+  `portfolio/held.py` (G309) builds a screen's holdings without the full exit of set 4, so from the code a set-4 screen's
+  holdings would be shown as 对不上.
+- Files: `alpha_research/research_pack/home/basket.py`, `tests/unit/test_basket_page.py`, `docs/guides/research_home_page.md`
+- Status: COMPLETE (pull request open, not merged).
