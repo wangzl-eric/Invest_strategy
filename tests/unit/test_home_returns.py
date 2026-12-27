@@ -423,6 +423,19 @@ def test_the_page_says_which_days_aside_are_counted(shelf):
     assert "<small>收益为零 100</small>" in table and "<small>空仓 50</small>" in table
 
 
+def test_a_book_without_readable_positions_says_so_in_its_block(shelf):
+    said = "这条没有存下每天的持仓，哪些日子空着看不出来。"
+    on = books(shelf)
+    unread, read = on["IDEA-902.long"], on["IDEA-903"]
+    assert not unread.shape.by_weights and unread.shape.aside == 0  # no day of 0 return
+    assert read.shape.by_weights
+    assert shapes.one_html(unread).count(said) == 1
+    assert said not in shapes.one_html(read)
+    assert said not in shapes.one_html(on["SPX"])  # a yardstick is the market itself
+    assert said in get(shelf, "/returns?part=card&card=IDEA-902")
+    assert said not in get(shelf, "/returns?part=card&card=IDEA-903")
+
+
 # ----------------------------------------------------------------------------- what stands in the pictures
 def rows_of(text):
     """The first picture's rows: key -> (dot, bar's left, bar's width), in per cent of the axis, and the row's words."""
@@ -518,8 +531,13 @@ def test_a_passed_card_is_marked_in_the_first_picture(shelf):
         if "shp-pass" in row
     ]
     on = books(shelf)
-    assert sorted(marked) == sorted(k for k, b in on.items() if b.group == "pass")
-    assert marked
+    passed = {k for k, b in on.items() if b.group == "pass"}
+    holdable = {
+        i.key for c in shelf.app.basket.cards(shelf.v) for i in c.items if i.held
+    }
+    assert sorted(marked) == sorted(passed & holdable)
+    # the passed card's two-way book can only be compared with (the basket page's rule), so it has no mark
+    assert "IDEA-902.long" in marked and "IDEA-902.ls" in passed - set(marked)
 
 
 def test_one_plain_sentence_of_how_to_look_and_the_rest_folded(shelf):

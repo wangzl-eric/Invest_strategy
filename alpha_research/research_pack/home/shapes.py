@@ -15,7 +15,7 @@ Where the rows come from:
   the strategy's own clock: from one open to the next for a screen's book (:func:`open_market`), from close to close for
   every other book and for a screen of futures, which fills at the settle (:func:`basket.market`);
 * which days a book held something, from what its run saved (:func:`holdings`); where a run saved nothing of it, a day
-  with a return of 0 counts as aside, and the page says that this is not the same.
+  with a return of 0 counts as aside, and the book's block says that no positions were saved.
 
 The pictures of one strategy are asked for when they are opened (``/returns?part=…``), as figures in plain JSON that a
 few lines of script hand to plotly.
@@ -60,6 +60,8 @@ GROUPS = (
 BLUE, ORANGE, RED, GREY = "#257de0", "#f47230", "#ec4647", "#8a94a6"
 #: beside a book dated from one open to the next: what "a day" and its date mean there
 OPEN_DAYS = "这条按开盘到开盘记账：图里说的某一天，是前一天开盘到这天开盘这一段，日期写的是结束的那天。"
+#: in the block of a book whose run saved nothing that says which days it held something
+NO_POSITIONS = "这条没有存下每天的持仓，哪些日子空着看不出来。"
 #: why the basket page reads another Sharpe ratio off the same strategy
 BASKET_NOTE = (
     f"策略篮子页每月用过去 {bk.WINDOW} 个月重新定一次大小、开头 {bk.WINDOW} 个月不算，有整股回放的还按整股另算、取两个里低的，"
@@ -88,6 +90,7 @@ class Book:
     beside: Optional[rs.Beside] = None  # with the old base book
     spx: Optional[float] = None  # monthly correlation with S&P 500, on beside's days
     model: str = ""
+    holdable: bool = True  # the basket page's rule: it can be held as it stands
 
     @property
     def yard(self) -> bool:
@@ -336,6 +339,7 @@ class Returns:
                     open_clock=i.clock == "open"
                     and i.key.partition(".")[0] not in futures,
                     weights=held.get(i.key),
+                    holdable=i.held,
                 )
             )
         base = next((i.daily for _, i in pairs if i.key == OLD_BASE), None)
@@ -750,6 +754,8 @@ def one_html(b: Book) -> str:
         f"<p>{s.first:%Y-%m-%d} 到 {s.last:%Y-%m-%d}，{s.days} 天{aside}。"
         f"下面的图和平均收益都按一年波动 10% 折算。</p><p>{esc(rs.t_sentence(a))}</p>"
     )
+    if not b.yard and not s.by_weights:
+        out += f'<p class="shp-small">{esc(NO_POSITIONS)}</p>'
     said = rs.disagreement(a)
     if said:
         out += f'<p class="shp-warn">{esc(said)}</p>'
@@ -834,7 +840,7 @@ def ranking_html(books: Sequence[Book]) -> str:
         yard = "<em>参照</em>" if b.yard else ""
         passed = (
             f'<em class="shp-pass">{esc(words.RESULT["pass"])}</em>'
-            if b.group == "pass"
+            if b.group == "pass" and b.holdable
             else ""
         )
         private = "<em>只在本机看</em>" if b.private else ""

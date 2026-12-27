@@ -880,23 +880,32 @@ in code. It is not in the friends' edition, which builds its own pages and has n
 - **Definitions** are in `alpha_research/portfolio/return_shape.py`: each series times one number so that its daily
   volatility is 10% a year (`average a year`, t, the pictures); Newey-West standard error at
   `spanning.newey_west_lags` (a book near the line can change side with another lag); the red line at 1.645 standard
-  errors, a two-sided 10% level, a drawing and not a rule.
+  errors, a two-sided 10% level, a drawing and not a rule. A mean left of the mirror line is titled 平均在亏, no
+  stronger: with this many books about two lie there by luck.
+- **The sentence on big losses** reads the deeper bars too: below -3% and below -4%, the days counted against the bell
+  curve's. At either depth, at least twice the bell curve's days (taken as at least 1) and at least 3 days more make it
+  say the big losses are far more frequent, and the deepest such depth is printed. (Below -2% the same "far more" is
+  twice and 3 more.)
 - **The basket page reads another Sharpe ratio off the same book**, and `/returns` says so near the top: `/basket`
   sets each book's size again every month from the 36 months before it, starts after those 36 months, and where a
   whole-share replay is saved reads the book that way too and keeps the lower of the two (`portfolio/basket.py`).
 - **t after S&P 500** (`spanning.spanning_alpha`, the lake's SPY above cash, cut to the strategy's days) is on the
   book's own clock: from one open to the next for a screen's book (`shapes.open_market`), from close to close for every
   other book and for a screen of futures, which fills at the settle. An open-to-open day set against a close-to-close
-  S&P 500 makes beta too small and the t wrong in both directions.
+  S&P 500 makes beta too small and the t wrong in both directions. The sentence with this t says that the S&P 500 is
+  read on the strategy's own clock.
 - **Days aside** are days with no position, from what the run saved (`shapes.holdings`: a screen's book built again from
   its saved scores by the screen's own functions, and used only when it gives the saved turnover back; a review's
-  weights; a condition test's targets). Where a run saved nothing of it, a day with a return of 0 counts as aside and
-  the page says that this is not the exact count.
+  weights; a condition test's targets). Where a run saved nothing of it, a day with a return of 0 counts as aside, and
+  the book's block says in one line that no daily positions were saved (and, where it has such days, that their count
+  is not the exact one). `portfolio/held.py`, a second calculation that proves holdings against the saved series, was
+  run beside it on 2026-12-27: on every book it can prove, the counts agree day by day, except for a book whose curve a study corrected, where
+  `held.py` can only prove the uncorrected run and the page rightly reads the corrected days.
 - **夏普 and correlations** (owner: they matter): above cash and after costs; with the old base book (M-010) on the days
   both have; correlations from calendar months, the same months both sides.
 - **The page**, in this order, with links to each part at the top: what to look at, how many strategies would pass the
   line by luck alone and what t asks of the daily returns; one row a strategy against one red line, in the order of t,
-  a card that passed marked 通过; Sharpe against the correlation with the old base book, with the line
+  a card that passed marked 通过 (only on the book the basket page says can be held, `basket.Item.held`); Sharpe against the correlation with the old base book, with the line
   Sharpe = correlation x the base book's Sharpe (above it a small addition raises the mix's Sharpe), all dots on one
   stretch of days, chosen by `return_shape.common_window`, those without it named; small pictures; a table that sorts by
   any column in either direction (folded on a phone). Under each picture one sentence of how to read it, the rest folded.
