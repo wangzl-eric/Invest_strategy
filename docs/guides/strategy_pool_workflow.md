@@ -122,11 +122,12 @@ judged under, and keeps it for life:
 - A set above 1 is part of the spec hash, so the same idea under a new set is a new spec
   and needs its own pre-check.
 
-**Screen rule set 3 is the current set for screens (owner decision DX95, in force from the merge
-of its config PR); review rule set 4 is the current set for reviews (owner decision DX131, in force
-from the merge of the G124 PR).** A new `signal.yaml` declares `gate_rules: 3` and a new pool
-`manifest.yaml` `gate_rules: 4`. Screen rule set 2 was current from 2026-12-01 to the set-3 config
-PR; review rule set 2 (DX51) from 2026-12-01 to the G124 PR.
+**Screen rule set 4 is the current set for screens and review rule set 5 the current set for reviews
+(owner decision DX195, 2026-12-24; both in force from the merge of the G300 PR).** A new `signal.yaml`
+declares `gate_rules: 4` and a new pool `manifest.yaml` `gate_rules: 5`. Before that merge the current
+sets are screen 3 (DX95, from its config PR of 2026-12-07) and review 4 (DX131, from the G124 PR).
+Screen rule set 2 was current from 2026-12-01 to the set-3 config PR; review rule set 2 (DX51) from
+2026-12-01 to the G124 PR. What sets 4 and 5 change: "Screen rule set 4 and review rule set 5" below.
 
 | | Rule set 1 | Rule set 2 |
 |---|---|---|
@@ -152,6 +153,52 @@ stopped here at 0.95. With 13 trials and 4,921 sessions the bar moves from an ob
 own `min_dsr` does not move the length gate. `stats_battery.json` and `gates.json` name the
 confidence a set-4 review used. Simulation: `docs/calibration/G124_length_tier.md`. Number 3 is
 left to the base-book set proposed in the G108 PR.
+
+**Screen rule set 4 and review rule set 5 (G300, owner decision DX195, 2026-12-24; in force from the
+merge of the G300 PR).** They judge tests recorded from then on. A recorded screen, look or review keeps
+its rule set, its numbers and its verdict, and is never run again because of them. Screen set 4 is set 3
+value for value plus rules 1 to 4; review set 5 is set 4 value for value plus rule 5. The only number is
+1.645, the line already in force for time-series specs since DX51.
+
+1. **Cash is charged in full** (`cash_accrual: sessions_252`). Each trading session charges the annual
+   T-bill rate (DTB3) / 252, the review's formula, so a year of sessions charges the whole rate. Before:
+   DTB3 / 360 a session, about 70% of the rate in a year.
+2. **An old method plus a switch must first beat itself without the switch**
+   (`switch_rule: spanning_joint_with_ungated`, `switch_spanning_min_tstat: 1.645`). The same method
+   without the switch joins the comparison. What the switched book earns beyond all its controls, that one
+   included, must be significant: one joint spanning alpha with a HAC t above 1.645. For such a spec this
+   replaces "a higher mean IC and a spanning alpha above 0 against each baseline": the two mean ICs were
+   averages over different days. The spec declares the method without the switch, and the screen builds that
+   score and its book itself:
+   ```yaml
+   switch:
+     ungated: {fn: my_package.my_module:old_score, params: {lookback: 252}}   # what the score is without the switch
+     why: "What the switch is and why it should help"                         # prose, outside the spec hash
+   ```
+   A cross-sectional spec whose whole target book is empty on days when its inputs exist, without a
+   `switch:` block, is refused before anything is recorded. This also catches single days on which every
+   score is equal by coincidence or a gap in the data: repair the score first. A time-series spec is not
+   refused by the code, because it already meets the joint alpha against always-long; there the pre-check
+   (skill `spec-check`) asks whether the score is an old score times a state. The code cannot see whether
+   `ungated` really is the same method without the switch either: the pre-check judges that too.
+3. **A target of zero goes to zero** (`zero_target: full_exit`). On a rebalance day, an instrument whose
+   target is exactly zero and that can trade is closed in full. Every other target keeps set 3's no-trade
+   band, entries included. The same rule holds for every costed book of the screen, so an equal-weight
+   comparison book behind the same switch empties too. Before: a zero target was sold only to the band's edge.
+4. **A card's own earlier tries count, and never help** (`own_tries: count_only`). Every earlier look and
+   every earlier test in the same family that names the same card enters the family's multiple-testing
+   correction (BH) with p = 1: it counts as a try and cannot lower the bar. The rows of other cards are
+   unchanged. The audit had found this for looks only; earlier specs of the same card open the same door, so
+   the research lead widened the wording to both and told the owner.
+5. **An unlisted fund takes no slot** (`equal_weight_baseline: listed_only`). The review's equal-weight book
+   splits its money at each rebalance only over the funds that have a price that day; a fund joins at the
+   first rebalance after its listing, and the book starts on the strategy's own first day. Before: an
+   unlisted fund kept an empty slot that earned nothing, not even interest, which set the comparison too low.
+
+What they do not cover: a `condition.yaml` declares no gate rule set, so rules 1 to 4 do not reach it (its
+own test already compares the book with and without the switch and charges the full bill rate). A
+cross-sectional spec without a switch keeps set 3's baseline rule. Tests:
+`tests/unit/test_g300_rule_sets.py`.
 
 ### Universe versions (G184, owner decisions DX144, DX159 and DX163)
 
@@ -450,9 +497,10 @@ Thursday's (found 2026-12-13, G123). The unit tests run every registered signal 
 A frame of several FRED series has a row for every date any of them has, and the others are blank
 there. `x.reindex(sessions, method="ffill")` looks rows up by date and copies the blank; with
 `.fillna(0)` after it, cash earns nothing that day (found 2026-12-13, G129: 126 sessions of IDEA-085).
-A quick screen's "above cash" charges about 70% of the bill rate: DTB3 / 360, once per trading session. A long-only
-book therefore looks slightly too good there (SPY over IDEA-070's window: Sharpe 0.47, against 0.44 with DTB3 / 252);
-the review's `raw_sharpe.json` uses DTB3 / 252. Recorded runs stay as they are (noted 2026-12-23, G280).
+A quick screen under rule sets 1 to 3 charges about 70% of the bill rate as "above cash": DTB3 / 360, once per trading
+session. A long-only book therefore looks slightly too good there (SPY over IDEA-070's window: Sharpe 0.47, against 0.44
+with DTB3 / 252). From screen rule set 4 on (in force from the merge of the G300 PR) a screen charges DTB3 / 252 like the
+review's `raw_sharpe.json`. Recorded runs stay as they are (noted 2026-12-23, G280).
 In an EDA use `load_fred([...], on=sessions)` and `load_cash(sessions)`
 (`knowledge/shared/eda/data.py`). `eda run` refuses a folder with such a line, and a unit test scans
 the repo (`knowledge/shared/eda/blank_rows.py`).
@@ -465,7 +513,7 @@ refuses an `eda.md` that recommends `close` without it (`knowledge/shared/eda/fa
 
 | strategy_id | track | state | note |
 |---|---|---|---|
-| `sector_rotation_v1` | etf_rotation | retired (2026-10-02) | Phase 1 reference strategy. First review (run `ee3a7b06`, 2026-06-12): net Sharpe 0.84, cash included, vs EW baseline 0.83 → REVISE. Re-test over cash (run `dbc75d7c`): Sharpe 0.747 vs 0.707, DSR 0.813 (< 0.95 gate), too short a history, no alpha over the benchmarks (t 0.85). Its high-yield spread rule had no data before November 2023, so no run tests that rule. |
+| `sector_rotation_v1` | etf_rotation | retired (2026-10-02) | Phase 1 reference strategy. First review (run `ee3a7b06`, 2026-06-12): net Sharpe 0.84, cash included, vs EW baseline 0.83 → REVISE. Re-test over cash (run `dbc75d7c`): Sharpe 0.747 vs 0.707 (0.727 when a fund not yet listed takes no slot, the rule of review set 5), DSR 0.813 (< 0.95 gate), too short a history, no alpha over the benchmarks (t 0.85). Its high-yield spread rule had no data before November 2023, so no run tests that rule. |
 | `rp_trend_book_v1` | etf_rotation | candidate | Risk-parity book with a trend gate. Review run `d8cba4eb` (2026-11-04): Sharpe over cash 0.52, verdict FORCED: finished with `--force` after the data check had failed on CPER's extreme returns. Not promoted. |
 
 The live list is `python -m alpha_research.pool list`, and the 策略篮子 page of the home page names its members; this table was
