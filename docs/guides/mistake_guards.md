@@ -13,6 +13,11 @@ python -m knowledge.shared.guards read <page> --same --by NAME --why "..."    # 
 
 `tests/unit/test_guards_repo.py` runs all of them over the repo, so a pull request with an old mistake is red.
 
+**The order (charter P10 as reworded on 2026-12-27, G303).** Scripts and tests come first: a script can rebuild every number,
+programs check the calculations and rules that matter, and every past miscalculation leaves an automatic test. A second
+reader, person or AI, comes after them and never instead of them. What a program can check gets a program, not a question
+to the reader; the reader's record below covers only what no program can see yet.
+
 ## The owner's page
 
 `knowledge/studies/2026-12-23_audit_all_experiments/2026-12-24_全部实验_防错方案.html` says in Chinese, per kind of
