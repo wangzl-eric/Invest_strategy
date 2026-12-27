@@ -29,6 +29,7 @@ from knowledge.shared.guards.dates import (
     whole,
 )
 from knowledge.shared.guards.right_way import ACTED, idle
+from knowledge.shared.guards.tied_books import unlisted
 
 LOOKS = "p7_looks.json"
 IDEAS = "knowledge/reports/IDEAS.md"
@@ -364,7 +365,10 @@ def _acted_rows(repo: Repo, path: str) -> Optional[List[Dict[str, Any]]]:
 
 
 def not_the_rule(repo: Repo) -> Iterable[Hit]:
-    """A text that says a rule acts every day where the engine reads it at the month end, and rules nobody counted."""
+    """A text that says a rule acts every day where the engine reads it at the month end, and rules nobody counted.
+
+    Also a screen's best-k book that equal scores emptied (tied_books.py)."""
+    yield from unlisted(repo)
     for p in repo.files(*SPECS):
         text = repo.text(p)
         spec = _loaded(repo, p)

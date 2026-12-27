@@ -1,0 +1,35 @@
+schema: second_reader/1
+readings:
+- author: G302 text agent
+  read_by: G302 second reader B1
+  'on': '2026-12-27'
+  words:
+    knowledge/studies/2026-12-23_exploration_equity-funds-ranked/2026-12-23_股票基金互比_数据探索.html:
+    - b5b9923171
+    - f33008d75a
+    - 2ba0f7e5b8
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 都已扣交易成本、都减现金、都调到一年 10% 波动
+      answer: 同样的基金、日子、成本和波动，但方向不同：美元那张有一半时间是卖，平均买入一直是买。所以坏月份 +2.3% 对 −5.5% 说的是方向，不是本事。改正以前 0.28 对 0.22 看着赢，日子对了以后是
+        0.17 对 0.22，我自己重做也是这两个数。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 隔一年的名次相关还有 0.69，其中一部分是必然的
+      answer: 长期反转用四年的涨跌打分，隔一年再看有三年是同一段，所以名次一定像，和行情无关。最强三分之一减最弱三分之一也一定是正数，能看的只是它变宽还是变窄。页面对前一点写明了。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 去掉 2008-09 到 2009-03 和 2020-02 到 04 也有 69%
+      answer: 一起动的部分去掉两次危机从 72% 变 69%，美国大盘和美元的相关从 0.67 变 0.66，都还在。我另写程序从基金价格算，得到 72.3%、0.67 和 0.66。美元那张只写了最好的两年是
+        2020 和 2022，没有写去掉以后夏普剩多少，是个小缺口；它本来就不如平均买入。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: 这是事后挑出来的一个月，只用来看差距能有多大
+      answer: 2022 年 11 月的例子是事后挑的，页面自己说了。美元那张的后三列是看过旧结果以后才改正的，页面写了 12 月 27 日、原来的 0.28 和 16%，也写了检验的数字照抄、没有重做。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 付钱的是被成绩单逼着卖出输家的管理人
+      answer: 这是说法，没有量。要查清，得有各国基金的资金进出，或者基金经理的季度持仓，看连年落后的国家是不是真被卖出，卖完以后有没有回来。

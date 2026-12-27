@@ -10,6 +10,7 @@ Run: PYTHONPATH=. python knowledge/studies/2026-12-23_exploration_equity-funds-r
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -89,6 +90,8 @@ RUNS = {
     "062": "lt_reversal_country_idea062",
 }
 RANKED = ("055", "056", "062")
+#: IDEA-051 read the weekly dollar index before its release; its scores and book with the right days (G302, 2026-12-27)
+MENDED = {"051": HERE.parent / "2026-12-24_what_gets_in"}
 
 
 # ------------------------------------------------------------------------------------------------------------ readers
@@ -132,8 +135,22 @@ def saved(card: str, rel: str) -> Path:
 
 
 def scores(card: str) -> pd.DataFrame:
-    s = pd.read_parquet(saved(card, "stages/03_scores/scores.parquet"))
+    if card in MENDED:
+        sys.path.insert(0, str(MENDED[card]))
+        import correct_051
+
+        s = correct_051.scores_twice(saved(card, "."))[1]
+    else:
+        s = pd.read_parquet(saved(card, "stages/03_scores/scores.parquet"))
     return s[s.index <= cutoff()].dropna(how="all")
+
+
+def book(card: str, which: str) -> pd.DataFrame:
+    """One saved daily book of a recorded run; for a mended card its signal book is the corrected one."""
+    if card in MENDED and which == "signal":
+        f = MENDED[card] / "results/idea051_corrected_long_short.csv.gz"
+        return pd.read_csv(f, index_col=0, parse_dates=True)
+    return pd.read_parquet(saved(card, f"stages/05_portfolio/portfolio_{which}.parquet"))  # fmt: skip
 
 
 # ------------------------------------------------------------------------------------------------------------ helpers
@@ -749,12 +766,12 @@ def s10_recorded(D) -> dict:
         }
         books = {}
         for k in ("signal", "equal_weight"):
-            b = pd.read_parquet(saved(card, f"stages/05_portfolio/portfolio_{k}.parquet"))["net"]  # fmt: skip
+            b = book(card, k)["net"]  # fmt: skip
             books[k] = b[b.index >= start]
         c = cash.reindex(books["signal"].index.union(cash.index)).ffill()
         c = c.reindex(books["signal"].index)
         # above cash: a bought book pays the bill rate on the days it holds funds, a book half bought and half sold needs none
-        gross = {k: pd.read_parquet(saved(card, f"stages/05_portfolio/portfolio_{k}.parquet"))["gross"].reindex(books[k].index) for k in books}  # fmt: skip
+        gross = {k: book(card, k)["gross"].reindex(books[k].index) for k in books}  # fmt: skip
         idle = gross["equal_weight"] == 0
         x = {"equal_weight": books["equal_weight"] - c.where(~idle, 0.0)}
         if card in (
