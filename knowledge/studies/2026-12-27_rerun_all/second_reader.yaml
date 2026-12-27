@@ -57,3 +57,12 @@ readings:
       - 45507cb1e1
       - 8e37c72a07
       - a1b2e8a4b8
+  - 'on': '2026-12-28'
+    by: 研究主管
+    why: Three cells of the table say 只在本机看, the site's own words, in place of 只能在你电脑上看; no number and no conclusion
+      changed.
+    words:
+      knowledge/studies/2026-12-27_rerun_all/2026-12-28_全部策略_按现在的方法重跑_复核.html:
+      - 45507cb1e1
+      - 8e37c72a07
+      - 2efb9e53d6

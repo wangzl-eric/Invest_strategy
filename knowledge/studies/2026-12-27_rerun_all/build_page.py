@@ -544,7 +544,7 @@ class Page:
         for test in self.order(kinds):
             r = self.by[test]
             if r["vendor"]:
-                sharpe = "<span class='ex'>数字只能在你电脑上看</span>"
+                sharpe = "<span class='ex'>数字只在本机看</span>"
             else:
                 sharpe = self.numbers(test)
             then = self.then(r)
