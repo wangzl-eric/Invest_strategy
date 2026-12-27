@@ -82,8 +82,13 @@ KNOWN_WHOLE = {"saved": 0.8712, "buy_only": 0.7434}
 TOLERANCE = 0.0005
 #: what the page showed when the owner kept the basket, on the old curves of 017
 OLD_PAGE = {"sharpe": 0.905, "max_dd": -0.231, "whole_shares": 0.84, "paper": 0.91}
-#: how many mixes had been looked at when this one was picked (research lead, 2026-12-28)
+#: how many mixes had been looked at when this one was picked: the basket page's own counter on the day the owner
+#: kept the basket (94; research lead, 2026-12-28)
 MIXES_LOOKED_AT = 94
+#: the four mixes with 60/40 (plan, section 9) were looked at after those 94
+MIXES_AFTER = 4
+#: the clock of 60/40: M-001 is SPY and IEF from close to close
+SIXTY_CLOCK = "close"
 
 SCREEN_RUNS = {
     "070": "momentum_after_gain_xs_idea070@5841d4e5e602",
@@ -173,6 +178,13 @@ def exposure(
         ).to_numpy() * times
         out["shorts"] += -w.clip(upper=0.0).sum(axis=1).to_numpy() * times
     return out
+
+
+def first_money(first: pd.DataFrame) -> pd.Series:
+    """The old base book's money in funds, from the first handbook's holdings: cash funds and SHY left out."""
+    out = (*GROUPS["cash"], *GROUPS["shy"])
+    mine = [c for c in first.columns if c.startswith("w_") and c[2:] not in out]
+    return first[mine].sum(axis=1)
 
 
 # --- the data step ----------------------------------------------------------------------------------------------------
@@ -406,11 +418,35 @@ def data(here: Path = HERE) -> None:
             w.reindex(daily.index).ffill().fillna(0.0).abs().sum(axis=1)
         )
         ffilled[key] = missing
+    for (
+        key
+    ) in (
+        FORMS
+    ):  # money in funds per unit of a strategy: bought only, no cash funds, SHY apart
+        w = weights[key].reindex(daily.index).ffill().fillna(0.0).clip(lower=0.0)
+        groups = {c: group_of(str(c)) for c in w.columns}
+        risky = [c for c, g in groups.items() if g not in ("cash", "shy")]
+        out[f"money:{key}"] = w[risky].sum(axis=1)
+        out[f"shy:{key}"] = w[[c for c, g in groups.items() if g == "shy"]].sum(axis=1)
+    out["money:M-010"] = first_money(first).reindex(daily.index)
+    need(not out["money:M-010"].isna().any(), "a day has no holding of the old book")
     for version, keys in VERSIONS.items():
         e = exposure(weights, wide[version][keys], days)
         for column in e:
             out[f"{version}:{column}"] = e[column]
     out.index.name = "date"
+    for version, keys in VERSIONS.items():
+        both = out.loc[days, f"{version}:money_with_shy"]
+        risky = out.loc[days, f"{version}:money_without_shy"]
+        for part, whole in (("money", risky), ("shy", both - risky)):
+            by_strategy = sum(
+                out.loc[days, f"{part}:{k}"] * monthly_to_days(wide[version][k], days)
+                for k in keys
+            )
+            gap = float((by_strategy - whole).abs().max())
+            need(
+                gap < 1e-9, f"{version}: {part} by strategy does not add up, {gap:.1e}"
+            )
 
     # ---- holdings x size x returns, less costs, is the drawn curve
     end_to_end = {}
@@ -514,6 +550,11 @@ def curve_from_sizes(files: SimpleNamespace, version: str) -> pd.Series:
         files.daily[k].reindex(days) * monthly_to_days(saved[k], days)
         for k in VERSIONS[version]
     )
+
+
+def scale_factor(x: pd.Series) -> float:
+    """How many times ``x`` is held to have 10% volatility over its days."""
+    return TARGET / float(x.std() * bk.YEAR)
 
 
 def sharpe(x: pd.Series, vol_times: float = 1.0) -> float:
@@ -633,8 +674,166 @@ def summary_of_exposure(e: pd.DataFrame) -> dict:
     return out
 
 
+# --- the basket together with 60/40 (plan, section 9) -----------------------------------------------------------------
+
+
+def half_and_half(
+    parts: pd.DataFrame, other: pd.Series, clocks: Mapping[str, str]
+) -> tuple:
+    """Half the parts of a book and half ``other``, both already at 10%: (daily at 10%, factor to 10%, vol_times).
+
+    The volatility of the sum is read as the tool reads it, each part of the book a sleeve of its own.
+    """
+    sleeves = 0.5 * parts.assign(other=other)
+    daily, vol, times = bk._volatility(sleeves, {**clocks, "other": SIXTY_CLOCK})
+    return daily * (TARGET / vol), TARGET / vol, times
+
+
+def seventh(
+    frame: pd.DataFrame, sixty: pd.Series, clocks: Mapping[str, str]
+) -> bk.Basket:
+    """The basket's own rule with 60/40 above cash as one more strategy."""
+    seven = frame.assign(sixty=sixty.reindex(frame.index))
+    need(not seven["sixty"].isna().any(), "a day without 60/40")
+    return bk.basket(seven, METHOD, {**clocks, "sixty": SIXTY_CLOCK})
+
+
+def seventh_money(
+    held: bk.Basket, per_unit: pd.DataFrame, days: pd.DatetimeIndex
+) -> pd.Series:
+    """Money in funds of :func:`seventh`, a day: each size x the money per unit; a unit of 60/40 is all money."""
+    sizes = held.path * (TARGET / held.vol_before)
+    money = sum(
+        monthly_to_days(sizes[k], days)
+        * (1.0 if k == "sixty" else per_unit[k].reindex(days).to_numpy())
+        for k in sizes.columns
+    )
+    return pd.Series(money, index=days)
+
+
+def mix_row(
+    x: pd.Series,
+    vol_times: float,
+    money: Mapping[str, pd.Series],
+    sixty: Mapping[str, object],
+    spy_excess: pd.Series,
+) -> dict:
+    """The numbers of one mix ``x`` (above cash, at 10%). ``sixty``: its curve and its Sharpe after the loan."""
+    spy = page_scale(spy_excess)
+    table = bk.numbers(pd.DataFrame({"x": x, "spy": spy}), spy_excess, {"x": vol_times})
+    row = table.loc["x"]
+    fall = bk.deepest_falls(x.to_frame("x"), 1)[0]
+    loans = {k: loan(m, float(x.mean() * 252)) for k, m in money.items()}
+    months = bk.monthly(pd.DataFrame({"x": x, "sixty": sixty["curve"]}))
+    spans = {
+        "2009_2016": x.loc["2009":"2016"],
+        "2017_2025": x.loc["2017":"2025"],
+        "2009_2021": x.loc["2009":"2021"],
+        "2022_2025": x.loc["2022":"2025"],
+        "without_2020": x[x.index.year != 2020],
+    }
+    return {
+        "sharpe": row["sharpe"],
+        "a_year": row["cagr"],
+        "max_dd": row["max_dd"],
+        "fall_first": fall.first,
+        "fall_bottom": fall.bottom,
+        "fall_back": fall.back,
+        "worst_month": row["worst_month"],
+        "worst_month_is": row["worst_when"],
+        "year_2020": total(x[x.index.year == 2020]),
+        "year_2022": total(x[x.index.year == 2022]),
+        "spans": {k: sharpe(v, vol_times) for k, v in spans.items()},
+        "beta_real": row["beta"],
+        "beta_at_10": row["beta"] / table.at["spy", "beta"],
+        "sharpe_after_loan": {k: v["sharpe_after"] for k, v in loans.items()},
+        "money": {
+            k: {"mean": v["mean"], "share_above_1.5": v["share_above"]}
+            for k, v in loans.items()
+        },
+        "gap_to_sixty": sharpe(x, vol_times) - sharpe(sixty["curve"]),
+        "gap_to_sixty_after_loan": {
+            k: v["sharpe_after"] - sixty["sharpe_after"] for k, v in loans.items()
+        },
+        "gap_one_error": bk.sharpe_gap_error(x, sixty["curve"]),
+        "corr_sixty_monthly": months.corr().at["x", "sixty"],
+        "vol_times": vol_times,
+    }
+
+
+def with_sixty(
+    files: SimpleNamespace,
+    held: Mapping[str, bk.Basket],
+    plain: Mapping[str, pd.Series],
+    curves: pd.DataFrame,
+    spy_excess: pd.Series,
+) -> dict:
+    """Section 9: two ways of putting 60/40 beside the basket, both versions; 60/40 alone; the old base book."""
+    daily, exp, clocks = files.daily, files.exposure, files.sources["clocks"]
+    days = curves.index
+    k = scale_factor(plain["sixty"].loc[days])
+    money_60 = pd.Series(k, index=days)
+    mean_60 = float(curves["sixty"].mean() * 252)
+    alone_loan = loan(money_60, mean_60)
+    alone = {"curve": curves["sixty"], "sharpe_after": alone_loan["sharpe_after"]}
+    out = {
+        "mixes_after": MIXES_AFTER,
+        "sixty": mix_row(
+            curves["sixty"],
+            1.0,
+            {"without_shy": money_60, "with_shy": money_60},
+            alone,
+            spy_excess,
+        ),
+        "versions": {},
+    }
+    for v, keys in VERSIONS.items():
+        x, factor, times = half_and_half(bk.parts(held[v]), curves["sixty"], clocks)
+        money = {
+            label: 0.5 * factor * (exp[f"{v}:money_{label}_shy"].loc[days] + money_60)
+            for label in ("without", "with")
+        }
+        half = mix_row(
+            x,
+            times,
+            {"without_shy": money["without"], "with_shy": money["with"]},
+            alone,
+            spy_excess,
+        )
+        h = seventh(daily[keys], daily["r_m001"] - daily["cash"], clocks)
+        need(h.daily.index.equals(days), "the seventh way has other days")
+        risky = exp[[f"money:{n}" for n in keys]].set_axis(keys, axis=1)
+        shy = exp[[f"shy:{n}" for n in keys]].set_axis(keys, axis=1)
+        row = mix_row(
+            h.daily,
+            h.vol_times,
+            {
+                "without_shy": seventh_money(h, risky, days),
+                "with_shy": seventh_money(h, risky + shy, days),
+            },
+            alone,
+            spy_excess,
+        )
+        sizes = h.path["sixty"] * (TARGET / h.vol_before)
+        row["sixty_size_mean"] = sizes.mean()
+        row["sixty_size_median"] = sizes.median()
+        out["versions"][v] = {"half": half, "seventh": row}
+
+    old = page_scale(plain["m010"].loc[days])
+    x, factor, times = half_and_half(
+        old.to_frame("old"), curves["sixty"], clocks | {"old": SIXTY_CLOCK}
+    )
+    money_old = exp["money:M-010"].loc[days] * scale_factor(plain["m010"].loc[days])
+    money = 0.5 * factor * (money_old + money_60)
+    out["old_base_book"] = {
+        "sharpe": sharpe(x, times),
+        "sharpe_after_loan": loan(money, float(x.mean() * 252))["sharpe_after"],
+    }
+    return out
+
+
 def compute(files: SimpleNamespace, made_on: str) -> dict:
-    """Every number of sections 1 to 10, from the four files."""
+    """Every number of sections 1 to 12, from the four files."""
     daily, sources = files.daily, files.sources
     held = baskets(files)
     days = held["saved"].daily.index
@@ -672,7 +871,7 @@ def compute(files: SimpleNamespace, made_on: str) -> dict:
     }
     mean_a_year = {k: float(curves[k].mean() * 252) for k in curves}
 
-    # --- 10 (needed by 1)
+    # --- 11 (needed by 1)
     loans = {
         v: {
             label: loan(exp[v][column], mean_a_year[v])
@@ -970,7 +1169,10 @@ def compute(files: SimpleNamespace, made_on: str) -> dict:
     }
 
     # --- 9
-    s9 = {
+    s9 = with_sixty(files, held, plain, curves, spy_excess)
+
+    # --- 10
+    s10 = {
         "cannot_be_held": [
             k for k, s in sources["strategies"].items() if not s["can_be_held"]
         ],
@@ -995,13 +1197,14 @@ def compute(files: SimpleNamespace, made_on: str) -> dict:
             "s6_falls": s6,
             "s7_bad_times": s7,
             "s8_how_sure": s8,
-            "s9_what_is_missing": s9,
-            "s10_loan": {
+            "s9_with_sixty": s9,
+            "s10_what_is_missing": s10,
+            "s11_loan": {
                 "spread": hb.PARAMS["loan_spread"],
                 "limit": hb.PARAMS["gross_cap"],
                 **loans,
             },
-            "s11_sources": sources,
+            "s12_sources": sources,
         }
     )
 

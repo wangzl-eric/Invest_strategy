@@ -8,6 +8,7 @@ import importlib.util
 import json
 import math
 from pathlib import Path
+from types import SimpleNamespace
 
 import pandas as pd
 import pytest
@@ -210,3 +211,111 @@ def test_the_numbers_come_from_the_files_and_the_same_twice(files, found):
 def test_the_gzip_files_carry_no_time():
     for name in ("daily.csv.gz", "exposure.csv.gz"):
         assert (FOLDER / name).read_bytes()[4:8] == b"\0\0\0\0"
+
+
+# --- with 60/40 (plan, section 9) --------------------------------------------------------------------------------------
+
+#: the research lead's table: Sharpe, after the loan without and with SHY, deepest fall, 2022
+WITH_SIXTY = {
+    ("saved", "half"): (1.0374, 0.9642, 0.9484, -0.2087, -0.1859),
+    ("saved", "seventh"): (1.0156, 0.9200, 0.8944, -0.2157, -0.1494),
+    ("buy_only", "half"): (0.9001, 0.8621, 0.8561, -0.2289, -0.1881),
+    ("buy_only", "seventh"): (0.8416, 0.7894, 0.7794, -0.2253, -0.1730),
+}
+
+
+def test_half_and_half_by_hand():
+    days = pd.date_range("2001-01-01", periods=4)
+    a = pd.DataFrame({"a": [0.01, -0.01, 0.01, -0.01]}, index=days)
+    b = pd.Series([0.01, -0.01, -0.01, 0.01], index=days)
+    # half of each: +1%, -1%, 0, 0; its volatility a day is sqrt(0.0002 / 3), one clock, so read from the days
+    x, factor, times = bb.half_and_half(a, b, {"a": "close"})
+    want = 0.10 / (math.sqrt(0.0002 / 3) * math.sqrt(252))
+    assert factor == pytest.approx(want)
+    assert times == pytest.approx(1.0)
+    assert x.tolist() == pytest.approx([0.01 * want, -0.01 * want, 0.0, 0.0])
+
+
+def test_the_money_and_the_loan_of_the_seventh_way_by_hand():
+    days = pd.DatetimeIndex(["2001-01-30", "2001-01-31", "2001-02-01"])
+    held = SimpleNamespace(
+        path=pd.DataFrame(
+            {"a": [4.0, 1.0], "sixty": [1.0, 3.0]},
+            index=pd.PeriodIndex(["2001-01", "2001-02"], freq="M"),
+        ),
+        vol_before=0.20,  # so every size is halved
+    )
+    per_unit = pd.DataFrame({"a": [0.6, 0.4, 0.5]}, index=days)
+    money = bb.seventh_money(held, per_unit, days)
+    # January: a 2, 60/40 0.5; February: a 0.5, 60/40 1.5; a unit of 60/40 is all money
+    assert money.tolist() == pytest.approx([1.7, 1.3, 1.75])
+    out = bb.loan(money, 0.08)
+    assert out["borrowed_mean"] == pytest.approx((0.7 + 0.3 + 0.75) / 3)
+    assert out["sharpe_after"] == pytest.approx(
+        0.8 - 0.015 * out["borrowed_mean"] / 0.1
+    )
+    assert out["share_above"] == pytest.approx(2 / 3)
+
+
+@pytest.mark.parametrize("version", VERSIONS)
+def test_the_parts_of_the_seventh_way_add_up_to_its_curve(files, version):
+    daily = files.daily
+    h = bb.seventh(
+        daily[bb.VERSIONS[version]],
+        daily["r_m001"] - daily["cash"],
+        files.sources["clocks"],
+    )
+    parts = bb.bk.parts(h)
+    assert list(parts) == bb.VERSIONS[version] + ["sixty"]
+    pd.testing.assert_series_equal(
+        parts.sum(axis=1), h.daily, check_names=False, atol=1e-12
+    )
+
+
+@pytest.mark.parametrize("version", VERSIONS)
+def test_money_by_strategy_adds_up_to_the_money_of_the_basket(files, version):
+    sizes = bb.sizes_of(files.sizes, version)
+    days = bb.curve_from_sizes(files, version).index
+    for parts, column in (
+        (("money",), "money_without_shy"),
+        (("money", "shy"), "money_with_shy"),
+    ):
+        total = sum(
+            files.exposure[f"{part}:{k}"].loc[days] * bb.monthly_to_days(sizes[k], days)
+            for part in parts
+            for k in bb.VERSIONS[version]
+        )
+        pd.testing.assert_series_equal(
+            total,
+            files.exposure[f"{version}:{column}"].loc[days],
+            check_names=False,
+            atol=1e-9,
+        )
+
+
+@pytest.mark.parametrize("version,way", WITH_SIXTY)
+def test_the_numbers_with_sixty_forty(found, version, way):
+    row = found["s9_with_sixty"]["versions"][version][way]
+    sharpe, without_shy, with_shy, depth, year_2022 = WITH_SIXTY[version, way]
+    got = (
+        row["sharpe"],
+        row["sharpe_after_loan"]["without_shy"],
+        row["sharpe_after_loan"]["with_shy"],
+        row["max_dd"],
+        row["year_2022"],
+    )
+    want = (sharpe, without_shy, with_shy, depth, year_2022)
+    assert got == pytest.approx(want, abs=0.0005)
+
+
+def test_sixty_forty_alone_and_the_old_book_with_it(found):
+    block = found["s9_with_sixty"]
+    assert block["sixty"]["sharpe"] == pytest.approx(0.8643, abs=0.0005)
+    assert block["sixty"]["sharpe_after_loan"]["with_shy"] == pytest.approx(
+        0.8614, abs=0.0005
+    )
+    assert block["sixty"]["max_dd"] == pytest.approx(-0.2230, abs=0.0005)
+    assert block["sixty"]["year_2022"] == pytest.approx(-0.1838, abs=0.0005)
+    assert block["old_base_book"]["sharpe"] == pytest.approx(0.82, abs=0.005)
+    assert block["old_base_book"]["sharpe_after_loan"] == pytest.approx(0.73, abs=0.005)
+    assert (block["mixes_after"], found["s8_how_sure"]["mixes_looked_at"]) == (4, 94)
