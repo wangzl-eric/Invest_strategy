@@ -385,6 +385,10 @@ def _tails(two, bell, three=0, bell3=0.2):
         (_tails(0, 3.3), "一天也没有"),
         (_tails(20, 60.0), "比钟形曲线说的少"),
         (_tails(5, 3.3), "差不多"),
+        (_tails(48, 40.0, 4, 3.0), "大跌的日子和钟形曲线说的差不多"),
+        (_tails(55, 40.0, 4, 3.0), "大跌的日子比钟形曲线说的多一些"),
+        (_tails(65, 84.0, 4, 3.0), "大跌的日子比钟形曲线说的少一些"),
+        (_tails(34, 40.0, 4, 3.0), "大跌的日子和钟形曲线说的差不多"),
     ],
 )
 def test_what_the_big_losses_say(tails, words):
@@ -404,7 +408,9 @@ def test_the_count_the_bell_expects_is_said_plainly():
     [
         # as many as the bell curve's below -2%, many times its days below -3%: both halves are said
         (_tails(20, 22.0, 9, 1.5), "和钟形曲线说的差不多，亏超过 3% 的却多得多"),
-        (_tails(12, 30.0, 9, 2.0), "比钟形曲线说的少，亏超过 3% 的却多得多"),
+        (_tails(12, 30.0, 9, 2.0), "比钟形曲线说的少得多，亏超过 3% 的却多得多"),
+        # 60% more days than the bell curve's are more, not about as many
+        (_tails(64, 40.0, 26, 8.0), "比钟形曲线说的多一些，亏超过 3% 的却多得多"),
     ],
 )
 def test_the_deepest_losses_are_not_hidden_behind_those_of_two_per_cent(tails, words):

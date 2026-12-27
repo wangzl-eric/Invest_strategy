@@ -29,4 +29,5 @@
 - main merged again (the basket page's files).
 - Files: `alpha_research/portfolio/return_shape.py`, `alpha_research/research_pack/home/shapes.py`,
   `tests/unit/test_return_shape.py`, `tests/unit/test_home_returns.py`, `docs/guides/research_home_page.md`
+- After the last second reading: a count of big losses 37% to 60% above the bell curve's now reads 多一些 and no longer 差不多 (five long-only books); on `/returns` the long-short curve of IDEA-070 carries 只能比较 and is not counted under 通过.
 - Status: COMPLETE on the branch; not pushed, no PR

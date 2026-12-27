@@ -552,10 +552,23 @@ def _deeper_far_more(daily: Spread) -> Optional[Tail]:
     return found[-1] if found else None
 
 
+def _beside_the_bell(tail: Tail) -> str:
+    """The days of a depth beside the bell curve's, in words, where they are not :func:`_far_more`. "About as many" is
+    fewer than 3 days apart, or within a quarter: 64 days against 40 are more, not about as many.
+    """
+    more = tail.count - tail.bell
+    if more >= 3 and tail.count >= 1.25 * tail.bell:
+        return "比钟形曲线说的多一些"
+    if more <= -3 and tail.count <= tail.bell / 2:
+        return "比钟形曲线说的少得多"
+    if more <= -3 and tail.count <= tail.bell / 1.25:
+        return "比钟形曲线说的少一些"
+    return "和钟形曲线说的差不多"
+
+
 def tail_says(daily: Spread) -> str:
     two, three = daily.tails
     deep = _deeper_far_more(daily)
-    few = two.count <= two.bell / 2 and two.bell - two.count >= 3
     worst = (
         f"最差一天亏 {-daily.worst:.1%}（{daily.worst_when}）。"
         if daily.worst < 0
@@ -575,12 +588,9 @@ def tail_says(daily: Spread) -> str:
     elif many_big_losses(daily):
         said = f"大跌的日子比钟形曲线说的多得多：{both}拿钟形曲线估大跌，会估得太少。"
     elif deep:  # not far more below -2%, far more deeper down
-        near = "比钟形曲线说的少" if few else "和钟形曲线说的差不多"
-        said = f"亏超过 2% 的日子{near}，亏超过 {-deep.level:.0%} 的却多得多：{both}拿钟形曲线估最深的大跌，会估得太少。"
-    elif few:
-        said = f"大跌的日子比钟形曲线说的少：{both}"
+        said = f"亏超过 2% 的日子{_beside_the_bell(two)}，亏超过 {-deep.level:.0%} 的却多得多：{both}拿钟形曲线估最深的大跌，会估得太少。"
     else:
-        said = f"大跌的日子和钟形曲线说的差不多：{both}"
+        said = f"大跌的日子{_beside_the_bell(two)}：{both}"
     return "说明什么：" + said + worst
 
 

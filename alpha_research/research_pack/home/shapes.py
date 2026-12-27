@@ -58,6 +58,8 @@ GROUPS = (
     ("none", "底仓（不做通过与否的检验）"),
 )
 BLUE, ORANGE, RED, GREY = "#257de0", "#f47230", "#ec4647", "#8a94a6"
+#: behind the curve of a passed card that cannot be held as it stands; the basket page's words for it
+LOOK_ONLY = "只能比较"
 #: beside a book dated from one open to the next: what "a day" and its date mean there
 OPEN_DAYS = "这条按开盘到开盘记账：图里说的某一天，是前一天开盘到这天开盘这一段，日期写的是结束的那天。"
 #: in the block of a book whose run saved nothing that says which days it held something
@@ -436,10 +438,17 @@ def _month(day: pd.Timestamp) -> str:
     return f"{day:%Y-%m}"
 
 
+def _look_only(b: Book) -> bool:
+    """A passed card's curve that cannot be held as it stands: it stands under 通过 with its card, and is not counted."""
+    return b.group == "pass" and not b.holdable
+
+
 def _tag(b: Book) -> str:
-    """What stands behind a name: its card or model id, and that it may only be seen here."""
+    """What stands behind a name: its card or model id, that it can only be compared, that it may only be seen here."""
     said = b.card or b.model or b.key
     out = f"<small>{esc(said)}</small>"
+    if _look_only(b):
+        out += f"<small>{LOOK_ONLY}</small>"
     if b.private:
         out += f'<small class="shp-private">{esc(basket.PRIVATE)}</small>'
     return out
@@ -1071,7 +1080,9 @@ def table_html(books: Sequence[Book]) -> str:
         mine = [b for b in books if b.group == group]
         if not mine:
             continue
-        out += f'<tbody><tr class="shp-group"><th colspan="{len(HEADS)}">{esc(said)}（{len(mine)}）</th></tr>'
+        only = sum(_look_only(b) for b in mine)
+        many = f"{len(mine) - only}" + (f"，另有 {only} 条{LOOK_ONLY}" if only else "")
+        out += f'<tbody><tr class="shp-group"><th colspan="{len(HEADS)}">{esc(said)}（{many}）</th></tr>'
         for n, b in enumerate(mine):
             cells = "".join(
                 f'<td data-h="{esc(h)}" data-v="{"" if v is None else _num(v)}">{shown}</td>'
@@ -1117,10 +1128,11 @@ def small_html(books: Sequence[Book]) -> str:
         out += f'<h3>{esc(said)}</h3><div class="shp-grid">'
         for b in mine:
             a = b.shape.average
+            only = f"<em>{LOOK_ONLY}</em>" if _look_only(b) else ""
             private = "<em>只在本机看</em>" if b.private else ""
             out += (
                 f'<button type="button" class="shp-mini" data-shp-open="{esc(b.key)}">'
-                f'<span class="shp-name">{esc(b.name)}{private}</span>{small_svg(b.shape)}'
+                f'<span class="shp-name">{esc(b.name)}{only}{private}</span>{small_svg(b.shape)}'
                 f"<span>t {two(a.t)}，{SIDE_ZH[a.side]}</span></button>"
             )
         out += "</div>"

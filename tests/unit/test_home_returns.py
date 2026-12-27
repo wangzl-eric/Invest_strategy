@@ -540,6 +540,18 @@ def test_a_passed_card_is_marked_in_the_first_picture(shelf):
     assert "IDEA-902.long" in marked and "IDEA-902.ls" in passed - set(marked)
 
 
+def test_a_passed_cards_curve_that_cannot_be_held_is_not_counted_as_passed(shelf):
+    on = books(shelf)
+    mine = [b for b in on.values() if b.group == "pass"]
+    only = [b for b in mine if not b.holdable]
+    assert only and len(only) < len(mine)
+    table = unescape(shapes.table_html(list(on.values())))
+    assert f"通过（{len(mine) - len(only)}，另有 {len(only)} 条只能比较）" in table
+    assert table.count("<small>只能比较</small>") == len(only)
+    small = unescape(shapes.small_html(list(on.values())))
+    assert small.count("<em>只能比较</em>") == len(only)
+
+
 def test_one_plain_sentence_of_how_to_look_and_the_rest_folded(shelf):
     text = get(shelf, "/returns")
     assert text.count('<details class="rh-shp-more">') == 4
