@@ -73,7 +73,7 @@ report_names = reports.names_in
 
 
 def _lined(blob: bytes) -> bytes:
-    """A page with the benchmark lines on its growth charts (G307). The file is not changed; a line is never a reason
+    """A page with the benchmark lines on its growth charts (G312). The file is not changed; a line is never a reason
     to lose the page."""
     try:
         return benchmark_lines.on_page(blob)

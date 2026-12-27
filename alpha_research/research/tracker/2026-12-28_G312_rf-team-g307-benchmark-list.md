@@ -6,8 +6,12 @@
   M-255 DIA. No trial, no new data. The goal was built as G307 and now has its own number, G312.
 - After the plan: a line that does not cover a chart is said in words; the legend says 仅作对照; charts without the 10%
   switch are left byte for byte (the plan had given them the betas).
+- Checked before hand-in, and repaired: the lines went away on the basket page as soon as another strategy was ticked
+  (the page then fetches its results alone); there the line's end showed a key and not a name; the S&P 500 was grey
+  beside the cards' own grey comparison and has its own colour now. Saved pages: 66 shared charts in 37 pages, 45 get
+  lines, 47 the two betas, 7 only a note that the prices do not reach, 12 stay byte for byte.
 - Files: `knowledge/shared/{benchmark_lines.py,benchmark_lines.yaml,book_chart.py}`,
   `alpha_research/research_pack/home/server.py`, `alpha_research/research/lineage/models.yaml`,
-  `tests/unit/test_benchmark_lines.py`, `tests/unit/test_home_friends.py`, `docs/guides/{benchmark_lines,research_home_page,model_lineage}.md`,
+  `tests/unit/{test_benchmark_lines,test_home_friends,test_basket_page}.py`, `docs/guides/{benchmark_lines,research_home_page,model_lineage}.md`,
   `docs/repo_layout.md`, `docs/plans/2026-12-28_benchmark_lines_plan.md`
-- Status: IN PROGRESS
+- Status: COMPLETE

@@ -1,4 +1,4 @@
-# Benchmark lines on the website's growth charts (G312, built as G307)
+# Benchmark lines on the website's growth charts (G312)
 
 2026-12-28, base-book researcher, at the owner's request. Plan: `docs/plans/2026-12-28_benchmark_lines_plan.md`.
 
@@ -9,8 +9,8 @@ rule of DX208.
 
 ## What the reader sees
 
-- The added lines are thin and dotted, and the legend says 仅作对照 (for comparison only). Solid is a strategy, dashed is
-  the page's own comparison.
+- The added lines are thin and dotted, each in a colour of its own, and the legend says 仅作对照 (for comparison only).
+  Solid is a strategy, dashed is the page's own comparison.
 - A `click` line is named but not drawn. A click on its name draws it and adds its row to the table.
 - Two more columns at the end of the table: the beta to the real S&P 500, and the beta with both sides at 10% volatility.
   Monthly returns above cash. "—" means fewer than 12 months.
@@ -47,6 +47,7 @@ it was, with one line on the server's error output.
 
 - Returns are ETF total returns (`ret_total`), a mix is set back to its weights every day, no trading cost.
 - Nothing after the chart's last day goes into a page.
+- The basket page writes a name where each line ends, from its `data-short` list; the added lines' names go in there.
 - Basis: a chart with cash gets total returns, a chart of returns above cash gets the lines above three-month bills.
 - A line is not added when the chart already has that model, or a line whose daily returns above cash move with it at a
   correlation of 0.998 or more.

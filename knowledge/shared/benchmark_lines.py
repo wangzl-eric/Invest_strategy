@@ -221,6 +221,10 @@ def _above(line, cash):
     return np.concatenate([[1.0], np.cumprod(1 + _above_cash(line, cash))])
 
 
+def _key(model: str) -> str:
+    return "ref_" + model.replace("-", "").lower()
+
+
 def _added(
     data: Dict[str, Any],
     listed: Mapping[str, Any],
@@ -255,7 +259,7 @@ def _added(
         if any(_same(r, returns, late) for r, late in mine):
             continue
         entry = {
-            "key": "ref_" + model.replace("-", "").lower(),
+            "key": _key(model),
             "name": f"{model} {short_name(model)}",
             "desc": registry()[model].change,
             "sharpe": "cash" if cash else "excess",
@@ -282,11 +286,11 @@ def _notes(
     if added:
         now = "、".join(b["name"].split(" ", 1)[1] for b in added if not b.get("hide"))
         later = "、".join(b["name"].split(" ", 1)[1] for b in added if b.get("hide"))
-        which = "，".join(
-            w for w in (now and f"{now}打开就画", later and f"{later}点名字才画") if w
+        which = "；".join(
+            w for w in (now and f"打开就画的是{now}", later and f"点名字才画的是{later}") if w
         )
         out.append(
-            f"细点线是网站加的参考线，不在报告原件里：{_html.escape(which)}。"
+            f"图例里标着“仅作对照”的细点线，是网站加的参考线，不在报告原件里。{_html.escape(which)}。"
             "用 ETF 含分红的每日收益算，没扣交易成本，只画到这张图的最后一天。"
         )
     if betas:
@@ -306,7 +310,7 @@ def _chart(text: str, m: "re.Match[str]", listed: Mapping[str, Any]) -> str:
     cid = m[1]
     at = text.find("var D=", m.start())
     end = text.find("</script>", at)  # the numbers escape "</", so this ends the script
-    if at < 0 or not text.startswith("</script></div>", end) or bc.MARKER not in m[0]:
+    if at < 0 or end < 0 or bc.MARKER not in m[0]:
         return text
     data, _ = json.JSONDecoder().raw_decode(text, at + 6)
     part = text[m.start() : end]
@@ -376,6 +380,22 @@ def _chart(text: str, m: "re.Match[str]", listed: Mapping[str, Any]) -> str:
     return text[: m.start()] + body + script + text[end + len("</script>") :]
 
 
+def _end_names(text: str, listed: Mapping[str, Any]) -> str:
+    """The basket page writes a name where each line ends and looks it up by key in ``data-short``: the list's lines
+    get their names there too, or the page would write their keys."""
+    mine = {
+        _key(x["model"]): short_name(x["model"])
+        for x in listed["lines"]
+        if x["show"] != "off"
+    }
+
+    def more(m: "re.Match[str]") -> str:
+        names = {**json.loads(_html.unescape(m[1])), **mine}
+        return f'data-short="{_html.escape(json.dumps(names, ensure_ascii=False))}"'
+
+    return re.sub(r'\bdata-short="([^"]*)"', more, text)
+
+
 def on_page(blob: bytes) -> bytes:
     """The page with the list's lines on its shared charts. The same object when there is nothing to add."""
     if b'data-book-chart="v3"' not in blob:
@@ -390,7 +410,7 @@ def on_page(blob: bytes) -> bytes:
     new = text
     for m in reversed(list(same_vol._FRAG.finditer(text))):
         new = _chart(new, m, listed)
-    return blob if new is text else new.encode("utf-8")
+    return blob if new is text else _end_names(new, listed).encode("utf-8")
 
 
 # --------------------------------------------------------------------------- command line

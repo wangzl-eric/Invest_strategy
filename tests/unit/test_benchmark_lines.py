@@ -1,7 +1,8 @@
-"""The benchmark lines the site adds to every shared growth chart (G307). Every price here is made up."""
+"""The benchmark lines the site adds to every shared growth chart (G312). Every price here is made up."""
 
 from __future__ import annotations
 
+import html
 import json
 import re
 import shutil
@@ -197,16 +198,39 @@ def test_the_lines_and_the_market_go_in_and_the_page_keeps_the_rest(lake):
     assert now["books"][:2] == old["books"]  # the page's own books are as they were
     spy = now["books"][2]
     assert spy["name"] == "M-002 一直拿标普 500" and spy["sharpe"] == "cash"
-    assert spy["line"] == {"color": "#6b7280", "dash": "dot", "width": 1.4}
+    assert spy["line"] == {"color": "#9c2f73", "dash": "dot", "width": 1.4}
     # nothing after the chart's last day: one value a date, the last one before the wild days of the lake
     assert len(spy["y"]) == len(now["dates"]) == len(now["market"]["y"])
     assert spy["y"][-1] == pytest.approx((1 + SPY[1:]).prod(), rel=1e-8)
     text = new.decode("utf-8")
-    assert "细点线是网站加的参考线，不在报告原件里：一直拿标普 500、60/40 股债打开就画，一直拿美债点名字才画。" in text
+    assert (
+        "图例里标着“仅作对照”的细点线，是网站加的参考线，不在报告原件里。打开就画的是一直拿标普 500、60/40 股债；点名字才画的是一直拿美债。"
+        in text
+    )
     assert text.count("贝塔：标普 500 涨 1%") == 1
     assert text.startswith("<!doctype html><title>一页</title><p>正文</p>")
     assert text.endswith("</div><p>尾</p>")
     assert bl.on_page(new) is new  # a page that has its lines is not lined again
+
+
+def test_a_part_of_a_page_that_ends_with_the_chart_s_script_gets_its_lines(lake):
+    # what /basket sends when another strategy is ticked: the results alone, with the script last
+    text = page(chart()).decode("utf-8")
+    part = text[text.index("<p>正文") : text.rindex("</script>") + len("</script>")]
+    assert refs(bl.on_page(part.encode())) == refs(bl.on_page(text.encode())) != {}
+
+
+def test_a_page_that_names_the_line_ends_gets_the_names_of_the_added_lines(lake):
+    named = '<div data-short="{&quot;s&quot;: &quot;这个&quot;}">'.encode()
+    blob = page(chart()).replace("<p>正文</p>".encode(), named)
+    new = bl.on_page(blob).decode("utf-8")
+    kept = json.loads(html.unescape(re.search(r'data-short="([^"]*)"', new)[1]))
+    assert kept == {
+        "s": "这个",
+        "ref_m002": "一直拿标普 500",
+        "ref_m001": "60/40 股债",
+        "ref_m253": "一直拿美债",
+    }
 
 
 def test_a_chart_without_cash_gets_lines_above_cash(lake):

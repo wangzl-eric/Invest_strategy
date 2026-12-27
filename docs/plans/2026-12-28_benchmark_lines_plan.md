@@ -34,6 +34,7 @@ These lines are for looking. What a strategy is *judged* against stays the rule 
   prices must reach the chart's last weekday.
 - A chart without the 10% switch is left byte for byte: no line and no beta (replaces section 2, step 4 there).
 - The added lines carry （仅作对照） in the legend.
+- Each line has a colour of its own (plum, ochre, teal). The S&P 500 was grey at first, and most cards draw their own comparison in grey.
 
 ## Files
 
@@ -54,18 +55,18 @@ sessions hold them), CLAUDE.md, skills, config, any saved page.
 ## 1. The list
 
 ```yaml
-# 参考线清单（G307）：网站上每张增长图都会带上的几条线。只是用来看的；一条策略和谁比输赢，按 DX208 的规则定。
+# 参考线清单（G312）：网站上每张增长图都会带上的几条线。只是用来看的；一条策略和谁比输赢，按 DX208 的规则定。
 # 开关只改一个词。show: on = 打开页面就画；click = 图例里有名字，点一下才画；off = 不出现。
-# 加一条线：先在 alpha_research/research/lineage/models.yaml 登记一个编号，再在这里加四行。价格要先入库、签收。
+# 加一条线：先在 alpha_research/research/lineage/models.yaml 登记一个编号，再在这里加一行。价格要先入库、签收。
 # 看清单：python -m knowledge.shared.benchmark_lines        改完先查：python -m knowledge.shared.benchmark_lines check
 betas: on        # 每张表最后加两列贝塔：对真实标普、对调到同样波动的标普
 max_drawn: 6     # 一张图一打开最多画几条线；超过的参考线要点名字才画
 lines:
-  - {model: M-002, made_of: {SPY: 1.0}, show: on, color: "#6b7280"}
+  - {model: M-002, made_of: {SPY: 1.0}, show: on, color: "#9c2f73"}
   - {model: M-001, made_of: {SPY: 0.6, IEF: 0.4}, show: on, color: "#b08a3e"}
-  - {model: M-253, made_of: {IEF: 1.0}, show: click, color: "#3f8f8a"}
-  - {model: M-254, made_of: {QQQ: 1.0}, show: off, color: "#8a6bb1"}   # 价格还没入库、没签收
-  - {model: M-255, made_of: {DIA: 1.0}, show: off, color: "#a3605d"}   # 价格还没入库、没签收
+  - {model: M-253, made_of: {IEF: 1.0}, show: click, color: "#45a89e"}
+  - {model: M-254, made_of: {QQQ: 1.0}, show: off, color: "#5f8f3f"}   # 价格还没入库、没签收
+  - {model: M-255, made_of: {DIA: 1.0}, show: off, color: "#7a5a44"}   # 价格还没入库、没签收
 ```
 
 YAML reads a bare `on` / `off` as true / false: accept both forms. `check` refuses: an unregistered or repeated model, a
@@ -139,7 +140,7 @@ function betas(dates,b,cash,m,i,target,scaled){var s=i+born(b.y,cash,i,b.sharpe)
 
 After the table, one paragraph each, only for what was really added (names from the list):
 
-> 细点线是网站加的参考线，不在报告原件里：{一直拿标普 500、60/40 股债}打开就画，{一直拿美债}点名字才画。用 ETF 含分红的每日收益算，没扣交易成本，只画到这张图的最后一天。
+> 图例里标着“仅作对照”的细点线，是网站加的参考线，不在报告原件里。打开就画的是{一直拿标普 500、60/40 股债}；点名字才画的是{一直拿美债}。用 ETF 含分红的每日收益算，没扣交易成本，只画到这张图的最后一天。
 
 > 贝塔：标普 500 涨 1%，它平均跟着涨百分之几（按月算，都先减掉现金利息）。前一列拿真实的标普比；后一列把两边都调到一年 10% 波动再比，所以标普自己正好是 1。
 

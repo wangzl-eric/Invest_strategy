@@ -2513,7 +2513,7 @@
   status: tested
   first_seen: 2026-12-14
 
-# ---- Benchmark lines of the site's growth charts (G307, knowledge/shared/benchmark_lines.yaml) -----------------------
+# ---- Benchmark lines of the site's growth charts (G312, knowledge/shared/benchmark_lines.yaml) -----------------------
 - id: M-253
   name: IEF 买入持有（7 到 10 年期美债）
   short: 一直拿美债
