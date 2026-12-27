@@ -187,7 +187,9 @@ class TestNotebook:
         N.build(f, run=False, force=True)
         assert N.problems(root, [f]) == []
 
-    def test_it_runs_and_opens_with_outputs(self):
+    def test_it_runs_and_opens_with_outputs(self, monkeypatch):
+        # the study's own cells (explore_cells.py) read the data lake, which CI does not have: the record cells run here
+        monkeypatch.setattr(N, "explore_cells", lambda folder: [])
         nb = nbf.v4.new_notebook(cells=N.build_cells(REAL))
         assert N.execute(nb, REAL) is None
         outs = [
