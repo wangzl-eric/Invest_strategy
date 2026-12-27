@@ -63,3 +63,34 @@ readings:
       question: Which sentence explains instead of measuring, and which data would show it?
       quote: 借了美元的海外公司和银行，美元涨时被迫收缩。
       answer: 这是说法，不是量到的，页面写明自己的测试没有支持它。要查得有新兴市场用本国货币算的长期股票收益，和各国美元债的数额与公布日，手里都没有。
+- author: G299 text agent
+  read_by: G299 second reader 2
+  'on': '2026-12-27'
+  words:
+    knowledge/studies/2026-12-24_what_gets_in/2026-12-24_全部策略_哪类更容易进_复核.html:
+    - 2502c6f3c4
+    - 7cbb7f6823
+    - 76f8962482
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: '同样波动的标普 −2.6%'
+      answer: '每本账都扣掉全部现金利息，再调到 10% 波动，和标普、国债用同样的月份。我自己重算了 070 按整股的账：每年 −3.9 个点，t −2.5，对得上。不齐的是底仓用整股、其他多用纸面，070 按整股算更差，页面写了。'
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: '不是说谁会成功'
+      answer: '五本剩得最多的账是从 17 本里挑出来的，不管行情怎样都会有五本靠前。只做多的账和股票同向，也多半是拿法决定的。9 次里 4 次也一样：类是看到结果后分的，任意两类全中的机会约 12%。'
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: '当时也达标，再看一眼没站住，所以没进'
+      answer: '4 次达标里，049 和 067 再看一眼没有站住，去掉就只剩 31 次里 2 次。账本那边，006 去掉最好 5 个月从 +2.9 变成 −0.4，017 从 +3.3 变成 +2.0。'
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: '分类是看到结果以后才做的'
+      answer: '收入来源的分法是事后定的，页面在开头、图注和第六节都写了，并且给了测试前就写好的家族分法作对照，那里 4 次散在 4 类。12 月 27 日关于 061 的补记也标了日期，是后来加的。'
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: '顶着汇率走势的央行，和按日历做对冲的公司、养老金'
+      answer: '这是说法，页面接着就写没量过。要查得有央行买卖外汇的数额和公司、养老金对冲的日期，再看短期利率追上来的货币是不是在那些日子慢慢走。手里没有这些数据。'
