@@ -180,14 +180,20 @@ accent, air instead of lines, details folded. The whole description is section 1
 corner is a variable of `DESK` in `knowledge/shared/page_look.py` (`DESK_DARK` in the dashboard's frame); the parts every
 page shares (header, sheets, keys, folds, tables, chips, inputs, notes, focus ring) are `page_look.desk_parts()`. Change
 a colour there, not in a rule of `page.CSS`; `page.CSS` keeps only its layout, and its short names (`--tx`, `--line`, …)
-are read from the same variables. Steps 1 and 2 (G272) gave it to 今天, 卡片, the shared parts and each card's page;
-发现库, 研报探索, 团队, 规则, the served reports and the page builders follow in later steps.
+are read from the same variables. Steps 1 to 3 (G272) gave it to the shared parts, 今天, 卡片, each card's page, 团队,
+规则, 发现库, 研报探索 and the card search; the served reports and the page builders follow in later steps.
+
+On 团队, 规则, 发现库 and 研报探索 the title of a section stands on the desk and each thing under it (what runs now, a
+principle of a charter, a finding, a lesson, an idea, a report) on a white card of its own; a folded block that stands on
+the desk is a white key. On a computer 团队's running work and a charter's principles stand in two columns.
 
 A card's page is one large sheet with the card itself (name, state and result, reason, its two reports, the steps it
 walked, its curve and what is strong and weak about it) and under it one sheet for each block: the history, the related
 pages, the exploration's files, the findings and the family. On a computer the blocks stand in two columns, shared by
 height and in their order, on a phone under each other. Where a column is too narrow for one line per book, the chart's
-table turns to one line per number (`book_chart(tall_table=...)`).
+table turns to one line per number (`book_chart(tall_table=...)`). A phone cannot always hold a column per book: the
+chart draws that form with narrow cells, a model id in one piece, and, where it still does not fit, keeps the first
+column in view and writes above the table that it goes on. The same chart stands on `/basket`.
 
 Colour says three things only:
 
@@ -197,13 +203,26 @@ Colour says three things only:
 
 Every other status is a plain word in a round chip; 卡住 has a dark outline. A result is a small square, a state is
 round. Charts keep their own colours, which the text under them names (blue the book, grey the baseline, orange the
-pool). Nothing a reader reads on 今天 and 卡片 is smaller than 13 px, chart labels included.
+pool).
+
+**Sizes** are `DESK`'s: the answer of a page 34 px and a large figure 32, its title 30, a sheet's head 20, a name 17,
+text 16, small text 14, and 13 is the smallest (table heads, tags, stamps, chart labels). On the pages that have the
+look (steps 1 to 3) nothing a reader reads is smaller than 13 px, at any width from 320 px up.
+
+**On a phone** (760 px and below) what a finger touches is about 40 px high: the tabs, the search box, the keys, the
+folds, the view switch, the date box and line names of a growth chart, and the rows of a list of links. A link that
+stands alone gets a wider reach that moves nothing around it. A card number beside its name in a table row stays a small
+link.
+
+A card's cover whose bars carry names beside them is drawn taller when the names need it (a line each), and a card
+page's large figure is drawn at four widths, the narrowest for a phone 320 px wide.
 
 **Tests hold the look** (`tests/unit/test_research_home.py`, `test_home_figures.py`): the style sheets write no colour of
 their own (the book chart's white card apart), no size under 13 px, every class on the page has a rule, the results and
 等你决定 keep their own look, a day on a cover stays whole, every number and name of a small chart shows in full, and no
 page is wider than a window of 320, 375 or 1440 px (this last one is skipped where no headless browser is installed, as
-in CI). Step 3 adds 发现库 and 研报探索 to the sheets the tests read.
+in CI). The colour check reads the sheets of the home page, 发现库 and 研报探索; 收益分布's keys carry the colours of the
+lines they name, so only its sizes are checked.
 
 **Dark is for the dashboard's frame.** `/embed` sits in the dark IBKR Analytics app, so it is served with the dark set
 (`.rh.rh-dark`, the same names, `DESK_DARK`). A page opened by a click inside that frame (a card, 发现库, 策略篮子) turns

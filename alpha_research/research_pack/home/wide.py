@@ -30,25 +30,19 @@ CSS = f"""
   .rh .rh-asks {{ grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }}
   /* a table of sentences: its rows stand side by side as blocks, each cell in the place it has in the row. The names of
      the columns go: the cells say what they are (a card and its name, a state, a day, a link). */
-  .rh :is(.rh-p-team, .rh-p-pipe) table.rh-stack {{ display: block; }}
-  .rh :is(.rh-p-team, .rh-p-pipe) table.rh-stack > tbody {{ display: grid; column-gap: 36px;
+  .rh :is(.rh-p-team, .rh-v-list) table.rh-stack {{ display: block; }}
+  .rh :is(.rh-p-team, .rh-v-list) table.rh-stack > tbody {{ display: grid; column-gap: 36px;
     grid-template-columns: repeat(auto-fill, minmax(540px, 1fr)); }}
-  .rh :is(.rh-p-team, .rh-p-pipe) table.rh-stack tr {{ display: grid; border-bottom: 1px solid var(--line2);
+  .rh :is(.rh-p-team, .rh-v-list) table.rh-stack tr {{ display: grid; border-bottom: 1px solid var(--line2);
     grid-template-columns: minmax(0, 1fr) 76px 7em; }}
-  .rh :is(.rh-p-team, .rh-p-pipe) table.rh-stack tr.rh-h {{ display: none; }}
-  .rh :is(.rh-p-team, .rh-p-pipe) table.rh-stack td {{ border: 0; max-width: {LINE}; }}
-  .rh .rh-p-pipe table.rh-cards > tbody {{ grid-template-columns: repeat(auto-fill, minmax(820px, 1fr)); }}
-  .rh .rh-p-pipe table.rh-cards tr {{ grid-template-columns: minmax(13em, 1fr) 9em minmax(0, {LINE}) 4.6em 8.4em; }}
-  .rh .rh-p-pipe table.rh-cards td {{ min-width: 0; }}
-  .rh .rh-p-pipe details[data-k="pipe-pool"] table.rh-stack tr {{ grid-template-columns: minmax(0, 1fr) 7em 12em; }}
-  /* blocks that follow each other stand in columns */
-  .rh :is(.rh-p-rules, .rh-p-themes, .rh-p-src) > .rh-panel {{ columns: 520px; column-gap: 32px; }}
-  .rh :is(.rh-p-themes, .rh-p-src) > .rh-panel {{ columns: 700px; }}
-  .rh :is(.rh-p-rules, .rh-p-themes, .rh-p-src) > .rh-panel > .rh-phead {{ column-span: all; }}
-  .rh .rh-p-rules > .rh-panel > h3 {{ column-span: all; }}
-  .rh .rh-p-src > .rh-panel > h3 {{ break-after: avoid; }}
-  .rh :is(.rh-p-themes, .rh-p-src) > .rh-panel > * {{ break-inside: avoid; }}
-  .rh .rh-p-rules .rh-rule {{ break-inside: avoid; margin-top: 0; padding-bottom: 8px; }}
+  .rh :is(.rh-p-team, .rh-v-list) table.rh-stack tr.rh-h {{ display: none; }}
+  .rh :is(.rh-p-team, .rh-v-list) table.rh-stack td {{ border: 0; max-width: {LINE}; }}
+  .rh .rh-v-list table.rh-cards > tbody {{ grid-template-columns: repeat(auto-fill, minmax(820px, 1fr)); }}
+  .rh .rh-v-list table.rh-cards tr {{ grid-template-columns: minmax(13em, 1fr) 9em minmax(0, {LINE}) 4.6em 8.4em; }}
+  .rh .rh-v-list table.rh-cards td {{ min-width: 0; }}
+  .rh .rh-v-list details[data-k="pipe-pool"] table.rh-stack tr {{ grid-template-columns: minmax(0, 1fr) 7em 12em; }}
+  .rh .rh-rules {{ columns: 520px; column-gap: var(--desk-gap-4); }} /* a charter's principles, two columns of cards */
+  .rh .rh-rules > .rh-rule {{ break-inside: avoid; }}
   .rh ul.rh-mlist {{ columns: 480px; column-gap: 32px; }}
   .rh ul.rh-flist {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(520px, 1fr)); column-gap: 36px; }}
   .rh .rh-side ul.rh-flist {{ display: block; }}
