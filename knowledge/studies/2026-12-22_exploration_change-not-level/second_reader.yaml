@@ -33,3 +33,35 @@ readings:
       question: Which sentence explains instead of measuring, and which data would show it?
       quote: 美元走强时被迫减仓的非美资产持有人
       answer: 这是猜谁在付钱，没有量过。要查清，需要海外股票和债券基金的资金进出，看美元涨的那几周是不是真有人在卖。
+- author: G302 text agent
+  read_by: second reader A of 2026-12-27
+  'on': '2026-12-27'
+  words:
+    knowledge/studies/2026-12-22_exploration_change-not-level/findings.yaml:
+    - a288819a2a
+    - 258f22bac6
+    - def7c6e154
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 平均赚的钱九成多来自一直偏着拿的仓位
+      answer: 对照是同一本账自己的平均仓位，日子和基金相同，都没扣成本。平均仓位用了全期的数，当时不知道，只能用来拆账，不能当成能做的策略。我从存下的分数重做，三本合起来固定部分占 93.3%，和文字一致。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 其中股票和债券约八成，黄金、白银和商品约一成
+      answer: 这些基金在这段时间大多上涨，趋势规则平均下来就会偏多，所以固定部分大是预料之中的。我重算股票和债券占 82.6%，黄金、白银和商品占 10.7%；后面这一成其实全是黄金，白银和其他商品合起来略亏。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 最好和最差各去掉 5 个月后还剩大半
+      answer: 我用自己的公布日历重做美元趋势：最好的 5 个月占换仓部分的 96%，最好最差各去掉 5 个月还剩 66%。最好的 5 个月都在 2008 年 10 月、2009 年 2 月和 2020 年，所以这笔钱来自两次大跌前后。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: 12 月 27 日更正：旧账把美元指数看早了几天
+      answer: 改正是看过旧数以后做的，文字写了日期和原因。改正以后最好 5 个月从占六成变成占 96%，结论变弱了。美元趋势是从 20 本账里挑出来单独讲的，这句话没有写明。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 长下跌里卖得晚的持有人；平时来回震荡时付给市场
+      answer: 谁在付钱是猜的，没有量过。量到的是：三本账的换仓部分在标普最差的一成月份每月赚 1.4% 到 3.2%，其余月份亏 0.2% 到 0.3%；2009 年到 3 月 9 日赚 13% 到 15%，之后亏
+        30% 到 39%。要查是谁，需要基金资金进出和期货持仓。
