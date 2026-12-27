@@ -6,8 +6,17 @@
   is left today). Both are rules for the design of the next base book. The old book, its record and every config value stay.
   The card keeps its decision of 2026-12-22 (narrow) and asks nothing any more. No spec, no run, no trial, no new look; no
   verdict or status changed.
-- For that design: the 1.5 limit may bind before 10% volatility is reached. The recorded book holds about half its money in
-  risky funds after the trend score; four times that is about 2. The design must say what happens then.
+- For that design: the two rules together do not reach 10%. The recorded book holds 50% of its money after the trend score;
+  four times that is 2.0 times the capital, the 1.5 limit binds in 65% of the months, and volatility stops near 6%
+  (`limit_check.py`, arithmetic on the saved series). The design must say what happens then. The pages say so.
+- Second readers (2026-12-27) found eleven wrong sentences, ten about IDEA-096 and one in the study of 2026-12-24. Each was
+  checked against the record, all were true, all are repaired: gold went from about 640 to about 1,800 dollars, not from 430
+  (that is late 2004); the trend rule held about 38% of a premium on average, not 45% (44% weighted by the book's own sizes);
+  the candidate held 23% of its money in shares, 10% is before scaling; "no single step makes the book better" is replaced by
+  what was tested (no way of splitting the money clearly beats the simplest; the trend step earns no more but its deepest fall
+  at 10% volatility is 26%, not 40%); at 10% volatility the gap to 60/40 shrinks by 11% to 17%, not by more than half; the
+  training years hold eight spells of stress, not about five; the card's tests (1) and (2) were run on 2026-12-16; IDEA-097's
+  second look has t 3.1, not 3.2 (the recorded error counted overlapping rows as if they were sessions). No verdict or status changed.
 - An earlier text of this branch said the owner had left both definitions as they were. That was wrong: it read a general batch
   approval as an answer to this question. It is gone from every file; it stays in the message of commit de91f743.
 - The lead's boxes on both pages are written anew. One sentence in the boxes of the ladder page and of the module page of
@@ -16,7 +25,9 @@
   page), `knowledge/studies/2026-12-16_eda_signal-decomposition/` (`study.yaml`, `page_template.html`, the page),
   `knowledge/studies/2026-12-16_ladder-r1-r2-r4/` (`build_page.py`, `study.yaml`, the page),
   `knowledge/studies/2026-12-16_module-profiles/modules.html`, `knowledge/studies/INDEX.md`, `knowledge/reports/IDEAS.md`,
-  `alpha_research/research/card_reasons_zh.yaml`. Docs updated: none needed (no process change).
+  `alpha_research/research/card_reasons_zh.yaml`, `knowledge/studies/2026-12-24_what_gets_in/` (`cards.json`, the page), new:
+  `limit_check.py` and `results/limit_check.json` in the modular study, `tests/unit/test_base_book_limit.py`. Docs updated:
+  none needed (no process change).
 - Open: a second reader (E-10) for the pages; the author cannot be that reader.
 - Status: COMPLETE
 

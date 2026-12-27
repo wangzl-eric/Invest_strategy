@@ -73,7 +73,7 @@ CN = {
     "VOLT": "波动率择时（波动高时少持）",
     "DD": "回撤规则（-10%减半，-20%清仓）",
     "recorded": "现在的底仓（风险平价＋趋势，约2.5%波动）",
-    "candidate": "候选（股票约10%，限额在趋势分数之后，加VIX线）",
+    "candidate": "候选（股票平均约占本金{stocks}，放大前是10%；限额在趋势分数之后，加VIX线）",
     "SPY": "SPY 买入持有",
     "60/40": "60/40（SPY 60% + IEF 40%）",
 }
@@ -147,6 +147,16 @@ def main() -> None:
     sr = dia["supported_rebuild"]
     pca = dec["pca"]
     w0, w1 = dec["window"]
+    # numbers of limit_check.py (saved series, 2026-12-27): shares held, trend scores, the 1.5x limit
+    chk = json.loads(
+        (
+            HERE.parent / "2026-12-16_eda_modular-book/results/limit_check.json"
+        ).read_text()
+    )
+    lim, score = chk["limit"], chk["trend_score"]
+    CN["candidate"] = CN["candidate"].format(
+        stocks=pct(chk["candidate_held"]["stocks_mean"], 0)
+    )
 
     # ---------------------------------------------------------------- figure 1: growth charts (knowledge.shared.book_chart, G139)
     ref = {
@@ -279,8 +289,8 @@ def main() -> None:
         "TIPS": f"实际利率久期加通胀保护，实际利率下行或通胀预期上升时赚钱。每年 {pct(st['TIPS']['excess'])}，但和期限溢价相关 {num(dec['corr']['all']['TERM']['TIPS'])}，大半是同一个赌注。",
         "CREDIT": f"违约和流动性风险在衰退时兑现，受资本约束的银行和保险在最差时卖出。每年 {pct(st['CREDIT']['excess'])}，2008-09 到 11 月 {pct(st['CREDIT']['2008-09 to 2008-11'])}。",
         "COMMOD": f"替生产者承担价格风险（对冲压力），主要靠展期收益。训练期每年 {pct(st['COMMOD']['excess'])}，最深回撤 {pct(st['COMMOD']['max_dd'])}：长期贡献最弱，和文献一致。",
-        "GOLD": f"不是现金流溢价，是实际利率下行、美元走弱或系统受疑时的对冲资产。每年 {pct(st['GOLD']['excess'])}，金价从约430涨到1800美元，算窗口运气，不算溢价。",
-        "TREND": f"卖出已经跌了几个月的东西（时间序列动量），代价是错过一部分反弹。照计划的写法它每年 {pct(st['TREND']['excess'])}，其中大部分是“平均只持有约45%的溢价”，择时部分夏普只有 {num(dia['trend_split']['TREND timing, mean of six']['sharpe'])}，但 2008 年 +{pct(dia['trend_split']['TREND timing, mean of six']['2008'])}。",
+        "GOLD": f"不是现金流溢价，是实际利率下行、美元走弱或系统受疑时的对冲资产。每年 {pct(st['GOLD']['excess'])}，金价从约640涨到约1800美元（2006 年 8 月到 2021 年底），算窗口运气，不算溢价。",
+        "TREND": f"卖出已经跌了几个月的东西（时间序列动量），代价是错过一部分反弹。照计划的写法它每年 {pct(st['TREND']['excess'])}，其中大部分是“平均只持有约{pct(score['mean_of_six'], 0)}的溢价”（最少的商品约{pct(score['lowest'], 0)}，最多的国债约{pct(score['highest'], 0)}；按旧底仓自己的仓位加权是约{pct(score['by_book_size'], 0)}），择时部分夏普只有 {num(dia['trend_split']['TREND timing, mean of six']['sharpe'])}，但 2008 年 +{pct(dia['trend_split']['TREND timing, mean of six']['2008'])}。",
         "STRESS": f"VIX曲线深度倒挂时信用和国债会分道扬镳几周，规则卖掉被迫卖出的资产、买进被抢购的资产。只在 {pct(st['STRESS']['active_days'], 0)} 的交易日有仓位，2008 年 {pct(st['STRESS']['2008'])}，2020-03 {pct(st['STRESS']['2020-03'])}。",
         "VOLT": f"波动会聚集而期望收益跟不上，所以波动高时少持应该提高单位风险收益。训练期这个版本每年 {pct(st['VOLT']['excess'])}（夏普 {num(st['VOLT']['sharpe'])}），没有体现文献里的好处。",
         "DD": f"止损只在亏损会延续时才赚钱。在10%波动的溢价组合上它每年 {pct(st['DD']['excess'])}，左尾更短但付了反弹的钱（2020-03 {pct(st['DD']['2020-03'])}）。",
@@ -655,6 +665,10 @@ def main() -> None:
         "A_PCA80": str(alt["for_80"]),
         "A_PCA90": str(alt["for_90"]),
         "A_BETS": num(alt["entropy_bets"], 1),
+        "L_HELD": pct(lim["held_mean"], 0),
+        "L_WANT": num(lim["wanted_mean"], 0),
+        "L_OVER": pct(lim["months_over_limit"], 0),
+        "L_VOL": pct(lim["vol_with_limit"], 0),
         "REC_R2": num(rb["recorded"]["r2_daily"]),
         "CAND_R2": num(rb["candidate"]["r2_daily"]),
         "REC_SR2": num(sr["recorded"]["r2_daily"]),

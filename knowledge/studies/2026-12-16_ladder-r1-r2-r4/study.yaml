@@ -24,3 +24,5 @@ next_step: >-
   None on this ladder. The two questions it left (whether the 10% target is measured after the trend score, whether the duration
   module's leverage is capped) were settled by the owner on 2026-12-27: the whole base book is held at 10% volatility (DX203, DX206)
   and the borrowed Treasuries get no cap of their own (DX210). Both go into the design of the next base book.
+  Together they do not reach 10%: with the old book's positions the 1.5x limit binds in 65% of the months and volatility stops
+  near 6% (2026-12-16_eda_modular-book/limit_check.py); what then is for that design to say.

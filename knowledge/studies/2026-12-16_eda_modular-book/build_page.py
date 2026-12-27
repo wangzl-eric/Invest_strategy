@@ -31,6 +31,9 @@ def table(rows, head, label):
 def main() -> None:
     r = json.loads((HERE / "results" / "r0.json").read_text())
     f4 = json.loads((HERE / "results" / "f4_own_date.json").read_text())["own_date"]
+    # limit_check.py: arithmetic on the saved series, 2026-12-27
+    chk = json.loads((HERE / "results" / "limit_check.json").read_text())
+    lim, tr = chk["limit"], chk["trend_step_at_10"]
     d = pd.read_csv(HERE / "results" / "r0_daily.csv.gz", index_col=0, parse_dates=True)
     f = pd.read_csv(G141 / "daily.csv.gz", index_col="date", parse_dates=True)
     bw = pd.read_csv(
@@ -273,18 +276,25 @@ def main() -> None:
         ],
         ["已记录底仓的日收益", "重读保存的日收益（G134 基准）", "2026-12-14", "2021-12-31"],
         ["候选的日收益", "重读保存的日收益（G137 candidate.csv.gz）", "2026-12-15", "2021-12-31"],
-        ["阶梯 R1-R5", "设计，没有运行", "2026-12-16", "—"],
+        ["阶梯 R1-R5", "这一页只写了设计；当天在另一页跑了", "2026-12-16", "—"],
+        [
+            "1.5 倍上限下的波动、同样 10% 波动下有没有择时（limit_check.py）",
+            "用保存的每日收益和月末仓位算，不是回测",
+            "2026-12-27",
+            "2021-12-31",
+        ],
     ]
     body = f"""
 <h1>底仓能不能拆成几块积木再原样拼回去？能（IDEA-096）</h1>
 <!-- 主管的读法 goes here (lead) -->
-<p><b>2026-12-27 你定的两件事：</b>第一，整个底仓按 10% 波动来做，和别的组合比，也都放在 10% 波动上比（你的原话：“整个底仓，反正波动我是想控制在10%”）。我们的理解是，趋势打分减仓以后，再把仓位放大回去；现在减完只剩约 2.5%，所以要放大约 4 倍。第二，借钱买的国债不单独设上限，整本账最多 1.5 倍这条不变（你的原话：“不设上限”）。下一版底仓照这两条设计，旧底仓的记录和这一页的数都不改。</p>
+<p><b>2026-12-27 你定的两件事：</b>第一，整个底仓按 10% 波动来做，和别的组合比，也都放在 10% 波动上比（你的原话：“整个底仓，反正波动我是想控制在10%”）。我们的理解是，趋势打分减仓以后，再把仓位放大回去；现在减完只剩约 2.5%，所以要放大约 4 倍。第二，借钱买的国债不单独设上限，整本账最多 1.5 倍这条不变（你的原话：“不设上限”）。下一版底仓照这两条设计，旧底仓的记录不改。</p>
+<p><b>两条一起用，还到不了 10%。</b>旧底仓减仓以后平均只拿本金的 {100 * lim['held_mean']:.0f}%，乘 4 就是约 {lim['wanted_mean']:.0f} 倍，{100 * lim['months_over_limit']:.0f}% 的月份会超过 1.5 倍。超过就放不满，波动只到约 {100 * lim['vol_with_limit']:.0f}%。这是拿存下的每日收益算的，没有另扣多借钱、多换仓的成本。这时怎么办，设计下一版时再定。</p>
 <div class="warn">这是用过去行情算的，不是持仓。2026-12-16 做的，数据到 2021 年底。拼好之后换分钱办法的结果，见同一张卡的回测页。</div>
 <p class="note">假设：扣成本，IBKR Tiered（按10万美元）＋每边 5bp 滑点；月末收盘决定、次日开盘成交；目标权重持有到下个月末；杠杆按现金＋1.5% 付利息。收益都是超过现金的部分。</p>
 <h2>1. 结论</h2>
 <p><b>拼得回去，两本账都达标。</b>把底仓拆成股票、国债、信用、商品、黄金几块，再按原来的仓位和规则拼起来，没有为了拼得像去调任何权重。每天的涨跌和原来几乎一样：像的程度（R²，1 是完全一样）现在的底仓 <b>{rr['r0']['r2']:.3f}</b>，候选 <b>{rc['r0']['r2']:.3f}</b>（线是 0.95，计划里先写好）。和原来差多少：每年 {100 * rr['r0']['te']:.2f}% 和 {100 * rc['r0']['te']:.2f}%。</p>
 <p><b>收益从哪来</b>：现在的底仓每年 {pct(rr['r0']['book_mean'], 2)} 里，五块（一直按平均仓位拿着）{pct(rr['attribution']['A1 families at their average trend score']['mean'], 2)}，趋势择时 {pct(rr['attribution']['A2 + TREND timing']['mean'], 2)}，回撤规则 0（训练期从没触发）。候选 {pct(rc['r0']['book_mean'], 2)} 里，五块 {pct(rc['attribution']['A1 families at their average trend score']['mean'], 2)}，限额 {pct(rc['attribution']['A3 + 25% per ETF and 1.5x gross after the score']['mean'], 2)}，压力切换 {pct(rc['attribution']['A4 + STRESS (deep VIX line)']['mean'], 2)}，回撤规则 {pct(rc['attribution']['A5 + DD tiers = R0']['mean'], 2)}。</p>
-<p><b>趋势择时几乎不改变平均收益，却决定了每天的走势</b>：一直按平均趋势分持有（不择时）的版本，像的程度只有 {rr['steps_r2']['A1 families at their average trend score']:.2f} 和 {rc['steps_r2']['A1 families at their average trend score']:.2f}，加上择时就到 {rr['steps_r2']['A2 + TREND timing']:.2f}（底仓）。回撤也一样：不择时的版本最深回撤底仓 −10.3%（账本 −7.3%），候选 −34.7%（账本 −13.3%），平均收益却差不多（图 1、图 2 下面的表）。所以趋势规则的用处是改变走势、少跌一点，不是多赚；它要单独算一块。</p>
+<p><b>趋势择时几乎不改变平均收益，却决定了每天的走势</b>：一直按平均趋势分持有（不择时）的版本，像的程度只有 {rr['steps_r2']['A1 families at their average trend score']:.2f} 和 {rc['steps_r2']['A1 families at their average trend score']:.2f}，加上择时就到 {rr['steps_r2']['A2 + TREND timing']:.2f}（底仓）。回撤也一样：不择时的版本最深回撤底仓 −10.3%（账本 −7.3%），候选 −34.7%（账本 −13.3%），平均收益却差不多（图 1、图 2 下面的表）。都调到 10% 波动再比，底仓最深跌 {100 * -tr['book']['max_dd']:.0f}%，不择时的版本跌 {100 * -tr['without_timing']['max_dd']:.0f}%，夏普几乎一样（{tr['book']['sharpe']:.2f} 对 {tr['without_timing']['sharpe']:.2f}）。所以趋势规则的用处是改变走势、少跌一点，不是多赚；它要单独算一块。</p>
 <p><b>赚钱的道理在这段时间成立，只有一个例外</b>：利率全面上升时国债会亏，2006 到 2021 年看不到（表 4）。如果按这段时间谁赚得多就多给谁钱（第 3 级，R3），就是在押利率一直往下。</p>
 <h2>2. 计划（读数据之前写好）</h2>
 <ul>
