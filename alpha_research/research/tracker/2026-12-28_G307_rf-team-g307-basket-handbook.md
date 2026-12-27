@@ -24,4 +24,8 @@
 - Files: `alpha_research/research/strategies/saved_basket_v1/handbook/`, `tests/unit/test_saved_basket_handbook.py`,
   `alpha_research/research/lineage/models.yaml`, `docs/plans/2026-12-28_basket_handbook_plan.md`,
   `knowledge/shared/book_chart.py`, `tests/unit/test_book_chart.py`
+- The research lead recomputed with a program of their own, from the saved daily series: the sizes, the volatility with the half day put back, the
+  Sharpe ratios of both versions, 60/40 and the S&P 500, the deepest falls, the years 2018, 2020 and 2022, the numbers without 2020, the ten worst
+  months of the S&P 500 and one error of the gap to 60/40. All agree with the page to the last digit but one. The loan, the points by strategy and
+  the mixes with 60/40 were checked by the second reader only. A verdict and a plan in words stand above section 1.
 - Status: COMPLETE (the merge is the research lead's)

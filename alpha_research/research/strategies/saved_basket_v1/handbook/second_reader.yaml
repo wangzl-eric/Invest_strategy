@@ -32,3 +32,12 @@ readings:
       question: Which sentence explains instead of measuring, and which data would show it?
       quote: 为什么帮得这么少，可能是因为 60/40 的大半早就在篮子里了
       answer: 这一句是解释，没有量过，页面用了可能是因为。相关 0.51 只说明两边有一部分一起动，说明不了大半已经在里面。要量的话，可以把 086 从篮子里拿掉，再和 60/40 各放一半，看帮的幅度变多少。
+  again:
+  - 'on': '2026-12-28'
+    by: 研究主管
+    why: Only the lead's box was added above section 1, in words without a number; nothing else on the page changed.
+    words:
+      alpha_research/research/strategies/saved_basket_v1/handbook/2026-12-28_存的篮子说明书_复核.html:
+      - ad8ebe028f
+      - 190c514df2
+      - e627bc03bb
