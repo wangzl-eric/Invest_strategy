@@ -117,7 +117,7 @@ def _by_hand(v: "state.View", links: "page.Links", path: str) -> str:
 
 
 def market_line(v: "state.View", links: "page.Links") -> str:
-    """The market explorations as small blocks over the strategy cards ('' when there is none): a name and a day."""
+    """The market explorations over the strategy cards, folded ('' when there is none): a name and a day each."""
     pages = market_pages(v, links)
     if not pages:
         return ""
@@ -125,13 +125,16 @@ def market_line(v: "state.View", links: "page.Links") -> str:
     note = "只在这台电脑上" if all(here) else "标着“本机”的只在这台电脑上" if any(here) else ""
     blocks = "".join(
         f'<a href="{html.escape(x["href"])}"><b>{html.escape(x["name"])}</b>'
-        f'<span>{x["day"]}{"　本机" if x["local"] and not all(here) else ""}</span></a>'
+        # the mark moves to the next line whole, never one character of it
+        f'<span>{x["day"]}{"　<span class=nb>本机</span>" if x["local"] and not all(here) else ""}</span></a>'
         for x in pages
     )
     return (
-        f'<style>{MARKET_CSS}</style><h3 class="rh-mhead">整个市场的探索（不属于哪张卡）'
-        + (f'<span class="mute small">　{note}</span>' if note else "")
-        + f'</h3><div class="rh-market">{blocks}</div>'
+        f'<style>{MARKET_CSS}</style><details data-k="markets-gal" class="rh-mfold">'
+        f"<summary>整个市场的探索（{len(pages)} 个，不属于哪张卡）</summary>"
+        '<div class="rh-body">'
+        + (f'<p class="rh-mute rh-small">{note}</p>' if note else "")
+        + f'<div class="rh-market">{blocks}</div></div></details>'
     )
 
 
@@ -273,15 +276,18 @@ def card_block(card: str, v: "state.View", links: "page.Links") -> str:
 
 
 MARKET_CSS = (
-    ".rh-mhead{margin:0 0 8px}"
-    ".rh-market{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}"
-    ".rh-market a{display:block;padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg2)}"
-    ".rh-market b{display:block;font-size:13px;font-weight:600}.rh-market span{font-size:11px;color:var(--tx3)}"
+    # as wide as their names: ten stand side by side from 1440 px on; the day and 本机 share the line under the name
+    ".rh .rh-market{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}"
+    ".rh .rh-market b,.rh .rh-market a>span{display:block;white-space:nowrap}"
+    ".rh .rh-market a{display:block;padding:8px;border-radius:12px;background:var(--card);"
+    "box-shadow:0 3px 0 var(--line);margin-bottom:3px}"
+    ".rh .rh-market a:hover{background:var(--say);text-decoration:none}"
+    ".rh .rh-market b{font-size:14px;font-weight:600}.rh .rh-market span{font-size:13px;color:var(--tx2)}"
 )
 
 CSS = (
     "ul.rh-flist{list-style:none;margin:0;padding:0}"
-    ".rh-fitem{padding:10px 0;border-bottom:1px solid var(--line2)}"
+    ".rh-fitem{padding:10px 0;border-bottom:1px solid var(--line)}"
     ".rh-fzh{font-size:15px;line-height:1.6}"
     ".rh-fmeta{margin:4px 0}"
     ".rh-fchip{display:inline-block;margin:0 6px 4px 0;padding:1px 8px;border-radius:10px;font-size:12px;"
