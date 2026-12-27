@@ -138,7 +138,8 @@ class BookSpec:
     futures book, which is funded by its margin), so the table's Sharpe subtracts nothing.
     ``vol_times`` is for a mix of books that close their day at different hours (G278): on one date they share only half
     a day, so the mix looks calmer than it is. It is the mix's volatility worked out from months over the one its days
-    show; the volatility, the scaling to 10% and the Sharpe use it.
+    show; the volatility, the scaling to 10% and the Sharpe use it. ``vol_how`` says in the note how that volatility was
+    worked out, for a page that did it another way (G307: the half day the clocks are apart counted in).
     """
 
     name: str
@@ -152,6 +153,7 @@ class BookSpec:
     extra: Dict[str, str] = field(default_factory=dict)
     excess: bool = False
     vol_times: float = 1.0
+    vol_how: str = "改按每月的相关算"
 
     def __post_init__(self) -> None:
         bare = _MODEL_ID.sub("", self.name.strip())
@@ -800,11 +802,13 @@ def method_line(
     cash_name: str,
     excess_name: str = EXCESS_WORDS,
     mixed: Sequence[str] = (),
+    mixed_how: str = BookSpec.vol_how,
 ) -> str:
     """The note under the table: how each number is computed. ``books`` are (name, Sharpe basis) pairs; ``mixed`` names
-    those with a :attr:`BookSpec.vol_times`."""
+    those with a :attr:`BookSpec.vol_times`, ``mixed_how`` is their :attr:`BookSpec.vol_how`.
+    """
     clocks = (
-        f"；{'、'.join(mixed)}里的几本账每天收在不同的时刻，它的年波动改按每月的相关算（折算的倍数取自整段，改了起点就是近似），"
+        f"；{'、'.join(mixed)}里的几本账每天收在不同的时刻，它的年波动{mixed_how}（折算的倍数取自整段，改了起点就是近似），"
         "夏普和 t 也用这个波动"
         if mixed
         else ""
@@ -1024,11 +1028,17 @@ def book_chart(
         if same_vol == "not-a-contest"
         else f'data-same-vol="{"open" if opened else "switch" if can else "none"}"'
     )
+    hows = {s.vol_how for s in specs.values() if s.vol_times != 1}
+    if len(hows) > 1:
+        raise ValueError(
+            f"one chart, one way of measuring the volatility: {sorted(hows)}"
+        )
     notes = method_line(
         [(b["name"], b["sharpe"]) for b in data["books"]],
         cash_name,
         excess_name,
         [b["name"].split("：")[0] for b in data["books"] if "vt" in b],
+        *hows,
     )
     panels, second = ("三块图", "中") if holdings is not None else ("两块图", "下")
     where = f"{panels}和下面的表都从所选起点重算：增长在起点记为 1 元，回撤从起点算起。"

@@ -6,6 +6,19 @@ ends 2025-03-25. The basket and the strategies were picked on these years, so ev
 
 Page: `2026-12-28_存的篮子说明书_复核.html` (Chinese). Models: M-256 (as saved), M-257 (buy only).
 
+## One ruler
+
+Every book on the page is at 10% a year measured from its days, 60/40 and the S&P 500 and the two baskets alike
+(`true_volatility`). Five of the six strategies trade at the open and 086 at the close: a day of the first group shares
+its trading hours with the day before of the second and the night with the day of the same date, so the two groups are
+set against each other on both days.
+
+The basket page reads a basket on two clocks another way (each strategy's days, the correlations of their months:
+`_volatility` in `alpha_research/portfolio/basket.py`), and 60/40 by its days. Its "10%" line of the saved basket swings
+10.68% on the ruler of 60/40, the buy-only one 9.91%. So the page's sizes are the basket page's times 0.936 and 1.009, and
+its Sharpe ratios 0.88 and 0.81 where the basket page says 0.94 and 0.80. Section 1 shows both and says why.
+`sizes.csv` and `exposure.csv.gz` hold the basket page's sizes; `on_one_ruler` rescales them on reading.
+
 ## Rebuild
 
 ```bash
@@ -30,13 +43,14 @@ pytest tests/unit/test_saved_basket_handbook.py
 
 - The numbers were recomputed by a second person; the page's words have had no second reader. The page says so until
   `second_reader.yaml` exists.
-- The four publication lags of section 12 and the three figures of the second person's first remark are typed in the
-  page module, not read from `numbers.json`.
+- The four publication lags of section 12 and the 70% of the second person's first remark are typed in the page module,
+  not read from `numbers.json`.
 - The sentence of section 12 on what each strategy's own trades were charged (constant `COSTS`) is typed too, from
   the saved runs.
-- 2026-12-28: the author corrected every sentence the numbers did not carry. Not recomputed by a second person yet:
-  points by strategy, the days above four times the capital, the basket without 016, half and half with the S&P 500,
-  the regression on SPY and IEF, the lags and costs of section 12.
+- A second person's own program gives the numbers on the one ruler: both baskets, the falls and the points by strategy,
+  the basket without each strategy, the mixes, the loan, the regression on SPY and IEF, the ten worst months.
+- The months in which the dollar fell too are dated by the dollar index's own days (six months). The first handbook
+  dates them by the days of publication (five months, not the same ones) and says so on its page.
 - Short borrow fees and the cost of re-sizing the strategies each month are not charged.
 - 017 and 051 are drawn from their corrected curves (`knowledge/studies/2026-12-24_what_gets_in/`); their recorded
   verdicts stay.

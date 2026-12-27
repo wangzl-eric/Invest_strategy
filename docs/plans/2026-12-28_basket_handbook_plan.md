@@ -2,6 +2,8 @@
 
 Author: base-book researcher session (G307). Builder: a Sonnet helper, from this plan. The research lead merges.
 
+**The numbers of parts 1, 2, 8 and 9 are on the basket page's ruler. Part 10 replaces them on the page.**
+
 **What the owner asked (by voice, 2026-12-28):**
 > 「然后关于我存的那个篮子，你能看一下吗？就是那个最好的那个篮子，然后也做一个类似的说明书，可以吗？」
 
@@ -215,3 +217,35 @@ spans, both betas, the loan both ways, the sizes of February 2018, 4.42 times th
 - The last factor to 10% knows the whole period. It does not change a Sharpe ratio; it does change the deepest fall, the money held and the loan.
 - Re-sizing the strategies every month is free in these numbers, and what is sold short earns the bill rate and pays no fee: real costs would be higher.
 - A fall is counted from the day after the top (2018-01-29); the top itself was 2018-01-26.
+
+## 10. One ruler for every book, 2026-12-28 (what the page shows)
+
+**Found** by the second person's program, written before they had seen mine. The basket tool measures the volatility of a basket whose strategies trade at different hours with each
+strategy's daily volatility and the correlations of their months (`_volatility` in `alpha_research/portfolio/basket.py`). 60/40 and the S&P 500 alone are measured by their days. So the
+basket and its rival stood on two rulers. On the ruler of 60/40 the saved basket's "10%" line swings 10.68% a year, the one that can be bought 9.91%.
+
+**The one ruler, by days.** O = the sum of the strategies that trade at the open, C = the sum of those that trade at the close. A day of O runs from the open before to this open: it shares the
+trading hours with C's day before and the night with C's day of the same date. Variance a day = var(O) + var(C) + 2 cov(O_t, C_t) + 2 cov(O_t, C_t-1). On one clock this is the plain
+volatility of the days. Everything on the page is on it: curves, falls, years, points, sizes, holdings, loans. Compared books must swing the same (DX203, DX206). The tool's monthly sizing
+of the strategies against each other stays; only the last constant changes (0.9361 as saved, 1.0095 buy only). Section 1 shows the basket page's numbers beside the page's and says why.
+
+The table of part 2 on the one ruler, two programs agreeing to four decimals:
+
+| | basket as saved | can be bought | 60/40 | S&P 500 |
+|---|---|---|---|---|
+| Sharpe | 0.88 | 0.81 | 0.86 | 0.78 |
+| a year | 8.7% | 8.0% | 8.5% | 7.5% |
+| deepest fall | -20.6% | -23.0% | -22.3% | -20.9% |
+| worst month | -13.3% | -11.7% | -7.8% | -6.8% |
+| beta, real S&P / at 10% | 0.24 / 0.41 | 0.36 / 0.62 | 0.60 / 1.03 | 0.58 / 1 |
+| Sharpe after the loan's spread (SHY counted / not) | 0.78 / 0.80 | 0.75 / 0.76 | 0.86 | no loan |
+| half and half with 60/40; after the loan (SHY counted / not) | 1.00; 0.92 / 0.94 | 0.91; 0.87 / 0.87 | | |
+
+**What changes in the words.** The saved basket is level with 60/40 (0.01 ahead; one error of the gap is 0.21), not a little better; the version that can be bought is a little below it; after the
+loan both are. Read from longer stretches the picture is the same (5 days 0.88 and 0.90, 10 days 0.93 and 0.92, 21 days 0.98 and 0.95, months 1.00 and 0.95). Point 8 of part 2 falls: without
+016 the basket is 0.82 and without 070 it is 0.90.
+
+**The months in which the dollar fell too** are dated by the dollar index's own days: 2009-10, 2011-06, 2015-06, 2020-10, 2022-02, 2022-12, six of the 29 whole months in which shares and
+Treasuries both fell. The first handbook dates them by the days of publication, up to eight days later (five months: 2009-10, 2020-10, 2021-01, 2022-01, 2022-12), and says so on its page.
+
+The basket tool itself is not changed here: a change of its ruler changes what a result means, so it is the owner's word.

@@ -120,6 +120,9 @@ LAGS = (
     "051：原来的账把美元指数（DTWEXBGS）按 1 天后用，早了几天；改正后的账按美联储每周发布的时间：一周的数，下周二收盘才能用。",
 )
 
+#: how the volatility of a basket is measured here, for the note under the shared chart
+HOW_MEASURED = "把错开的那半天也算进去了"
+
 #: what each strategy's own trades were charged, read from the runs' own settings (``signal_eval.json``,
 #: ``condition_eval.json``)
 COSTS = "各条自己的买卖都扣了成本，用的是它那次检验的算法：016、017、049、051 每次买卖扣万分之五，070 按每只基金量出来的成本扣，086 扣 IBKR 的手续费再加万分之五。"
@@ -262,13 +265,13 @@ class Page:
             if day(f["first"]) == "2021-11-10"
         )
         f1, f2 = falls[0], falls[1]
+        gap_buy = sx["sharpe"] - bo["sharpe"]
+        gap_buy_err = s8["gap_one_error"]["buy_only"]["sixty"]
+        self.claim(abs(sv["sharpe"] - sx["sharpe"]) < gap_err / 4, "照存的和 60/40 打平")
+        self.claim(0.02 < gap_buy < gap_buy_err, "真能买的那一版比 60/40 低一点，在一次误差以内")
         self.claim(
-            sv["sharpe"] > sx["sharpe"] and sv["sharpe"] - sx["sharpe"] < gap_err,
-            "赢 60/40 只赢一点点",
-        )
-        self.claim(bo["sharpe"] < sx["sharpe"], "真能买的那一版赢不了 60/40")
-        self.claim(
-            abs(late["saved"]) < 0.05 and late["buy_only"] < 0, "2022 年以后它没跑赢现金利息"
+            abs(late["saved"]) < 0.05 and late["buy_only"] < -0.1,
+            "2022 年以后照存的跟放现金差不多，真能买的那一版不如放现金",
         )
         self.claim(
             crowded["first"] <= f1["first"]
@@ -278,7 +281,9 @@ class Page:
             < 100,
             "最深的一跌落在拿得最多的三个月里",
         )
-        head = "这个篮子赢 60/40 只赢一点点，换成真能买的那一版就赢不了了；2022 年以后它没跑赢现金利息。照存的样子，最深的那一跌，正好落在它拿得最多的那三个月里。"
+        head = "这个篮子和 60/40 打平，真能买的那一版还低一点。2022 年以后，照存的跟放现金差不多，真能买的那一版不如放现金。照存的样子，最深的那一跌，正好落在它拿得最多的那三个月里。"
+        there = sm["basket_page"]
+        page_said = there["table"]
         rows = [
             ["夏普"] + [nm(s1[k]["sharpe"]) for k in (*BOOKS, "m010")],
             ["夏普，小账户只买整股"]
@@ -311,6 +316,8 @@ class Page:
                 "不用借",
                 "—",
             ],
+            ["存篮子那页写的夏普"] + [nm(page_said[k]["sharpe"]) for k in BOOKS] + ["—"],
+            ["存篮子那页写的最深的跌"] + [pc(page_said[k]["max_dd"]) for k in BOOKS] + ["—"],
         ]
         t = table(
             ["", "照存的篮子", "只买不卖", "60/40", "标普 500", "旧底仓"],
@@ -324,8 +331,8 @@ class Page:
             f"借钱买基金，要比现金利息多付 {pc(loan['spread'])} 一年，这就是“扣借款利息后”。“—”是这一页没有算。"
         )
         means = (
-            f"照存的样子是 {nm(sv['sharpe'])}，60/40 是 {nm(sx['sharpe'])}。可是这种夏普，在 {nm(self.w['months'] / 12, 1)} 年里，一次正常的误差就有约 {nm(err)}。"
-            f"真能买的那一版 {nm(bo['sharpe'])}；扣完利息是 {nm(after['buy_only']['with_shy'])} 到 {nm(after['buy_only']['without_shy'])}，比 60/40 和标普都低。"
+            f"照存的样子是 {nm(sv['sharpe'])}，60/40 是 {nm(sx['sharpe'])}，差得很小：这种夏普，在 {nm(self.w['months'] / 12, 1)} 年里，一次正常的误差就有约 {nm(err)}。"
+            f"真能买的那一版是 {nm(bo['sharpe'])}；扣完利息是 {nm(after['buy_only']['with_shy'])} 到 {nm(after['buy_only']['without_shy'])}，比 60/40 和标普都低。"
             f"图表里的旧底仓 {nm(sm['old_base_book']['held_at_one_multiple'])} 是按记录、一直放同一个倍数算的；存篮子那页上叫“现有池子”的那一行是 {nm(sm['old_base_book']['resized_each_month_as_the_pool_line'])}，"
             "那是每个月按过去三年重新调大小算的。两个都是旧底仓。"
         )
@@ -336,21 +343,38 @@ class Page:
             "扣完利息比 60/40 和标普都低",
         )
         old_page = sm["old_page_when_kept"]
+        swings, whole = there["swings"], there["whole_shares_sharpe"]
+        self.claim(
+            swings["saved"] > 0.105
+            and page_said["saved"]["sharpe"] > sv["sharpe"]
+            and page_said["saved"]["max_dd"] < sv["max_dd"],
+            "存篮子那页把照存的篮子量小了",
+        )
+        self.claim(
+            abs(swings["buy_only"] - 0.10) < 0.002
+            and page_said["sixty"]["sharpe"] == sx["sharpe"]
+            and page_said["spy"]["sharpe"] == sp["sharpe"],
+            "只买不卖差得少，60/40 和标普两页一样",
+        )
         old = (
-            f"<p class='small'>你 12 月 27 日存它的时候，页面写的是夏普 {nm(old_page['paper'])}（小账户只买整股是 {nm(old_page['whole_shares'])}）、最深跌 {pc(old_page['max_dd'])}。"
-            f"那是旧曲线：017 的两只公司债基金分数打平时谁也不买，而它们一直打平。现在的数用改正后的曲线。</p>"
+            "<p><b>和存篮子那页对不上，有两个原因。</b>一是量波动的办法。那页量 60/40，是直接看每天的涨跌；量篮子，是先看每条策略每天抖多少，再按它们每个月一起动的程度合起来。"
+            f"两种办法不一样，照存的篮子就被量小了：那页以为它一年抖 10%，用量 60/40 的办法去量是 {pc(swings['saved'])}。所以那页写夏普 {nm(page_said['saved']['sharpe'])}、最深跌 {pc(page_said['saved']['max_dd'])}，"
+            f"这里是 {nm(sv['sharpe'])} 和 {pc(sv['max_dd'])}；小账户只买整股，那页是 {nm(whole['saved'])}，这里是 {nm(sm['whole_shares_sharpe']['saved'])}。只买不卖那一版差得少，那页 {nm(page_said['buy_only']['sharpe'])}，这里 {nm(bo['sharpe'])}。"
+            "这一页所有的账都用同一种办法量（算法在第 12 节）。</p>"
+            f"<p class='small'>二是旧曲线。你 12 月 27 日存它的时候，那页写的是夏普 {nm(old_page['paper'])}（小账户只买整股 {nm(old_page['whole_shares'])}）、最深跌 {pc(old_page['max_dd'])}。"
+            "那时 017 的两只公司债基金分数打平就谁也不买，而它们一直打平；现在两页都用改正后的曲线。</p>"
         )
         self.claim(
             y20["saved"] > y20["sixty"]
             and w20["saved"] < w20["sixty"]
             and w20["saved"] < w20["spy"],
-            "去掉 2020 年就不领先",
+            "去掉 2020 年就落后",
         )
         self.claim(
-            w17["saved"] - w17["sixty"] < (sv["sharpe"] - sx["sharpe"]) / 2
+            w17["saved"] < w17["sixty"]
             and both["saved"] < both["sixty"]
             and both["saved"] < both["spy"],
-            "去掉 2017 年领先少一大半，两年都去掉就落后",
+            "去掉 2017 年就落后于 60/40，两年都去掉更落后",
         )
         self.claim(
             late["saved"] < late["spy"] and late["buy_only"] < late["sixty"],
@@ -386,14 +410,24 @@ class Page:
             "051 和 049 在一季度赚",
         )
         part = lambda f, k: nm(-100 * f["by_strategy"][k], 1)  # noqa: E731
+        loan_sixty = s9["sixty"]["sharpe_after_loan"]
+        self.claim(
+            all(
+                after[v][how] < loan_sixty[how]
+                for v in ("saved", "buy_only")
+                for how in ("with_shy", "without_shy")
+            ),
+            "扣掉借款利息两版都比 60/40 低",
+        )
         points = [
-            f"赢 60/40 只赢一点。照存 {nm(sv['sharpe'])}，60/40 {nm(sx['sharpe'])}，差 {nm(sv['sharpe'] - sx['sharpe'])}；这个差的一次正常误差是 {nm(gap_err)}。"
-            f"真能买的那一版扣完利息，比 60/40 和标普 500 都低。",
-            f"领先主要来自两年：2020 和 2017。2020 年照存的篮子赚了 {pc(y20['saved'], 0)}（60/40 是 {pc(y20['sixty'], 0)}）：051 在二三月靠做空赚钱，049 在一季度靠国债赚钱，016 从四月起重新买进股票基金和国债基金。"
+            f"和 60/40 打平。照存 {nm(sv['sharpe'])}，60/40 {nm(sx['sharpe'])}；这个差的一次正常误差是 {nm(gap_err)}，所以分不出谁好。"
+            f"真能买的那一版是 {nm(bo['sharpe'])}，低一点，也在误差以内。要借钱才能放到这么大：扣掉借款利息，照存是 {nm(after['saved']['with_shy'])} 到 {nm(after['saved']['without_shy'])}，"
+            f"真能买的那一版是 {nm(after['buy_only']['with_shy'])} 到 {nm(after['buy_only']['without_shy'])}，都比 60/40 的 {nm(loan_sixty['with_shy'])} 低。",
+            f"能打平，靠的是 2020 和 2017 两年。2020 年照存的篮子赚了 {pc(y20['saved'], 0)}（60/40 是 {pc(y20['sixty'], 0)}）：051 在二三月靠做空赚钱，049 在一季度靠国债赚钱，016 从四月起重新买进股票基金和国债基金。"
             f"去掉 2020 年，它是 {nm(w20['saved'])}，60/40 是 {nm(w20['sixty'])}，标普是 {nm(w20['spy'])}；去掉 2017 年是 {nm(w17['saved'])}、{nm(w17['sixty'])}、{nm(w17['spy'])}；"
             f"两年都去掉是 {nm(both['saved'])}、{nm(both['sixty'])}、{nm(both['spy'])}。"
             f"{n['s2_by_year']['count']} 个日历年里，它赢 60/40 {ahead['sixty']} 年，赢标普 {ahead['spy']} 年。",
-            f"2022 年以后，它没跑赢现金利息。2022 年到 {self.w['last']}，夏普照存 {nm(late['saved'])}，只买不卖 {nm(late['buy_only'])}，60/40 {nm(late['sixty'])}，标普 {nm(late['spy'])}。"
+            f"2022 年以后，照存的跟放现金差不多，只买不卖的不如放现金。2022 年到 {self.w['last']}，夏普照存 {nm(late['saved'])}，只买不卖 {nm(late['buy_only'])}，60/40 {nm(late['sixty'])}，标普 {nm(late['spy'])}。"
             f"只买不卖那一版从 {day(bottom['first'])} 跌到 {day(bottom['bottom'])}，跌了 {pc(-bottom['depth'])}，到数据结束还没回到原来的高点；其中 049 占了 {part(bottom, 'IDEA-049.long')} 个点。"
             "那一段股票和国债一起跌，只买不卖这一版里没有一条赚钱。",
             f"照存的样子，最深的两次跌都很快：{day(f1['first'])} 到 {day(f1['bottom'])}，{f1['sessions']} 个交易日跌 {pc(-f1['depth'])}（同样 10% 波动的标普跌 {pc(-f1['over_the_same_days']['spy'])}）；"
@@ -401,14 +435,16 @@ class Page:
             f"平时平均 {nm(usual)} 倍，我们整本账的上限是 {nm(loan['limit'], 1)} 倍。比平时多出来的 {nm(on['gross'] - usual)} 倍里，016 一条占 {nm(sizing['gross_on_2018-02-05'] - sizing['gross_mean'])} 倍："
             f"工具给过去三年不怎么抖的策略更多的钱，016 那三年 {pc(1 - five['share_of_past_days_with_a_return']['IDEA-016.long'], 0)} 的日子什么也没拿，看起来很稳。"
             f"亏的 {pc(-f1['depth'])} 里，016 占 {part(f1, 'IDEA-016.long')} 个点。2020 年 3 月则是 049 占 {part(f2, 'IDEA-049.ls')} 个点。",
-            f"它的好处是跟股市走得不一样。按月看，和标普的相关是 {nm(sv['corr_spy_monthly'])}。"
+            f"它的好处是跟股市走得不一样。按月看，和标普的相关是 {nm(sv['corr_spy_monthly'])}，只买不卖那一版 {nm(bo['corr_spy_monthly'])}；60/40 是 {nm(sx['corr_spy_monthly'])}。"
             f"和标普各放一半，夏普是 {nm(with_spy['saved']['sharpe'])}，篮子单独是 {nm(sv['sharpe'])}，标普单独是 {nm(sp['sharpe'])}（只买不卖那一版：各放一半 {nm(with_spy['buy_only']['sharpe'])}，单独 {nm(bo['sharpe'])}）。"
             f"但它是 {s8['mixes_looked_at']} 个组合里最好的一个，这些数都要打折扣。",
         ]
         self.claim(
             with_spy["saved"]["sharpe"] > sv["sharpe"] > sp["sharpe"]
             and with_spy["buy_only"]["sharpe"] > bo["sharpe"]
-            and sv["corr_spy_monthly"] < 0.5 < sx["corr_spy_monthly"],
+            and sv["corr_spy_monthly"]
+            < bo["corr_spy_monthly"]
+            < sx["corr_spy_monthly"],
             "和股市走得不一样，各放一半更好",
         )
         self.claim(all(v <= 0 for v in bottom["by_strategy"].values()), "只买那版没有一条赚钱")
@@ -436,6 +472,7 @@ class Page:
                 holds="股票、国债、公司债基金，现金；有卖空",
                 differs="主账",
                 vol_times=n["s1_summary"]["vol_times"]["saved"],
+                vol_how=HOW_MEASURED,
             ),
             "M-257": BookSpec(
                 "M-257 同一个篮子，只买不卖",
@@ -444,6 +481,7 @@ class Page:
                 holds="股票、国债、公司债基金，现金",
                 differs="没有卖空",
                 vol_times=n["s1_summary"]["vol_times"]["buy_only"],
+                vol_how=HOW_MEASURED,
             ),
             "M-001": BookSpec(
                 "M-001 60/40 股债（SPY 60% + IEF 40%）",
@@ -471,45 +509,44 @@ class Page:
             element_id="bc1",
             fig_label="图 " + str(self.figures + 1),
             table_label="表 " + str(self.tables + 1),
-            caption="同样 10% 波动，照存的篮子长得最多，只买不卖落在 60/40 后面",
+            caption="同样 10% 波动，照存的篮子和 60/40 长得差不多，只买不卖落在后面",
         )
         self.figures += 1
         self.tables += 1
         grew = (1 + cur).prod()
         self.claim(
-            grew["saved"] == grew.max() and grew["buy_only"] < grew["sixty"],
-            "照存长得最多，只买落后",
+            abs(grew["saved"] / grew["sixty"] - 1) < 0.05
+            and grew["buy_only"] < 0.95 * grew["sixty"],
+            "照存和 60/40 长得差不多，只买落后",
         )
+        # months, not days: a day of the basket holds two half days of other dates, so its days alone look too calm
+        month = cur.index.to_period("M")
+        by_month = (1 + cur[["saved", "sixty"]]).groupby(month).prod() - 1
+        by_month.index = pd.DatetimeIndex(cur.index.to_series().groupby(month).last())
         line = rival_line(
-            cur["saved"],
-            cur["sixty"],
+            by_month["saved"],
+            by_month["sixty"],
             who="M-001 60/40 股债（SPY 60%、IEF 40%）",
             why="最常见、谁都能照着做的简单组合",
             cost="各条策略自己的买卖都扣了成本，调大小的小买卖（篮子每月调各条，六四每天拉回）两边都没有收",
             rival_cost="各条策略自己的买卖都扣了成本，调大小的小买卖（篮子每月调各条，六四每天拉回）两边都没有收",
             cash="3 个月国库券利息",
             rival_cash="3 个月国库券利息",
+            per_year=12,
         )
         years = n["s2_by_year"]["years"]
-        rows = []
-        for y, r in years.items():
-            who = (
-                "篮子"
-                if r["saved"] > r["sixty"] and r["saved"] > r["spy"]
-                else "60/40"
-                if r["sixty"] > r["spy"]
-                else "标普"
-            )
-            rows.append(
-                [
-                    y,
-                    pc(r["saved"]),
-                    pc(r["buy_only"]),
-                    pc(r["sixty"]),
-                    pc(r["spy"]),
-                    who,
-                ]
-            )
+        words = dict(zip(BOOKS, ("照存", "只买不卖", "60/40", "标普 500")))
+        first, last = (pd.Timestamp(self.w[k]) for k in ("first", "last"))
+        part = {
+            str(first.year): f"（{first.month} 月起）",
+            str(last.year): f"（到 {last.month} 月 {last.day} 日）",
+        }
+        rows = [
+            [y + part.get(y, "")]
+            + [pc(r[k]) for k in BOOKS]
+            + [words[max(BOOKS, key=lambda k: r[k])]]
+            for y, r in years.items()
+        ]
         ahead = n["s2_by_year"]["ahead"]
         yt = table(
             ["年", "照存", "只买不卖", "60/40", "标普 500", "这一年最高"],
@@ -518,28 +555,30 @@ class Page:
             also="short wide",
         )
         s = self.s1
-        self.claim(s["saved"]["sharpe"] > s["sixty"]["sharpe"], "照存高于 60/40")
-        lead = f"同样颠簸，照存的篮子夏普 {nm(s['saved']['sharpe'])}，略高于 60/40 的 {nm(s['sixty']['sharpe'])}；只买不卖的 {nm(s['buy_only']['sharpe'])}，反而低一点。"
+        self.claim(
+            abs(s["saved"]["sharpe"] - s["sixty"]["sharpe"])
+            < n["s8_how_sure"]["gap_one_error"]["saved"]["sixty"] / 4,
+            "照存和 60/40 打平",
+        )
+        lead = f"同样颠簸，照存的篮子夏普 {nm(s['saved']['sharpe'])}，和 60/40 的 {nm(s['sixty']['sharpe'])} 打平；只买不卖的 {nm(s['buy_only']['sharpe'])}，低一点。"
         self.claim(s["buy_only"]["sharpe"] < s["sixty"]["sharpe"], "只买不卖低一点")
         count = n["s2_by_year"]["count"]
         self.claim(
             all(
-                0.35 * count < ahead[v][k] < 0.65 * count
-                for v in ahead
-                for k in ahead[v]
+                0.35 * count < ahead[v][k] < count / 2 for v in ahead for k in ahead[v]
             ),
-            "赢的年数差不多一半",
+            "赢的年数不到一半",
         )
         means = (
-            f"{n['s2_by_year']['count']} 个年份里，照存的篮子赢 60/40 {ahead['saved']['sixty']} 年、赢标普 {ahead['saved']['spy']} 年；"
-            f"只买不卖赢 60/40 {ahead['buy_only']['sixty']} 年、赢标普 {ahead['buy_only']['spy']} 年。赢的年数差不多一半，不是年年都赢。"
+            f"{n['s2_by_year']['count']} 个年份里（头尾两年不完整），照存的篮子赢 60/40 {ahead['saved']['sixty']} 年、赢标普 {ahead['saved']['spy']} 年；"
+            f"只买不卖赢 60/40 {ahead['buy_only']['sixty']} 年、赢标普 {ahead['buy_only']['spy']} 年。赢的年数不到一半。"
         )
         return (
             f"<h2 id='s2'>2. 一样颠簸的时候，谁赚得多</h2><p class='lead'>{lead}</p>{frag}"
             f"<p class='small'>{self.stamp()}</p>{two('图 1 上面是每一块钱长成多少，下面是从高点跌了多少；可以换起始日期。四条线都已放大或缩小到一年 10% 的波动。手机上，表往左滑还有几列。', means)}"
             f"<p class='small'>{esc(line)}</p>"
-            "<p class='small'>篮子里有的策略在开盘成交，086 在收盘成交，同一天只有半天重叠，按天算波动会显得偏小。所以夏普和波动都按“按月算出来的波动”放大了一点（照存 "
-            f"{nm(n['s1_summary']['vol_times']['saved'], 3)} 倍，只买不卖 {nm(n['s1_summary']['vol_times']['buy_only'], 3)} 倍），上面那句对手里写的百分比是按天算的。</p>"
+            "<p class='small'>篮子里五条在开盘成交、086 在收盘成交，同一个日期的涨跌错开了半天，直接把每天的数加起来会显得比真的稳。所以量篮子的波动时，把错开的那半天也算进去（算法在第 12 节）。"
+            "上面那句对手是按每个月的涨跌量的，所以两个百分比都不到 10%。</p>"
             f"{yt}<div class='tw wide books'>{books_table(specs, self.tab_number())}</div>"
         )
 
@@ -624,9 +663,10 @@ class Page:
                 row=row,
                 col=1,
             )
+        hi = max(e[v]["gross"].max() for v in e)
         fig.add_annotation(
             x="2018-02-05",
-            y=4.5,
+            y=hi + 0.05,
             text="2018-02",
             showarrow=False,
             xanchor="left",
@@ -634,7 +674,6 @@ class Page:
             col=1,
         )
         lo = min(e[v][["shares", "treasuries"]].min().min() for v in e)
-        hi = max(e[v]["gross"].max() for v in e)
         fig.update_yaxes(range=[min(lo, 0) - 0.1, hi + 0.2], title_text="本金的倍数")
         fig.update_layout(
             legend=dict(orientation="h", y=-0.08, x=0), hovermode="x unified"
@@ -649,9 +688,12 @@ class Page:
             f"{pc(ex['buy_only']['gross_above_1.5'], 0)} 的日子超过。最高的一天是 {sv['day_of_most_gross']}，{nm(sv['columns']['gross']['most'])} 倍；"
             f"超过 {nm(sv['crowded']['level'], 0)} 倍的只有 {sv['crowded']['days']} 天，全在 {sv['crowded']['first']} 到 {sv['crowded']['last']} 之间。"
         )
+        other = n["s1_summary"]["basket_page"]["sizes_times"]
+        self.claim(other["saved"] < 0.97 and 1 < other["buy_only"] < 1.02, "倍数一小一大")
         sizes = (
             "<p>大小是怎么定的：每个月，工具回头看过去三年，抖得越厉害的策略给得越少，还看几条之间是不是一起抖；"
-            "然后整个篮子一起缩放，让它看起来一年波动 10%。</p>"
+            "最后整个篮子一起放大或缩小，让它一年波动 10%。"
+            f"最后这一步，这一页用的是新的量法（第 1 节），所以照存的倍数比存篮子那页小 {pc(1 - other['saved'], 0)}，只买不卖的大 {pc(other['buy_only'] - 1, 0)}。</p>"
             "<p>它的盲点：工具只看过去三年这条策略抖不抖，不看它今天拿着多少东西。一条过去三年多半空仓的策略看起来很稳，会被放得很大。</p>"
         )
         return (
@@ -762,7 +804,11 @@ class Page:
         )
         alone = n["s5_each_year"]["saved"]["strategies"]
         self.claim(
-            all(s["alone_sharpe"] < self.s1["saved"]["sharpe"] for s in alone.values()),
+            all(
+                s["alone_sharpe"] < self.s1[v]["sharpe"]
+                for v in ("saved", "buy_only")
+                for s in n["s5_each_year"][v]["strategies"].values()
+            ),
             "单条都比不上篮子",
         )
         return (
@@ -777,7 +823,7 @@ class Page:
                 note="照存的样子。",
             )
             + t
-            + "<p class='small'>单独拿的夏普最高的是 086，也只有 "
+            + "<p class='small'>单独拿，也是每个月按过去三年调一次大小，再整段放到 10% 波动。夏普最高的是 086，也只有 "
             f"{nm(max(s['alone_sharpe'] for s in alone.values()))}。</p>"
         )
 
@@ -1033,7 +1079,7 @@ class Page:
         )
         return (
             "<h2 id='s7'>7. 坏时候</h2>"
-            f"<p class='lead'>{lead}</p>{t}{two('“平均每月”越高越好；“亏钱的月数”越少越好。“简单加起来”是把这些月的数直接相加，不是复利。', means)}{t2}"
+            f"<p class='lead'>{lead}</p>{t}{two('“平均每月”越高越好；“亏钱的月数”越少越好。“简单加起来”是把这些月的数直接相加，不是复利。跌不跌，看月底比上个月底低没低，连分红算；美元用美联储的广义美元指数，按数字自己的日期。只数完整的月份。', means)}{t2}"
         )
 
     # 8 -----------------------------------------------------------------------------------------------------------------
@@ -1111,8 +1157,39 @@ class Page:
         )
         w = s["without_years"]["2017_2020"]
         self.claim(w["saved"] < w["sixty"] and w["saved"] < w["spy"], "去掉两年输给两个对手")
+        # how the swing is measured decides the Sharpe a little: the same series by stretches of days and by months
+        ways = [
+            ("一天（这一页的办法）", s["all_years"]),
+            ("五天", s["by_stretch"]["5_days"]),
+            ("十天", s["by_stretch"]["10_days"]),
+            ("二十一天", s["by_stretch"]["21_days"]),
+            ("一个月", s["by_stretch"]["months"]),
+        ]
+        ahead = [v["saved"] - v["sixty"] for _, v in ways]
+        behind = [v["buy_only"] - v["sixty"] for _, v in ways]
+        self.claim(
+            min(ahead) < 0 < max(ahead) < s["gap_one_error"]["saved"]["sixty"] / 3
+            and max(behind) < -0.03,
+            "换量法，照存的和 60/40 有高有低，只买的一直低",
+        )
+        t_ways = table(
+            ["看多久的涨跌算波动", "照存", "只买不卖", "60/40", "标普 500"],
+            [[label] + [nm(v[k]) for k in BOOKS] for label, v in ways],
+            cap=self.tab("换一种量波动的办法，夏普怎么变"),
+            also="short",
+        ) + (
+            f"<p>不管看多久，照存的篮子减 60/40 都在 {nm(min(ahead))} 到 +{nm(max(ahead))} 之间，等于打平；只买不卖一直低 {nm(-max(behind))} 到 {nm(-min(behind))}。</p>"
+        )
         w_each = s["without_each"]
-        rows = []
+        rows = [
+            [
+                "六条都在",
+                nm(self.s1["saved"]["sharpe"]),
+                pc(self.s1["saved"]["max_dd"]),
+                nm(self.s1["buy_only"]["sharpe"]),
+                pc(self.s1["buy_only"]["max_dd"]),
+            ]
+        ]
         for k in w_each["saved"]:
             c = k.replace(".ls", ".long")
             a, b = w_each["saved"][k], w_each["buy_only"][c]
@@ -1135,8 +1212,28 @@ class Page:
         sv = self.s1["saved"]
         self.claim(
             no016["max_dd"] < sv["max_dd"]
-            and abs(no016["sharpe"] - sv["sharpe"]) < no016["gap_one_error"],
-            "去掉 016 夏普差不多、跌得更深",
+            and 0 < sv["sharpe"] - no016["sharpe"] < no016["gap_one_error"],
+            "去掉 016 夏普低一点、在一次误差以内，跌得更深",
+        )
+        higher, lowest = {}, {}
+        for v in ("saved", "buy_only"):
+            each = w_each[v]
+            higher[v] = [
+                k for k, x in each.items() if x["sharpe"] > self.s1[v]["sharpe"]
+            ]
+            lowest[v] = min(each, key=lambda k: each[k]["sharpe"])
+        no070 = {v: w_each[v]["IDEA-070.long"] for v in w_each}
+        self.claim(
+            all(x == ["IDEA-070.long"] for x in higher.values())
+            and all(
+                no070[v]["sharpe"] - self.s1[v]["sharpe"] < no070[v]["gap_one_error"]
+                for v in no070
+            ),
+            "只有拿掉 070 夏普会高一点，也没超过一次误差",
+        )
+        self.claim(
+            lowest == {"saved": "IDEA-049.ls", "buy_only": "IDEA-049.long"},
+            "拿掉 049 掉得最多",
         )
         self.claim(
             self.n["s5_each_year"]["saved"]["months_of_2020"]["2020-03"][
@@ -1170,16 +1267,22 @@ class Page:
             after["saved"]["alpha_t"] > 2 > after["buy_only"]["alpha_t"],
             "照存的 t 过 2，只买的不到 2",
         )
+        said_there = self.n["s1_summary"]["basket_page"]["table"]["saved"]["sharpe"]
+        self.claim(said_there > sv["sharpe"], "挑的时候看到的夏普偏高")
         looks = (
             f"<p>看过 {s['mixes_looked_at']} 个组合才挑到它。t 值是“这个数离零有几个误差”，通常超过 2 才算有点把握；"
-            f"照存的 {nm(after['saved']['alpha_t'])} 超过 2，只买的 {nm(after['buy_only']['alpha_t'])} 不到。可是挑过这么多个，两个 t 都偏高。"
+            f"照存的 {nm(after['saved']['alpha_t'])} 超过 2，只买的 {nm(after['buy_only']['alpha_t'])} 不到。可是挑过这么多个，两个 t 都偏高；"
+            f"而且挑的时候看的是存篮子那页的夏普，那页给它的数本身就高了 {nm(said_there - sv['sharpe'])}（第 1 节）。"
             f"在那 {s['mixes_looked_at']} 个之后，为了回答你的问题，又看了四个加 60/40 的（第 9 节）和两个加标普的（第 1 节第 5 条），算法事先定好，没有试别的比例。</p>"
         )
         return (
             "<h2 id='s8'>8. 这个平均数有多可靠</h2>"
             "<p class='lead'>说不准。整段时间的夏普差，比一次运气能造出来的小得多。</p>"
-            f"{chart}{t1}{t2}<p>拿掉 016，夏普几乎不变（{nm(no016['sharpe'], 3)} 对 {nm(sv['sharpe'], 3)}），可是最深的跌从 {pc(sv['max_dd'])} 变成 {pc(no016['max_dd'])}，换到了 {day(no016['max_dd_first'])[:7]}："
-            f"那时 016 空着，没有它，别的五条被放得更大（大小加起来从 {nm(no016['the_others_with_it'])} 倍变成 {nm(no016['the_others_without_it'])} 倍）。</p>"
+            f"{chart}{t1}{t_ways}{t2}"
+            f"<p>拿掉 049，夏普掉得最多，两版分别只剩 {nm(w_each['saved']['IDEA-049.ls']['sharpe'])} 和 {nm(w_each['buy_only']['IDEA-049.long']['sharpe'])}。"
+            f"拿掉以后夏普反而高一点的只有 070（{nm(no070['saved']['sharpe'])} 和 {nm(no070['buy_only']['sharpe'])}），差别没超过一次误差（{nm(no070['saved']['gap_one_error'])} 和 {nm(no070['buy_only']['gap_one_error'])}），不能据此说它没用。</p>"
+            f"<p>拿掉 016 躲不开大跌：夏普从 {nm(sv['sharpe'])} 变成 {nm(no016['sharpe'])}（一次误差 {nm(no016['gap_one_error'])}），最深的跌从 {pc(sv['max_dd'])} 变成 {pc(no016['max_dd'])}，换到了 {day(no016['max_dd_first'])[:7]}。"
+            f"那个月 016 本来就空着；没有它，别的五条被放得更大（大小加起来从 {nm(no016['the_others_with_it'])} 倍变成 {nm(no016['the_others_without_it'])} 倍）。</p>"
             f"{t3}{looks}"
         )
 
@@ -1207,7 +1310,7 @@ class Page:
             "能买的那版扣利息后跟 60/40 一样",
         )
         self.claim(0 < gap < err_saved, "照存的各半领先小于一次误差")
-        title = "加上 60/40 会好一点；可是真能买的那一版，扣掉利息以后，跟只拿 60/40 一样"
+        title = "加上 60/40 会好一点；可是真能买的那一版，扣掉利息以后，跟只拿 60/40 一样。"
         cells = []
         cats = [
             (
@@ -1324,10 +1427,10 @@ class Page:
         y22 = n["s2_by_year"]["years"]["2022"]
         self.claim(
             all(
-                y < min(alone, sx["year_2022"]) and alone < 0
+                y < alone < 0 and abs(y - sx["year_2022"]) < 0.01
                 for y, alone in zip(y22s, (y22["saved"], y22["buy_only"]))
             ),
-            "2022 年两边一起亏，各放一半亏得比两边都多",
+            "2022 年两边一起亏，各放一半亏得比篮子多、和 60/40 差不多",
         )
         self.claim(
             half["sharpe"] < sx["sharpe"]
@@ -1340,9 +1443,9 @@ class Page:
         why = (
             f"<p>为什么帮得这么少：60/40 早就在篮子里了（086 就是带开关的 60/40，049 和 016 拿着国债，070 和 017 拿着股票）。所以两边每个月的涨跌本来就一起动，"
             f"相关是照存 {nm(corr_s)}、只买 {nm(corr_b)}。</p>"
-            f"<p>2022 年两边一起亏：照存 {pc(y22['saved'])}，只买 {pc(y22['buy_only'])}，60/40 {pc(sx['year_2022'])}。各放一半躲不开：照存 {pc(y22s[0])}，只买 {pc(y22s[1])}；"
-            "比两边单独拿都多亏一点，因为合在一起平时抖得小，要再放大一点才到 10% 波动。</p>"
-            f"<p>旧底仓照这个办法，和 60/40 各放一半，这段时间是 {nm(half['sharpe'])}，扣利息后 {nm(half['sharpe_after_loan'])}；只拿 60/40 是 {nm(sx['sharpe'])} 和 {nm(sx['sharpe_after_loan']['with_shy'])}。</p>"
+            f"<p>2022 年两边一起亏：照存 {pc(y22['saved'])}，只买 {pc(y22['buy_only'])}，60/40 {pc(sx['year_2022'])}。各放一半也躲不开：照存 {pc(y22s[0])}，只买 {pc(y22s[1])}，"
+            "都比单独拿篮子亏得多，和只拿 60/40 差不多。因为合在一起平时抖得小，要再放大一点才到 10% 波动。</p>"
+            f"<p>旧底仓照这个办法，和 60/40 各放一半，这段时间是 {nm(half['sharpe'])}，扣利息后 {nm(half['sharpe_after_loan'])}（SHY 当现金）；只拿 60/40 是 {nm(sx['sharpe'])}，扣利息后 {nm(sx['sharpe_after_loan']['with_shy'])}。</p>"
         )
         owner = (
             "<p class='small'>你问的原话（2026-12-28，语音）：「我觉得准确率和质量一定是最优先级的。然后，如果你把60-40这个策略当做一个策略，然后和我的这个底仓 combine 会不会更好？」"
@@ -1375,6 +1478,7 @@ class Page:
         )
         ex = self.n["s3_holdings"]["exposure"]
         limit = self.n["s11_loan"]["limit"]
+        said_there = self.n["s1_summary"]["basket_page"]["table"]["saved"]["sharpe"]
         items = [
             "定大小的时候，看一条策略今天实际拿着多少，不只看它过去三年抖不抖。这样 016 空仓很久以后重新买进，不会一下子被放得很大。",
             f"整本账守住上限。{nm(limit, 1)} 倍是我们已有的规矩，这个篮子没有按它配：照存有 {pc(ex['saved']['gross_above_1.5'], 0)} 的日子超过，只买不卖有 {pc(ex['buy_only']['gross_above_1.5'], 0)}。",
@@ -1386,6 +1490,7 @@ class Page:
             "<p class='lead'>缺的是股票和国债一起跌时能赚、账户里又能买的那一块，和一个对总大小的上限。</p>"
             f"<ol>{''.join(f'<li>{i}</li>' for i in items)}</ol>"
             "<p>第 1、2、4 条都还没有算过。算一次就是再试一次，要你点头。</p>"
+            f"<p>工具也有一处该改：存篮子那页量篮子的波动，和量 60/40 用的不是同一种办法，照存的篮子在那页上夏普高了 {nm(said_there - self.s1['saved']['sharpe'])}（第 1 节）。改不改由你定，改之前，那页上篮子和 60/40 的数不能直接比。</p>"
             f"<p class='small'>还有一样这里没收钱：卖空要向别人借来卖，借的费用没有算。照存的样子平均卖空本金的 {nm(short['mean'])} 倍，最多 {nm(short['most'])} 倍。</p>"
         )
 
@@ -1439,7 +1544,11 @@ class Page:
         sv = ex["saved"]
         on = sv["on"]["2018-02-05"]
         net_mean = sv["columns"]["gross_netted"]["mean"]
-        self.claim(net_mean < sv["columns"]["gross"]["mean"], "净额后平均小一点")
+        self.claim(
+            net_mean < sv["columns"]["gross"]["mean"]
+            and abs(on["gross_netted"] - on["gross"]) < 0.005,
+            "净额后平均小一点，2018-02-05 一样",
+        )
         return (
             "<h2 id='s11'>11. 要借多少钱</h2>"
             f"<p class='lead'>照存的样子平均要借本金的 {nm(l['saved']['with_shy']['borrowed_mean'])} 倍，一年多付约 {pc(l['saved']['with_shy']['cost_a_year'])}（短国债基金 SHY 也算借）。</p>"
@@ -1470,11 +1579,22 @@ class Page:
         self.claim(len(opens) == 5 and clocks["IDEA-086"] == "close", "五条开盘，086 收盘")
         lags = "".join(f"<li>{x}</li>" for x in LAGS)
         told = [
-            "五次检验原来只扣掉了国库券利息的 70%；这一页把剩下的也扣了，所以这里是扣了全部利息的数（按存下来的文件算，夏普会读成 0.953 和 0.833）。",
+            "五次检验原来只扣掉了国库券利息的 70%；这一页把剩下的也扣了，所以这里是扣了全部利息的数。",
             "最后那个把整段调到 10% 波动的倍数用到了整段数据。它不改变夏普，会改变最深的跌、拿着的钱和借的钱。",
             "这些数里每个月给各条重定大小是不收钱的；卖空的钱按国库券利息收钱、不付借券费。真实的成本会更高。",
             "一次跌从高点的第二天开始数（2018-01-29），高点本身是 2018-01-26。",
         ]
+        times = self.n["s1_summary"]["vol_times"]["saved"]
+        self.claim(times > 1.05, "只把同一天的数相加会显得更稳")
+        ruler = (
+            "<p>波动怎么量。五条策略在开盘成交，它们“今天”那一行，是从昨天开盘到今天开盘；086、60/40 和标普按收盘算，“今天”是从昨天收盘到今天收盘。"
+            "所以昨天白天的涨跌，在开盘那组记在今天，在收盘那组记在昨天。只把同一个日期的数相加，会漏掉两组一起涨跌的那半天，"
+            f"照存的篮子看着一年只抖 {pc(0.10 / times)}；把错开的半天补上，才是 10%。</p>"
+            "<p class='formula'>一年的波动 = √[ 252 ×（开盘组的方差 + 收盘组的方差 + 2 × 同一天的协方差 + 2 × 错开一天的协方差）]</p>"
+            "<p class='small'>符号说明：开盘组是五条在开盘成交的策略按各自大小加起来，收盘组是 086（合进 60/40 或标普的时候，它们也在这一组）；方差是一组每天的涨跌抖得多厉害；协方差是两组一起涨跌的程度；"
+            "“错开一天”是开盘组今天那一行和收盘组昨天那一行配对；252 是一年大约有多少个交易日。60/40 和标普只有收盘组，就是平常的算法。"
+            "存篮子那页的办法是：每条策略用自己每天的波动，两条之间一起动的程度用每个月的涨跌去量，再合起来。这一页的办法有第二个人用自己写的程序核对过。</p>"
+        )
         return (
             "<h2 id='s12'>12. 这些数怎么来的</h2>"
             "<p class='lead'>只读存好的结果，没有新回测；017 和 051 用了改正后的曲线。</p>"
@@ -1485,6 +1605,7 @@ class Page:
             f"<li>{COSTS}</li>"
             "<li>各条之间调大小的买卖不收钱；大小只用过去的月份；六条是事后挑的。</li>"
             "</ul>"
+            f"{ruler}"
             "<p>各条用的数据，隔多久才能用（从各次检验自己存下来的数据里读出来的）：</p>"
             f"<ul>{lags}</ul>"
             "<p>第二个人提出的四点：</p>"

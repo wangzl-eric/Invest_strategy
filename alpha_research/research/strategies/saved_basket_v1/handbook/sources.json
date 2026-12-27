@@ -1,6 +1,6 @@
 {
  "read_on": "2026-12-28",
- "main_read_by_the_tool": "fe09eb19509987fa6940ffb48d5d599f9b435989",
+ "main_read_by_the_tool": "df3c292a8275366213f644db2f7c5463d02c6646",
  "weighting": "equal_risk",
  "clocks": {
   "IDEA-070.long": "open",
@@ -23,6 +23,22 @@
  "whole_shares_sharpe": {
   "saved": 0.8711820815458419,
   "buy_only": 0.7434141492218415
+ },
+ "whole_shares_one_ruler": {
+  "saved": 0.8502137044067767,
+  "buy_only": 0.7699310022652359
+ },
+ "whole_shares_replayed": {
+  "saved": [
+   "IDEA-070.long",
+   "IDEA-049.ls",
+   "IDEA-086"
+  ],
+  "buy_only": [
+   "IDEA-070.long",
+   "IDEA-049.long",
+   "IDEA-086"
+  ]
  },
  "paper_sharpe": {
   "saved": 0.9386083327050518,
