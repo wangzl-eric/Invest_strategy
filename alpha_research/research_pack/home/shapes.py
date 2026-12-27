@@ -1458,6 +1458,9 @@ html, body { background: var(--desk-ground); }
   .rh .rh-shp-scroll { max-height: 80vh; overflow: auto; }
   .rh .rh-shp-table thead th { position: sticky; top: 0; z-index: 1; background: var(--desk-sheet); }
 }
+@media (min-width: 761px) and (max-width: 1279px) {
+  .rh .rh-shp-table th, .rh .rh-shp-table td { padding-left: 3px; padding-right: 3px; font-size: 13px; }
+}
 .rh button.rh-shp-link { padding: 0; border: 0; background: none; color: var(--desk-accent); text-align: left; }
 .rh button.rh-shp-link:hover { text-decoration: underline; }
 

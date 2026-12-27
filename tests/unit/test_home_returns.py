@@ -539,6 +539,7 @@ def test_the_table_sorts_both_ways_at_every_width_and_keeps_its_headings(shelf):
     )
     assert "position: sticky; top: 0" in shapes.PAGE_CSS
     assert 'td[data-h="红线"] { white-space: nowrap; }' in shapes.PAGE_CSS
+    assert "(max-width: 1279px)" in shapes.PAGE_CSS  # all the columns fit at 1101
     assert "i.rh-shp-dot { margin: 0 6px 0 0;" in shapes.CSS
     assert "button.rh-shp-link { min-height: 40px; }" in shapes.PAGE_CSS
     assert "按哪一列排" not in shapes.PAGE_JS and "[data-shp-way]" in shapes.PAGE_JS
