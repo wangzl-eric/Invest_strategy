@@ -1,0 +1,2304 @@
+{
+ "released": "f5ec27696a3edb12ff72f6db95fa7164b0b3d097",
+ "books": {
+  "step 1": {
+   "sharpe": 0.690095225611606,
+   "k": 0.8827311204891145,
+   "deepest": -0.23349456273402647,
+   "calmar": 0.32463339288668835,
+   "worst month": -0.07510322470205755,
+   "beta to SPY": 0.45546640502634983,
+   "beta to SPY at 10%": 0.9090192725925614,
+   "cost a year, %": 0.014684995360134808,
+   "average SPY": 0.6882431991138371,
+   "average IEF": 0.4577562988914973,
+   "sessions with k x L above 1.5": 0,
+   "worst stretches": [
+    {
+     "from": "2020-02-20",
+     "low": "2020-03-23",
+     "depth": -0.23349456273402647
+    },
+    {
+     "from": "2007-10-10",
+     "low": "2009-03-09",
+     "depth": -0.22182760525787115
+    },
+    {
+     "from": "2018-08-30",
+     "low": "2018-12-24",
+     "depth": -0.11864158894274057
+    }
+   ],
+   "points avoided": 0.0,
+   "share avoided": 0.0,
+   "points on other days": 0.0,
+   "sharpe at 2 times the cost": 0.688790662886792,
+   "sharpe at 3 times the cost": 0.6874857663015326
+  },
+  "step 2": {
+   "sharpe": 0.8164415935246552,
+   "k": 1.1760721820505189,
+   "deepest": -0.18465690798017653,
+   "calmar": 0.4845122213933778,
+   "worst month": -0.11320070887226885,
+   "beta to SPY": 0.3146203329412097,
+   "beta to SPY at 10%": 0.6279188608356359,
+   "cost a year, %": 0.03870205980100208,
+   "average SPY": 0.6181442796391386,
+   "average IEF": 0.38430400593286296,
+   "sessions with k x L above 1.5": 1659,
+   "worst stretches": [
+    {
+     "from": "2020-02-20",
+     "low": "2020-03-12",
+     "depth": -0.18465690798017653
+    },
+    {
+     "from": "2015-04-27",
+     "low": "2016-01-13",
+     "depth": -0.15737477620257823
+    },
+    {
+     "from": "2007-10-10",
+     "low": "2009-03-02",
+     "depth": -0.14207789903483492
+    }
+   ],
+   "points avoided": 81.26047788414517,
+   "share avoided": 0.3354470118026132,
+   "points on other days": -94.75273281091309,
+   "sharpe at 2 times the cost": 0.8118448302547056,
+   "sharpe at 3 times the cost": 0.8072458304825005
+  },
+  "step 3": {
+   "sharpe": 0.8879335136633908,
+   "k": 1.3004636093073225,
+   "deepest": -0.18345525687558029,
+   "calmar": 0.5303002800617661,
+   "worst month": -0.071052763476523,
+   "beta to SPY": 0.26011991962273845,
+   "beta to SPY at 10%": 0.5191470051641192,
+   "cost a year, %": 0.050244866933465866,
+   "average SPY": 0.5536100440641054,
+   "average IEF": 0.3716449718508879,
+   "sessions with k x L above 1.5": 2059,
+   "worst stretches": [
+    {
+     "from": "2007-10-10",
+     "low": "2008-07-23",
+     "depth": -0.18345525687558029
+    },
+    {
+     "from": "2018-01-29",
+     "low": "2018-04-02",
+     "depth": -0.14041922318980526
+    },
+    {
+     "from": "2011-06-01",
+     "low": "2011-11-25",
+     "depth": -0.12680480199330846
+    }
+   ],
+   "points avoided": 117.98768184723524,
+   "share avoided": 0.4870586087568988,
+   "points on other days": -133.24087132391105,
+   "sharpe at 2 times the cost": 0.8814537842212979,
+   "sharpe at 3 times the cost": 0.8749681757604637
+  },
+  "step 2m": {
+   "sharpe": 0.8133834977778044,
+   "k": 1.103790232116502,
+   "deepest": -0.18363472073862142,
+   "calmar": 0.4854255020004085,
+   "worst month": -0.06590046475664357,
+   "beta to SPY": 0.3521931273032684,
+   "beta to SPY at 10%": 0.7029065960963574,
+   "cost a year, %": 0.033730962776815115,
+   "average SPY": 0.6228989216302102,
+   "average IEF": 0.3839953900495966,
+   "sessions with k x L above 1.5": 1531,
+   "worst stretches": [
+    {
+     "from": "2020-02-20",
+     "low": "2020-03-18",
+     "depth": -0.18363472073862142
+    },
+    {
+     "from": "2015-04-27",
+     "low": "2016-01-20",
+     "depth": -0.15375798158686937
+    },
+    {
+     "from": "2007-10-10",
+     "low": "2009-03-09",
+     "depth": -0.12954658148467935
+    }
+   ],
+   "points avoided": 63.9887605059175,
+   "share avoided": 0.2641485634783736,
+   "points on other days": -70.90303077343111,
+   "sharpe at 2 times the cost": 0.8096498053831014,
+   "sharpe at 3 times the cost": 0.805913566192797
+  },
+  "fixed mix of step 2": {
+   "sharpe": 0.6991614379423647,
+   "k": 1.0079125643219797,
+   "deepest": -0.23320427813912503,
+   "calmar": 0.3292175893784463,
+   "worst month": -0.07550097419952218,
+   "beta to SPY": 0.4562147445673853,
+   "beta to SPY at 10%": 0.910512807697977,
+   "cost a year, %": 0.01249749300646224,
+   "average SPY": 0.6046092577625901,
+   "average IEF": 0.3905522074666632,
+   "sessions with k x L above 1.5": 940,
+   "worst stretches": [
+    {
+     "from": "2020-02-20",
+     "low": "2020-03-23",
+     "depth": -0.23320427813912503
+    },
+    {
+     "from": "2007-10-10",
+     "low": "2009-03-09",
+     "depth": -0.22358357647578775
+    },
+    {
+     "from": "2018-08-30",
+     "low": "2018-12-24",
+     "depth": -0.1180123262820516
+    }
+   ],
+   "points avoided": 30.284532434561218,
+   "share avoided": 0.12501595084755202,
+   "points on other days": -43.85964588921816,
+   "sharpe at 2 times the cost": 0.6978937764555976,
+   "sharpe at 3 times the cost": 0.6966257560144482
+  },
+  "noise mix of step 2": {
+   "sharpe": 0.7470061828353981,
+   "k": 1.0982561692445185,
+   "deepest": -0.22327771085086345,
+   "calmar": 0.3669776777658938,
+   "worst month": -0.07115204360713201,
+   "beta to SPY": 0.45101705921355584,
+   "beta to SPY at 10%": 0.9001392738711963,
+   "cost a year, %": 0.05877734846104546,
+   "average SPY": 0.6035385719134496,
+   "average IEF": 0.3898938936532857,
+   "sessions with k x L above 1.5": 1531,
+   "worst stretches": [
+    {
+     "from": "2020-02-20",
+     "low": "2020-03-23",
+     "depth": -0.22327771085086345
+    },
+    {
+     "from": "2007-10-10",
+     "low": "2009-03-09",
+     "depth": -0.21860595928292015
+    },
+    {
+     "from": "2018-08-30",
+     "low": "2018-12-24",
+     "depth": -0.11909880385288418
+    }
+   ],
+   "points avoided": 48.57874312922068,
+   "share avoided": 0.2005352988824012,
+   "points on other days": -64.23371104432374,
+   "sharpe at 2 times the cost": 0.7405460573010407,
+   "sharpe at 3 times the cost": 0.7340849148063227
+  },
+  "fixed mix of step 2m": {
+   "sharpe": 0.6980910648184362,
+   "k": 1.00383971979817,
+   "deepest": -0.2332627207036806,
+   "calmar": 0.3286411921430822,
+   "worst month": -0.07545311986624503,
+   "beta to SPY": 0.4563330682528615,
+   "beta to SPY at 10%": 0.9107489579591491,
+   "cost a year, %": 0.012520295555772326,
+   "average SPY": 0.6068220112397029,
+   "average IEF": 0.3901385590169329,
+   "sessions with k x L above 1.5": 899,
+   "worst stretches": [
+    {
+     "from": "2020-02-20",
+     "low": "2020-03-23",
+     "depth": -0.2332627207036806
+    },
+    {
+     "from": "2007-10-10",
+     "low": "2009-03-09",
+     "depth": -0.2236752147867591
+    },
+    {
+     "from": "2018-08-30",
+     "low": "2018-12-24",
+     "depth": -0.11800712640015532
+    }
+   ],
+   "points avoided": 29.419862042986075,
+   "share avoided": 0.12144655147161418,
+   "points on other days": -42.7256099978694,
+   "sharpe at 2 times the cost": 0.6968262030996506,
+   "sharpe at 3 times the cost": 0.6955609851971862
+  },
+  "noise mix of step 2m": {
+   "sharpe": 0.7406751407699553,
+   "k": 1.0848542711860012,
+   "deepest": -0.22453120820859906,
+   "calmar": 0.3618799409155056,
+   "worst month": -0.07155302175591571,
+   "beta to SPY": 0.45213988081661466,
+   "beta to SPY at 10%": 0.9023801998003099,
+   "cost a year, %": 0.05690366341487457,
+   "average SPY": 0.605853681460429,
+   "average IEF": 0.3894569487266116,
+   "sessions with k x L above 1.5": 1466,
+   "worst stretches": [
+    {
+     "from": "2020-02-20",
+     "low": "2020-03-23",
+     "depth": -0.22453120820859906
+    },
+    {
+     "from": "2007-10-10",
+     "low": "2009-03-09",
+     "depth": -0.21934450251196225
+    },
+    {
+     "from": "2018-08-30",
+     "low": "2018-12-24",
+     "depth": -0.11908300929384719
+    }
+   ],
+   "points avoided": 46.014526457661034,
+   "share avoided": 0.18995009384194508,
+   "points on other days": -61.27398486586111,
+   "sharpe at 2 times the cost": 0.7344960115423033,
+   "sharpe at 3 times the cost": 0.7283160085973133
+  },
+  "fixed mix of step 3": {
+   "sharpe": 0.7209136078923352,
+   "k": 1.127905614834167,
+   "deepest": -0.2321452156167827,
+   "calmar": 0.340816201337191,
+   "worst month": -0.07643652632700104,
+   "beta to SPY": 0.4540685390861096,
+   "beta to SPY at 10%": 0.9062294135246778,
+   "cost a year, %": 0.011552348489277308,
+   "average SPY": 0.5444177631574836,
+   "average IEF": 0.379845536389154,
+   "sessions with k x L above 1.5": 1574,
+   "worst stretches": [
+    {
+     "from": "2020-02-20",
+     "low": "2020-03-23",
+     "depth": -0.2321452156167827
+    },
+    {
+     "from": "2007-10-10",
+     "low": "2009-03-09",
+     "depth": -0.22224221762123708
+    },
+    {
+     "from": "2018-08-30",
+     "low": "2018-12-24",
+     "depth": -0.11789810894440855
+    }
+   ],
+   "points avoided": 53.04924244333886,
+   "share avoided": 0.21898972685567267,
+   "points on other days": -75.02387319072237,
+   "sharpe at 2 times the cost": 0.7196026508139404,
+   "sharpe at 3 times the cost": 0.7182912773828077
+  },
+  "noise mix of step 3": {
+   "sharpe": 0.806833944232671,
+   "k": 1.2999395522691317,
+   "deepest": -0.21527791654356865,
+   "calmar": 0.4107639465912491,
+   "worst month": -0.06746536738929898,
+   "beta to SPY": 0.437416946027765,
+   "beta to SPY at 10%": 0.8729961852506231,
+   "cost a year, %": 0.07404305489490837,
+   "average SPY": 0.5427606954239751,
+   "average IEF": 0.3792621934164286,
+   "sessions with k x L above 1.5": 2059,
+   "worst stretches": [
+    {
+     "from": "2008-05-20",
+     "low": "2009-03-09",
+     "depth": -0.21527791654356865
+    },
+    {
+     "from": "2020-02-20",
+     "low": "2020-03-23",
+     "depth": -0.21073375266847416
+    },
+    {
+     "from": "2018-08-30",
+     "low": "2018-12-24",
+     "depth": -0.11849260420576069
+    }
+   ],
+   "points avoided": 81.47892827527984,
+   "share avoided": 0.33634878512269767,
+   "points on other days": -106.30277721615258,
+   "sharpe at 2 times the cost": 0.7972129394136004,
+   "sharpe at 3 times the cost": 0.7875883920195201
+  },
+  "step 2 into Treasuries": {
+   "sharpe": 0.8579578390526088,
+   "k": 1.1259669592248114,
+   "deepest": -0.17790871326028357,
+   "calmar": 0.5283737503931694,
+   "worst month": -0.12528473693512154,
+   "beta to SPY": 0.264893508548876,
+   "beta to SPY at 10%": 0.5286741278792235,
+   "cost a year, %": 0.05715116465367105,
+   "average SPY": 0.6181482519469313,
+   "average IEF": 0.4540023762524751,
+   "sessions with k x L above 1.5": 1574,
+   "worst stretches": [
+    {
+     "from": "2020-02-20",
+     "low": "2020-03-18",
+     "depth": -0.17790871326028357
+    },
+    {
+     "from": "2015-04-27",
+     "low": "2016-01-11",
+     "depth": -0.1572209477488995
+    },
+    {
+     "from": "2007-10-10",
+     "low": "2008-10-14",
+     "depth": -0.1321110119938972
+    }
+   ],
+   "points avoided": 87.3218465285603,
+   "share avoided": 0.36046862196471424,
+   "points on other days": -90.37255834817957
+  },
+  "step 3 into Treasuries": {
+   "sharpe": 0.9519258668193151,
+   "k": 1.1876030708342176,
+   "deepest": -0.186533861104221,
+   "calmar": 0.55932850557691,
+   "worst month": -0.06454261172029874,
+   "beta to SPY": 0.1872603536515862,
+   "beta to SPY at 10%": 0.3737339759492094,
+   "cost a year, %": 0.07701711859663933,
+   "average SPY": 0.5536578160938113,
+   "average IEF": 0.5059661754959021,
+   "sessions with k x L above 1.5": 1680,
+   "worst stretches": [
+    {
+     "from": "2007-10-10",
+     "low": "2008-07-23",
+     "depth": -0.186533861104221
+    },
+    {
+     "from": "2018-01-29",
+     "low": "2018-04-02",
+     "depth": -0.12824406858538784
+    },
+    {
+     "from": "2011-06-01",
+     "low": "2011-08-08",
+     "depth": -0.10885378395926248
+    }
+   ],
+   "points avoided": 127.10282723144168,
+   "share avoided": 0.5246863505680877,
+   "points on other days": -124.0550792272698
+  }
+ },
+ "lines": {
+  "step 2": {
+   "3": true,
+   "4": true,
+   "5": true,
+   "6": false,
+   "7": true,
+   "numbers": {
+    "all falls": {
+     "avoided": {
+      "step 2": 81.26047788414519,
+      "fixed mix of step 2": 30.284532434561186,
+      "noise mix of step 2": 48.57874312922067
+     },
+     "sharpe": {
+      "step 2": 0.8164415935246552,
+      "fixed mix of step 2": 0.6991614379423647,
+      "noise mix of step 2": 0.7470061828353981,
+      "step 2m": 0.8133834977778044
+     }
+    },
+    "deepest": {
+     "step 2": -0.18465690798017653,
+     "fixed mix of step 2": -0.23320427813912503
+    },
+    "best fall": "2008-08-28",
+    "without the best fall": {
+     "avoided": {
+      "step 2": 66.20223598589942,
+      "fixed mix of step 2": 27.856174033908616,
+      "noise mix of step 2": 44.053437602394155
+     },
+     "sharpe": {
+      "step 2": 0.8546464121012212,
+      "fixed mix of step 2": 0.8279945314407184,
+      "noise mix of step 2": 0.8704935629466266,
+      "step 2m": 0.8460526029689364
+     }
+    },
+    "sharpe gap at other speeds": {
+     "10 and 63": 0.152357918297234,
+     "21 and 126": 0.1667121079502718
+    }
+   }
+  },
+  "step 3": {
+   "3": true,
+   "4": true,
+   "5": true,
+   "6": false,
+   "7": true,
+   "numbers": {
+    "all falls": {
+     "avoided": {
+      "step 3": 117.98768184723522,
+      "fixed mix of step 3": 53.0492424433389,
+      "noise mix of step 3": 81.47892827527983
+     },
+     "sharpe": {
+      "step 3": 0.8879335136633908,
+      "fixed mix of step 3": 0.7209136078923352,
+      "noise mix of step 3": 0.806833944232671,
+      "step 2m": 0.8133834977778044
+     }
+    },
+    "deepest": {
+     "step 3": -0.18345525687558029,
+     "fixed mix of step 3": -0.2321452156167827
+    },
+    "best fall": "2008-08-28",
+    "without the best fall": {
+     "avoided": {
+      "step 3": 99.21648045859985,
+      "fixed mix of step 3": 48.934810865082085,
+      "noise mix of step 3": 74.28865425016315
+     },
+     "sharpe": {
+      "step 3": 0.8968140990417256,
+      "fixed mix of step 3": 0.8509326171936649,
+      "noise mix of step 3": 0.9261900281328209,
+      "step 2m": 0.8460526029689364
+     }
+    },
+    "sharpe gap at other speeds": {
+     "10 and 63": 0.26284703416593946,
+     "21 and 126": 0.10538368634823769
+    }
+   }
+  }
+ },
+ "step 3 for step 2": {
+  "tests": {
+   "differ in at least 15 falls": true,
+   "avoids more in two thirds of them": true,
+   "out no more": false,
+   "sharpe no worse": true,
+   "deepest fall no worse": true,
+   "passes lines 3 to 7": false
+  },
+  "falls that differ": 23,
+  "avoids more in": 16,
+  "replaces": false
+ },
+ "falls": [
+  {
+   "start": "2007-07-19",
+   "low": "2007-08-15",
+   "sessions": 19,
+   "points": {
+    "step 1": -7.108082938520244,
+    "step 2": -7.817522558495682,
+    "step 3": -7.866505001570678,
+    "step 2m": -8.21927393954568,
+    "fixed mix of step 2": -6.224582006018697,
+    "noise mix of step 2": -5.226389132546705,
+    "fixed mix of step 2m": -6.253695212443134,
+    "noise mix of step 2m": -5.35931085661937,
+    "fixed mix of step 3": -5.489125237361792,
+    "noise mix of step 3": -3.880100180332957,
+    "step 2 into Treasuries": -7.817522558495593,
+    "step 3 into Treasuries": -7.866505001570678
+   },
+   "step 2": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   },
+   "step 3": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   }
+  },
+  {
+   "start": "2007-10-09",
+   "low": "2007-11-21",
+   "sessions": 31,
+   "points": {
+    "step 1": -5.233593085473542,
+    "step 2": -5.233593085860666,
+    "step 3": -5.233593084395627,
+    "step 2m": -5.233593073422593,
+    "fixed mix of step 2": -4.580797093438371,
+    "noise mix of step 2": -3.7221045822156795,
+    "fixed mix of step 2m": -4.609389358685756,
+    "noise mix of step 2m": -3.8543056619750216,
+    "fixed mix of step 3": -3.9163031625839784,
+    "noise mix of step 3": -2.49535117337335,
+    "step 2 into Treasuries": -5.233593085860666,
+    "step 3 into Treasuries": -5.233593084395627
+   },
+   "step 2": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   },
+   "step 3": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   }
+  },
+  {
+   "start": "2007-12-10",
+   "low": "2008-01-22",
+   "sessions": 28,
+   "points": {
+    "step 1": -7.516412275607943,
+    "step 2": -4.4364478419639415,
+    "step 3": -5.501731444023483,
+    "step 2m": -7.516412275607875,
+    "fixed mix of step 2": -6.589202717050247,
+    "noise mix of step 2": -5.468369985715283,
+    "fixed mix of step 2m": -6.625174924560328,
+    "noise mix of step 2m": -5.631874611584198,
+    "fixed mix of step 3": -5.734260495682042,
+    "noise mix of step 3": -3.8968406989476567,
+    "step 2 into Treasuries": -3.263956359144504,
+    "step 3 into Treasuries": -4.690672205098356
+   },
+   "step 2": {
+    "already out": false,
+    "sold": "2008-01-09",
+    "share ahead": 0.38553996401928853,
+    "caught": false
+   },
+   "step 3": {
+    "already out": false,
+    "sold": "2008-01-18",
+    "share ahead": 0.17856287046047445,
+    "caught": false
+   }
+  },
+  {
+   "start": "2008-02-01",
+   "low": "2008-03-10",
+   "sessions": 25,
+   "points": {
+    "step 1": -4.899579027926626,
+    "step 2": -1.485030500534379,
+    "step 3": -3.374271575534582,
+    "step 2m": -0.4167119482644699,
+    "fixed mix of step 2": -4.282683464531889,
+    "noise mix of step 2": -3.6168876466296296,
+    "fixed mix of step 2m": -4.301772931407022,
+    "noise mix of step 2m": -3.7036598096750972,
+    "fixed mix of step 3": -3.7951182471113176,
+    "noise mix of step 3": -2.7304347451706956,
+    "step 2 into Treasuries": -1.3479390628529098,
+    "step 3 into Treasuries": -4.2259068206712325
+   },
+   "step 2": {
+    "already out": true,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   },
+   "step 3": {
+    "already out": true,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   }
+  },
+  {
+   "start": "2008-05-19",
+   "low": "2008-07-15",
+   "sessions": 39,
+   "points": {
+    "step 1": -9.152331542189064,
+    "step 2": -4.721082380220887,
+    "step 3": -9.602399949774988,
+    "step 2m": -7.133239875497932,
+    "fixed mix of step 2": -8.000335669792413,
+    "noise mix of step 2": -8.834362699076959,
+    "fixed mix of step 2m": -8.031750919102109,
+    "noise mix of step 2m": -8.778279149122215,
+    "fixed mix of step 3": -7.156399845783589,
+    "noise mix of step 3": -8.4901802040394,
+    "step 2 into Treasuries": -3.5423929762851913,
+    "step 3 into Treasuries": -9.602400009414824
+   },
+   "step 2": {
+    "already out": false,
+    "sold": "2008-06-12",
+    "share ahead": 0.5023505167808945,
+    "caught": true
+   },
+   "step 3": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   }
+  },
+  {
+   "start": "2008-08-28",
+   "low": "2008-10-10",
+   "sessions": 30,
+   "points": {
+    "step 1": -19.115578229323127,
+    "step 2": -4.057336331077388,
+    "step 3": -0.34437684068774344,
+    "step 2m": -3.6091730319730786,
+    "fixed mix of step 2": -16.68721982867053,
+    "noise mix of step 2": -14.59027270249662,
+    "fixed mix of step 2m": -16.748337754943766,
+    "noise mix of step 2m": -14.803448257801078,
+    "fixed mix of step 3": -15.001146651066344,
+    "noise mix of step 3": -11.925304204206434,
+    "step 2 into Treasuries": -5.083229301924219,
+    "step 3 into Treasuries": -1.0005355530134707
+   },
+   "step 2": {
+    "already out": true,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   },
+   "step 3": {
+    "already out": true,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   }
+  },
+  {
+   "start": "2008-11-04",
+   "low": "2008-11-12",
+   "sessions": 6,
+   "points": {
+    "step 1": -4.404676647867634,
+    "step 2": 0.2034607647140585,
+    "step 3": 0.2034607646648645,
+    "step 2m": 0.2034607656041909,
+    "fixed mix of step 2": -3.872973494309895,
+    "noise mix of step 2": -3.315959867510887,
+    "fixed mix of step 2m": -3.888037505578945,
+    "noise mix of step 2m": -3.3838493298003147,
+    "fixed mix of step 3": -3.4732857828887354,
+    "noise mix of step 3": -2.598955179677942,
+    "step 2 into Treasuries": 0.4947264784464056,
+    "step 3 into Treasuries": 0.4947264784489369
+   },
+   "step 2": {
+    "already out": true,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   },
+   "step 3": {
+    "already out": true,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   }
+  },
+  {
+   "start": "2009-01-06",
+   "low": "2009-01-20",
+   "sessions": 9,
+   "points": {
+    "step 1": -3.5653708569983955,
+    "step 2": -1.7046491965872268,
+    "step 3": -1.7046495654004734,
+    "step 2m": -1.7046899745805089,
+    "fixed mix of step 2": -3.131491986501833,
+    "noise mix of step 2": -2.680620367258435,
+    "fixed mix of step 2m": -3.143604090709895,
+    "noise mix of step 2m": -2.7351201892193755,
+    "fixed mix of step 3": -2.808663947144041,
+    "noise mix of step 3": -2.102961439654094,
+    "step 2 into Treasuries": -1.6003937649970768,
+    "step 3 into Treasuries": -1.6003940734280797
+   },
+   "step 2": {
+    "already out": true,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   },
+   "step 3": {
+    "already out": true,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   }
+  },
+  {
+   "start": "2009-01-28",
+   "low": "2009-03-09",
+   "sessions": 27,
+   "points": {
+    "step 1": -6.168419985428075,
+    "step 2": -2.549675437663035,
+    "step 3": -1.962347476692572,
+    "step 2m": -3.1467982384051796,
+    "fixed mix of step 2": -5.403251771834549,
+    "noise mix of step 2": -4.643904589386971,
+    "fixed mix of step 2m": -5.422551458767422,
+    "noise mix of step 2m": -4.730039397152042,
+    "fixed mix of step 3": -4.869443183779376,
+    "noise mix of step 3": -3.7001016134897924,
+    "step 2 into Treasuries": -2.606181810941144,
+    "step 3 into Treasuries": -2.182309491342871
+   },
+   "step 2": {
+    "already out": true,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   },
+   "step 3": {
+    "already out": true,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   }
+  },
+  {
+   "start": "2009-05-08",
+   "low": "2009-05-27",
+   "sessions": 12,
+   "points": {
+    "step 1": -1.2927989182257793,
+    "step 2": -0.8628669771455377,
+    "step 3": -0.8628669771456154,
+    "step 2m": -0.8628669771414521,
+    "fixed mix of step 2": -1.1252789196894986,
+    "noise mix of step 2": -1.2381678118605133,
+    "fixed mix of step 2m": -1.1276425473499718,
+    "noise mix of step 2m": -1.234869334200217,
+    "fixed mix of step 3": -1.0401107356282302,
+    "noise mix of step 3": -1.1966959764322271,
+    "step 2 into Treasuries": -1.1880052079249026,
+    "step 3 into Treasuries": -1.188005207924847
+   },
+   "step 2": {
+    "already out": true,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   },
+   "step 3": {
+    "already out": true,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   }
+  },
+  {
+   "start": "2009-06-02",
+   "low": "2009-06-22",
+   "sessions": 14,
+   "points": {
+    "step 1": -1.3229083089659532,
+    "step 2": -1.2742029965812085,
+    "step 3": -1.3148259683573915,
+    "step 2m": -0.6563678503381354,
+    "fixed mix of step 2": -1.1585473585546957,
+    "noise mix of step 2": -1.2779403700500014,
+    "fixed mix of step 2m": -1.1625043448292072,
+    "noise mix of step 2m": -1.2702049816580185,
+    "fixed mix of step 3": -1.0470114276964315,
+    "noise mix of step 3": -1.2359885377963176,
+    "step 2 into Treasuries": -1.274412563506544,
+    "step 3 into Treasuries": -1.3151888485058105
+   },
+   "step 2": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   },
+   "step 3": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   }
+  },
+  {
+   "start": "2009-10-19",
+   "low": "2009-10-30",
+   "sessions": 9,
+   "points": {
+    "step 1": -1.4155846040788345,
+    "step 2": -1.4155846040788567,
+    "step 3": -1.4155846040788345,
+    "step 2m": -1.4155846040787012,
+    "fixed mix of step 2": -1.2449615372621348,
+    "noise mix of step 2": -1.3847892819931706,
+    "fixed mix of step 2m": -1.2495208061237717,
+    "noise mix of step 2m": -1.3765645559107087,
+    "fixed mix of step 3": -1.1212033872238347,
+    "noise mix of step 3": -1.3391439492911328,
+    "step 2 into Treasuries": -1.4155846040788567,
+    "step 3 into Treasuries": -1.415584604078779
+   },
+   "step 2": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   },
+   "step 3": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   }
+  },
+  {
+   "start": "2010-01-19",
+   "low": "2010-02-08",
+   "sessions": 14,
+   "points": {
+    "step 1": -2.931835024232232,
+    "step 2": -2.931835024232232,
+    "step 3": -2.931835024232232,
+    "step 2m": -2.931835024232232,
+    "fixed mix of step 2": -2.5858144468459687,
+    "noise mix of step 2": -2.888395122680909,
+    "fixed mix of step 2m": -2.596700312698641,
+    "noise mix of step 2m": -2.8679804218286864,
+    "fixed mix of step 3": -2.3068365401873847,
+    "noise mix of step 3": -2.7931875192874434,
+    "step 2 into Treasuries": -2.931835024232232,
+    "step 3 into Treasuries": -2.931835024232232
+   },
+   "step 2": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   },
+   "step 3": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   }
+  },
+  {
+   "start": "2010-04-23",
+   "low": "2010-06-07",
+   "sessions": 30,
+   "points": {
+    "step 1": -6.2642988478118555,
+    "step 2": -6.2642988478118555,
+    "step 3": -6.093782924163116,
+    "step 2m": -6.2642988478118555,
+    "fixed mix of step 2": -5.558315989036922,
+    "noise mix of step 2": -5.631183078025059,
+    "fixed mix of step 2m": -5.5874752230305464,
+    "noise mix of step 2m": -5.663473995030877,
+    "fixed mix of step 3": -4.870488579083032,
+    "noise mix of step 3": -4.914584871841521,
+    "step 2 into Treasuries": -6.2642988478118555,
+    "step 3 into Treasuries": -6.041397175331142
+   },
+   "step 2": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   },
+   "step 3": {
+    "already out": false,
+    "sold": "2010-05-21",
+    "share ahead": 0.04844318800305542,
+    "caught": false
+   }
+  },
+  {
+   "start": "2010-06-17",
+   "low": "2010-07-02",
+   "sessions": 11,
+   "points": {
+    "step 1": -4.633037259837735,
+    "step 2": -4.633037259837735,
+    "step 3": -4.56332955311537,
+    "step 2m": -4.633037259837735,
+    "fixed mix of step 2": -4.090875949994843,
+    "noise mix of step 2": -3.476388838882638,
+    "fixed mix of step 2m": -4.108950932988876,
+    "noise mix of step 2m": -3.558884676983376,
+    "fixed mix of step 3": -3.6368345564891214,
+    "noise mix of step 3": -2.6452719888817033,
+    "step 2 into Treasuries": -4.633037259837735,
+    "step 3 into Treasuries": -4.555173614403074
+   },
+   "step 2": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   },
+   "step 3": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   }
+  },
+  {
+   "start": "2010-08-09",
+   "low": "2010-08-30",
+   "sessions": 15,
+   "points": {
+    "step 1": -3.3616612015085146,
+    "step 2": -3.3616612015085146,
+    "step 3": -3.3616612023545045,
+    "step 2m": -3.3616612015085146,
+    "fixed mix of step 2": -2.9715250449145136,
+    "noise mix of step 2": -2.389139444460353,
+    "fixed mix of step 2m": -2.9858876446540283,
+    "noise mix of step 2m": -2.445978278462546,
+    "fixed mix of step 3": -2.6218760162339483,
+    "noise mix of step 3": -1.761029482587484,
+    "step 2 into Treasuries": -3.3616612015085146,
+    "step 3 into Treasuries": -3.361661202785704
+   },
+   "step 2": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   },
+   "step 3": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   }
+  },
+  {
+   "start": "2011-07-22",
+   "low": "2011-08-08",
+   "sessions": 11,
+   "points": {
+    "step 1": -11.92370131476398,
+    "step 2": -8.810781812808877,
+    "step 3": -8.802340074895875,
+    "step 2m": -11.92370131476398,
+    "fixed mix of step 2": -10.492293323100233,
+    "noise mix of step 2": -8.778836205522754,
+    "fixed mix of step 2m": -10.542271987546915,
+    "noise mix of step 2m": -9.000755606943823,
+    "fixed mix of step 3": -9.25898976359707,
+    "noise mix of step 3": -6.550697574303421,
+    "step 2 into Treasuries": -8.365633825254182,
+    "step 3 into Treasuries": -8.354060734120905
+   },
+   "step 2": {
+    "already out": false,
+    "sold": "2011-08-05",
+    "share ahead": 0.4604597573167794,
+    "caught": false
+   },
+   "step 3": {
+    "already out": false,
+    "sold": "2011-08-05",
+    "share ahead": 0.4604597573167794,
+    "caught": false
+   }
+  },
+  {
+   "start": "2011-09-16",
+   "low": "2011-10-03",
+   "sessions": 11,
+   "points": {
+    "step 1": -5.082876347517984,
+    "step 2": 0.7869318684300741,
+    "step 3": 0.7869318684635807,
+    "step 2m": 0.7870226101682865,
+    "fixed mix of step 2": -4.481400627926069,
+    "noise mix of step 2": -3.80643547062115,
+    "fixed mix of step 2m": -4.501107687455718,
+    "noise mix of step 2m": -3.8960901113704427,
+    "fixed mix of step 3": -3.9839926721007557,
+    "noise mix of step 3": -2.9004389594966207,
+    "step 2 into Treasuries": 1.9651528686087882,
+    "step 3 into Treasuries": 1.9651528686087882
+   },
+   "step 2": {
+    "already out": true,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   },
+   "step 3": {
+    "already out": true,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   }
+  },
+  {
+   "start": "2011-11-08",
+   "low": "2011-11-25",
+   "sessions": 12,
+   "points": {
+    "step 1": -4.755302037776454,
+    "step 2": -4.755289333855417,
+    "step 3": -4.751600716767457,
+    "step 2m": -4.755779313110464,
+    "fixed mix of step 2": -4.188530149225977,
+    "noise mix of step 2": -3.585785485159332,
+    "fixed mix of step 2m": -4.205049484956403,
+    "noise mix of step 2m": -3.660589420089211,
+    "fixed mix of step 3": -3.753973200238059,
+    "noise mix of step 3": -2.800981099289157,
+    "step 2 into Treasuries": -4.755299927145007,
+    "step 3 into Treasuries": -4.82589799232106
+   },
+   "step 2": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   },
+   "step 3": {
+    "already out": false,
+    "sold": "2011-11-25",
+    "share ahead": 0.02392457904731394,
+    "caught": false
+   }
+  },
+  {
+   "start": "2012-05-01",
+   "low": "2012-06-04",
+   "sessions": 23,
+   "points": {
+    "step 1": -3.5428986222871384,
+    "step 2": -2.941226944084252,
+    "step 3": -2.2709437054862947,
+    "step 2m": -3.2893573928761244,
+    "fixed mix of step 2": -3.13837330568677,
+    "noise mix of step 2": -3.509905852548767,
+    "fixed mix of step 2m": -3.1546259306968527,
+    "noise mix of step 2m": -3.4801252768618007,
+    "fixed mix of step 3": -2.7521428725009955,
+    "noise mix of step 3": -3.379942007532355,
+    "step 2 into Treasuries": -2.5572873027618903,
+    "step 3 into Treasuries": -1.452331260572659
+   },
+   "step 2": {
+    "already out": false,
+    "sold": "2012-05-18",
+    "share ahead": 0.1849793675036457,
+    "caught": false
+   },
+   "step 3": {
+    "already out": false,
+    "sold": "2012-05-17",
+    "share ahead": 0.32393759946833817,
+    "caught": false
+   }
+  },
+  {
+   "start": "2012-10-04",
+   "low": "2012-11-15",
+   "sessions": 28,
+   "points": {
+    "step 1": -4.839852590091265,
+    "step 2": -4.839852590091221,
+    "step 3": -4.8398525900912865,
+    "step 2m": -4.839852590091265,
+    "fixed mix of step 2": -4.2395326337422485,
+    "noise mix of step 2": -4.533895400147447,
+    "fixed mix of step 2m": -4.257106524244114,
+    "noise mix of step 2m": -4.530352074418509,
+    "fixed mix of step 3": -3.7824166559081385,
+    "noise mix of step 3": -4.2073159694150375,
+    "step 2 into Treasuries": -4.839852590091265,
+    "step 3 into Treasuries": -4.8398525900912865
+   },
+   "step 2": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   },
+   "step 3": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   }
+  },
+  {
+   "start": "2013-05-21",
+   "low": "2013-06-24",
+   "sessions": 23,
+   "points": {
+    "step 1": -8.099084193228412,
+    "step 2": -6.242944158288166,
+    "step 3": -5.6019504560419815,
+    "step 2m": -7.131051048488235,
+    "fixed mix of step 2": -7.0208711984277254,
+    "noise mix of step 2": -6.95285895621306,
+    "fixed mix of step 2m": -7.034591907688348,
+    "noise mix of step 2m": -6.942170598267672,
+    "fixed mix of step 3": -6.499025746436327,
+    "noise mix of step 3": -6.510995446161328,
+    "step 2 into Treasuries": -6.242944158288166,
+    "step 3 into Treasuries": -5.6019504560419815
+   },
+   "step 2": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   },
+   "step 3": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   }
+  },
+  {
+   "start": "2014-08-29",
+   "low": "2014-10-16",
+   "sessions": 33,
+   "points": {
+    "step 1": -5.1499147916428845,
+    "step 2": -5.894648285854032,
+    "step 3": -1.330930640579564,
+    "step 2m": -5.1499147916428845,
+    "fixed mix of step 2": -4.526011786293993,
+    "noise mix of step 2": -4.55761202704883,
+    "fixed mix of step 2m": -4.547363207527233,
+    "noise mix of step 2m": -4.584571318396902,
+    "fixed mix of step 3": -3.993836072662116,
+    "noise mix of step 3": -4.003128848680415,
+    "step 2 into Treasuries": -6.210119817610837,
+    "step 3 into Treasuries": 0.313222046599837
+   },
+   "step 2": {
+    "already out": false,
+    "sold": "2014-10-16",
+    "share ahead": -0.18992527846399415,
+    "caught": false
+   },
+   "step 3": {
+    "already out": true,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   }
+  },
+  {
+   "start": "2015-04-24",
+   "low": "2015-08-25",
+   "sessions": 85,
+   "points": {
+    "step 1": -10.7293912341348,
+    "step 2": -10.61276592065803,
+    "step 3": -1.19005411553047,
+    "step 2m": -10.7293912341348,
+    "fixed mix of step 2": -9.312652780378784,
+    "noise mix of step 2": -9.61288163694376,
+    "fixed mix of step 2m": -9.346597737908269,
+    "noise mix of step 2m": -9.609376675168157,
+    "fixed mix of step 3": -8.3574325284547,
+    "noise mix of step 3": -8.86528355121362,
+    "step 2 into Treasuries": -11.565145108130526,
+    "step 3 into Treasuries": -1.206464493231585
+   },
+   "step 2": {
+    "already out": false,
+    "sold": "2015-08-24",
+    "share ahead": 0.07572161743769341,
+    "caught": false
+   },
+   "step 3": {
+    "already out": true,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   }
+  },
+  {
+   "start": "2015-12-01",
+   "low": "2016-01-20",
+   "sessions": 33,
+   "points": {
+    "step 1": -7.445626913275804,
+    "step 2": -5.106837404190112,
+    "step 3": 0.0033057756425591833,
+    "step 2m": -7.445627053915893,
+    "fixed mix of step 2": -6.527274114342907,
+    "noise mix of step 2": -5.459900560247732,
+    "fixed mix of step 2m": -6.554641623631707,
+    "noise mix of step 2m": -5.575337724228779,
+    "fixed mix of step 3": -5.822814712840163,
+    "noise mix of step 3": -4.205862062548693,
+    "step 2 into Treasuries": -4.383851210587942,
+    "step 3 into Treasuries": 1.300299921373027
+   },
+   "step 2": {
+    "already out": false,
+    "sold": "2016-01-08",
+    "share ahead": 0.3448935231760772,
+    "caught": false
+   },
+   "step 3": {
+    "already out": true,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   }
+  },
+  {
+   "start": "2018-01-26",
+   "low": "2018-02-08",
+   "sessions": 9,
+   "points": {
+    "step 1": -10.192165638894323,
+    "step 2": -9.395550555982702,
+    "step 3": -9.815545833102124,
+    "step 2m": -9.710956822462101,
+    "fixed mix of step 2": -8.90706930218661,
+    "noise mix of step 2": -7.72597676426755,
+    "fixed mix of step 2m": -8.93712910043506,
+    "noise mix of step 2m": -7.859406057970353,
+    "fixed mix of step 3": -8.051106810814634,
+    "noise mix of step 3": -6.247442149309023,
+    "step 2 into Treasuries": -9.395550555982702,
+    "step 3 into Treasuries": -9.815545833102124
+   },
+   "step 2": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   },
+   "step 3": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   }
+  },
+  {
+   "start": "2018-03-12",
+   "low": "2018-03-23",
+   "sessions": 9,
+   "points": {
+    "step 1": -6.189290693321203,
+    "step 2": -6.442483153094624,
+    "step 3": -6.41389275454316,
+    "step 2m": -6.44248300873217,
+    "fixed mix of step 2": -5.4269099959964535,
+    "noise mix of step 2": -4.598579516534384,
+    "fixed mix of step 2m": -5.44826092535634,
+    "noise mix of step 2m": -4.692142249885856,
+    "fixed mix of step 3": -4.858164577300705,
+    "noise mix of step 3": -3.5838281185743948,
+    "step 2 into Treasuries": -6.442483153094624,
+    "step 3 into Treasuries": -6.413892660388109
+   },
+   "step 2": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   },
+   "step 3": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   }
+  },
+  {
+   "start": "2018-08-29",
+   "low": "2018-10-29",
+   "sessions": 42,
+   "points": {
+    "step 1": -8.533782038658732,
+    "step 2": -6.362338838023762,
+    "step 3": -6.111010707836318,
+    "step 2m": -8.117923194560783,
+    "fixed mix of step 2": -7.374792051255319,
+    "noise mix of step 2": -7.4572979956260665,
+    "fixed mix of step 2m": -7.401379163739641,
+    "noise mix of step 2m": -7.50045490902973,
+    "fixed mix of step 3": -6.613643766828659,
+    "noise mix of step 3": -6.640400636453925,
+    "step 2 into Treasuries": -6.033878062917541,
+    "step 3 into Treasuries": -5.810669721909112
+   },
+   "step 2": {
+    "already out": false,
+    "sold": "2018-10-11",
+    "share ahead": 0.4079520022515811,
+    "caught": false
+   },
+   "step 3": {
+    "already out": false,
+    "sold": "2018-10-12",
+    "share ahead": 0.401149569190022,
+    "caught": false
+   }
+  },
+  {
+   "start": "2018-11-07",
+   "low": "2018-11-23",
+   "sessions": 11,
+   "points": {
+    "step 1": -4.215784559461888,
+    "step 2": -2.0582733487962246,
+    "step 3": -1.7663900255649456,
+    "step 2m": -2.058564393544593,
+    "fixed mix of step 2": -3.7018063423110648,
+    "noise mix of step 2": -3.140550397621733,
+    "fixed mix of step 2m": -3.7183303302504633,
+    "noise mix of step 2m": -3.216086574828325,
+    "fixed mix of step 3": -3.2811863166618216,
+    "noise mix of step 3": -2.380346782752507,
+    "step 2 into Treasuries": -1.5773923346678043,
+    "step 3 into Treasuries": -1.3040334388741304
+   },
+   "step 2": {
+    "already out": true,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   },
+   "step 3": {
+    "already out": true,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   }
+  },
+  {
+   "start": "2018-12-03",
+   "low": "2018-12-24",
+   "sessions": 14,
+   "points": {
+    "step 1": -10.576411519246953,
+    "step 2": -6.877427572784944,
+    "step 3": 0.9457233009805166,
+    "step 2m": -5.088201697508998,
+    "fixed mix of step 2": -9.228723760562229,
+    "noise mix of step 2": -7.698227972944549,
+    "fixed mix of step 2m": -9.268302120049377,
+    "noise mix of step 2m": -7.8656671377771215,
+    "fixed mix of step 3": -8.203376269458595,
+    "noise mix of step 3": -5.897746541601356,
+    "step 2 into Treasuries": -6.83513236256349,
+    "step 3 into Treasuries": 2.1399776817133453
+   },
+   "step 2": {
+    "already out": true,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   },
+   "step 3": {
+    "already out": true,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   }
+  },
+  {
+   "start": "2020-02-19",
+   "low": "2020-02-27",
+   "sessions": 6,
+   "points": {
+    "step 1": -10.053849003656545,
+    "step 2": -10.053849003656545,
+    "step 3": -7.699396128630676,
+    "step 2m": -10.053849003656545,
+    "fixed mix of step 2": -8.855508197549057,
+    "noise mix of step 2": -8.269162012669607,
+    "fixed mix of step 2m": -8.8934842220311,
+    "noise mix of step 2m": -8.356171948091994,
+    "fixed mix of step 3": -7.885490266970141,
+    "noise mix of step 3": -6.996898154417197,
+    "step 2 into Treasuries": -10.053849003656545,
+    "step 3 into Treasuries": -7.431228913279419
+   },
+   "step 2": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   },
+   "step 3": {
+    "already out": false,
+    "sold": "2020-02-26",
+    "share ahead": 0.4221840421671555,
+    "caught": false
+   }
+  },
+  {
+   "start": "2020-03-04",
+   "low": "2020-03-12",
+   "sessions": 6,
+   "points": {
+    "step 1": -18.190664373034938,
+    "step 2": -9.020528427840603,
+    "step 3": 0.00671868630938155,
+    "step 2m": -9.021676604008288,
+    "fixed mix of step 2": -15.938282931829939,
+    "noise mix of step 2": -13.665113176584354,
+    "fixed mix of step 2m": -15.997498250911523,
+    "noise mix of step 2m": -13.92969518452658,
+    "fixed mix of step 3": -14.327551967972674,
+    "noise mix of step 3": -10.814635596461542,
+    "step 2 into Treasuries": -9.035291870720618,
+    "step 3 into Treasuries": 0.024508286548452496
+   },
+   "step 2": {
+    "already out": true,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   },
+   "step 3": {
+    "already out": true,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   }
+  },
+  {
+   "start": "2020-03-13",
+   "low": "2020-03-23",
+   "sessions": 6,
+   "points": {
+    "step 1": -12.369429942434596,
+    "step 2": 1.6025924944107595,
+    "step 3": 1.5233161535558204,
+    "step 2m": -4.976579242311163,
+    "fixed mix of step 2": -10.636640962363519,
+    "noise mix of step 2": -8.918325457520082,
+    "fixed mix of step 2m": -10.686349053293986,
+    "noise mix of step 2m": -9.138263387083223,
+    "fixed mix of step 3": -9.375687712356818,
+    "noise mix of step 3": -6.712751889383528,
+    "step 2 into Treasuries": 3.8886077441812494,
+    "step 3 into Treasuries": 3.886136022004316
+   },
+   "step 2": {
+    "already out": true,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   },
+   "step 3": {
+    "already out": true,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   }
+  },
+  {
+   "start": "2020-09-02",
+   "low": "2020-09-23",
+   "sessions": 14,
+   "points": {
+    "step 1": -3.242622900879444,
+    "step 2": -3.242622900879444,
+    "step 3": -3.242623275748324,
+    "step 2m": -3.242622900879444,
+    "fixed mix of step 2": -2.8463444977380403,
+    "noise mix of step 2": -2.7068693126080956,
+    "fixed mix of step 2m": -2.8567683719775805,
+    "noise mix of step 2m": -2.7316638715484953,
+    "fixed mix of step 3": -2.5623037707982355,
+    "noise mix of step 3": -2.335047716681815,
+    "step 2 into Treasuries": -3.242622900879444,
+    "step 3 into Treasuries": -3.242623577661685
+   },
+   "step 2": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   },
+   "step 3": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   }
+  },
+  {
+   "start": "2020-10-12",
+   "low": "2020-10-30",
+   "sessions": 14,
+   "points": {
+    "step 1": -2.6872229533565495,
+    "step 2": -2.6872229533565495,
+    "step 3": -2.6872229533916547,
+    "step 2m": -2.6872229533565495,
+    "fixed mix of step 2": -2.3555966789995386,
+    "noise mix of step 2": -2.5189678510864066,
+    "fixed mix of step 2m": -2.3634179779442155,
+    "noise mix of step 2m": -2.508675909548219,
+    "fixed mix of step 3": -2.133194379476222,
+    "noise mix of step 3": -2.413574075808844,
+    "step 2 into Treasuries": -2.6872229533565495,
+    "step 3 into Treasuries": -2.6872229534200986
+   },
+   "step 2": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   },
+   "step 3": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   }
+  },
+  {
+   "start": "2021-02-12",
+   "low": "2021-03-04",
+   "sessions": 13,
+   "points": {
+    "step 1": -1.8844250264501206,
+    "step 2": -1.3218648805197408,
+    "step 3": -1.3218648798710486,
+    "step 2m": -1.3218896176498962,
+    "fixed mix of step 2": -1.6423633305590268,
+    "noise mix of step 2": -1.7949217004421092,
+    "fixed mix of step 2m": -1.6460700987423027,
+    "noise mix of step 2m": -1.788637376482649,
+    "fixed mix of step 3": -1.5143962327168636,
+    "noise mix of step 3": -1.7360928484431382,
+    "step 2 into Treasuries": -1.3218648805197408,
+    "step 3 into Treasuries": -1.3218648798710486
+   },
+   "step 2": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   },
+   "step 3": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   }
+  },
+  {
+   "start": "2021-09-02",
+   "low": "2021-09-30",
+   "sessions": 19,
+   "points": {
+    "step 1": -4.154881879536942,
+    "step 2": -4.162522242691836,
+    "step 3": -3.7477419804196166,
+    "step 2m": -4.154881897561369,
+    "fixed mix of step 2": -3.6119796441627883,
+    "noise mix of step 2": -3.9896249252782567,
+    "fixed mix of step 2m": -3.622143610399864,
+    "noise mix of step 2m": -3.9667439504444846,
+    "fixed mix of step 3": -3.2972707922707567,
+    "noise mix of step 3": -3.8768772588285816,
+    "step 2 into Treasuries": -4.162522242691836,
+    "step 3 into Treasuries": -3.7477419804196166
+   },
+   "step 2": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   },
+   "step 3": {
+    "already out": false,
+    "sold": null,
+    "share ahead": null,
+    "caught": false
+   }
+  }
+ ],
+ "checks": {
+  "volatility higher at the low": 26,
+  "median sessions to half the cut": 4.0,
+  "short falls": {
+   "falls": 8,
+   "step 2": {
+    "in the falls": 21.7872467258837,
+    "21 sessions after": -8.70305806413908
+   },
+   "step 3": {
+    "in the falls": 26.585581171446382,
+    "21 sessions after": -6.12116951534154
+   }
+  },
+  "falls in which GSG rose": {
+   "falls": 8,
+   "step 2": 11.657421386699607,
+   "step 3": 4.264949803023098
+  },
+  "falls of IEF in which GLD rose": {
+   "falls": 17,
+   "fast": {
+    "later": 3,
+    "same": 14,
+    "earlier": 0
+   },
+   "slow": {
+    "later": 1,
+    "same": 16,
+    "earlier": 0
+   }
+  }
+ },
+ "ledger": {
+  "P7-1": {
+   "mean gap a day": 4.653974427868668e-05,
+   "t": 1.01250745862932,
+   "n": 3883
+  },
+  "P7-2": {
+   "mean gap a day": 6.627774038533961e-05,
+   "t": 1.0358841186155443,
+   "n": 3883
+  }
+ },
+ "IDEA-086": {
+  "falls": [
+   {
+    "start": "2007-07-19",
+    "low": "2007-08-15",
+    "gated": -1.1310097334812923,
+    "fixed mix": -1.8575994797533375,
+    "avoided": 0.7265897462720452,
+    "SPY below half from": "2007-07-02",
+    "back from": "2007-10-01"
+   },
+   {
+    "start": "2007-10-09",
+    "low": "2007-11-21",
+    "gated": -0.8213351192966454,
+    "fixed mix": -0.9354393895311319,
+    "avoided": 0.11410427023448655,
+    "SPY below half from": "2007-11-01",
+    "back from": "2009-08-03"
+   },
+   {
+    "start": "2007-12-10",
+    "low": "2008-01-22",
+    "gated": 1.946096605767933,
+    "fixed mix": -2.240746501934469,
+    "avoided": 4.186843107702401,
+    "SPY below half from": "2007-11-01",
+    "back from": "2009-08-03"
+   },
+   {
+    "start": "2008-02-01",
+    "low": "2008-03-10",
+    "gated": 0.8374358453487062,
+    "fixed mix": -1.9341344878277322,
+    "avoided": 2.7715703331764385,
+    "SPY below half from": "2007-11-01",
+    "back from": "2009-08-03"
+   },
+   {
+    "start": "2008-05-19",
+    "low": "2008-07-15",
+    "gated": -0.11253737082752883,
+    "fixed mix": -4.612086673575404,
+    "avoided": 4.499549302747875,
+    "SPY below half from": "2007-11-01",
+    "back from": "2009-08-03"
+   },
+   {
+    "start": "2008-08-28",
+    "low": "2008-10-10",
+    "gated": -0.17649787218254376,
+    "fixed mix": -11.806320992492806,
+    "avoided": 11.629823120310261,
+    "SPY below half from": "2007-11-01",
+    "back from": "2009-08-03"
+   },
+   {
+    "start": "2008-11-04",
+    "low": "2008-11-12",
+    "gated": 0.5010795160135939,
+    "fixed mix": -4.458650834701396,
+    "avoided": 4.95973035071499,
+    "SPY below half from": "2007-11-01",
+    "back from": "2009-08-03"
+   },
+   {
+    "start": "2009-01-06",
+    "low": "2009-01-20",
+    "gated": 0.34836985311490715,
+    "fixed mix": -4.30318001612718,
+    "avoided": 4.651549869242087,
+    "SPY below half from": "2007-11-01",
+    "back from": "2009-08-03"
+   },
+   {
+    "start": "2009-01-28",
+    "low": "2009-03-09",
+    "gated": -0.3043021396479469,
+    "fixed mix": -8.024536559338678,
+    "avoided": 7.720234419690731,
+    "SPY below half from": "2007-11-01",
+    "back from": "2009-08-03"
+   },
+   {
+    "start": "2009-05-08",
+    "low": "2009-05-27",
+    "gated": -1.1707376441291188,
+    "fixed mix": -2.1923140735064606,
+    "avoided": 1.0215764293773417,
+    "SPY below half from": "2007-11-01",
+    "back from": "2009-08-03"
+   },
+   {
+    "start": "2009-06-02",
+    "low": "2009-06-22",
+    "gated": -0.6902323600196405,
+    "fixed mix": -1.8852165942826535,
+    "avoided": 1.194984234263013,
+    "SPY below half from": "2007-11-01",
+    "back from": "2009-08-03"
+   },
+   {
+    "start": "2009-10-19",
+    "low": "2009-10-30",
+    "gated": -2.330822809456263,
+    "fixed mix": -1.7872656275051135,
+    "avoided": -0.5435571819511493,
+    "SPY below half from": null,
+    "back from": null
+   },
+   {
+    "start": "2010-01-19",
+    "low": "2010-02-08",
+    "gated": -2.744729217198203,
+    "fixed mix": -2.0702993171808552,
+    "avoided": -0.6744299000173477,
+    "SPY below half from": "2010-02-01",
+    "back from": "2010-04-01"
+   },
+   {
+    "start": "2010-04-23",
+    "low": "2010-06-07",
+    "gated": -3.036184329685595,
+    "fixed mix": -2.233348428041452,
+    "avoided": -0.8028359016441429,
+    "SPY below half from": "2010-06-01",
+    "back from": "2010-10-01"
+   },
+   {
+    "start": "2010-06-17",
+    "low": "2010-07-02",
+    "gated": 0.7466347249185556,
+    "fixed mix": -2.037533627234205,
+    "avoided": 2.7841683521527605,
+    "SPY below half from": "2010-06-01",
+    "back from": "2010-10-01"
+   },
+   {
+    "start": "2010-08-09",
+    "low": "2010-08-30",
+    "gated": 0.11613097576482644,
+    "fixed mix": -1.3868369158651428,
+    "avoided": 1.5029678916299691,
+    "SPY below half from": "2010-06-01",
+    "back from": "2010-10-01"
+   },
+   {
+    "start": "2011-07-22",
+    "low": "2011-08-08",
+    "gated": -1.2458266241684572,
+    "fixed mix": -3.9032131080806747,
+    "avoided": 2.6573864839122177,
+    "SPY below half from": "2011-07-01",
+    "back from": "2012-02-01"
+   },
+   {
+    "start": "2011-09-16",
+    "low": "2011-10-03",
+    "gated": 0.8018139256135547,
+    "fixed mix": -2.3165510677441747,
+    "avoided": 3.1183649933577295,
+    "SPY below half from": "2011-07-01",
+    "back from": "2012-02-01"
+   },
+   {
+    "start": "2011-11-08",
+    "low": "2011-11-25",
+    "gated": -1.2290517237005203,
+    "fixed mix": -2.609557924410651,
+    "avoided": 1.3805062007101305,
+    "SPY below half from": "2011-07-01",
+    "back from": "2012-02-01"
+   },
+   {
+    "start": "2012-05-01",
+    "low": "2012-06-04",
+    "gated": -1.9769383047452256,
+    "fixed mix": -1.6397059762418034,
+    "avoided": -0.3372323285034222,
+    "SPY below half from": "2012-06-01",
+    "back from": "2012-08-01"
+   },
+   {
+    "start": "2012-10-04",
+    "low": "2012-11-15",
+    "gated": -2.0534317745036703,
+    "fixed mix": -1.9494532445719026,
+    "avoided": -0.1039785299317677,
+    "SPY below half from": "2012-11-01",
+    "back from": "2013-02-01"
+   },
+   {
+    "start": "2013-05-21",
+    "low": "2013-06-24",
+    "gated": -4.902311834988801,
+    "fixed mix": -3.7548377964331756,
+    "avoided": -1.1474740385556252,
+    "SPY below half from": null,
+    "back from": null
+   },
+   {
+    "start": "2014-08-29",
+    "low": "2014-10-16",
+    "gated": -1.9888331193654039,
+    "fixed mix": -1.4575355400498142,
+    "avoided": -0.5312975793155896,
+    "SPY below half from": null,
+    "back from": null
+   },
+   {
+    "start": "2015-04-24",
+    "low": "2015-08-25",
+    "gated": -3.677311240780537,
+    "fixed mix": -3.822537601857428,
+    "avoided": 0.14522636107689113,
+    "SPY below half from": "2015-04-01",
+    "back from": "2015-05-01"
+   },
+   {
+    "start": "2015-12-01",
+    "low": "2016-01-20",
+    "gated": -2.0638915691569117,
+    "fixed mix": -3.081849366748063,
+    "avoided": 1.0179577975911513,
+    "SPY below half from": "2016-01-04",
+    "back from": "2016-04-01"
+   },
+   {
+    "start": "2018-01-26",
+    "low": "2018-02-08",
+    "gated": -6.180038295698484,
+    "fixed mix": -3.7732232380592827,
+    "avoided": -2.4068150576392013,
+    "SPY below half from": null,
+    "back from": null
+   },
+   {
+    "start": "2018-03-12",
+    "low": "2018-03-23",
+    "gated": -1.6109588263150645,
+    "fixed mix": -2.056629083387267,
+    "avoided": 0.4456702570722024,
+    "SPY below half from": "2018-03-01",
+    "back from": "2018-08-01"
+   },
+   {
+    "start": "2018-08-29",
+    "low": "2018-10-29",
+    "gated": -5.008534835657109,
+    "fixed mix": -3.1893621123189435,
+    "avoided": -1.8191727233381654,
+    "SPY below half from": null,
+    "back from": null
+   },
+   {
+    "start": "2018-11-07",
+    "low": "2018-11-23",
+    "gated": 0.6128559642046816,
+    "fixed mix": -1.470968933922748,
+    "avoided": 2.0838248981274297,
+    "SPY below half from": "2018-11-01",
+    "back from": "2019-03-01"
+   },
+   {
+    "start": "2018-12-03",
+    "low": "2018-12-24",
+    "gated": 0.8283440967218247,
+    "fixed mix": -4.539575079086243,
+    "avoided": 5.367919175808067,
+    "SPY below half from": "2018-11-01",
+    "back from": "2019-03-01"
+   },
+   {
+    "start": "2020-02-19",
+    "low": "2020-02-27",
+    "gated": -4.437747820239582,
+    "fixed mix": -3.1451939371497173,
+    "avoided": -1.2925538830898646,
+    "SPY below half from": null,
+    "back from": null
+   },
+   {
+    "start": "2020-03-04",
+    "low": "2020-03-12",
+    "gated": -1.9715591355043873,
+    "fixed mix": -7.057089202124048,
+    "avoided": 5.08553006661966,
+    "SPY below half from": "2020-03-02",
+    "back from": "2020-08-03"
+   },
+   {
+    "start": "2020-03-13",
+    "low": "2020-03-23",
+    "gated": -0.45616910025954227,
+    "fixed mix": -4.3521420559287884,
+    "avoided": 3.8959729556692464,
+    "SPY below half from": "2020-03-02",
+    "back from": "2020-08-03"
+   },
+   {
+    "start": "2020-09-02",
+    "low": "2020-09-23",
+    "gated": -5.119945789670476,
+    "fixed mix": -3.110004762666481,
+    "avoided": -2.009941027003995,
+    "SPY below half from": null,
+    "back from": null
+   },
+   {
+    "start": "2020-10-12",
+    "low": "2020-10-30",
+    "gated": -1.7739068391764752,
+    "fixed mix": -2.753846849865227,
+    "avoided": 0.9799400106887517,
+    "SPY below half from": "2020-10-01",
+    "back from": "2020-12-01"
+   },
+   {
+    "start": "2021-02-12",
+    "low": "2021-03-04",
+    "gated": -2.8281108155669887,
+    "fixed mix": -2.3643775465033325,
+    "avoided": -0.4637332690636562,
+    "SPY below half from": null,
+    "back from": null
+   },
+   {
+    "start": "2021-09-02",
+    "low": "2021-09-30",
+    "gated": -3.428420408935315,
+    "fixed mix": -2.312891351808483,
+    "avoided": -1.1155290571268321,
+    "SPY below half from": null,
+    "back from": null
+   }
+  ],
+  "avoided, all falls": 60.69344015096712,
+  "avoided, without the falls that begin in 2008": 36.83276704401755,
+  "sharpe": {
+   "gated": 0.9189407233988346,
+   "fixed mix": 0.9131492702089324
+  },
+  "average SPY": 0.3180814966789893
+ },
+ "P4": {
+  "by year": {
+   "2006": {
+    "step 2, shares fast": 0.0,
+    "step 2, shares slow": 0.0,
+    "step 2, treasuries fast": 0.0,
+    "step 2, treasuries slow": 0.132,
+    "step 3, shares fast": 0.0,
+    "step 3, shares slow": 0.0,
+    "step 3, treasuries fast": 0.0,
+    "step 3, treasuries slow": 0.0
+   },
+   "2007": {
+    "step 2, shares fast": 0.108,
+    "step 2, shares slow": 0.0,
+    "step 2, treasuries fast": 0.147,
+    "step 2, treasuries slow": 0.247,
+    "step 3, shares fast": 0.068,
+    "step 3, shares slow": 0.0,
+    "step 3, treasuries fast": 0.131,
+    "step 3, treasuries slow": 0.159
+   },
+   "2008": {
+    "step 2, shares fast": 0.423,
+    "step 2, shares slow": 0.913,
+    "step 2, treasuries fast": 0.0,
+    "step 2, treasuries slow": 0.0,
+    "step 3, shares fast": 0.557,
+    "step 3, shares slow": 0.613,
+    "step 3, treasuries fast": 0.194,
+    "step 3, treasuries slow": 0.079
+   },
+   "2009": {
+    "step 2, shares fast": 0.048,
+    "step 2, shares slow": 0.405,
+    "step 2, treasuries fast": 0.107,
+    "step 2, treasuries slow": 0.0,
+    "step 3, shares fast": 0.067,
+    "step 3, shares slow": 0.405,
+    "step 3, treasuries fast": 0.0,
+    "step 3, treasuries slow": 0.0
+   },
+   "2010": {
+    "step 2, shares fast": 0.0,
+    "step 2, shares slow": 0.0,
+    "step 2, treasuries fast": 0.067,
+    "step 2, treasuries slow": 0.0,
+    "step 3, shares fast": 0.071,
+    "step 3, shares slow": 0.0,
+    "step 3, treasuries fast": 0.0,
+    "step 3, treasuries slow": 0.0
+   },
+   "2011": {
+    "step 2, shares fast": 0.183,
+    "step 2, shares slow": 0.214,
+    "step 2, treasuries fast": 0.135,
+    "step 2, treasuries slow": 0.0,
+    "step 3, shares fast": 0.242,
+    "step 3, shares slow": 0.242,
+    "step 3, treasuries fast": 0.0,
+    "step 3, treasuries slow": 0.0
+   },
+   "2012": {
+    "step 2, shares fast": 0.08,
+    "step 2, shares slow": 0.0,
+    "step 2, treasuries fast": 0.056,
+    "step 2, treasuries slow": 0.0,
+    "step 3, shares fast": 0.124,
+    "step 3, shares slow": 0.124,
+    "step 3, treasuries fast": 0.068,
+    "step 3, treasuries slow": 0.0
+   },
+   "2013": {
+    "step 2, shares fast": 0.0,
+    "step 2, shares slow": 0.0,
+    "step 2, treasuries fast": 0.313,
+    "step 2, treasuries slow": 0.56,
+    "step 3, shares fast": 0.036,
+    "step 3, shares slow": 0.0,
+    "step 3, treasuries fast": 0.409,
+    "step 3, treasuries slow": 0.718
+   },
+   "2014": {
+    "step 2, shares fast": 0.028,
+    "step 2, shares slow": 0.0,
+    "step 2, treasuries fast": 0.0,
+    "step 2, treasuries slow": 0.071,
+    "step 3, shares fast": 0.353,
+    "step 3, shares slow": 0.23,
+    "step 3, treasuries fast": 0.004,
+    "step 3, treasuries slow": 0.353
+   },
+   "2015": {
+    "step 2, shares fast": 0.131,
+    "step 2, shares slow": 0.187,
+    "step 2, treasuries fast": 0.0,
+    "step 2, treasuries slow": 0.0,
+    "step 3, shares fast": 0.405,
+    "step 3, shares slow": 1.0,
+    "step 3, treasuries fast": 0.0,
+    "step 3, treasuries slow": 0.0
+   },
+   "2016": {
+    "step 2, shares fast": 0.103,
+    "step 2, shares slow": 0.19,
+    "step 2, treasuries fast": 0.143,
+    "step 2, treasuries slow": 0.143,
+    "step 3, shares fast": 0.147,
+    "step 3, shares slow": 0.393,
+    "step 3, treasuries fast": 0.206,
+    "step 3, treasuries slow": 0.115
+   },
+   "2017": {
+    "step 2, shares fast": 0.0,
+    "step 2, shares slow": 0.0,
+    "step 2, treasuries fast": 0.036,
+    "step 2, treasuries slow": 0.275,
+    "step 3, shares fast": 0.0,
+    "step 3, shares slow": 0.0,
+    "step 3, treasuries fast": 0.02,
+    "step 3, treasuries slow": 0.235
+   },
+   "2018": {
+    "step 2, shares fast": 0.179,
+    "step 2, shares slow": 0.032,
+    "step 2, treasuries fast": 0.283,
+    "step 2, treasuries slow": 0.908,
+    "step 3, shares fast": 0.255,
+    "step 3, shares slow": 0.112,
+    "step 3, treasuries fast": 0.227,
+    "step 3, treasuries slow": 0.92
+   },
+   "2019": {
+    "step 2, shares fast": 0.135,
+    "step 2, shares slow": 0.087,
+    "step 2, treasuries fast": 0.0,
+    "step 2, treasuries slow": 0.0,
+    "step 3, shares fast": 0.175,
+    "step 3, shares slow": 0.147,
+    "step 3, treasuries fast": 0.0,
+    "step 3, treasuries slow": 0.0
+   },
+   "2020": {
+    "step 2, shares fast": 0.17,
+    "step 2, shares slow": 0.13,
+    "step 2, treasuries fast": 0.0,
+    "step 2, treasuries slow": 0.0,
+    "step 3, shares fast": 0.229,
+    "step 3, shares slow": 0.431,
+    "step 3, treasuries fast": 0.0,
+    "step 3, treasuries slow": 0.0
+   },
+   "2021": {
+    "step 2, shares fast": 0.0,
+    "step 2, shares slow": 0.0,
+    "step 2, treasuries fast": 0.321,
+    "step 2, treasuries slow": 0.679,
+    "step 3, shares fast": 0.02,
+    "step 3, shares slow": 0.0,
+    "step 3, treasuries fast": 0.452,
+    "step 3, treasuries slow": 0.976
+   }
+  },
+  "by regime": {
+   "bear_rebound": {
+    "on": {
+     "step 2, shares fast": 0.085,
+     "step 2, shares slow": 0.705,
+     "step 2, treasuries fast": 0.039,
+     "step 2, treasuries slow": 0.0,
+     "step 3, shares fast": 0.171,
+     "step 3, shares slow": 0.682,
+     "step 3, treasuries fast": 0.047,
+     "step 3, treasuries slow": 0.0
+    },
+    "off": {
+     "step 2, shares fast": 0.104,
+     "step 2, shares slow": 0.121,
+     "step 2, treasuries fast": 0.107,
+     "step 2, treasuries slow": 0.197,
+     "step 3, shares fast": 0.179,
+     "step 3, shares slow": 0.225,
+     "step 3, treasuries fast": 0.113,
+     "step 3, treasuries slow": 0.238
+    }
+   },
+   "high_inflation": {
+    "on": {
+     "step 2, shares fast": 0.247,
+     "step 2, shares slow": 0.48,
+     "step 2, treasuries fast": 0.0,
+     "step 2, treasuries slow": 0.234,
+     "step 3, shares fast": 0.325,
+     "step 3, shares slow": 0.344,
+     "step 3, treasuries fast": 0.089,
+     "step 3, treasuries slow": 0.42
+    },
+    "off": {
+     "step 2, shares fast": 0.087,
+     "step 2, shares slow": 0.103,
+     "step 2, treasuries fast": 0.116,
+     "step 2, treasuries slow": 0.186,
+     "step 3, shares fast": 0.162,
+     "step 3, shares slow": 0.229,
+     "step 3, treasuries fast": 0.113,
+     "step 3, treasuries slow": 0.21
+    }
+   },
+   "stock_bond_corr_positive": {
+    "on": {
+     "step 2, shares fast": 0.0,
+     "step 2, shares slow": 0.0,
+     "step 2, treasuries fast": 0.303,
+     "step 2, treasuries slow": 0.578,
+     "step 3, shares fast": 0.0,
+     "step 3, shares slow": 0.082,
+     "step 3, treasuries fast": 0.365,
+     "step 3, treasuries slow": 0.566
+    },
+    "off": {
+     "step 2, shares fast": 0.115,
+     "step 2, shares slow": 0.157,
+     "step 2, treasuries fast": 0.081,
+     "step 2, treasuries slow": 0.145,
+     "step 3, shares fast": 0.199,
+     "step 3, shares slow": 0.258,
+     "step 3, treasuries fast": 0.082,
+     "step 3, treasuries slow": 0.192
+    }
+   }
+  }
+ },
+ "P8": {
+  "step 2": {
+   "both cut": 0.17177440123615761,
+   "neither": 0.5838269379345866
+  },
+  "step 3": {
+   "both cut": 0.22456863250064382,
+   "neither": 0.5276847798094257
+  }
+ }
+}

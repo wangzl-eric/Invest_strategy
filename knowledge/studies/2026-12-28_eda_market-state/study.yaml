@@ -1,0 +1,27 @@
+id: 2026-12-28_eda_market-state
+date: 2026-12-28
+title: "EDA: a market state read at every close, from many assets"
+question: "Do a fast and a slow trend, read at every close and averaged over several assets, take 60/40 out of its falls in time, and better than holding the same smaller amount all the time?"
+status: complete
+kind: eda
+card: IDEA-120
+data_cutoff: 2025-09-30
+inputs:
+  - name: "two legs and three more witnesses: open, close and total-return index"
+    dataset: yfinance/bars/etf_us/1d
+    series: [SPY, IEF, HYG, GSG, GLD]
+    read_from: 1993-01-29
+    read_to: 2021-12-31
+    frequency: [daily]
+    check: signed-off
+  - name: "three-month bill rate; 10-year yield only for look 3"
+    dataset: fred/macro/global/native
+    series: [DTB3, DGS10]
+    read_from: 1993-01-01
+    read_to: 2021-12-31
+    frequency: [daily]
+    check: signed-off
+report: eda.md
+ideas: [IDEA-120]
+verdict: "Look 1 is a no by line 6 of the plan: 60/40 with each leg cut on its own daily trend beats its fixed mix (Sharpe above cash 0.816 against 0.699, 2006-08 to 2021-12), but without the fall that begins on 2008-08-28 it is below a mix that only holds less on noisy days (0.855 against 0.870). The pressure link is refuted too. The many-asset version misses the same line and is a hint only. Not shown is not the same as shown to be useless: the gap is small against luck."
+next_step: "closed 2026-12-28. Look 3 was not run: the returns of 1994 to 2006 stay unread on this card"
