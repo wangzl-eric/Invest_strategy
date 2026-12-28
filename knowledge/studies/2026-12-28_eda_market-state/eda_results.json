@@ -1,0 +1,77 @@
+[
+  {
+    "check": "volatility_rules_must_sell",
+    "link": "who",
+    "implication": "in a fall, a rule that holds 10% divided by volatility has to sell shares",
+    "refuted_if": "SPY's volatility is higher at the low in fewer than 26 of 37 falls",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "not run: waits for the written release of the looks",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "selling_takes_weeks",
+    "link": "pressure",
+    "implication": "that rule sells in steps",
+    "refuted_if": "median 5 sessions or less until half of its cut is made",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "not run: waits for the written release of the looks",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "share_witnesses_lose_together",
+    "link": "trace",
+    "implication": "SPY, HYG and GSG fall together in falls of 60/40",
+    "refuted_if": "all three together in half of the 37 falls or fewer",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "falls": 37,
+      "all_three_fell": 29
+    },
+    "note": "known when the plan was written, not an open check",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "treasury_witnesses_agree",
+    "link": "trace",
+    "implication": "in falls of IEF gold falls and commodities rise",
+    "refuted_if": "either in half of the 42 falls or fewer",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "falls": 42,
+      "gold_fell": 25,
+      "commodities_rose": 33
+    },
+    "note": "known when the plan was written, not an open check; gold is little more than a coin",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "sideways",
+    "link": "failure:sideways",
+    "implication": "without a trend each switch turns bad about once a year",
+    "refuted_if": "a switch turns bad more than twice a year",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "fewest_a_year": 0.39,
+      "most_a_year": 1.23
+    },
+    "note": "eight switches, 2006-08 to 2021-12; 0.5 to 1.5 was expected",
+    "error": null,
+    "seconds": 0.0
+  }
+]

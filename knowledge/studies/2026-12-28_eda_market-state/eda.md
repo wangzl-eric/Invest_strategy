@@ -40,7 +40,13 @@ SPY、IEF、HYG、GSG、GLD 从各自第一天到 2021-12-31 没有缺一个交�
 ## Implications: results
 
 <!-- eda-checks:start -->
-(filled by `python -m knowledge.shared.eda run <folder>`)
+| check | link | implication | refuted if | result | key numbers |
+|---|---|---|---|---|---|
+| `volatility_rules_must_sell` | who | in a fall, a rule that holds 10% divided by volatility has to sell shares | SPY's volatility is higher at the low in fewer than 26 of 37 falls | undecided — not run: waits for the written release of the looks |  |
+| `selling_takes_weeks` | pressure | that rule sells in steps | median 5 sessions or less until half of its cut is made | undecided — not run: waits for the written release of the looks |  |
+| `share_witnesses_lose_together` | trace | SPY, HYG and GSG fall together in falls of 60/40 | all three together in half of the 37 falls or fewer | holds — known when the plan was written, not an open check | falls 37, all_three_fell 29 |
+| `treasury_witnesses_agree` | trace | in falls of IEF gold falls and commodities rise | either in half of the 42 falls or fewer | holds — known when the plan was written, not an open check; gold is little more than a coin | falls 42, gold_fell 25, commodities_rose 33 |
+| `sideways` | failure:sideways | without a trend each switch turns bad about once a year | a switch turns bad more than twice a year | holds — eight switches, 2006-08 to 2021-12; 0.5 to 1.5 was expected | fewest_a_year 0.39, most_a_year 1.23 |
 <!-- eda-checks:end -->
 
 ## 7. Predictive looks
