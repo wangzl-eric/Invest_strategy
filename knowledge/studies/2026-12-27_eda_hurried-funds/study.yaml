@@ -46,6 +46,13 @@ inputs:
     series: [multiplier, tick_size]
     read_from: none
     check: unverified
+  - name: "SPY and IEF total return, only to mark the months in which both fell (joint_falls_plan.md, goal G315)"
+    dataset: yfinance/bars/etf_us/1d
+    series: [SPY, IEF]
+    read_from: 2010-05-20
+    read_to: 2021-12-31
+    frequency: daily
+    check: signed-off
 report: eda_plan.md
 ideas: [IDEA-117]
 verdict: ""

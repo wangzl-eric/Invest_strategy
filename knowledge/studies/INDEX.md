@@ -130,6 +130,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | VIX close, only to mark violent weeks (above 25) for positions; stops with the prices | lake `fred/macro/global/native` | signed-off |
 | publication day of each weekly report, 2010-01-05 to 2025-09-30, release_dates.csv in this folder, collected from the CFTC's own pages (goal G304); 13 of the weeks to 2021 rest on a second source and one has no day | https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm | spot-checked |
 | contract facts: multiplier, tick size, tick value | alpha_research/quant_data/futures/contracts.yaml | unverified |
+| SPY and IEF total return, only to mark the months in which both fell (joint_falls_plan.md, goal G315) | lake `yfinance/bars/etf_us/1d` | signed-off |
 
 ## G311: every recorded backtest once more with today's method
 
