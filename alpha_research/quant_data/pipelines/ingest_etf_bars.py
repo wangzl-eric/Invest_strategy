@@ -179,13 +179,19 @@ def new_dividend_gaps(
         found, too_short = dividend_calendar.dataset_gaps(actions, read(bars_root))
         listed = dividend_calendar.load_known(universe)
         new = dividend_calendar.compare(found, listed, actions)[1]
+        unlisted = []  # funds too short to judge that the list does not say are
         for row in new.itertuples():
+            if row.kind == "short":
+                unlisted.append(row.fund)
+                print(
+                    f"NEW dividend gap: {row.fund} has too few payments to judge and is not listed as such"
+                )
+                continue
             print(
                 f"NEW dividend gap: {row.fund} {row.kind} {row.date.date()} ({row.pct:.2f}% of price)"
             )
-        return (
-            f"new dividend gaps {len(new)} ({len(too_short)} funds too short to judge)"
-        )
+        names = f"; too short and not listed: {', '.join(unlisted)}" if unlisted else ""
+        return f"new dividend gaps {len(new)} ({len(too_short)} funds too short to judge{names})"
     except Exception as e:  # noqa: BLE001 - a check must never break an ingest
         print(f"dividend gap check failed: {type(e).__name__}: {e}")
         return f"dividend gap check FAILED: {type(e).__name__}: {str(e)[:120]}"

@@ -16,8 +16,9 @@ Checks (thresholds fixed before the first run, 2026-10-18)
   L6  golden values from the public record (closes as traded, split ratios) FAIL
   L7  vendor revisions / deleted sessions vs the previous snapshot WARN
   dividends (``etf_us``, added 2026-12-28, G313): gaps by the fund's own payment calendar
-      (:mod:`dividend_calendar`): a gap not in docs/data/known/etf_us_dividend_gaps.csv FAIL; a listed one WARN;
-      a listed one that no longer shows WARN; a fund with too few payments is only counted
+      (:mod:`dividend_calendar`): a gap, or a fund with too few payments to judge, that is not in
+      docs/data/known/etf_us_dividend_gaps.csv FAIL; a listed gap WARN; a listed row whose place in the vendor's
+      list changed WARN; a listed fund with too few payments says nothing
 
 Output: data/verification/yfinance/bars/etf_us/<run date>/report.{json,md}
 Usage:  python -m alpha_research.quant_data.verify_etf
@@ -199,9 +200,15 @@ def check_dividends(
     bars: dict[str, pd.DataFrame],
     listed: pd.DataFrame,
 ) -> dict[str, Any]:
-    """Add each fund's dividend findings to ``per_symbol``; returns the counts and the funds too short to judge."""
+    """Add each fund's dividend findings to ``per_symbol``; returns the counts and the funds too short to judge.
+
+    ``known`` counts gaps only, not the listed funds that are too short; ``carried`` of them are on the list but not
+    found today. ``not_checked`` are listed funds that are not among the funds at hand.
+    """
     found, too_short = dividend_calendar.dataset_gaps(actions, bars)
     known, new, gone = dividend_calendar.compare(found, listed, actions)
+    known = known[known["kind"] != "short"]
+    carried = len(known) - (len(found) - int((new["kind"] != "short").sum()))
     for bucket, key, rows in (
         ("warn", "dividend_gap_known", known),
         ("fail", "dividend_gap_new", new),
@@ -210,7 +217,7 @@ def check_dividends(
         for fund, group in rows.groupby("fund"):
             note: dict[str, Any] = {
                 "n": len(group),
-                "dates": [str(d.date()) for d in group["date"]],
+                "dates": ["" if pd.isna(d) else str(d.date()) for d in group["date"]],
                 "kinds": list(group["kind"]),
             }
             if "pct" in group:  # a listed row that is gone has no size
@@ -220,9 +227,11 @@ def check_dividends(
             per_symbol[fund][bucket][key] = note
     return {
         "known": len(known),
+        "carried": carried,
         "new": len(new),
         "gone": len(gone),
         "too_short": too_short,
+        "not_checked": sorted(set(listed["fund"]) - set(actions)),
     }
 
 
@@ -312,10 +321,17 @@ def _dividend_line(report: dict) -> list[str]:
     if found is None:
         return []
     short = found["too_short"]
-    return [
-        f"- Dividend gaps: {found['known']} known, {found['new']} new, {found['gone']} listed but gone; "
+    known, carried = found["known"], found["carried"]
+    lines = [
+        f"- Dividend gaps: {known} known ({known - carried} found today, {carried} only carried on from the list), "
+        f"{found['new']} new, {found['gone']} listed but gone; "
         f"{len(short)} funds too short to judge: {', '.join(short) or '—'}"
     ]
+    if found["not_checked"]:
+        lines.append(
+            f"- On the dividend list but not among the funds checked: {', '.join(found['not_checked'])}"
+        )
+    return lines
 
 
 def write_report(report: dict, out: Path) -> Path:

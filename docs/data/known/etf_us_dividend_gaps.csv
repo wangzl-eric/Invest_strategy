@@ -3,8 +3,13 @@ AMLP,missing,2015-11-06,vendor_error,https://www.digrin.com/stocks/detail/AMLP/ 
 BIL,missing,2010-12-29,open,,not settled
 BIL,missing,2021-03-02,open,,not settled
 BIL,missing,2021-12-01,open,,not settled
+BNO,short,,,,"no payment in the lake (seen 2026-12-28); not checked against the issuer"
+BOTZ,missing,2024-12-28,open,,"not settled; not named by the rule until a payment near 2026-12-28 is in the lake, because BOTZ did not pay near that day in December 2022"
 CIBR,missing,2018-09-21,open,,not settled
+CIBR,missing,2021-03-26,open,,"not settled; not named by the rule, because CIBR has no payment near that day two years before or after (2023-03 is listed)"
 CIBR,missing,2023-03-25,open,,not settled
+CORN,short,,,,"no payment in the lake (seen 2026-12-28); not checked against the issuer"
+CPER,short,,,,"no payment in the lake (seen 2026-12-28); not checked against the issuer"
 CWB,missing,2011-02-01,open,,"looked at on 2026-12-28, not settled"
 CWB,missing,2012-11-01,vendor_error,https://www.digrin.com/stocks/detail/CWB https://assetsanalyzer.com/etf/CWB/dividends,the fund paid with ex-date 2012-11-01; our list lacks it
 CWB,doubled,2016-05-03,vendor_error,https://www.digrin.com/stocks/detail/CWB https://www.etfreplay.com/etf/cwb,our row with ex-date 2016-05-03 is one too many; which of the two dates is right rests on one site
@@ -20,10 +25,14 @@ EWQ,missing,2001-12-20,open,,not settled
 EWW,missing,1999-12-22,open,,not settled
 EWW,doubled,2015-12-29,real,"RESULT.md of G313 (re-read 2026-12-28, address not recorded)",truly paid twice: the second is a real special payment
 EWZ,missing,2001-12-20,open,,not settled
+FDN,short,,,,"5 payments, the last on 2011-12-21 (seen 2026-12-28); not checked against the issuer"
 FLOT,missing,2012-11-01,vendor_error,https://www.digrin.com/stocks/detail/FLOT https://assetsanalyzer.com/etf/FLOT/dividends,the fund paid with ex-date 2012-11-01; our list lacks it
 GDX,missing,2008-12-24,open,,not settled
 GDXJ,missing,2013-12-24,open,,not settled
+GLD,short,,,,"no payment in the lake (seen 2026-12-28); not checked against the issuer"
+GSG,short,,,,"no payment in the lake (seen 2026-12-28); not checked against the issuer"
 HYG,missing,2012-11-01,vendor_error,https://www.digrin.com/stocks/detail/HYG https://www.dividendvision.com/dividends/hyg-dividend-history,the fund paid with ex-date 2012-11-01; our list lacks it
+IAU,short,,,,"no payment in the lake (seen 2026-12-28); not checked against the issuer"
 IEI,missing,2012-11-01,vendor_error,https://www.digrin.com/stocks/detail/IEI https://www.dividendvision.com/dividends/iei-dividend-history,the fund paid with ex-date 2012-11-01; our list lacks it
 IGSB,missing,2012-11-01,vendor_error,https://www.digrin.com/stocks/detail/IGSB https://www.dividendvision.com/dividends/igsb-dividend-history,the fund paid with ex-date 2012-11-01; our list lacks it
 IGV,missing,2019-03-22,open,,not settled
@@ -33,6 +42,7 @@ IHI,missing,2019-03-22,open,,not settled
 ILF,doubled,2003-12-31,open,,not settled
 INDA,missing,2013-06-21,vendor_error,https://www.digrin.com/stocks/detail/INDA https://dividendhistory.org/payout/INDA/,the fund paid with ex-date 2013-06-27; our list lacks it
 INDA,missing,2022-06-10,open,,not settled
+INDA,stopped,2025-12-17,open,,"not settled; no payment after 2024-12-17 (seen 2026-12-28)"
 ITA,missing,2025-12-17,open,,not settled
 IWD,doubled,2003-12-16,vendor_error,https://www.digrin.com/stocks/detail/IWD/ https://www.etfreplay.com/etf/iwd,our row with ex-date 2003-12-16 is one too many
 KRE,missing,2008-03-16,open,,not settled
@@ -47,7 +57,9 @@ MUB,missing,2012-11-01,vendor_error,https://www.digrin.com/stocks/detail/MUB htt
 OIH,doubled,2002-05-14,open,,not settled
 OIH,doubled,2011-08-08,open,,not settled
 OIH,missing,2012-11-29,open,,not settled
+PALL,short,,,,"no payment in the lake (seen 2026-12-28); not checked against the issuer"
 PFF,missing,2012-11-01,vendor_error,https://www.digrin.com/stocks/detail/PFF https://dividendhistory.org/payout/PFF/,the fund paid with ex-date 2012-11-01; our list lacks it
+PPLT,short,,,,"no payment in the lake (seen 2026-12-28); not checked against the issuer"
 QUAL,missing,2014-12-23,vendor_error,https://www.digrin.com/stocks/detail/QUAL/ https://www.etfreplay.com/etf/qual,the fund paid with ex-date 2014-12-24; our list lacks it
 QUAL,missing,2016-03-25,vendor_error,https://www.digrin.com/stocks/detail/QUAL/ https://www.etfreplay.com/etf/qual,the fund paid with ex-date 2016-03-23; our list lacks it
 SHY,missing,2012-11-01,vendor_error,https://www.digrin.com/stocks/detail/SHY https://www.dividendvision.com/dividends/shy-dividend-history,the fund paid with ex-date 2012-11-01; our list lacks it
@@ -56,6 +68,9 @@ SHYG,missing,2016-04-01,vendor_error,https://www.digrin.com/stocks/detail/SHYG/ 
 SILJ,missing,2014-12-27,open,,not settled
 SILJ,missing,2017-12-28,open,,not settled
 SKYY,missing,2013-12-21,open,,not settled
+SKYY,stopped,2023-09-23,open,,"not settled; no payment after 2022-09-23 (seen 2026-12-28)"
+SLV,short,,,,"no payment in the lake (seen 2026-12-28); not checked against the issuer"
+SOYB,short,,,,"no payment in the lake (seen 2026-12-28); not checked against the issuer"
 TIP,missing,2006-12-01,open,,"not settled; TIP pays nothing in some months, not checked against the issuer"
 TIP,missing,2006-12-28,open,,"not settled; TIP pays nothing in some months, not checked against the issuer"
 TIP,doubled,2008-04-03,vendor_error,https://www.digrin.com/stocks/detail/TIP/ https://www.etfreplay.com/etf/tip,our row with ex-date 2008-04-03 is one too many
@@ -68,6 +83,7 @@ TIP,missing,2011-12-28,open,,"not settled; TIP pays nothing in some months, not 
 TIP,missing,2012-08-01,open,,"not settled; TIP pays nothing in some months, not checked against the issuer"
 TIP,missing,2012-09-01,open,,"not settled; TIP pays nothing in some months, not checked against the issuer"
 TIP,missing,2012-10-03,open,,"not settled; TIP pays nothing in some months, not checked against the issuer"
+TIP,missing,2014-10-01,open,,"not settled; not named by the rule, because TIP has no payment near that day two years before or after (both are listed)"
 TIP,missing,2015-06-02,open,,"not settled; TIP pays nothing in some months, not checked against the issuer"
 TIP,missing,2015-07-01,open,,"not settled; TIP pays nothing in some months, not checked against the issuer"
 TIP,missing,2015-08-01,open,,"not settled; TIP pays nothing in some months, not checked against the issuer"
@@ -84,14 +100,19 @@ TIP,missing,2026-04-01,open,,"not settled; TIP pays nothing in some months, not 
 TIP,missing,2026-09-02,open,,"not settled; TIP pays nothing in some months, not checked against the issuer"
 TIP,missing,2026-10-01,open,,"not settled; TIP pays nothing in some months, not checked against the issuer"
 TLT,missing,2012-11-01,vendor_error,https://www.digrin.com/stocks/detail/TLT https://www.dividendvision.com/dividends/tlt-dividend-history,the fund paid with ex-date 2012-11-01; our list lacks it
+UNG,short,,,,"no payment in the lake (seen 2026-12-28); not checked against the issuer"
 URA,missing,2011-12-29,open,,not settled
 URA,missing,2023-06-29,open,,not settled
+USL,short,,,,"no payment in the lake (seen 2026-12-28); not checked against the issuer"
+USO,short,,,,"no payment in the lake (seen 2026-12-28); not checked against the issuer"
 VCSH,missing,2015-11-03,vendor_error,https://www.digrin.com/stocks/detail/VCSH/ https://www.etfreplay.com/etf/vcsh,the fund paid with ex-date 2015-11-02; our list lacks it
 VGK,doubled,2020-12-21,vendor_error,https://www.digrin.com/stocks/detail/VGK/ https://www.etfreplay.com/etf/vgk,our row with ex-date 2020-12-18 is one too many
 VNM,missing,2024-12-18,open,,not settled
 VNM,missing,2024-12-27,open,,not settled
 VOX,missing,2014-12-20,vendor_error,https://www.digrin.com/stocks/detail/VOX/ https://www.etfreplay.com/etf/vox,the fund paid with ex-date 2014-12-18; our list lacks it
+WEAT,short,,,,"no payment in the lake (seen 2026-12-28); not checked against the issuer"
 XBI,missing,2019-06-15,open,,not settled
+XBI,missing,2026-03-24,open,,"not settled; not named by the rule until March 2028, because XBI did not pay near that day in March 2024"
 XBI,missing,2026-09-22,open,,not settled
 XLI,missing,2001-12-15,open,,not settled
 XLU,doubled,2000-12-18,open,,not settled

@@ -151,6 +151,9 @@ def rows(*entries) -> pd.DataFrame:
     return frame.assign(date=pd.to_datetime(frame["date"]))
 
 
+HEADER = "fund,kind,date,class,sources,note\n"
+
+
 def test_compare_matches_the_closest_listed_row_first():
     now = rows(("AAA", "missing", "2019-05-26"), ("AAA", "missing", "2019-06-15"))
     listed = rows(("AAA", "missing", "2019-06-15"), ("BBB", "missing", "2019-05-26"))
@@ -163,20 +166,84 @@ def test_compare_matches_the_closest_listed_row_first():
     assert dc.compare(now, listed, {"AAA": actions["AAA"]})[2].empty
 
 
-def test_a_fund_that_stopped_paying_stays_a_known_gap():
+def test_lost_months_of_a_fund_that_stopped_stay_known_and_the_stop_is_one_row():
     """Nothing after December 2020. While 2021 is the last year, each lost month shows; with prices to the end of
-    2024 the rule has nothing to judge them by and falls silent. The list did not change, so none of them is gone.
+    2024 the rule has nothing to judge them by. The list did not change, so none of them is gone.
     """
     stopped = paid(monthly(end="2020-12-15"))
     first = found(stopped, end=pd.Timestamp("2021-12-31"))
     assert first == [("missing", f"2021-{m:02d}-15") for m in range(1, 12)]
     later, _ = dc.dataset_gaps({"AAA": stopped}, {"AAA": bars_of()})
-    assert later.empty
+    assert later[["kind", "date", "pct"]].to_dict("records") == [
+        {"kind": "stopped", "date": pd.Timestamp("2021-12-15"), "pct": 0.5}
+    ]
     listed = rows(*[("AAA", kind, day) for kind, day in first])
     known, new, gone = dc.compare(later, listed, {"AAA": stopped})
-    assert (len(known), len(new), len(gone)) == (11, 0, 0)
-    known, _, gone = dc.compare(later, listed, {"AAA": paid(monthly())})
-    assert (len(known), len(gone)) == (0, 11)  # the vendor filled them in
+    assert (len(known), len(new), len(gone)) == (11, 1, 0)
+    listed = rows(
+        *[("AAA", kind, day) for kind, day in first], ("AAA", "stopped", "2021-12-15")
+    )
+    assert [len(x) for x in dc.compare(later, listed, {"AAA": stopped})] == [12, 0, 0]
+    known, _, gone = dc.compare(later[:0], listed, {"AAA": paid(monthly())})
+    assert (len(known), len(gone)) == (0, 12)  # the vendor filled them in
+
+
+def test_a_fund_has_stopped_after_400_days_and_not_before():
+    days = paid(monthly(end="2023-06-15"))
+    last = pd.Timestamp("2023-06-15")
+    assert "stopped" not in {k for k, _ in found(days, end=last + DAY * 400)}
+    assert found(days, end=last + DAY * 404) == [("stopped", "2024-06-15")]
+
+
+def test_a_stopped_row_goes_when_the_fund_pays_again():
+    listed = rows(("AAA", "stopped", "2021-12-15"))
+    none = rows()
+    # still the same last payment, and not yet 400 days old at the prices at hand: known, not gone
+    stopped = {"AAA": paid(monthly(end="2020-12-15"))}
+    assert [len(x) for x in dc.compare(none, listed, stopped)] == [1, 0, 0]
+    again = {"AAA": paid(monthly(end="2020-12-15") + [pd.Timestamp("2022-03-15")])}
+    assert [len(x) for x in dc.compare(none, listed, again)] == [0, 0, 1]
+
+
+def test_a_hole_that_waits_for_the_payment_two_years_after_is_listed_and_then_found():
+    """June 2017 and June 2019 are lost. 2019 has no June two years before it, so only June 2021 can confirm it."""
+    lost = without(monthly(), "2017-06", "2019-06")
+    listed = rows(("AAA", "missing", "2017-06-15"), ("AAA", "missing", "2019-06-15"))
+    for end, seen in (("2021-05-31", False), ("2021-08-31", True)):
+        actions = paid([d for d in lost if d <= pd.Timestamp(end)])
+        assert (
+            ("missing", "2019-06-15") in found(actions, end=pd.Timestamp(end))
+        ) is seen
+        now, _ = dc.dataset_gaps({"AAA": actions}, {"AAA": bars_of()[DAYS <= end]})
+        known, new, gone = dc.compare(now, listed, {"AAA": actions})
+        assert (len(known), len(new), len(gone)) == (2, 0, 0)
+        assert known["pct"].isna().sum() == (0 if seen else 1)
+
+
+def test_a_too_short_fund_is_new_unless_listed_and_a_listed_one_goes_at_six_payments():
+    five = {"NEW": paid(monthly(end="2015-05-15"))}
+    none = dc.dataset_gaps(five, {"NEW": bars_of()})[0]
+    known, new, gone = dc.compare(none, rows(), five)
+    assert (len(known), len(gone)) == (0, 0)
+    assert new[["fund", "kind"]].values.tolist() == [["NEW", "short"]]
+    listed = rows(("NEW", "short", None))
+    assert [len(x) for x in dc.compare(none, listed, five)] == [1, 0, 0]
+    wiped = {"NEW": paid([])}
+    assert [len(x) for x in dc.compare(none, rows(), wiped)] == [0, 1, 0]
+    six = {"NEW": paid(monthly(end="2015-06-15"))}
+    assert [len(x) for x in dc.compare(none, listed, six)] == [0, 0, 1]
+
+
+def test_a_double_with_a_third_payment_beside_it_goes_when_the_twin_goes():
+    """OIH, August 2011: a smaller payment a few days before the pair is not a twin of either."""
+    pair = paid(monthly() + [pd.Timestamp("2019-06-18")])
+    third = pd.DataFrame({"ex_date": [pd.Timestamp("2019-06-07")], "dividend": [0.1]})
+    three = pd.concat([pair, third]).sort_values("ex_date", ignore_index=True)
+    listed = rows(("AAA", "doubled", "2019-06-18"))
+    now = rows()
+    assert [len(x) for x in dc.compare(now, listed, {"AAA": three})] == [1, 0, 0]
+    once = three[three["ex_date"] != pd.Timestamp("2019-06-18")]
+    assert [len(x) for x in dc.compare(now, listed, {"AAA": once})] == [0, 0, 1]
 
 
 def test_a_double_is_gone_when_its_twin_is():
@@ -195,7 +262,7 @@ def check(actions: pd.DataFrame, listed: pd.DataFrame):
         per_symbol,
         {"AAA": actions, "NEW": paid(monthly(end="2015-05-15"))},
         {"AAA": bars_of(), "NEW": bars_of()},
-        listed,
+        pd.concat([listed, rows(("NEW", "short", None))], ignore_index=True),
     )
     assert counts["too_short"] == ["NEW"] and per_symbol["NEW"] == {
         "fail": {},
@@ -219,12 +286,61 @@ def test_a_new_gap_fails_a_listed_one_warns_and_a_repaired_one_warns():
 
     res, counts = check(lost, listed)
     assert res["fail"] == {} and list(res["warn"]) == ["dividend_gap_known"]
-    assert counts["known"] == 1
+    assert (counts["known"], counts["carried"], counts["new"]) == (1, 0, 0)
 
     res, counts = check(paid(monthly()), listed)  # the vendor repaired its list
     assert res["fail"] == {} and list(res["warn"]) == ["dividend_gap_gone"]
     assert res["warn"]["dividend_gap_gone"]["dates"] == ["2019-06-15"]
     assert counts["gone"] == 1
+
+
+def test_an_unlisted_short_fund_fails_and_a_listed_fund_that_is_gone_is_only_named():
+    per_symbol = {"NEW": {"fail": {}, "warn": {}}}
+    counts = v.check_dividends(
+        per_symbol,
+        {"NEW": paid(monthly(end="2015-05-15"))},
+        {"NEW": bars_of()},
+        rows(("OLD", "missing", "2019-06-15")),
+    )
+    assert per_symbol["NEW"]["fail"]["dividend_gap_new"] == {
+        "n": 1,
+        "dates": [""],
+        "kinds": ["short"],
+        "pct_of_price": [None],
+    }
+    assert per_symbol["NEW"]["warn"] == {}
+    assert (counts["new"], counts["known"], counts["carried"], counts["gone"]) == (
+        1,
+        0,
+        0,
+        0,
+    )
+    assert counts["not_checked"] == ["OLD"]
+    line = v._dividend_line({"dividend_gaps": counts})
+    assert line[1] == "- On the dividend list but not among the funds checked: OLD"
+
+
+@pytest.mark.parametrize(
+    "text, said",
+    [
+        ("", "line 1: column missing: fund, kind, date"),
+        ("fund,kind,class\nAAA,missing,open\n", "line 1: column missing: date"),
+        (HEADER + "AAA,missing\n", "line 2: column missing"),
+        (HEADER + "AAA,mising,2019-06-15,open,,x\n", "line 2: unknown kind 'mising'"),
+        (HEADER + "AAA,missing,2019-13-01,open,,x\n", "line 2: date cannot be read"),
+        (HEADER + "AAA,missing,15/06/2019,open,,x\n", "line 2: date cannot be read"),
+        (HEADER + "AAA,missing,,open,,x\n", "line 2: date cannot be read"),
+        (HEADER + "AAA,short,soon,,,x\n", "line 2: date cannot be read"),
+        (HEADER + "AAA,short,,,,x\nAAA,short,,,,y\n", "line 3: this row stands twice"),
+    ],
+)
+def test_a_damaged_list_file_is_refused_with_its_line(
+    tmp_path, monkeypatch, text, said
+):
+    monkeypatch.setattr(dc, "KNOWN_DIR", tmp_path)
+    (tmp_path / "etf_us_dividend_gaps.csv").write_text(text)
+    with pytest.raises(ValueError, match="etf_us_dividend_gaps.csv " + said):
+        dc.load_known("etf_us")
 
 
 # ---------------------------------------------------------------- ingest and verify on a made-up lake
@@ -303,6 +419,29 @@ def test_a_fault_in_the_check_does_not_break_the_ingest(
     assert "dividend gap check FAILED: KeyError" in dividend_event(tmp_path)
 
 
+def test_a_damaged_list_does_not_break_the_ingest(settings, tmp_path, capsys):
+    (tmp_path / "known").mkdir()
+    (tmp_path / "known" / "etf_us_dividend_gaps.csv").write_text(
+        HEADER + "AAA,mising,,,,\n"
+    )
+    assert ingest(settings).status == "success"
+    assert "dividend gap check failed: ValueError" in capsys.readouterr().out
+    assert "line 2: unknown kind" in dividend_event(tmp_path)
+
+
+def test_ingest_names_a_fund_that_turned_too_short(
+    settings, tmp_path, monkeypatch, capsys
+):
+    monkeypatch.setattr(dc, "MIN_PAYMENTS", 1000)
+    assert ingest(settings).status == "success"
+    assert (
+        "NEW dividend gap: AAA has too few payments to judge" in capsys.readouterr().out
+    )
+    assert dividend_event(tmp_path).endswith(
+        "new dividend gaps 1 (1 funds too short to judge; too short and not listed: AAA)"
+    )
+
+
 def test_other_universes_are_not_checked(settings, tmp_path, capsys):
     ingest(settings, universe="benchmark_etf")
     assert "dividend gap" not in capsys.readouterr().out
@@ -316,9 +455,11 @@ def test_verify_fails_on_a_new_gap_and_warns_on_a_listed_one(settings, tmp_path)
     assert "dividend_gap_new" in report["per_symbol"]["AAA"]["fail"]
     assert report["dividend_gaps"] == {
         "known": 0,
+        "carried": 0,
         "new": 1,
         "gone": 0,
         "too_short": [],
+        "not_checked": [],
     }
 
     (tmp_path / "known").mkdir()
@@ -330,7 +471,10 @@ def test_verify_fails_on_a_new_gap_and_warns_on_a_listed_one(settings, tmp_path)
     assert "dividend_gap_known" in report["per_symbol"]["AAA"]["warn"]
     v.write_report(report, tmp_path / "out")
     text = (tmp_path / "out" / "report.md").read_text()
-    assert "- Dividend gaps: 1 known, 0 new, 0 listed but gone; 0 funds" in text
+    assert (
+        "- Dividend gaps: 1 known (1 found today, 0 only carried on from the list), 0 new, 0 listed but gone; 0 funds"
+        in text
+    )
 
 
 # ---------------------------------------------------------------- the list in the repository, and the lake
@@ -339,10 +483,16 @@ def test_verify_fails_on_a_new_gap_and_warns_on_a_listed_one(settings, tmp_path)
 def test_the_known_list_is_well_formed_and_holds_no_amounts():
     listed = dc.load_known("etf_us")
     assert list(listed.columns) == ["fund", "kind", "date", "class", "sources", "note"]
-    assert set(listed["kind"]) == {"missing", "doubled"}
+    assert listed["kind"].value_counts().to_dict() == {
+        "missing": 91,
+        "short": 15,
+        "doubled": 10,
+        "stopped": 2,
+    }
     assert listed["class"].value_counts().to_dict() == {
-        "open": 66,
+        "open": 72,
         "vendor_error": 27,
+        "": 15,  # a short row is not a finding to judge
         "real": 4,
     }
     assert not listed.duplicated(["fund", "kind", "date"]).any()
@@ -378,7 +528,7 @@ def test_the_lake_the_list_was_made_from_shows_exactly_the_listed_rows():
     actions = read("corporate_actions")
     now, _ = dc.dataset_gaps(actions, read("bars"))
     known, new, gone = dc.compare(now, dc.load_known("etf_us"), actions)
-    assert (len(known), len(new), len(gone)) == (97, 0, 0)
-    assert (
-        known["pct"].notna().all()
-    )  # each of them is found today, none is only carried on
+    assert (len(known), len(new), len(gone)) == (103 + 15, 0, 0)
+    gap_rows = known[known["kind"] != "short"]
+    carried = gap_rows[gap_rows["pct"].isna()]  # listed, not found today
+    assert sorted(carried["fund"]) == ["BOTZ", "CIBR", "TIP", "XBI"]
