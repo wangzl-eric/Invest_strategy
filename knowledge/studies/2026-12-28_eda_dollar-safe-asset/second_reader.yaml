@@ -89,3 +89,51 @@ readings:
       - 7efc57b0d6
       - 8baeae334f
       - d87c480f7c
+- author: base-book researcher (G316)
+  read_by: Claude, second reading agent (G316)
+  'on': '2026-12-28'
+  words:
+    knowledge/studies/2026-12-28_eda_dollar-safe-asset/2026-12-28_IDEA-119_股票和国债同涨同跌的时候_数据探索.html:
+    - 0b80235240
+    - e4ac3a0b05
+    - 961895d510
+    knowledge/studies/2026-12-28_eda_dollar-safe-asset/findings.yaml:
+    - 49c51d87ea
+    - 1bf6df4cf4
+    - da39a3ee5e
+    IDEA-119:
+    - cffaa17f7e
+    - 3a7858894d
+    - da39a3ee5e
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 夏普都先扣掉现金利息，按月算；美元用广义美元指数，两国利差没有算进去，也没有扣成本。
+      answer: 只公平了一部分。股票和日子一样，美元那份却没有两国利差和成本，国债那份是真基金，两边也没有放到同一波动上。页面写明回撤没有算，所以这张表只能说夏普。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 国债没有一起跌的有 41 个月，美元涨了 27 个，平均涨 0.92%。
+      answer: 同跌时美元常涨，有不少本来就会有：股票单独跌的 41 个月里也涨了 27 个。这是同一个月里的事，不管信号一个月看一次还是每天看，它都不说明能提前认出同跌。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 多出来的全部来自 2022 年以后。
+      answer: 去掉 2022 年，29 次同跌里美元仍涨 23 次，平均 1.53%，同月的事实还在。固定拿两成美元的好处只看 2022 年以前就没有了，夏普 0.90 对 0.90。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: 以后的新卡是看过这些数才想出来的，要连到这张卡，并把第 7 节的次数算进去。
+      answer: 结论收窄到一个月看一次，和每天更新这个方向，都是叫停以后、看过数以后定的。页面写了方向是负责人当天指的、没有试过，新卡要把次数算进去。5 个百分点那条线也写明是事后定的。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 63 天的窗口说的是过去三个月，一个月又只看一次，等下次再看，这个月已经过去了。
+      answer: 这是解释，没有量过一个月里跌在哪几天、信号那时是什么样。What to add 里说股债同跌是因为市场怕的从经济变差变成利率往上走，也是设想，要分开量利率消息和增长消息才知道。
+  again:
+  - 'on': '2026-12-28'
+    by: Claude, second reading agent (G316)
+    why: two sentences replaced by the wording this reader proposed in the third reading; no number changed
+    words:
+      knowledge/studies/2026-12-28_eda_dollar-safe-asset/2026-12-28_IDEA-119_股票和国债同涨同跌的时候_数据探索.html:
+      - 0b80235240
+      - e4ac3a0b05
+      - 961895d510

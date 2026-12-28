@@ -1,8 +1,9 @@
 # EDA plan — IDEA-119 the dollar as the safe part when shares and Treasuries move together
 
 > **2026-12-28, not run. The lead stopped the card before the reserved data were opened.** RES-003 stays closed, no step was computed, and nothing below this box was changed.
-> - **The state does not warn.** In 2006 to 2021 both fell in 12.5% of the months with the state on and in 10.8% of those with it off; since 2022 in 32% and 30%.
+> - **One form is closed: a switch set at the month's end and held for a month.** With a state read once a month, joint falls are not told beforehand. In 2006 to 2021 both fell in 12.5% of the months with the state on and in 10.8% of those with it off; since 2022 in 32% and 30%.
 > - **A rough sum leaves no gain.** With the dollar as in the discovery years and Treasuries as in 1993 to 2005, the money moved from Treasuries to dollars wins 53 points in the 16 joint falls and gives back 54 in the other 67 months (monthly differences added up).
+> - A state updated on every close was not tested; [eda.md](eda.md), section 9, names it as the next direction.
 > - Step 1 alone would have opened reserved months for a fact that changes no decision.
 > - The row `money_goes_where_rates_rise` must not be reused as worded: the OECD 10-year yields of Switzerland and Japan behave like month-end readings, not monthly averages (G288, 2026-12-24).
 > - July 1998 is a joint fall only by convention: Treasuries are just below zero with a twelfth of the coupon and just above with the coupon by days. Without it there are 20.
