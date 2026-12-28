@@ -134,8 +134,8 @@ def test_the_real_list_passes_and_bare_on_off_still_read(tmp_path, monkeypatch):
         "M-002": "on",
         "M-001": "on",
         "M-253": "click",
-        "M-254": "off",
-        "M-255": "off",
+        "M-254": "click",
+        "M-255": "click",
     }
 
 
@@ -260,6 +260,8 @@ def test_a_page_that_names_the_line_ends_gets_the_names_of_the_added_lines(lake)
         "ref_m002": "一直拿标普 500",
         "ref_m001": "60/40 股债",
         "ref_m253": "一直拿美债",
+        "ref_m254": "一直拿纳斯达克100",
+        "ref_m255": "一直拿道琼斯",
     }
 
 
@@ -328,7 +330,8 @@ def test_a_line_switched_off_leaves_the_page(tmp_path, lake, monkeypatch):
 
 
 def test_one_new_line_in_the_list_is_on_the_page(tmp_path, lake, monkeypatch):
-    put(lake, "SHY", made_returns(9, 0.001))
+    for fund in ("SHY", "benchmark_etf/QQQ", "benchmark_etf/DIA"):
+        put(lake, fund, made_returns(9, 0.001))
     new_line = '  - {model: M-011, made_of: {SHY: 1.0}, show: on, color: "#112233"}\n'
     use(monkeypatch, tmp_path, bl.LIST.read_text(encoding="utf-8") + new_line)
     assert bl.check() == []

@@ -42,6 +42,7 @@ checks (on `main`, nothing tracked edited, no commit of its own) still hold.
 | `/reading/file/<path>` | the original PDF of one note's report (G298) |
 | `/basket` | 策略篮子: tick saved strategies and see them held together (G278, below) |
 | `/returns` | 收益分布: every saved strategy's daily returns, its t and its Sharpe ratio (G306, below); linked from the head of 卡片 |
+| `/closeup` | 细看: what one strategy held and earned on the bad days (G309, below) |
 | `/research_browser/index.html` | the research browser, at its old address |
 | `/repo/<path>` | a committed report page or notebook, read from `origin/main`, with the band (below); a page left out of git for its size (an episode page) comes from the folder of the same name in the reports folder, so a committed page links to it with a relative link (G274) |
 | `/reports/<name>` | a page of the owner's reports folder (`RESEARCH_REPORTS_DIR`), sub-folders too, with the band |
@@ -69,10 +70,25 @@ The kind of a page comes from the suffix of its name (`…_回测.html`, DX177),
 of its path in `alpha_research/research/page_kinds.yaml` (read from `origin/main`; the copy beside the code until main
 has one). The saved copy of the home page (`研究主页.html`) sends the reader to the live one.
 
-The style sets one font, one scale of headings and one text and link colour. On a phone (up to 760 px) it adds 6 px on
-the left for the coloured edge, lets long words break, and gives a table, code block or formula wider than the screen a
-scroll of its own, so a page is not wider than the phone. It is in the page before the charts draw: `book_chart` takes
-its phone form from `window.innerWidth` at that moment.
+The style sets one font, one scale of headings (30, 20 and 17 px; 23 and 19 on a phone) and one text and link colour. On
+a phone (up to 760 px) it keeps 6 px free on the left for the coloured edge, lets long words break, and gives a table,
+code block or formula wider than the screen a scroll of its own, so a page is not wider than the phone. It is in the page
+before the charts draw: `book_chart` takes its phone form from `window.innerWidth` at that moment.
+
+**Look B over a saved page (G272 step 4, 2026-12-28).** A saved page stands as one white sheet on the tinted desk, under
+the band of its kind (spaced for the sheet, `page_look.band(sheet=True)`), which still runs across the whole window: corners of 36 px (24 on a phone), 16 px of desk at each
+side (6 on a phone), at most 1,760 px wide plus its own margins. Table lines and head cells, note boxes, folds and the
+converted Markdown front get the shapes and colours of `page_look.DESK`; a verdict's green and red stay, and a wide table
+or formula scrolls inside the sheet. The band's script lifts print smaller than 13 px, also in tables a page draws in its
+first moments (charts, formulas, sub and sup keep their sizes; so does a table that a page draws anew on a later click). All of it is in the one style block and the one script, so words,
+numbers and order do not change and `?raw=1` sends the file as it is. Three sorts of page get the band and the type but no
+sheet: one that draws a desk of its own (a style of its own names `--desk-ground`), one in `NOT_WIDE`, and one with a dark
+look of its own (a `<style>` names `prefers-color-scheme`; a script that only names it, as the chart library does, is not
+one). The last gets the house text colours only where the browser is light: in the dark, its own colours stand. A page that
+carries a band of its own (the two handbooks) is not touched at all. Two things a style cannot say are left to the script:
+a box with a bar down its left keeps square corners on that side, and a table whose head cells have no room at the left
+gets no fill behind them. The desk takes 16 px of the column on each side, and the script counts them back when it decides
+which boxes fill the column and where long text stands in two columns, so a page lays out as it did without the desk.
 
 **Width on a computer (G294, 2026-12-24).** From 1,101 px of window on, every page fills it, with 24 to 56 px of quiet
 margin at each side: more room means more columns, and a line of running text stays at most 48 characters of its own size
@@ -181,7 +197,7 @@ corner is a variable of `DESK` in `knowledge/shared/page_look.py` (`DESK_DARK` i
 page shares (header, sheets, keys, folds, tables, chips, inputs, notes, focus ring) are `page_look.desk_parts()`. Change
 a colour there, not in a rule of `page.CSS`; `page.CSS` keeps only its layout, and its short names (`--tx`, `--line`, …)
 are read from the same variables. Steps 1 to 3 (G272) gave it to the shared parts, 今天, 卡片, each card's page, 团队,
-规则, 发现库, 研报探索 and the card search; the served reports and the page builders follow in later steps.
+规则, 发现库, 研报探索 and the card search, and step 4 to the served reports (above); the page builders follow in step 5.
 
 On 团队, 规则, 发现库 and 研报探索 the title of a section stands on the desk and each thing under it (what runs now, a
 principle of a charter, a finding, a lesson, an idea, a report) on a white card of its own; a folded block that stands on
@@ -1004,6 +1020,48 @@ in code. It is not in the friends' edition, which builds its own pages and has n
 - **Code and tests.** `home/shapes.py` (reading and drawing), one route in `server.py`, the `extra` block of
   `page.topic`; `tests/unit/test_home_returns.py` and `tests/unit/test_return_shape.py`. The server makes the books
   when it starts and when main moves.
+
+### 细看: one strategy on the bad days (G309, owner by voice, 2026-12-27)
+
+`/closeup` takes one strategy at a time (a button each) and answers: what did it hold, and what did it earn, in
+recessions, when VIX was high, when shares fell, and in the months when shares, Treasuries and the dollar all fell.
+Display only: saved daily series and holdings, no strategy run again, nothing written, nothing of it in the repository or
+in the friends' edition.
+
+- **Which strategies:** `home/closeup.yaml`, one line each: `key` (the book on the basket's desk), `card`, `simple`
+  (`sixty_forty` where it may buy share funds and Treasuries, `equal_shares` otherwise). Add one only if it holds no
+  exchange data.
+- **On the page, in order:** the card's one result and the list's `note` (where the card's name and the saved book
+  differ); for a long-only book, that the page reads that one and the card draws the other; what 简单组合 is where it is
+  equal shares (every fund it may buy, back to equal each day); that everything below is in sample; one sentence with the
+  answer; a line under it with the simple portfolio's own totals and the days outside the kinds that have a number;
+  Sharpe, what is left a year after taking off what moves with the simple portfolio (the intercept, with its t; 每年反而少
+  when it is negative) beside the plain difference at equal volatility, the two betas, the monthly correlations, the
+  deepest fall, and two sentences on why the second cell has two numbers; the red-line picture of `/returns`; the window,
+  what was multiplied and who pays costs; what the fund codes stand for; the four blocks. Every sentence is written by
+  rule from the numbers.
+- **Words by rule:** a total within half a point of zero is neither a gain nor a loss. Two totals under 3 points apart,
+  read as they are printed, are 差不多, everywhere (`closeup.compare`): the answer, the count line of each block (好 a 次，
+  差不多 b 次，差 c 次) and 说明什么. 说明什么 decides on the book's own total after costs: within half a point it names what
+  lost and what made it back and credits neither; otherwise one class of fund is called the main one (主要) only where
+  it is more than half of all that was gained, or lost. Funds of Treasury bills count as one in 变动最大的. A book that may
+  hold more than 30 funds is told by class. A column with no number on any row is not drawn, and a kind of bad day that
+  never happened in the record's years is said not to have happened. The two bases of 占本金 are written in the table
+  heads: holdings as saved, earnings at 10% volatility. Costs: the strategy and the old base book pay them; 60/40, the
+  S&P 500 and the equal shares do not.
+- **The address:** `?s=` takes a book's key or a card's id; anything else is said to be unknown and the first of the
+  list is shown. A list that cannot be read costs `/basket` one red line, not the fold it stands in. The kept page is
+  made again when main, a curve, the list, a lake file it reads or the card's result moves.
+- **The four rules** are `alpha_research/portfolio/bad_times.py` (the same ones `/basket`'s 危机时期 uses). Totals over a
+  stretch, never a yearly rate; a stretch a record does not hold to its end is left out and said, never cut.
+- **Holdings** appear only where `portfolio/held.py` gives the saved series back to 1e-9; otherwise the page says so and
+  shows results only.
+- **VIX** is read from the local lake when the page is served. No VIX value and no list of its dates goes into the
+  repository, a test or a pull request; the share of days is said as a rounded tenth, with no count beside it.
+- **Links** to it stand on the card page of each listed card and at the foot of 危机时期 on `/basket`.
+- **Where it differs from `/returns`** (that page reads a strategy only on the days the old base book also has, and
+  another S&P 500 series) the page says both numbers and why.
+- **Code and tests:** `home/closeup.py`, one route in `server.py`; `tests/unit/test_closeup.py`.
 
 ### Mounting it in the IBKR Analytics app
 

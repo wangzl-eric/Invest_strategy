@@ -9,5 +9,5 @@ lines:
   - {model: M-002, made_of: {SPY: 1.0}, show: on, color: "#9c2f73"}
   - {model: M-001, made_of: {SPY: 0.6, IEF: 0.4}, show: on, color: "#b08a3e"}
   - {model: M-253, made_of: {IEF: 1.0}, show: click, color: "#45a89e"}
-  - {model: M-254, made_of: {benchmark_etf/QQQ: 1.0}, show: off, color: "#5f8f3f"}   # 价格还没签收
-  - {model: M-255, made_of: {benchmark_etf/DIA: 1.0}, show: off, color: "#7a5a44"}   # 价格还没签收
+  - {model: M-254, made_of: {benchmark_etf/QQQ: 1.0}, show: click, color: "#5f8f3f"}   # 主人 2026-12-28 签收（DX221），只用来看
+  - {model: M-255, made_of: {benchmark_etf/DIA: 1.0}, show: click, color: "#7a5a44"}   # 主人 2026-12-28 签收（DX221），只用来看
