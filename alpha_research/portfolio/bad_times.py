@@ -22,6 +22,7 @@ import pandas as pd
 
 STORM_LEVEL = 25.0  # a VIX close above this is a stormy session
 STORM_PAD = 10  # sessions added before and after each of them
+FLAT = 1e-9  # a month's change smaller than this share of the level is rounding, not a fall
 FALL = 0.10  # a stock market fall starts this far under the high
 # the high is the highest close of this many sessions, the current one included
 HIGH_SESSIONS = 252
@@ -99,8 +100,9 @@ def months_all_down(
 
     Each series is a price or index level, dated by when it could be read (the broad dollar index by its release
     date). A month's change is its last value over the month before's last value; a month is left out where either
-    is missing for any series, and no change at all is not a fall. A month that ends after ``through`` (default:
-    the last session) is unfinished and left out.
+    is missing for any series, and no change at all is not a fall (a level compounded from returns may miss the old
+    one by rounding only, so a change smaller than :data:`FLAT` of the level is none). A month that ends after
+    ``through`` (default: the last session) is unfinished and left out.
     """
     through = pd.Timestamp(sessions[-1] if through is None else through)
     down: Optional[pd.Series] = None
@@ -109,7 +111,7 @@ def months_all_down(
         last = known.groupby(known.index.to_period("M")).last()
         # NaN where the month before has no value, and a comparison with NaN is False
         before = last.reindex(last.index - 1).to_numpy()
-        fell = pd.Series(last.to_numpy() < before, index=last.index)
+        fell = pd.Series(last.to_numpy() < before * (1.0 - FLAT), index=last.index)
         down = (
             fell if down is None else down & fell.reindex(down.index, fill_value=False)
         )

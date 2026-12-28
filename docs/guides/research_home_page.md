@@ -42,6 +42,7 @@ checks (on `main`, nothing tracked edited, no commit of its own) still hold.
 | `/reading/file/<path>` | the original PDF of one note's report (G298) |
 | `/basket` | 策略篮子: tick saved strategies and see them held together (G278, below) |
 | `/returns` | 收益分布: every saved strategy's daily returns, its t and its Sharpe ratio (G306, below); linked from the head of 卡片 |
+| `/closeup` | 细看: what one strategy held and earned on the bad days (G309, below) |
 | `/research_browser/index.html` | the research browser, at its old address |
 | `/repo/<path>` | a committed report page or notebook, read from `origin/main`, with the band (below); a page left out of git for its size (an episode page) comes from the folder of the same name in the reports folder, so a committed page links to it with a relative link (G274) |
 | `/reports/<name>` | a page of the owner's reports folder (`RESEARCH_REPORTS_DIR`), sub-folders too, with the band |
@@ -1004,6 +1005,48 @@ in code. It is not in the friends' edition, which builds its own pages and has n
 - **Code and tests.** `home/shapes.py` (reading and drawing), one route in `server.py`, the `extra` block of
   `page.topic`; `tests/unit/test_home_returns.py` and `tests/unit/test_return_shape.py`. The server makes the books
   when it starts and when main moves.
+
+### 细看: one strategy on the bad days (G309, owner by voice, 2026-12-27)
+
+`/closeup` takes one strategy at a time (a button each) and answers: what did it hold, and what did it earn, in
+recessions, when VIX was high, when shares fell, and in the months when shares, Treasuries and the dollar all fell.
+Display only: saved daily series and holdings, no strategy run again, nothing written, nothing of it in the repository or
+in the friends' edition.
+
+- **Which strategies:** `home/closeup.yaml`, one line each: `key` (the book on the basket's desk), `card`, `simple`
+  (`sixty_forty` where it may buy share funds and Treasuries, `equal_shares` otherwise). Add one only if it holds no
+  exchange data.
+- **On the page, in order:** the card's one result and the list's `note` (where the card's name and the saved book
+  differ); for a long-only book, that the page reads that one and the card draws the other; what 简单组合 is where it is
+  equal shares (every fund it may buy, back to equal each day); that everything below is in sample; one sentence with the
+  answer; a line under it with the simple portfolio's own totals and the days outside the kinds that have a number;
+  Sharpe, what is left a year after taking off what moves with the simple portfolio (the intercept, with its t; 每年反而少
+  when it is negative) beside the plain difference at equal volatility, the two betas, the monthly correlations, the
+  deepest fall, and two sentences on why the second cell has two numbers; the red-line picture of `/returns`; the window,
+  what was multiplied and who pays costs; what the fund codes stand for; the four blocks. Every sentence is written by
+  rule from the numbers.
+- **Words by rule:** a total within half a point of zero is neither a gain nor a loss. Two totals under 3 points apart,
+  read as they are printed, are 差不多, everywhere (`closeup.compare`): the answer, the count line of each block (好 a 次，
+  差不多 b 次，差 c 次) and 说明什么. 说明什么 decides on the book's own total after costs: within half a point it names what
+  lost and what made it back and credits neither; otherwise one class of fund is called the main one (主要) only where
+  it is more than half of all that was gained, or lost. Funds of Treasury bills count as one in 变动最大的. A book that may
+  hold more than 30 funds is told by class. A column with no number on any row is not drawn, and a kind of bad day that
+  never happened in the record's years is said not to have happened. The two bases of 占本金 are written in the table
+  heads: holdings as saved, earnings at 10% volatility. Costs: the strategy and the old base book pay them; 60/40, the
+  S&P 500 and the equal shares do not.
+- **The address:** `?s=` takes a book's key or a card's id; anything else is said to be unknown and the first of the
+  list is shown. A list that cannot be read costs `/basket` one red line, not the fold it stands in. The kept page is
+  made again when main, a curve, the list, a lake file it reads or the card's result moves.
+- **The four rules** are `alpha_research/portfolio/bad_times.py` (the same ones `/basket`'s 危机时期 uses). Totals over a
+  stretch, never a yearly rate; a stretch a record does not hold to its end is left out and said, never cut.
+- **Holdings** appear only where `portfolio/held.py` gives the saved series back to 1e-9; otherwise the page says so and
+  shows results only.
+- **VIX** is read from the local lake when the page is served. No VIX value and no list of its dates goes into the
+  repository, a test or a pull request; the share of days is said as a rounded tenth, with no count beside it.
+- **Links** to it stand on the card page of each listed card and at the foot of 危机时期 on `/basket`.
+- **Where it differs from `/returns`** (that page reads a strategy only on the days the old base book also has, and
+  another S&P 500 series) the page says both numbers and why.
+- **Code and tests:** `home/closeup.py`, one route in `server.py`; `tests/unit/test_closeup.py`.
 
 ### Mounting it in the IBKR Analytics app
 
