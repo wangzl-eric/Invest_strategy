@@ -1120,7 +1120,6 @@ SMALL_HOW = "怎么看：柱子是真实的天数，橙色线是钟形曲线，�
 TABLE_HOW = (
     "怎么看：名字后面四列是夏普和相关性，再往后看它自己。"
     "前四列只用这条策略和旧底仓都有数据的日子；后面几列用它自己的全部日子。偏度是负的，说明亏的一边拖得更长。"
-    "扣 S&P 500 时，用和这条策略同样记账时间的 S&P 500。"
     f"“红线”一列说 t 落在哪里：{SIDE_ZH[1]}、{SIDE_ZH[0]}、{SIDE_ZH[-1]}。点名字打开大图。"
 )
 #: the sections, in the order of the page: the pictures come before the long table

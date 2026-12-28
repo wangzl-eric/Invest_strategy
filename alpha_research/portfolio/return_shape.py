@@ -53,8 +53,6 @@ TAIL_FROM = -0.015  # the picture of the big losses shows the bars under this
 
 #: beside the pictures: what the size is
 SIZE_NOTE = "每条策略都乘上同一个数，让它按天算的一年波动正好是 10%。"
-#: beside the t after the market: which day of the S&P 500 was taken out
-SAME_CLOCK = "大盘用和这条策略同样的时间算：开盘到开盘，或收盘到收盘"
 #: near the top of the page: what t asks of the daily returns, and what it does not
 T_NOTE = "t 是平均收益除以它的误差。它不要求每天的收益是 t 分布或钟形，靠的是很多天的平均；" "单日两头很长时要多看一眼，所以每条都画了分布。"
 #: near the top of the page: what the red line is not
@@ -692,7 +690,7 @@ def market_says(shape: Shape) -> str:
         said = "没到红线：上面的平均有一部分是跟着股市涨赚来的。"
     else:
         said = "没到红线：扣掉股市以后，分不出是不是运气。"
-    return f"{lead}，{said}（{SAME_CLOCK}）"
+    return f"{lead}，{said}"
 
 
 def luck_sentence(looked: int, right: int) -> str:
