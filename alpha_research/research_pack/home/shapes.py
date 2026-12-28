@@ -36,6 +36,7 @@ from urllib.parse import parse_qs
 import numpy as np
 import pandas as pd
 
+from alpha_research.portfolio import at_close
 from alpha_research.portfolio import basket as bk
 from alpha_research.portfolio import return_shape as rs
 from alpha_research.research_pack.home import basket, curves, page, state, words
@@ -232,12 +233,26 @@ def _held_by_run(
     """'' (a run with one book), 'long' or 'ls' -> how much was on, dated as that book's returns are."""
     run = (reader.data / c.path).parent
     if c.kind == "screen":
+        stages = run.parent
+        if told.get("asset_class") != "futures":
+            # the book is marked at the close (G314): its days and what it held come from the one loader
+            out = {}
+            for file in sorted(run.glob("portfolio_*.parquet")):
+                book = file.stem[len("portfolio_") :]
+                wanted = book in ("signal", "long_flat") or re.fullmatch(
+                    r"top_\d+", book
+                )
+                if not wanted or (corrected and book not in corrected):
+                    continue
+                on = at_close.mark_file(file, corrected=corrected.get(book)).on
+                if on is not None:
+                    out["ls" if book == "signal" else "long"] = on
+            return out
         if corrected:
             return {
                 "ls" if book == "signal" else "long": days["exposure"].abs()
                 for book, days in corrected.items()
             }
-        stages = run.parent
         label = pd.read_parquet(stages / "04_eval/open_to_open.parquet")
         scores = pd.read_parquet(stages / "03_scores/scores.parquet").reindex(
             index=label.index, columns=label.columns

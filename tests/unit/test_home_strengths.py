@@ -8,6 +8,7 @@ import pytest
 
 from alpha_research.research_pack.home import curves, page, strengths
 
+pytestmark = pytest.mark.usefixtures("open_booked")
 DAYS = pd.bdate_range("2004-01-01", "2023-12-29")
 
 

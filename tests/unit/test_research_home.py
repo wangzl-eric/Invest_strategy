@@ -41,7 +41,7 @@ from alpha_research.research_pack.home import words as word_list
 from alpha_research.research_pack.home.gitsrc import SGT, Commit, GitSource, when
 from knowledge.shared import page_look
 
-pytestmark = pytest.mark.unit
+pytestmark = [pytest.mark.unit, pytest.mark.usefixtures("open_booked")]
 ROOT = Path(__file__).resolve().parents[2]
 NOW = datetime(2026, 12, 20, 20, 0, tzinfo=SGT)
 DAY = "2026-12-18"

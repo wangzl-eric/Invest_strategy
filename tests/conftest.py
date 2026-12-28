@@ -67,6 +67,34 @@ def record_under_live_rule_sets(monkeypatch, _record_under_rule_set_1):
     monkeypatch.setattr(factory_config_module, "CONFIG_PATH", LIVE_FACTORY_CONFIG_PATH)
 
 
+@pytest.fixture
+def open_booked(monkeypatch):
+    """For tests of the pages whose made-up runs save daily series but no scores, opens or closes, so that nothing can
+    be marked at the close (G314): a screen's book is read as saved, from one open to the next, and its holdings are the
+    rebuilt open-booked ones. The marking and the loader are tested in ``tests/unit/test_at_close.py``.
+    """
+    import pandas as pd
+
+    from alpha_research.portfolio import at_close, held
+
+    def mark_file(file, *, shown=None, corrected=None):
+        net = shown
+        if net is None:
+            net = (
+                corrected["net"]
+                if corrected is not None
+                else pd.read_parquet(file)["net"]
+            ).dropna()
+        clock = "open"
+        told = file.parents[2] / "signal_eval.json"
+        if told.is_file() and at_close.told_of(file).get("asset_class") == "futures":
+            clock = "close"
+        return at_close.Marked(net, clock=clock)
+
+    monkeypatch.setattr(at_close, "mark_file", mark_file)
+    monkeypatch.setattr(held, "held", held.at_open)
+
+
 @pytest.fixture(scope="function")
 def test_db():
     """Create an in-memory SQLite database for testing."""

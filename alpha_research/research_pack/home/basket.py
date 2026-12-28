@@ -155,7 +155,6 @@ class Item:
     private: bool = False  # its numbers may not leave this computer (WITHHELD.md)
     state: str = ""  # its card's label: 没通过, 还没检验, 可以入池
     long_too: bool = False  # the same run saved a long-only book as well
-    unpaid: bool = False  # part of the bill rate is still in it: _cash_left could not tell how much
     funded: bool = True  # it ties up money, so more than 1 time of it is borrowed; a self-financing book does not
     #: the same book bought and sold in whole shares (_replayed): its daily return above cash
     replay: Optional[pd.Series] = None
@@ -580,7 +579,6 @@ def saved_books(
                 got.clock,
                 held,
                 tier,
-                unpaid=futures and left is None,
                 again=again,
                 funded=_funded(told, book),
                 futures=futures,
@@ -3347,15 +3345,6 @@ class Desk:
                 f"{c.card or c.title}（{c.fault or '读不出它的曲线'}）" for c in lost
             )
             r.notes.append(f"池子里的 {said}，没有算进池子")
-        unpaid = [
-            i.name
-            for i in {i.key: i for i in [*r.chosen, *r.pool]}.values()
-            if i.unpaid
-        ]
-        if unpaid:
-            r.notes.append(
-                f"{'、'.join(unpaid)}：第 4 套规则以前的检验只扣了七成的国库券利率，剩下的三成补不上（中间文件不全），它的夏普会偏高一点"
-            )
         return r
 
     # ------------------------------------------------------------------ the closer look

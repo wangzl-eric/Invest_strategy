@@ -362,7 +362,7 @@ def _bill_of_run(stages: Path, index: pd.DatetimeIndex) -> Optional[pd.Series]:
     return (rate / 100.0 / 252).fillna(0.0)
 
 
-def funded(told: Dict[str, Any], name: str) -> bool:
+def _funded(told: Dict[str, Any], name: str) -> bool:
     """Whether a screen's saved book ties up money, and so gives the bill up: not the long-short book of a
     cross-sectional signal, and no book of futures. The rule of the basket page (``research_pack/home/basket.py``).
     """
@@ -434,7 +434,7 @@ def _screen(
     off_cash = returns
     whole_bill = True
     # a book that ties up money gives up the whole bill, where the screen took off a part of it
-    if funded(told, name) and taken.any():
+    if _funded(told, name) and taken.any():
         full = bill if bill is not None else _bill_of_run(stages, label.index)
         whole_bill = full is not None
         if full is not None:

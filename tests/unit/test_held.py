@@ -79,7 +79,7 @@ LONG_NET = [0.0093, -0.0007, -0.001, 0.0]
 
 
 def test_long_book_holds_nothing_on_a_tie(tmp_path):
-    h = hd.held(_screen(tmp_path, LONG_NET) / "portfolio_top_1.parquet")
+    h = hd.at_open(_screen(tmp_path, LONG_NET) / "portfolio_top_1.parquet")
     assert h.proof and h.difference < 1e-12
     assert list(h.weights["A"]) == [1, 1, 0, 0]
     assert h.weights[["B", "C"]].abs().to_numpy().sum() == 0
@@ -90,7 +90,7 @@ def test_long_book_holds_nothing_on_a_tie(tmp_path):
 
 def test_the_runs_own_bill_can_be_replaced(tmp_path):
     bill = pd.Series(0.002, index=DAYS)
-    h = hd.held(_screen(tmp_path, LONG_NET) / "portfolio_top_1.parquet", bill=bill)
+    h = hd.at_open(_screen(tmp_path, LONG_NET) / "portfolio_top_1.parquet", bill=bill)
     assert list(h.net) == pytest.approx([0.008, -0.002, -0.001, 0.0])
 
 
@@ -102,7 +102,7 @@ SIGNAL_NET = [0.01, -0.01, 0.018, -0.01]
 
 def test_signal_book_with_short_legs(tmp_path):
     folder = _screen(tmp_path, LONG_NET, signal_net=SIGNAL_NET)
-    h = hd.held(folder / "portfolio_signal.parquet")
+    h = hd.at_open(folder / "portfolio_signal.parquet")
     assert h.proof
     assert list(h.weights["A"]) == pytest.approx([0.5, 0.5, -0.5, -0.5])
     assert list(h.weights["C"]) == pytest.approx([-0.5, -0.5, 0.25, 0.25])
@@ -111,7 +111,7 @@ def test_signal_book_with_short_legs(tmp_path):
 
 
 def test_a_stretch_of_the_long_book_adds_up(tmp_path):
-    h = hd.held(_screen(tmp_path, LONG_NET) / "portfolio_top_1.parquet")
+    h = hd.at_open(_screen(tmp_path, LONG_NET) / "portfolio_top_1.parquet")
     # d2..d4 above cash: .009, -.001, -.001. Size each morning: 1, 1.009, 1.009 * .999 = 1.007991.
     # A: .009 - .001 * 1.009 = .007991. Cost: -.001 * 1.007991. Total: 1.009 * .999 * .999 - 1.
     got = hd.earned_by_holding(h.stakes, h.returns, h.costs, DAYS[2:5])
@@ -123,7 +123,7 @@ def test_a_stretch_of_the_long_book_adds_up(tmp_path):
 
 def test_a_stretch_with_short_legs_adds_up_at_any_size(tmp_path):
     folder = _screen(tmp_path, LONG_NET, signal_net=SIGNAL_NET)
-    h = hd.held(folder / "portfolio_signal.parquet")
+    h = hd.at_open(folder / "portfolio_signal.parquet")
     # d4, d5: net .018 then -.01, size 1 then 1.018.
     # A .01 - .005 * 1.018 = .00491; B .01; C -.005 * 1.018 = -.00509; cost -.002.
     got = hd.earned_by_holding(h.stakes, h.returns, h.costs, DAYS[4:])
@@ -137,7 +137,7 @@ def test_a_stretch_with_short_legs_adds_up_at_any_size(tmp_path):
 
 
 def test_a_stretch_is_never_cut(tmp_path):
-    h = hd.held(_screen(tmp_path, LONG_NET) / "portfolio_top_1.parquet")
+    h = hd.at_open(_screen(tmp_path, LONG_NET) / "portfolio_top_1.parquet")
     with pytest.raises(ValueError, match="no value on 2 sessions"):
         hd.earned_by_holding(h.stakes, h.returns, h.costs, DAYS[:4])  # d0, d1
     with pytest.raises(ValueError, match="empty"):
@@ -149,7 +149,7 @@ def test_a_stretch_is_never_cut(tmp_path):
 # Saved: d2 .8*(.01-.0007); d3 .8*-.0007; d4 .2*(-.0207) less .6 traded at 10 bp; d5 .2*(.0093).
 def test_a_no_trade_band_is_what_was_held(tmp_path):
     net = [0.00744, -0.00056, -0.00474, 0.00186]
-    h = hd.held(_screen(tmp_path, net, band=0.6) / "portfolio_top_1.parquet")
+    h = hd.at_open(_screen(tmp_path, net, band=0.6) / "portfolio_top_1.parquet")
     assert h.proof
     assert list(h.weights["A"]) == pytest.approx([0.8, 0.8, 0.2, 0.2])
 
@@ -157,7 +157,7 @@ def test_a_no_trade_band_is_what_was_held(tmp_path):
 @pytest.mark.parametrize("off", [1e-6, 2e-9])
 def test_a_series_that_is_not_given_back_gets_no_holdings(tmp_path, off):
     net = [LONG_NET[0] + off] + LONG_NET[1:]
-    h = hd.held(_screen(tmp_path, net) / "portfolio_top_1.parquet")
+    h = hd.at_open(_screen(tmp_path, net) / "portfolio_top_1.parquet")
     assert not h.proof
     assert h.difference == pytest.approx(off, rel=1e-3)
     assert h.weights is None and h.stakes is None and h.net is None
@@ -166,34 +166,34 @@ def test_a_series_that_is_not_given_back_gets_no_holdings(tmp_path, off):
 
 def test_a_series_off_by_less_than_the_bar_is_the_same_series(tmp_path):
     net = [LONG_NET[0] + 5e-10] + LONG_NET[1:]
-    assert hd.held(_screen(tmp_path, net) / "portfolio_top_1.parquet").proof
+    assert hd.at_open(_screen(tmp_path, net) / "portfolio_top_1.parquet").proof
 
 
 def test_the_series_a_page_shows_must_come_back_too(tmp_path):
     file = _screen(tmp_path, LONG_NET) / "portfolio_top_1.parquet"
     shown = pd.Series([0.009, -0.001, -0.001, 0.0], index=DAYS[2:])
-    assert hd.held(file, shown=shown).proof
-    assert hd.held(file, shown=shown.iloc[1:]).proof  # a page may start later
+    assert hd.at_open(file, shown=shown).proof
+    assert hd.at_open(file, shown=shown.iloc[1:]).proof  # a page may start later
     corrected = shown + pd.Series([0, 0, 0.0005, 0], index=DAYS[2:])
-    h = hd.held(file, shown=corrected)
+    h = hd.at_open(file, shown=corrected)
     assert not h.proof and h.weights is None
     assert h.difference == pytest.approx(0.0005)
     longer = pd.concat([pd.Series([0.0], index=DAYS[1:2]), shown])
-    assert not hd.held(file, shown=longer).proof
+    assert not hd.at_open(file, shown=longer).proof
 
 
 def test_a_run_without_scores_says_so(tmp_path):
     folder = _screen(tmp_path, LONG_NET)
     (tmp_path / "stages/03_scores/scores.parquet").unlink()
-    h = hd.held(folder / "portfolio_top_1.parquet")
+    h = hd.at_open(folder / "portfolio_top_1.parquet")
     assert not h.proof and "scores.parquet" in h.reason
 
 
 def test_a_file_of_returns_alone_has_no_holdings(tmp_path):
     file = tmp_path / "daily.csv.gz"
     file.write_bytes(b"x")
-    assert "no holdings" in hd.held(file).reason
-    assert not hd.held(tmp_path / "gone.parquet").proof
+    assert "no holdings" in hd.at_open(file).reason
+    assert not hd.at_open(tmp_path / "gone.parquet").proof
 
 
 def test_the_two_books_of_a_screen_are_found_from_its_cover(tmp_path):
@@ -351,20 +351,20 @@ def test_a_stake_with_no_return_that_day_is_named(tmp_path):
     frame = pd.read_parquet(label)
     frame.loc[DAYS[2], "A"] = float("nan")
     frame.to_parquet(label)
-    h = hd.held(folder / "portfolio_top_1.parquet")
+    h = hd.at_open(folder / "portfolio_top_1.parquet")
     assert h.proof, h.reason  # the sum comes back, which says nothing about the holding
     assert h.without_a_price(DAYS[2:]) == {"A": 1}
     assert h.without_a_price(DAYS[3:]) == {}
 
 
 def test_every_stake_had_a_price(tmp_path):
-    h = hd.held(_screen(tmp_path, LONG_NET) / "portfolio_top_1.parquet")
+    h = hd.at_open(_screen(tmp_path, LONG_NET) / "portfolio_top_1.parquet")
     assert h.without_a_price(DAYS[2:]) == {}
 
 
 # ----------------------------------------------------------------------------- what was held before a stretch
 def test_a_screens_holding_the_day_before_is_the_row_of_the_first_day(tmp_path):
-    h = hd.held(_screen(tmp_path, LONG_NET) / "portfolio_top_1.parquet")
+    h = hd.at_open(_screen(tmp_path, LONG_NET) / "portfolio_top_1.parquet")
     # A was sold at the open of d3 (row d4 is 0: held from the open of d3 to the open of d4).
     # Held at the close of d3, the day before a stretch that starts on d4: nothing. Row d3 says 1.
     around = h.around(DAYS[4:])
@@ -437,14 +437,14 @@ def _ts_screen(tmp_path: Path, **told) -> Path:
 
 @pytest.mark.parametrize("name, net", [("signal", 0.002), ("long_flat", 0.009)])
 def test_the_books_of_a_time_series_screen_give_up_the_whole_bill(tmp_path, name, net):
-    h = hd.held(_ts_screen(tmp_path) / f"portfolio_{name}.parquet")
+    h = hd.at_open(_ts_screen(tmp_path) / f"portfolio_{name}.parquet")
     assert h.proof, h.reason
     assert list(h.net) == pytest.approx([net] * 4)
 
 
 @pytest.mark.parametrize("name, net", [("signal", 0.0025), ("long_flat", 0.01)])
 def test_a_futures_screen_gives_up_no_bill(tmp_path, name, net):
-    h = hd.held(
+    h = hd.at_open(
         _ts_screen(tmp_path, asset_class="futures") / f"portfolio_{name}.parquet"
     )
     assert h.proof, h.reason
@@ -458,7 +458,7 @@ def test_the_long_flat_book_is_the_long_one_of_a_time_series_screen(tmp_path):
     # a file that is not the screen's long-only book is refused
     wrong = folder / "portfolio_top_1.parquet"
     _write(wrong, pd.DataFrame({"net": 0.0093}, index=DAYS[2:]))
-    h = hd.held(wrong)
+    h = hd.at_open(wrong)
     assert not h.proof and "long_flat" in h.reason
 
 
@@ -466,7 +466,7 @@ def test_a_screen_that_charged_each_fund_its_own_cost(tmp_path):
     # as LONG_NET, but selling A on d4 costs 20 bp
     net = [0.0093, -0.0007, -0.002, 0.0]
     folder = _screen(tmp_path, net, cost_bps_one_way={"A": 20.0, "B": 10.0, "C": 10.0})
-    h = hd.held(folder / "portfolio_top_1.parquet")
+    h = hd.at_open(folder / "portfolio_top_1.parquet")
     assert h.proof, h.reason
     assert list(h.costs) == pytest.approx([0, 0, 0.002, 0])
 
@@ -478,7 +478,7 @@ def test_a_saved_day_the_scores_do_not_reach_gets_no_holdings(tmp_path):
         folder / "portfolio_top_1.parquet",
         pd.DataFrame({"net": LONG_NET + [0.0]}, index=more),
     )
-    h = hd.held(folder / "portfolio_top_1.parquet")
+    h = hd.at_open(folder / "portfolio_top_1.parquet")
     assert not h.proof and "lacks days" in h.reason
 
 
@@ -636,7 +636,7 @@ def test_above_cash_is_what_the_basket_desk_shows(tmp_path, name):
         reader._bill_rate(tmp_path, DAYS),
         check_names=False,
     )
-    h = hd.held(file, shown=shown)
+    h = hd.at_open(file, shown=shown)
     assert h.proof, h.reason
 
 

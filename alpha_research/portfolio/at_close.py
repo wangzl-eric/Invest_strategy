@@ -251,7 +251,7 @@ def _opened(file: Path, corrected: Optional[pd.DataFrame]) -> hd.Held:
     told = told_of(file)
     name = Path(file).stem[len("portfolio_") :]
     taken = pd.read_parquet(Path(file).parents[1] / "04_eval/risk_free_daily.parquet")
-    if hd.funded(told, name) and taken.iloc[:, 0].any() and not opened.whole_bill:
+    if hd._funded(told, name) and taken.iloc[:, 0].any() and not opened.whole_bill:
         raise CannotMark("bill", "part of the bill rate would stay in the book")
     return opened
 
@@ -288,7 +288,7 @@ def _refused(kind: str, detail: str) -> Marked:
 
 
 _LOCK = threading.Lock()
-_MEMO: Dict[str, Dict[str, Any]] = {}
+_MEMO: Dict[str, Tuple[Dict[str, Optional[List[int]]], Marked]] = {}
 
 
 def mark_file(
@@ -425,13 +425,17 @@ def _unpack(x: Optional[Dict[str, list]], name: str = "net") -> Optional[pd.Seri
     return pd.Series(x["values"], pd.DatetimeIndex(x["days"]), dtype=float, name=name)
 
 
+def _unmoved(inputs: Dict[str, Optional[List[int]]]) -> bool:
+    return all(_stat(Path(p)) == said for p, said in inputs.items())
+
+
 def _current(record: Any) -> bool:
     """Whether a kept record was made by today's code from the files as they are now, and is whole."""
     try:
         return (
             record["code"] == _code()
             and record["digest"] == _digest(record)
-            and all(_stat(Path(p)) == said for p, said in record["inputs"].items())
+            and _unmoved(record["inputs"])
         )
     except (KeyError, TypeError, AttributeError, ValueError):
         return False
@@ -456,6 +460,17 @@ def _write(path: Path, record: Dict[str, Any]) -> None:
         pass
 
 
+def _marked(record: Dict[str, Any]) -> Marked:
+    return Marked(
+        _unpack(record["daily"]),
+        on=_unpack(record["on"], "on"),
+        at_open=_unpack(record["at_open"]),
+        reason=record["reason"],
+        detail=record["detail"],
+        prices=record["prices"],
+    )
+
+
 def _kept(file: Path, corrected: Optional[pd.DataFrame]) -> Marked:
     """:func:`_compute`, kept in this process and in :data:`CACHE` while nothing it was made from moves."""
     days = _of_days(corrected)
@@ -464,17 +479,14 @@ def _kept(file: Path, corrected: Optional[pd.DataFrame]) -> Marked:
     path = None if folder is None else folder / f"{name}.json"
     memo = str(path or name)
     with _LOCK:
-        record = _MEMO.get(memo)
+        kept = _MEMO.get(memo)
+    if kept is not None and _unmoved(kept[0]):
+        return kept[1]
+    record = None if path is None else _read(path)
     if record is None or not _current(record):
-        record = None if path is None else _read(path)
-        if record is None or not _current(record):
-            record = None
-    if record is None:
         started = time.time_ns()
         out, inputs = _compute(file, corrected)
         seen = {str(p): _stat(p) for p in inputs}
-        # a file written while it was being read is not kept: the next look reads it again
-        settled = all(said is None or said[1] < started for said in seen.values())
         record = {
             "code": _code(),
             "inputs": seen,
@@ -486,17 +498,12 @@ def _kept(file: Path, corrected: Optional[pd.DataFrame]) -> Marked:
             "prices": out.prices,
         }
         record["digest"] = _digest(record)
-        if settled:
-            if path is not None:
-                _write(path, record)
-    if _current(record):
-        with _LOCK:
-            _MEMO[memo] = record
-    return Marked(
-        _unpack(record["daily"]),
-        on=_unpack(record["on"], "on"),
-        at_open=_unpack(record["at_open"]),
-        reason=record["reason"],
-        detail=record["detail"],
-        prices=record["prices"],
-    )
+        # a file written while it was being read: what came out is not kept, the next look reads it again
+        if any(said is not None and said[1] >= started for said in seen.values()):
+            return _marked(record)
+        if path is not None:
+            _write(path, record)
+    out = _marked(record)
+    with _LOCK:
+        _MEMO[memo] = (record["inputs"], out)
+    return out

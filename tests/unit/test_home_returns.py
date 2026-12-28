@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from alpha_research.portfolio import at_close
 from alpha_research.portfolio import return_shape as rs
 from alpha_research.research_pack.home import basket, curves, friends, page, shapes
 from tests.unit.test_basket_page import (
@@ -31,7 +32,8 @@ from tests.unit.test_home_friends import NOW as FRIENDS_NOW
 from tests.unit.test_home_friends import site
 from tests.unit.test_research_home import app, home
 
-pytestmark = pytest.mark.unit
+pytestmark = [pytest.mark.unit, pytest.mark.usefixtures("open_booked")]
+MARK_FILE = at_close.mark_file  # the real one, before any test stands another in
 FIXTURES = (app, home, site, world)  # imported for pytest to find them by name
 
 
@@ -341,15 +343,32 @@ def test_the_date_of_an_open_to_open_day_is_explained(shelf):
 
 
 # ----------------------------------------------------------------------------- days aside
-def test_a_screens_days_aside_come_from_its_positions_built_again(shelf):
+def test_a_screens_days_aside_come_from_its_positions_built_again(
+    shelf, tmp_path, monkeypatch
+):
     from alpha_research.signals import evaluate as ev
 
+    # the real marking, not the saved open days (tests/conftest.py, open_booked)
+    monkeypatch.setattr(at_close, "mark_file", MARK_FILE)
+    monkeypatch.setenv(at_close.CACHE_ENV, str(tmp_path / "at_close"))
     run, _, _ = screened(shelf.data, "sig_906")
+    record = shelf.data / "signal_runs/sig_906/h1/signal_eval.json"
+    record.write_text(
+        json.dumps({**json.loads(record.read_text()), "cost_bps_one_way": 5.0})
+    )
+    cover = shelf.desk.reader.signal_run(run, "IDEA-906")
+    assert cover.daily is None and "缺开盘价或收盘价" in cover.problem
+    stages = shelf.data / "signal_runs/sig_906/h1/stages"
+    label = pd.read_parquet(stages / "04_eval/open_to_open.parquet")
+    draw = np.random.default_rng(3)
+    opens = pd.DataFrame(100.0, label.index, label.columns)
+    closes = opens * (1 + draw.normal(0, 0.005, label.shape))
+    opens.to_parquet(stages / "01_data/etf_bars.open.parquet")
+    closes.to_parquet(stages / "01_data/etf_bars.close.parquet")
+
     cover = shelf.desk.reader.signal_run(run, "IDEA-906")
     shelf.v.covers["IDEA-906"] = cover
     shelf.v.rows.append(SimpleNamespace(id="IDEA-906", zh="重建持仓", outcome=""))
-    stages = shelf.data / "signal_runs/sig_906/h1/stages"
-    label = pd.read_parquet(stages / "04_eval/open_to_open.parquet")
     scores = pd.read_parquet(stages / "03_scores/scores.parquet")
     held, _ = shapes.holdings(shelf.v, shelf.desk)
     for side, weights in (
@@ -357,16 +376,17 @@ def test_a_screens_days_aside_come_from_its_positions_built_again(shelf):
         ("ls", ev.positions(scores, "cross_sectional", "continuous")),
     ):
         book = ev.banded_held(weights, 5, ev.band_width(label, 0.25))
-        want = book.shift(2).abs().sum(axis=1)
-        pd.testing.assert_series_equal(
-            held[f"IDEA-906.{side}"], want, check_names=False
-        )
+        row = book.shift(2).abs().sum(axis=1)  # over the days from open to open
+        # a day marked at the close holds what its own row or the next one holds
+        want = np.maximum(row, row.shift(-1)).iloc[:-1]
+        got = held[f"IDEA-906.{side}"]  # one day longer at the start: the first trade's
+        assert np.allclose(got.iloc[1:], want.reindex(got.index[1:]))
     assert "IDEA-902.long" not in held  # its run saved no scores: nothing is guessed
 
-    # positions that do not give the saved turnover back are not believed
+    # positions that do not give the saved days back are not believed
     file = stages / "05_portfolio/portfolio_signal.parquet"
     saved = pd.read_parquet(file)
-    saved.iloc[50, saved.columns.get_loc("turnover")] += 0.5
+    saved.iloc[50, saved.columns.get_loc("net")] += 0.01
     saved.to_parquet(file)
     held, _ = shapes.holdings(shelf.v, shelf.desk)
     assert "IDEA-906.ls" not in held and "IDEA-906.long" in held

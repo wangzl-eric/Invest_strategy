@@ -29,6 +29,7 @@ import yaml
 from sklearn.covariance import ledoit_wolf
 
 from alpha_research.backtests.strategies.manifest import StrategyManifest
+from alpha_research.portfolio import at_close
 from alpha_research.portfolio import basket as bk
 from alpha_research.portfolio import held as hd
 from alpha_research.research_pack.home import (
@@ -46,7 +47,8 @@ from knowledge.shared import book_chart
 from tests.unit import test_research_home as pages
 from tests.unit.test_futures_research_only import _payload
 
-pytestmark = pytest.mark.unit
+pytestmark = [pytest.mark.unit, pytest.mark.usefixtures("open_booked")]
+MARK_FILE = at_close.mark_file  # the real one, before any test stands another in
 ROOT = Path(__file__).resolve().parents[2]
 NOW = datetime(2026, 12, 23, 10, 0, tzinfo=SGT)
 DAYS = pd.bdate_range("2013-01-01", "2019-12-31")
@@ -371,7 +373,7 @@ def test_each_book_says_which_saved_book_it_is_and_whether_it_can_be_held(world)
         SHORT: ("IDEA-902 多空", "多空", "open", False),
         "M-020": ("M-020 风险平价核心", "研究里存下来的账，只做多", "close", True),
         "IDEA-903": ("IDEA-903", "加了门控的账，只做多", "close", True),
-        "IDEA-904.ls": ("IDEA-904 多空", "多空，期货", "open", True),
+        "IDEA-904.ls": ("IDEA-904 多空", "多空，期货", "close", True),
     }
     # the form that can be held stands first, and is the one ticked for a passed card
     assert [i.key for i in on["pass", "IDEA-902"].items] == [LONG, SHORT]
@@ -536,7 +538,7 @@ def test_a_screen_gives_up_the_whole_bill_rate(world, scope):
         assert [i.key for i in books] == ["k.long", "k.ls"]
         for i in books:
             form = i.key[2:]
-            assert np.allclose(i.daily, whole[form], atol=1e-15) and not i.unpaid
+            assert np.allclose(i.daily, whole[form], atol=1e-15)
             assert i.funded == (form in owes)
             paid = saved[form].mean() - i.daily.mean() > 1e-7
             assert paid == (form in owes and a_year == 360), (form, a_year)
@@ -570,11 +572,8 @@ def test_a_study_s_days_stand_above_cash_as_the_other_books_do(world):
         owed = (
             0.5 * rest if form == "long" else 0.0 * rest
         )  # long as much as short borrows nothing
-        assert (
-            np.allclose(
-                i.daily, (saved[form] - owed).dropna().loc[i.daily.index], atol=1e-15
-            )
-            and not i.unpaid
+        assert np.allclose(
+            i.daily, (saved[form] - owed).dropna().loc[i.daily.index], atol=1e-15
         )
         assert i.no_replay == "改正后的曲线没有回放"
     # a study that computed one book again: the other is not offered from its faulty days
@@ -608,8 +607,14 @@ def test_a_study_s_days_are_read_whole_or_not_at_all():
 
 
 @pytest.mark.parametrize("broken", ["gone", "other book"])
-def test_a_screen_whose_missing_bills_cannot_be_told_says_so(world, broken):
-    run, saved, _ = screened(world.data, "sig_907")
+def test_a_screen_that_cannot_be_marked_is_not_offered_and_says_why(
+    world, monkeypatch, tmp_path, broken
+):
+    """G314: a book shown beside the others is marked at the close. One that cannot be is left out, never shown open to
+    open or with a part of the bill rate still in it."""
+    monkeypatch.setattr(at_close, "mark_file", MARK_FILE)
+    monkeypatch.setenv(at_close.CACHE_ENV, str(tmp_path / "at_close"))
+    run, _, _ = screened(world.data, "sig_907")
     stages = world.data / "signal_runs/sig_907/h1/stages"
     (file,) = (stages / "05_portfolio").glob("portfolio_top_*.parquet")
     if broken == "gone":
@@ -618,12 +623,9 @@ def test_a_screen_whose_missing_bills_cannot_be_told_says_so(world, broken):
         write(pd.read_parquet(file) * 1.01, file)
     reader = curves.Reader(world.data)
     world.v.covers["IDEA-902"] = reader.signal_run(run, "IDEA-902")
-    book = shelved(world)["pass", "IDEA-902"].items[0]
-    assert book.key == LONG and book.unpaid
-    assert np.allclose(book.daily, saved["long"] * (1 if broken == "gone" else 1.01))
-    said = "IDEA-902 只做多：第 4 套规则以前的检验只扣了七成的国库券利率，剩下的三成补不上"
-    assert said in seen(ask(world, f"go=1&s={POOL}&s={LONG}"))
-    assert said not in seen(ask(world, f"go=1&s={POOL}&s=M-020"))
+    line = shelved(world)["pass", "IDEA-902"]
+    assert not any(i.key == LONG for i in line.items)
+    assert at_close.NOT_MARKED in line.problem
 
 
 def test_a_screen_of_rule_set_4_has_nothing_left_to_take_off(world):
@@ -642,7 +644,7 @@ def test_a_screen_of_rule_set_4_has_nothing_left_to_take_off(world):
     reader = curves.Reader(world.data)
     world.v.covers["IDEA-902"] = reader.signal_run(run, "IDEA-902")
     book = shelved(world)["pass", "IDEA-902"].items[0]
-    assert book.key == LONG and not book.unpaid and not book.banded
+    assert book.key == LONG and not book.banded
     assert np.allclose(book.daily, saved["long"].loc[book.daily.index], atol=1e-15)
     assert "只扣了七成的国库券利率" not in seen(ask(world, f"go=1&s={POOL}&s={LONG}"))
 
