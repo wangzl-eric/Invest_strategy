@@ -575,9 +575,25 @@ TYPED = {"10%", "95%", "1%", "60%", "40%"}
 LEAD_NOTE = re.compile(r'<section[^>]*id="lead-note"[^>]*>.*?</section>\n?', re.S)
 
 
+def _library(page: str) -> str:
+    return re.search(r"plotly\.js v([\d.]+)", page).group(1)
+
+
+def _words(page: str) -> list[str]:
+    """What a reader sees: every word, table cell and number outside the scripts and the style sheet."""
+    page = re.sub(r"<(script|style)\b.*?</\1>", " ", page, flags=re.S)
+    return re.sub(r"<[^>]+>", " ", page).split()
+
+
 def test_the_saved_page_is_the_one_the_builder_makes(files, found):
-    saved = bb.page_file(found).read_text(encoding="utf-8")
-    assert bb.build_page(found, files) == LEAD_NOTE.sub("", saved)
+    """Python 3.10 has an older plotly: another library in the page, and the charts' data written another way.
+    There the words are compared, with the page's own plotly the whole page (red on main 2026-12-28).
+    """
+    saved = LEAD_NOTE.sub("", bb.page_file(found).read_text(encoding="utf-8"))
+    made = bb.build_page(found, files)
+    assert len(_words(saved)) > 1_500 and _words(made) == _words(saved)
+    if _library(made) == _library(saved):
+        assert made == saved
 
 
 def test_the_page_says_the_basket_pages_numbers_beside_its_own(found):
