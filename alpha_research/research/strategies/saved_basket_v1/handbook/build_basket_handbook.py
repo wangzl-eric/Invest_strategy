@@ -110,7 +110,7 @@ SPANS = {
 #: days in the longer stretches a Sharpe ratio is also read from
 STRETCHES = (5, 10, 21)
 #: the page names the days on which a version holds more than this many times the capital
-CROWDED = 4.0
+CROWDED = 3.8
 #: the day of the deepest fall the page looks at
 FALL_DAY = "2018-02-05"
 
@@ -1091,7 +1091,7 @@ def compute(files: SimpleNamespace, made_on: str) -> dict:
     s6["march_2020"] = {
         v: {
             day: {c: exp[v].at[pd.Timestamp(day), c] for c in ("treasuries", "shy")}
-            for day in ("2020-03-12", "2020-03-13")
+            for day in ("2020-03-11", "2020-03-12")
         }
         for v in VERSIONS
     }
