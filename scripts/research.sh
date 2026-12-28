@@ -6,7 +6,15 @@
 set -u
 cd "$(dirname "$0")/.."
 export PYTHONPATH="$PWD"
-PY="${PYTHON:-python}"
+# Use the project env (ibkr-analytics) even when the shell is in conda `base`; $PYTHON overrides.
+ENV_PY="${CONDA_EXE:+$(dirname "$(dirname "$CONDA_EXE")")/envs/ibkr-analytics/bin/python}"
+if [ -n "${PYTHON:-}" ]; then
+    PY="$PYTHON"
+elif [ "${CONDA_DEFAULT_ENV:-}" != "ibkr-analytics" ] && [ -x "${ENV_PY:-}" ]; then
+    PY="$ENV_PY"
+else
+    PY="python"
+fi
 "$PY" -m alpha_research.research_pack index >/dev/null || { echo "research_pack index failed"; exit 1; }
 "$PY" -m alpha_research.research_pack home serve >/dev/null &
 SRV=$!
