@@ -552,6 +552,12 @@ def test_the_notes_name_the_panels_there_are_and_a_mix_of_hours():
     short = two["a"].name.split("：")[0]
     assert f"没有计自相关；{short}里的几本账每天收在不同的时刻，它的年波动改按每月的相关算" in mixed
     assert "折算的倍数取自整段，改了起点就是近似" in mixed
+    two["a"].vol_how = "把错开的半天也算进去了"
+    other = bc.book_chart(g, two, kind="growth", cash=cash)
+    assert "它的年波动把错开的半天也算进去了（折算的倍数取自整段" in other and "按每月的相关" not in other
+    two["b"].vol_times = 1.1
+    with pytest.raises(ValueError, match="one way of measuring"):
+        bc.book_chart(g, two, kind="growth", cash=cash)
 
 
 def test_the_switch_says_where_it_opens_and_refuses_without_cash():
@@ -728,6 +734,39 @@ def test_the_compact_table_says_what_the_full_one_says():
         sharpe[times] = float(small[1]["夏普"])
     assert sharpe[1.25] == pytest.approx(sharpe[1.0] / 1.25, abs=0.01)
     assert abs(sharpe[1.25] - sharpe[1.0]) > 0.1  # a table that forgot it would show
+
+
+@pytest.mark.skipif(not HAS_NODE, reason="node not installed")
+def test_the_phone_table_keeps_names_whole_and_says_when_it_goes_on():
+    """A phone cut the compact table at its right edge with no sign of more columns (G272): the narrow form keeps a
+    model id in one piece, lets the long label break, and marks a box it does not fit.
+    """
+    g, cash = uneven()
+    two = specs()
+    two["a"] = replace(two["a"], name="M-002 一号账")
+    html = bc.book_chart(g, two, kind="growth", cash=cash, compact=True)
+    assert ".bc-scroll.bc-more::before" in html
+    assert ".bc-scroll.bc-more::before" not in bc.book_chart(
+        g, two, kind="growth", cash=cash
+    )
+    # a phone 375 px wide whose box is 300 px, with a table that needs 400
+    stub = (
+        "const cells={},marks={};const el=id=>cells[id]||(cells[id]={addEventListener(){},getAttribute:()=>'',data:[],"
+        "clientWidth:300,scrollWidth:400,classList:{toggle(c,on){marks[id+' '+c]=on;}}});"
+        "globalThis.window={innerWidth:375};globalThis.Plotly={react(){}};"
+        "globalThis.document={getElementById:el,querySelectorAll:()=>[]};"
+    )
+    code = ";".join(re.findall(r"<script>(.*?)</script>", html, re.S))
+    end = ";console.log(Object.keys(marks).join()+'='+Object.values(marks).join());" + (
+        "console.log(Object.keys(cells).filter(k=>k.endsWith('_tab')).map(k=>cells[k].innerHTML)[0])"
+    )
+    said = subprocess.run(
+        ["node", "-e", stub + code + end], capture_output=True, text=True, check=True
+    ).stdout
+    mark, table = said.split("\n", 1)
+    assert mark.endswith("_tab bc-more=true")
+    assert 'class="bc-table bc-tall"' in table
+    assert '<span class="bc-id">M-002</span> 一号账' in table
 
 
 def test_a_compact_chart_of_curves_at_one_volatility_has_no_switch_and_no_words_about_one():

@@ -541,3 +541,15 @@ def test_a_page_that_several_cards_open_says_so_on_the_card():
     links = friends.FriendLinks(picks={"IDEA-001": Got({reports.EXPLORATION: Pick})})
     assert reports.SHARED_ZH in friends._whose(links, "IDEA-001", reports.EXPLORATION)
     assert friends._whose(links, "IDEA-001", reports.BACKTEST) == ""
+
+
+def test_the_friends_edition_gets_no_benchmark_lines(site, tmp_path, monkeypatch):
+    """The lines are made from exchange prices: only the live site adds them (G312). The export never asks."""
+    from knowledge.shared import benchmark_lines
+
+    asked = []
+    monkeypatch.setattr(benchmark_lines, "on_page", asked.append)
+    friends.export(site, tmp_path / "out", NOW)
+    assert asked == []
+    for path in (tmp_path / "out").rglob("*.html"):
+        assert "网站加的参考线" not in path.read_text(encoding="utf-8")

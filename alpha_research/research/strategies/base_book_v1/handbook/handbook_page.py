@@ -681,7 +681,7 @@ class Page:
                 BLUE,
                 False,
                 "反应慢的人。消息一点点传开，大机构按规矩慢慢调仓，涨跌会延续一阵。",
-                f"有两份研究找到了走势的钱：{S['trend_from']} 年以来的期货（t 约 {S['trend_t']}，很难用运气解释），{S['bond_from']} 到 {S['bond_to']} 年的国债（夏普 {S['trend_bond']}）。可是它们跌了会卖空，这个开关只会少拿，不是同一件事。另一份看 {S['trend_markets']} 个市场，走势比一直拿着一个月只多 {S['trend_gain']}，分不清是不是运气。我们自己在同样这些基金上试过{S['own_trend_tries']}次走势，一年多 {S['own_trend_low']} 到 {S['own_trend_high']}，{S['own_trend_tries']}次都没有过线。",
+                f"有两份研究找到了走势的钱：{S['trend_from']} 年以来的期货（t 约 {S['trend_t']}，很难用运气解释），{S['bond_from']} 到 {S['bond_to']} 年的国债（夏普 {S['trend_bond']}）。可是它们跌了会卖空，这个开关只会少拿，不是同一件事。另一份看 {S['trend_markets']} 个市场，走势比一直拿着一个月只多 {S['trend_gain']}，分不清是不是运气。我们自己在同样这些基金上试过{S['own_trend_tries']}次走势，一年多 {S['own_trend_low']} 到 {S['own_trend_high']}，{S['own_trend_tries']}次都没有达标。",
                 "急跌：它一个月才看一次，几天里就跌完的，它赶不上（第 9 节）。急跌之后马上反弹，它又回来得晚。",
                 f"这本账比不加走势开关的那本平均每年多 {size(sure['mean'])}（同样 10% 波动），90% 范围 {pts(sure['low'])} 到 {pts(sure['high'])}，分不清是不是运气。多出来的全在 {gain['years'][0]} 和 {gain['years'][1]} 两年（{pts(gain['best'], 0)}），其余年份合起来 {pts(gain['rest'], 0)}。两本都用纸面账算，是一年多 {size(n['paper']['minus_M-020'])}。",
             )

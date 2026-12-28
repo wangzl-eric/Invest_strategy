@@ -57,6 +57,14 @@ nothing under 13, chart labels included (step 1: 今天 and 卡片; 发现库 an
 - **Charts:** the colours of `knowledge/shared/eda/explore_nb.py` in their order, one scale per chart, a series keeps its
   colour through the page, under it 怎么看 and 说明什么.
 
+**A card's page** (step 2): the card itself on one large sheet (its name at the page-title size, its state and result
+large, then the reason, its two reports, the steps, its curve and what is strong and weak); under it each block on a sheet
+of its own (history, related pages, exploration files, findings, family). On a computer the blocks stand in columns.
+
+**The other tabs and pages** (step 3: 团队, 规则, 发现库, 研报探索, the card search): a section's title stands on the desk and
+each thing under it (what runs now, a principle, a finding, a lesson, an idea, a report, a card found) on a white card of
+its own, folded blocks as white keys; on a computer the cards stand in two columns where the text is short enough to read.
+
 **Light, and dark only in `/embed`.** Saved pages hold charts drawn on white, long Chinese text reads better dark on
 light, and `/embed` sits in the dark IBKR Analytics app. Contrast of text on its ground is at least 4.5 to 1.
 

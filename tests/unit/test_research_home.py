@@ -30,8 +30,10 @@ from alpha_research.research_pack.home import (
     friends,
     page,
     pipeline,
+    reading,
     reports,
     server,
+    shapes,
     state,
     threads,
 )
@@ -3157,9 +3159,10 @@ _BOOK_CARD = {
 }
 
 
-#: the sheets of the two tabs in look B so far; 发现库 and 研报探索 join when their pages take the look (step 3)
+#: the sheets of the pages in look B: the home page, 发现库 and 研报探索. 收益分布's sheets (shapes) write the colours of
+#: the lines their keys name, so only its sizes are held to the look, below
 def _look_b_sheets():
-    return (page.CSS, findings_view.MARKET_CSS)
+    return (page.CSS, findings_view.MARKET_CSS, findings_view.CSS, reading.CSS)
 
 
 def test_every_colour_of_the_pages_comes_from_the_shared_look():
@@ -3198,14 +3201,26 @@ def test_no_text_of_the_pages_is_under_13_px():
     steps = [(int(width), float(size)) for width, size in re.findall(step, css)]
     assert steps == sorted(steps) and len(steps) >= 3
     css = re.sub(step, "", css)
+    # the big chart of a card's page is drawn at several widths, one shown by the width of its box: a drawing is never
+    # shown narrower than it was drawn (its labels are 13 units), and the narrowest fits a 320 px phone (262 px there)
+    swap = r"@container \(max-width: ([\d.]+)px\) \{\s*(?:\.rh \.rh-at\w+ \{ display: (?:none|block); \}\s*){2}\}"
+    below = [float(x) for x in re.findall(swap, css)]
+    css = re.sub(swap, "", css)
     assert "@container" not in css  # every step was read above
+    drawn_at = [
+        int(w)
+        for w in re.findall(
+            r"<i>(\d+)</i>", page._both_widths(lambda w, h: f"<i>{w}</i>")
+        )
+    ]
+    assert [round(x) for x in below] == drawn_at[:-1] and drawn_at[-1] <= 262
     tile = re.search(r"\.rh-gal \{[^}]*minmax\(min\((\d+)px", css)
     edge = re.search(r"\.rh-sc \.rh-cv \{ margin: (\d+)px (\d+)px 0; ", css)
     cover = int(tile[1]) - 2 * int(edge[2])  # the drawing's width in the narrowest tile
     drawn = 260  # the width of a cover's drawing, figures.svg and page._svg
     for width, size in [(cover, figures.GLYPH), *steps]:
         assert size * width / drawn >= 13, (width, size)
-    for sheet in (css, *_look_b_sheets()[1:]):
+    for sheet in (css, *_look_b_sheets()[1:], shapes.CSS, shapes.PAGE_CSS):
         for selector, body in _rules(sheet):
             for prop, value in _declarations(body):
                 size = _font_size(prop, value)

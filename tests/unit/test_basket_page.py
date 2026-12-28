@@ -30,6 +30,7 @@ from sklearn.covariance import ledoit_wolf
 
 from alpha_research.backtests.strategies.manifest import StrategyManifest
 from alpha_research.portfolio import basket as bk
+from alpha_research.portfolio import held as hd
 from alpha_research.research_pack.home import (
     basket,
     curves,
@@ -620,9 +621,30 @@ def test_a_screen_whose_missing_bills_cannot_be_told_says_so(world, broken):
     book = shelved(world)["pass", "IDEA-902"].items[0]
     assert book.key == LONG and book.unpaid
     assert np.allclose(book.daily, saved["long"] * (1 if broken == "gone" else 1.01))
-    said = "IDEA-902 只做多：检验时只扣了七成的国库券利率，剩下的三成补不上"
+    said = "IDEA-902 只做多：第 4 套规则以前的检验只扣了七成的国库券利率，剩下的三成补不上"
     assert said in seen(ask(world, f"go=1&s={POOL}&s={LONG}"))
     assert said not in seen(ask(world, f"go=1&s={POOL}&s=M-020"))
+
+
+def test_a_screen_of_rule_set_4_has_nothing_left_to_take_off(world):
+    """From screen rule set 4 on a screen takes DTB3 / 252 itself and its record says so: nothing more comes off, whether
+    or not the files to build its book again are there."""
+    run, saved, _ = screened(world.data, "sig_907", a_year=252)
+    folder = world.data / "signal_runs/sig_907/h1"
+    record = folder / "signal_eval.json"
+    told = {
+        **json.loads(record.read_text()),
+        "cash_accrual": "sessions_252",
+        "zero_target": "full_exit",
+    }
+    record.write_text(json.dumps(told))
+    (folder / "stages/03_scores/scores.parquet").unlink()
+    reader = curves.Reader(world.data)
+    world.v.covers["IDEA-902"] = reader.signal_run(run, "IDEA-902")
+    book = shelved(world)["pass", "IDEA-902"].items[0]
+    assert book.key == LONG and not book.unpaid and not book.banded
+    assert np.allclose(book.daily, saved["long"].loc[book.daily.index], atol=1e-15)
+    assert "只扣了七成的国库券利率" not in seen(ask(world, f"go=1&s={POOL}&s={LONG}"))
 
 
 def test_a_member_of_the_pool_is_read_by_its_own_run(world):
@@ -1413,6 +1435,110 @@ def test_the_worse_number_of_the_basket_speaks_first(world):
     assert r.sold == pytest.approx(r.table.at["basket", "sharpe"], abs=1e-9)
 
 
+def test_the_pool_of_one_strategy_says_why_its_figure_is_not_that_of_its_record(world):
+    """Here the pool is sized again every month; its record held at one size has another Sharpe ratio. Both stand in one
+    sentence under the three scales, the second worked out from the saved series over the same months.
+    """
+    by = {i.key: i for c in world.desk.cards(world.v) for i in c.items}
+    mkt = basket.market(world.desk.reader)
+    x = by[POOL].daily.copy()  # made up: calm and doing well, then four times as loud
+    x.loc[:"2017-12-31"] += 0.0004
+    x.loc["2018-01-01":] *= 4
+    pool = replace(by[POOL], daily=x)
+
+    def one_size(y):
+        return f"{y.mean() / y.std(ddof=1) * np.sqrt(252):.2f}"
+
+    r = basket.work([by[LONG]], [pool], None, mkt, "equal_vol")
+    here = one_size(walked(x).reindex(r.lines.index))
+    kept = one_size(x.reindex(r.lines.index))
+    assert here != kept  # or there would be nothing to explain
+    said = f"每个月按过去三年的起伏重新定大小，所以夏普是 {here}；一直按同一个大小拿着是 {kept}。"
+    assert said in seen(basket._mind(r))
+    alone = basket.work([pool], [pool], None, mkt, "equal_vol")  # the pool by itself
+    assert "每个月按过去三年的起伏重新定大小" in seen(basket._mind(alone))
+    two = basket.work([by[LONG]], [pool, by[SHORT]], None, mkt, "equal_vol")
+    none = basket.work([by[LONG]], [], None, mkt, "equal_vol")
+    for other in (two, none):  # several strategies, or no pool: no sentence
+        assert "重新定大小" not in seen(basket._mind(other))
+
+
+def test_a_second_beta_is_read_against_the_sp500_at_the_same_volatility(world):
+    """The owner's second number, beside the beta to the S&P as it is: the same against the S&P held at 10%, month by month.
+    The S&P's own is exactly 1, and the line beside its first says why that one is not.
+    """
+    r = worked(world, POOL, LONG)
+    table = seen(basket._side_by_side(r))
+    market = MARKET.reindex(r.lines.index)  # above cash, as the lake's gives it
+
+    def month(x):
+        return (1 + x).groupby(x.index.to_period("M")).prod() - 1
+
+    m = month(market)
+    first = month(r.lines["market"]).cov(m) / m.var()
+    held = month(r.lines["market"])  # the S&P at 10%, month by month
+    second = [month(r.lines[k]).cov(held) / held.var() for k in ("basket", "pool")]
+    line = r"贝塔，对同样调到 10% 波动的标普 (\S+) (\S+) (\S+)"
+    assert re.search(line, table).groups() == (*(f"{v:.2f}" for v in second), "1.00")
+    odd = r.table.copy()
+    odd[
+        "beta"
+    ] = 7.0  # the second number is read from the series, not worked out of the first ones
+    other = seen(basket._side_by_side(replace(r, table=odd)))
+    assert re.search(line, other).groups() == re.search(line, table).groups()
+    money = 0.10 / (market.std(ddof=1) * np.sqrt(252))  # one multiple the whole period
+    assert f"{first:.2f} 10% 波动下只投约 {money:.0%} 的钱" in table
+    assert 0.5 < money < 0.7  # a market of 17% a year, held at 10%
+    assert table.index("对真实的标普") < table.index("对同样调到") < table.index("实际波动")
+    assert "第二个贝塔同样按月算，只是对着调到 10% 波动的标普" in seen(basket._how(r, 1, ""))
+    by = {i.key: i for c in world.desk.cards(world.v) for i in c.items}
+    blind = basket.work([by[POOL], by[LONG]], [by[POOL]], None, None, "equal_vol")
+    without = seen(basket._side_by_side(blind))  # no market data: no second number
+    assert "贝塔，对同样调到 10% 波动的标普 — —" in without and "投约" not in without
+
+
+RUN_THE_BETAS = """
+const d = JSON.parse(process.argv[1]), C = BookChartCore;
+const of = (k, y) => C.betas(d.dates, {y: y, sharpe: 'excess', vt: d.times[k]}, null, d.market, 0, 0.1, true)[1];
+console.log(JSON.stringify(Object.fromEntries(Object.entries(d.lines).map(([k, y]) => [k, of(k, y)]))));
+"""
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
+def test_the_second_beta_is_the_one_the_shared_chart_under_it_prints(world):
+    """One page, one number: the table of the shared chart (G312) stands right under ours, and its own JavaScript, on the
+    same series, gives the same second beta.
+    """
+    from knowledge.shared import book_chart
+
+    r = worked(world, POOL, LONG)
+    days = [r.lines.index[0] - pd.Timedelta(days=1), *r.lines.index]
+
+    def grown(x):
+        return [1.0, *(1 + x).cumprod()]
+
+    data = {
+        "dates": [f"{d:%Y-%m-%d}" for d in days],
+        "market": grown(MARKET.reindex(r.lines.index)),  # as it is; the chart scales it
+        "lines": {k: grown(r.lines[k]) for k in ("basket", "pool", "market")},
+        "times": {
+            k: r.times.get(k, 1.0) for k in ("basket", "pool", "market")
+        },  # as the page hands them to the chart
+    }
+    got = subprocess.run(
+        ["node", "-e", book_chart._CORE_JS + RUN_THE_BETAS, json.dumps(data)],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    chart = json.loads(got.stdout)
+    table = seen(basket._side_by_side(r))
+    said = re.search(r"贝塔，对同样调到 10% 波动的标普 (\S+) (\S+) (\S+)", table)
+    assert said.groups() == tuple(
+        f"{chart[k]:.2f}" for k in ("basket", "pool", "market")
+    )
+
+
 def test_the_closed_block_explains_what_is_shown(world):
     r = worked(world, POOL, LONG)
     text = seen(basket._how(r, 1, ""))
@@ -1584,6 +1710,11 @@ def test_a_no_trade_band_is_told_of_the_books_that_have_one(world):
     said = "「通过的那一条」的纸面账只调到不交易区间的边上："
     assert said in notes(POOL, LONG, SHORT)  # the other book has no replay here
     assert "不交易区间" not in notes(POOL)
+    # screen rule set 4 keeps the band but sells a target of zero in full: nothing is left over to tell of
+    file.write_text(
+        json.dumps({**json.loads(file.read_text()), "zero_target": "full_exit"})
+    )
+    assert "不交易区间" not in notes(POOL, LONG, SHORT)
 
 
 @pytest.mark.parametrize(
@@ -2138,7 +2269,12 @@ def test_every_line_of_the_chart_can_be_hidden(world):
     """G301, the owner's use: a click on a name hides that line. The names stand at every width of screen."""
     html = ask(world, f"go=1&s={POOL}&s={LONG}")
     named = re.findall(r'data-line="b:(\w+)" aria-pressed="true"', html)
-    assert named == ["basket", "pool", "market"]
+    # where the price lake is there, the site's benchmark lines follow the page's own (G312)
+    assert [n for n in named if not n.startswith("ref_")] == [
+        "basket",
+        "pool",
+        "market",
+    ]
     # the page before kept the names off a wide screen, where the labels at the lines' ends stood for them
     assert not re.search(r"\.bc-key[^{}]*\{[^{}]*display: none", html)
 
@@ -2758,6 +2894,56 @@ def test_the_three_ticks_are_read_from_the_whole_share_replay_where_there_is_one
     replayed(world.data, "signal_runs/sig_906/h1", top_25=made_up(11, 2.0, 0.08))
     html = ask(world)
     assert good in group_of(html) and "，按整股买卖" in seen(line_of(html, good))
+
+
+def switched(world, card, gated, ungated):
+    """A condition test on the shelf whose book without the gate is ``ungated``, above cash. Its run's folder."""
+    signal_id = "cond_" + card[-3:]
+    told = condition(world.data, signal_id, gated)
+    folder = world.data / "signal_runs" / signal_id / "h1"
+    write(
+        (ungated + BILL).to_frame("value"),
+        folder / "stages/05_portfolio/returns_ungated.parquet",
+    )
+    world.v.covers[card] = world.desk.reader.signal_run(told, card)
+    world.v.rows.append(row(card, f"第 {card[-3:]} 张卡", "fail"))
+    return f"signal_runs/{signal_id}/h1"
+
+
+def test_a_gated_book_of_the_group_is_read_beside_the_method_without_its_gate(world):
+    good = made_up(11, 2.5, 0.08)  # all three, as the group's own test has it
+    twin = FIXED + made_up(12, 0.0, 0.01)  # moves as the pool's one member does
+    switched(world, "IDEA-908", good, twin)
+    other = another(world, "IDEA-906", good)  # a screen's book: there is no gate
+    limited(world)
+    html = ask(world)
+    assert {"IDEA-908", other} <= set(group_of(html))
+    said = seen(line_of(html, "IDEA-908"))
+    assert "不加门控时：✗ 动得不一样" in said
+    assert "回撤不加深" in said and "收益不拖累" in said.split("不加门控时：")[1]
+    assert "不加门控时" not in seen(line_of(html, other))
+    book = {i.key: i for c in world.desk.cards(world.v) for i in c.items}["IDEA-908"]
+    plain = book.plain  # the same run's book, the same days, above the same bill rate
+    assert plain.daily.index.equals(book.daily.index)
+    assert np.allclose(plain.daily, twin.loc[plain.daily.index])
+    assert plain.replay is None and plain.plain is None
+
+
+def test_the_method_without_its_gate_is_read_from_its_own_replay(world):
+    good = made_up(11, 2.5, 0.08)
+    run = switched(world, "IDEA-908", good, good)  # on paper the gate changes nothing
+    limited(world)
+
+    def line():
+        return seen(line_of(ask(world), "IDEA-908")).split("不加门控时：")[1]
+
+    assert line().startswith("✓ 动得不一样 ✓ 回撤不加深 ✓ 收益不拖累")
+    lost = made_up(11, -2.5, 0.08)  # in whole shares the method alone loses
+    replayed(world.data, run, gated=good + BILL, ungated=lost + BILL)
+    assert "✗ 收益不拖累" in line() and "（纸面）" not in line().split("最深回撤")[0]
+    # the gated book has a replay and the other has none: the two are not read the same way, and the line says so
+    (world.data / run / "stages/05b_native/native_returns_ungated.parquet").unlink()
+    assert line().startswith("✓ 动得不一样 ✓ 回撤不加深 ✓ 收益不拖累（纸面）")
 
 
 def test_a_strategy_by_itself_reads_the_same_in_both_tables(world):
@@ -3522,3 +3708,761 @@ def test_the_closer_look_is_asked_for_when_its_fold_is_opened():
     seen_, url = json.loads(told.stdout)
     assert seen_ == [0, 1, "没算出来：收起这一栏再打开，试一次。", "", 2, "<h3>ok</h3>", 2]
     assert url == "/basket?part=deep&go=1&s=M-900"
+
+
+# ---------------------------------------------------------------- 危机时期 (G293, the owner's question of 2026-12-27)
+# The stretches and the holdings are G309's (bad_times, held) and have their own tests. Here: what the page makes of
+# them, each kind of number with the answer worked out by hand on a few made-up days (DX204).
+def toy_days(n, start="2020-01-06"):
+    return pd.bdate_range(start, periods=n)
+
+
+def toy_book(name, daily, clock="close", what="账", futures=False):
+    """What the block reads of a book: its names, its days and the hour they end at."""
+    return SimpleNamespace(
+        key=name,
+        name=name,
+        short=name,
+        what=what,
+        clock=clock,
+        daily=daily,
+        traded=False,
+        saved=None,
+        kind="",
+        futures=futures,
+    )
+
+
+def toy_result(parts_: dict, chosen):
+    """A basket of which each strategy's part of the daily return is ``parts_``: they add up to the basket's days."""
+    frame = pd.DataFrame(parts_)
+    held = SimpleNamespace(
+        daily=frame.sum(axis=1),
+        sleeves=frame,
+        vol_before=bk.TARGET,  # so that a strategy's part is its sleeve
+    )
+    return SimpleNamespace(chosen=chosen, held=held)
+
+
+def toy_market(spy: pd.Series, ief: pd.Series = None) -> "basket._Days":
+    ief = pd.Series(0.0, index=spy.index) if ief is None else ief
+    return basket._Days(spy.index, spy, ief, (1.0 + spy.fillna(0.0)).cumprod())
+
+
+def toy_held(rows: pd.DataFrame, over_the_day: bool = True) -> "hd.Held":
+    unpriced = pd.DataFrame(False, index=rows.index, columns=rows.columns)
+    return hd.Held(
+        True,
+        0.0,
+        "",
+        weights=rows,
+        unpriced=unpriced,
+        over_the_day=over_the_day,
+    )
+
+
+def put(series: pd.Series, at, values) -> pd.Series:
+    series.iloc[list(at)] = values
+    return series
+
+
+def zeros(index) -> pd.Series:
+    return pd.Series(0.0, index=index)
+
+
+def cells(part: str):
+    return [
+        [
+            unescape(seen(c)).strip()
+            for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", r, re.S)
+        ]
+        for r in re.findall(r"<tr[^>]*>(.*?)</tr>", part, re.S)
+    ]
+
+
+def one_fall(html: str, high) -> list:
+    """The rows of one fall opened."""
+    part = html.split(f'data-k="bk-fall-{high:%Y%m%d}"')[1].split("</details>")[0]
+    return cells(part)
+
+
+def falls_world():
+    """Twelve days of a share fund with two falls, the first back at a new high, the second not: (the days, the fund's
+    days, the Treasuries', the books, the basket, the lines beside it)."""
+    d = toy_days(12)
+    level = [100, 102, 100, 95, 91.8, 93, 96, 103, 100, 96, 91, 93]
+    spy = pd.Series(level, index=d, dtype=float).pct_change()
+    ief = put(zeros(d), [2, 3, 4], [0.005] * 3)
+    a = put(zeros(d), [2, 3, 4, 9], [0.02, -0.01, -0.005, -0.03])
+    b = put(zeros(d), [2, 3, 4], [-0.01, -0.01, -0.005])
+    books = [toy_book("甲", a), toy_book("乙", b)]
+    r = toy_result({"甲": a, "乙": b}, books)
+    lines = {
+        "篮子": r.held.daily,
+        "旧底仓": put(zeros(d), [2, 3, 4], [0.01] * 3),
+        basket.MARKET_SHOWN: put(
+            zeros(d), [2, 3, 4, 8, 9, 10], [-0.02] * 3 + [-0.01] * 3
+        ),
+    }
+    return d, spy, ief, books, r, lines
+
+
+def test_by_hand_each_share_fall_in_a_row_with_its_headline():
+    d, spy, ief, books, r, lines = falls_world()
+    headline, html = basket._share_falls(
+        r, None, lambda item: None, toy_market(spy, ief), lines
+    )
+    # the basket's days of the first fall: +1%, -2%, -1% -> 1.01 * 0.98 * 0.99 - 1 = -2.0098%; of the second: -3%
+    rows = cells(html.split("<details")[0])
+    assert rows == [
+        ["从", "天数", "标普本身", "篮子", "旧底仓", "标普（10%波动）", "美债（IEF）"],
+        [
+            "2020-01-07 到 2020-01-10",
+            "3",
+            "-10.0%",  # 91.8 / 102 - 1
+            "-2.0%",
+            "+3.0%",  # 1.01 ** 3 - 1
+            "-5.9%",  # 0.98 ** 3 - 1
+            "+1.5%",  # 1.005 ** 3 - 1
+        ],
+        [
+            "2020-01-15 到 2020-01-20 还没走完",
+            "3",
+            "-11.7%",  # 91 / 103 - 1
+            "-3.0%",
+            "0.0%",
+            "-3.0%",  # 0.99 ** 3 - 1
+            "0.0%",
+        ],
+    ]
+    # the basket beat the S&P at its volatility in the first only (-2.0 > -5.9; -3.0 is not above -3.0)
+    assert headline == "2 次股灾里有 1 次比同样波动的标普好；最差是 2020 年 1 月起的那次，3 个交易日亏 3.0%。"
+
+
+def test_by_hand_one_fall_opened_the_points_and_what_was_held():
+    d, spy, ief, _, _, lines = falls_world()
+    # bigger days in the first fall, so that what each strategy made of it is not the plain sum of its days
+    a = put(zeros(d), [2, 3, 4, 9], [0.20, -0.10, -0.05, -0.03])
+    b = put(zeros(d), [2, 3, 4], [-0.10, -0.10, -0.05])
+    r = toy_result({"甲": a, "乙": b}, [toy_book("甲", a), toy_book("乙", b)])
+    lines["篮子"] = r.held.daily
+    rows_a = pd.DataFrame(0.0, index=d, columns=["SPY", "TLT", "GLD"])
+    rows_a.iloc[2] = [0.5, 0.25, 0.0]  # what 甲 held at the close of 01-07
+    rows_a.iloc[8] = [0.0, 0.0, 1.2]  # and at the close of 01-15
+    held = {"甲": toy_held(rows_a)}
+    old = toy_book("旧", zeros(d))
+    _, html = basket._share_falls(
+        r, old, lambda item: held.get(item.key), toy_market(spy, ief), lines
+    )
+    first = one_fall(html, d[1])
+    # the basket's days: +10%, -20%, -10%, together 1.1 x 0.8 x 0.9 - 1 = -20.8%. 甲's money: 20% - 1.1 x 10% - 1.1 x 0.8
+    # x 5% = +4.6 points; 乙's: -10% - 11% - 4.4% = -25.4. A plain sum of the days would say +5.0 and -25.0.
+    assert first == [
+        ["策略", "开始时持仓", "占几点"],
+        ["甲", "股票 50%、中长期美债 25%、现金 25%", "+4.6 点"],
+        ["乙", basket.NOT_SAVED, "-25.4 点"],
+        ["旧底仓（对照，不在篮子里）", basket.NOT_SAVED, "—"],
+    ]
+    second = one_fall(html, d[7])
+    assert second[1:3] == [
+        ["甲", "商品 120%、借钱 20%", "-3.0 点"],
+        ["乙", basket.NOT_SAVED, "0.0 点"],
+    ]
+
+
+def test_by_hand_a_review_holds_at_the_close_of_the_day_before():
+    d = toy_days(4)
+    rows = pd.DataFrame({"SPY": [1.0, 0.0, 0.0, 0.0]}, index=d)
+    item = toy_book("甲", zeros(d))
+    review_ = toy_held(rows, over_the_day=False)
+    # a stretch of days 2 to 4: a review's row is the position at that day's close, so day 1's row is what went in
+    assert basket._holding(lambda i: review_, item, d[1:], before=True) == "股票 100%"
+    screen_ = toy_held(rows, over_the_day=True)
+    assert basket._holding(lambda i: screen_, item, d[1:], before=True) == "现金 100%"
+    # a record that begins after the stretch does has nothing from the day before it
+    late = toy_held(rows.iloc[2:], over_the_day=False)
+    assert basket._holding(lambda i: late, item, d[1:], before=True) == "那时还没有记录"
+
+
+def test_by_hand_the_days_a_holding_had_no_price_are_said():
+    d = toy_days(4)
+    rows = pd.DataFrame({"HYG": [1.0] * 4}, index=d)
+    unpriced = pd.DataFrame({"HYG": [True, False, True, False]}, index=d)
+    h = hd.Held(True, 0.0, "", weights=rows, unpriced=unpriced, over_the_day=True)
+    said = basket._holding(lambda i: h, toy_book("甲", zeros(d)), d)
+    assert said == "信用债 100%<small>HYG 有 2 天没有价格，按 0 记</small>"
+
+
+def test_by_hand_a_futures_book_is_not_split_into_these_classes():
+    d = toy_days(2)
+    rows = pd.DataFrame({"ES": [1.0, 1.0]}, index=d)
+    item = toy_book("甲", zeros(d), what="多空，期货", futures=True)
+    assert basket._holding(lambda i: toy_held(rows), item, d) == basket.FUTURES_HELD
+    assert basket._holding(lambda i: None, item, d) == basket.NOT_SAVED
+
+
+def test_falls_the_basket_does_not_cover_whole_are_named_not_cut():
+    d, spy, ief, books, r, lines = falls_world()
+
+    def shown(days):
+        cut = SimpleNamespace(
+            chosen=r.chosen,
+            held=SimpleNamespace(
+                daily=r.held.daily.loc[days],
+                sleeves=r.held.sleeves.loc[days],
+                vol_before=r.held.vol_before,
+            ),
+        )
+        kept = {k: v.loc[days] for k, v in lines.items()}
+        return basket._share_falls(
+            cut, None, lambda i: None, toy_market(spy, ief), kept
+        )
+
+    # the basket ends before the second fall's low (01-20): it is missing, not cut
+    headline, html = shown(d[:10])
+    assert headline.startswith("1 次股灾里有 1 次比同样波动的标普好")
+    assert len(cells(html.split("<details")[0])) == 2  # the head and one fall
+    assert "2020-01-15 起的那次没有算：低点在 2020-01-20，篮子记录到 2020-01-17 为止。" in html
+    # it begins inside the first fall
+    headline, html = shown(d[3:])
+    assert "2020-01-07 起的那次没有算：篮子记录从 2020-01-09 才开始。" in html
+    assert headline.startswith("1 次股灾里有 0 次")  # only the second, level with the S&P
+    # and nothing at all
+    headline, html = shown(d[3:8])
+    assert headline == "篮子记录没有从头到尾盖住任何一次股灾。" and "<table" not in html
+
+
+def test_the_headline_with_no_loss_and_with_no_market_beside_it():
+    d = toy_days(3)
+    x = d
+    day = toy_market(pd.Series([np.nan, 0.0, 0.0], index=d))
+    assert (
+        basket._falls_headline(1, None, day, x, 0.012)
+        == "1 次股灾；每一次都没亏（赚得最少的是 2020 年 1 月起的那次，+1.2%）。"
+    )
+    assert basket._falls_headline(3, 0, day, x, -0.25).startswith("3 次股灾里有 0 次")
+
+
+def test_by_hand_the_holdings_put_in_words():
+    said = basket._held_words
+    assert said({"股票": (0.5, 0.0), "中长期美债": (0.25, 0.0)}) == "股票 50%、中长期美债 25%、现金 25%"
+    assert said({"股票": (1.2, 0.0)}) == "股票 120%、借钱 20%"
+    assert said({"股票": (0.0, -0.2), "商品": (0.3, 0.0)}) == "多：商品 30%；空：股票 20%"
+    assert said({}) == "现金 100%"
+    assert (
+        said({"股票": (1.0, 0.0), "短债": (0.004, 0.0)}) == "股票 100%"
+    )  # 0.4% of cash short: not worth a word
+
+
+def months_world():
+    """Five months with one day each that matters: all three fall in January and March, shares and Treasuries alone in
+    April, the dollar with the shares' rise in February."""
+    d = pd.bdate_range("2019-12-02", "2020-04-30")
+    on = lambda day: [d.get_loc(pd.Timestamp(day))]  # noqa: E731
+    spy, ief, a = zeros(d), zeros(d), zeros(d)
+    for day, s, b, mine in (
+        ("2020-01-15", -0.02, -0.01, -0.03),
+        ("2020-02-14", 0.01, -0.01, 0.0),
+        ("2020-03-16", -0.04, -0.01, 0.01),
+        ("2020-04-15", -0.01, -0.01, -0.05),
+    ):
+        for series, x in ((spy, s), (ief, b), (a, mine)):
+            put(series, on(day), [x])
+    month = d.to_period("M")
+    dollar = pd.Series(100.0, index=d)
+    dollar[month == "2020-01"] = 99.0  # down on December
+    dollar[month == "2020-02"] = 100.0
+    dollar[month == "2020-03"] = 99.0  # down again
+    dollar[month == "2020-04"] = 100.0
+    return d, spy, ief, a, dollar
+
+
+def test_by_hand_the_months_in_which_shares_bonds_and_the_dollar_fell():
+    d, spy, ief, a, dollar = months_world()
+    book = toy_book("甲", a)
+    r = toy_result({"甲": a}, [book])
+    market = put(
+        zeros(d),
+        [d.get_loc(pd.Timestamp(x)) for x in ("2020-01-15", "2020-03-16")],
+        [-0.02, -0.01],
+    )
+    lines = {"篮子": r.held.daily, basket.MARKET_SHOWN: market}
+    both = d.strftime("%Y-%m").isin(["2020-01", "2020-03"])  # January and March
+    rows_a = pd.DataFrame({"SPY": np.where(both, 1.0, 0.0)}, index=d)
+    rows_a["TLT"] = 1.0 - rows_a["SPY"]
+    html = basket._three_down(
+        r, None, lambda i: toy_held(rows_a), toy_market(spy, ief), lines, dollar
+    )
+    said = seen(html)
+    assert "这 5 个整月里，股、债、美元一起跌的有 2 个" in said  # January and March
+    assert "里股票和国债一起跌的月份是 3 个" in said  # April too, with the dollar up
+    assert block(html, "股、债、美元一起跌的月份")[:3] == [
+        ["", "篮子", "标普（10%波动）"],
+        ["这些月份里亏钱的", "1 / 2 个月", "2 / 2 个月"],  # the basket made 1% in March
+        ["平均每月", "-1.0%", "-1.5%"],  # (-3% + 1%) / 2 and (-2% - 1%) / 2
+    ]
+    assert ["甲", "股票 100%", "中长期美债 100%"] in block(html, "股、债、美元一起跌的月份")
+
+
+def test_a_half_month_at_the_end_of_the_basket_is_no_month():
+    d, spy, ief, a, dollar = months_world()
+    r = toy_result({"甲": a.loc[:"2020-03-13"]}, [toy_book("甲", a)])
+    market = toy_market(spy, ief)
+    html = basket._three_down(
+        r, None, lambda i: None, market, {"篮子": r.held.daily}, dollar
+    )
+    said = seen(html)
+    assert "这 3 个整月里，股、债、美元一起跌的有 1 个" in said  # March is not whole: January alone
+
+
+def test_the_dollar_index_is_dated_by_the_day_its_value_was_published(tmp_path):
+    days = pd.bdate_range("2020-01-27", "2020-02-05")
+    write(
+        pd.DataFrame({"date": days, "value": range(100, 100 + len(days))}),
+        tmp_path / basket.FRED.format("DTWEXBGS"),
+    )
+    reader = curves.Reader(tmp_path / "data")
+    by_reference = basket.fred(reader, "DTWEXBGS")
+    assert by_reference.index[0] == pd.Timestamp("2020-01-27")
+    out = basket.fred(reader, "DTWEXBGS", by_release=True)
+    # the H.10 release of Monday 3 February is usable from the close of Tuesday the 4th: January's last value
+    # could not be read in January
+    assert out.index.min() == pd.Timestamp("2020-02-04")
+    assert out.loc["2020-02-04"] == 104.0  # the week to Friday 31 January
+    assert basket.fred(reader, "VIXCLS") is None
+
+
+def storm_world():
+    """Sixty days with one stormy one (the 31st), and a basket whose days have a known average and spread."""
+    d = toy_days(60)
+    vix = pd.Series(15.0, index=d)
+    vix.iloc[30] = 30.0  # the storm is days 21 to 41 (positions 20 to 40)
+    a = zeros(d)
+    put(a, range(20, 30), [0.011] * 10)
+    put(a, [30], [0.001])
+    put(a, range(31, 41), [-0.009] * 10)
+    put(a, range(0, 19), [0.0045] * 19)
+    put(a, [19], [-0.0005])
+    put(a, range(41, 60), [-0.0055] * 19)
+    return d, vix, a
+
+
+def test_by_hand_the_stormy_days_and_the_others():
+    d, vix, a = storm_world()
+    r = toy_result({"甲": a}, [toy_book("甲", a)])
+    inside = d[20:41]
+    market = pd.Series(0.001, index=d)
+    market.loc[inside] = -0.001
+    lines = {"篮子": r.held.daily, basket.MARKET_SHOWN: market}
+    rows_a = pd.DataFrame({"GLD": 0.0, "SHY": 1.0}, index=d)
+    rows_a.loc[inside, ["GLD", "SHY"]] = [0.5, 0.0]
+    html = basket._fearful(
+        r,
+        None,
+        lambda i: toy_held(rows_a),
+        toy_market(pd.Series(0.0, index=d)),
+        lines,
+        vix,
+        None,
+    )
+    assert "这些段占篮子记录天数的约四成" in seen(html)  # 21 of 60
+    rows = block(html, "恐慌指数高过 25 的日子，前后各 10 个交易日")
+    assert rows[:6] == [
+        ["一年的速度", "这些日子", "其余日子"],
+        ["篮子", "+25.2%", "-12.6%"],  # 252 * 0.001 and 252 * -0.0005
+        ["标普（10%波动）", "-25.2%", "+25.2%"],
+        ["波动", "这些日子", "其余日子"],
+        ["篮子", "15.9%", "7.9%"],  # 0.01 * sqrt(252) and 0.005 * sqrt(252)
+        ["标普（10%波动）", "0.0%", "0.0%"],
+    ]
+    assert ["甲", "商品 50%、现金 50%", "短债 100%"] in rows
+    # no date of a stormy day and no level of the index
+    assert f"{d[30]:%Y-%m-%d}" not in html and "30.0" not in html
+
+
+def test_by_hand_the_storm_share_is_only_said_in_tenths():
+    # of 40 days: 2.5%, 5%, 30%, 47.5%, 92.5% and 95%
+    said = [basket._about_share(k, 40) for k in (1, 2, 12, 19, 37, 38)]
+    assert said == ["不到半成", "约一成", "约三成", "约五成", "约九成", "几乎全部"]
+
+
+def test_the_days_without_a_price_are_not_counted_among_the_stormy_ones():
+    d, vix, a = storm_world()
+    r = toy_result({"甲": a}, [toy_book("甲", a)])
+    inside = d[20:41]
+    rows = pd.DataFrame({"GLD": 1.0}, index=d)
+    unpriced = pd.DataFrame(False, index=d, columns=["GLD"])
+    unpriced.loc[inside[:2], "GLD"] = True
+    h = hd.Held(True, 0.0, "", weights=rows, unpriced=unpriced, over_the_day=True)
+    market = toy_market(pd.Series(0.0, index=d))
+    html = basket._fearful(
+        r, None, lambda i: h, market, {"篮子": r.held.daily}, vix, None
+    )
+    said = seen(html)
+    assert "GLD 有的日子没有价格，按 0 记" in said and "天没有价格" not in said
+    # elsewhere the same days are counted
+    assert "GLD 有 2 天没有价格" in basket._holding(lambda i: h, r.chosen[0], inside)
+
+
+@pytest.mark.parametrize("asset_class", ["futures", "etf"])
+def test_every_saved_book_of_a_futures_screen_is_marked_as_one(world, asset_class):
+    reader = curves.Reader(world.data)
+    run = screen(
+        world.data, "sig_911", asset_class=asset_class, top_25=TOP, signal=BOTH
+    )
+    cover = reader.signal_run(run, "IDEA-911")
+    books = basket.saved_books(cover, reader, "k", "n", "rest")
+    futures = asset_class == "futures"
+    assert [(i.key, i.futures) for i in books] == [
+        ("k.long", futures),
+        ("k.ls", futures),
+    ]
+    # a screen of futures settles at the close; any other screen books from one open to the next
+    assert [basket._by_open(i) for i in books] == [not futures] * 2
+
+
+def test_a_storm_the_basket_holds_in_part_is_left_out_of_both_sides():
+    d, vix, a = storm_world()
+    vix.iloc[55] = 40.0  # a second storm: days 46 to 60, all of it in the basket
+    a = a.iloc[25:]
+    r = toy_result({"甲": a}, [toy_book("甲", a)])
+    html = basket._fearful(
+        r,
+        None,
+        lambda i: None,
+        toy_market(pd.Series(0.0, index=d)),
+        {"篮子": r.held.daily},
+        vix,
+        None,
+    )
+    said = seen(html)
+    assert "篮子记录只盖住一部分的段，两边都不算。" in said
+    assert "这些段占篮子记录天数的约四成" in said  # 15 of the 35 days
+
+
+def test_by_hand_the_old_book_before_and_after_september_2009():
+    d = pd.bdate_range("2009-08-03", periods=40)  # 21 days of August, 19 of September
+    storms = [d[2:7], d[25:29]]
+    a = (
+        0.10 / np.sqrt(252) * np.sqrt(39 / 40)
+    )  # so that the record's spread a year is exactly 10%
+    record = pd.Series(np.nan, index=d)
+    before = np.arange(40) < 21
+    hot = d.isin(storms[0].union(storms[1]))
+    record[before & hot] = a
+    record[before & ~hot] = -a  # 16 days
+    record[~before & hot] = -a  # 4 days
+    record[~before & ~hot] = a  # 15 days: twenty of each in all
+    assert record.sum() == pytest.approx(0)
+    mkt = -2 * record  # sized to 10% it is the record upside down
+    html = basket._old_split(
+        toy_book("旧底仓", record), toy_market(pd.Series(0.0, index=d)), storms, mkt
+    )
+    # a year's pace of a day a is 252 a = sqrt(252) * 0.10 * sqrt(39 / 40) = 156.7%
+    assert cells(html) == [
+        ["", "这些日子", "其余日子"],
+        ["旧底仓 2009-08 到 2009-08", "+156.7%", "-156.7%"],
+        ["标普（10%波动） 2009-08 到 2009-08", "-156.7%", "+156.7%"],
+        ["旧底仓 2009-09 到 2009-09", "-156.7%", "+156.7%"],
+        ["标普（10%波动） 2009-09 到 2009-09", "+156.7%", "-156.7%"],
+    ]
+    # a record that begins after the split has no two halves to set side by side
+    late = toy_book("旧底仓", record[~before])
+    assert (
+        basket._old_split(late, toy_market(pd.Series(0.0, index=d)), storms, mkt) == ""
+    )
+    assert (
+        basket._old_split(None, toy_market(pd.Series(0.0, index=d)), storms, mkt) == ""
+    )
+
+
+def recession_world():
+    d = pd.bdate_range("2020-01-01", "2020-06-30")
+    months = pd.date_range("2019-12-01", "2020-06-01", freq="MS")
+    flag = pd.Series(0.0, index=months)
+    flag["2020-03-01":"2020-04-01"] = 1.0
+    spy = pd.Series(-0.002, index=d)
+    ief = pd.Series(0.0005, index=d)
+    return d, flag, spy, ief
+
+
+def no_market_lake(monkeypatch):
+    """The recessions read SPY for the strategies' own records; these cases need none."""
+    for name in ("market", "_open_market"):
+        monkeypatch.setattr(basket, name, lambda reader: None)
+
+
+def test_by_hand_a_recession_the_basket_covers(monkeypatch):
+    no_market_lake(monkeypatch)
+    d, flag, spy, ief = recession_world()
+    a = pd.Series(0.001, index=d)
+    r = toy_result({"甲": a}, [toy_book("甲", a)])
+    lines = {"篮子": r.held.daily, basket.MARKET_SHOWN: pd.Series(-0.001, index=d)}
+    rows_a = pd.DataFrame({"SPY": 0.0, "TLT": 0.4}, index=d)
+    rows_a.loc["2020-03":"2020-04", ["SPY", "TLT"]] = [0.6, 0.0]
+    html = basket._recessions(
+        r, None, None, lambda i: toy_held(rows_a), toy_market(spy, ief), lines, flag
+    )
+    assert "<b>2020-03 到 2020-04</b>" in html
+    # 44 days: 1.001 ** 44 - 1, 0.999 ** 44 - 1, 0.998 ** 44 - 1, 1.0005 ** 44 - 1
+    assert block(html, "经济衰退")[:6] == [
+        ["", "这一段一共"],
+        ["篮子", "+4.5%"],
+        ["标普（10%波动）", "-4.3%"],
+        ["标普本身", "-8.4%"],
+        ["美债（IEF）", "+2.2%"],
+        ["策略", "这些日子", "其余日子"],
+    ]
+    assert ["甲", "股票 60%、现金 40%", "中长期美债 40%、现金 60%"] in block(html, "经济衰退")
+
+
+def test_by_hand_a_recession_the_basket_cannot_see(monkeypatch):
+    d, flag, spy, ief = recession_world()
+    n = len(d)
+    assert n == 130
+    turn = np.where(np.arange(n) % 2 == 0, 1.0, -1.0)
+    a = pd.Series(0.002 + 0.010 * turn, index=d)  # +1.2% and -0.8% in turn
+    b = pd.Series(-0.002 + 0.008 * turn, index=d)
+    books = [toy_book("甲", a), toy_book("乙", b, clock="open")]
+    frame = {"甲": a.loc["2020-05":], "乙": b.loc["2020-05":]}
+    r = toy_result(frame, books)
+    by_close = pd.Series(0.01 + 0.02 * turn, index=d)  # +3% and -1%
+    by_open = pd.Series(-0.01 + 0.02 * turn, index=d)  # +1% and -3%
+    monkeypatch.setattr(basket, "market", lambda reader: by_close)
+    monkeypatch.setattr(basket, "_open_market", lambda reader: by_open)
+    html = basket._recessions(
+        r, None, None, lambda i: None, toy_market(spy, ief), {"篮子": r.held.daily}, flag
+    )
+    said = seen(html)
+    assert "篮子的记录从 2020-05 到 2020-06，盖不住这一段" in said
+    assert "标普用和它一样的记账时间" in said
+
+    def sized(mean, swing, spread):
+        """The recession's 44 days (22 of each kind) of a series scaled once to 10% over all 130."""
+        k = 0.10 / (spread * np.sqrt(130 / 129) * np.sqrt(252))
+        return ((1 + k * (mean + swing)) * (1 + k * (mean - swing))) ** 22 - 1
+
+    def said_of(x):
+        return basket._gain(x)
+
+    assert block(html, "经济衰退") == [
+        ["", "这一段一共", "同期标普（10%波动）"],
+        ["甲", said_of(sized(0.002, 0.010, 0.010)), said_of(sized(0.01, 0.02, 0.02))],
+        ["乙", said_of(sized(-0.002, 0.008, 0.008)), said_of(sized(-0.01, 0.02, 0.02))],
+    ]
+    assert "同一段里，标普本身 -8.4%，美债（IEF）+2.2%。" in said
+    # the two clocks give different markets here, so a swap would show
+    assert said_of(sized(0.01, 0.02, 0.02)) != said_of(sized(-0.01, 0.02, 0.02))
+
+
+def test_a_recession_that_no_record_reaches_is_said_so(monkeypatch):
+    no_market_lake(monkeypatch)
+    d, flag, spy, ief = recession_world()
+    late = d[d >= "2020-05-01"]
+    a = pd.Series(0.001, index=late)
+    r = toy_result({"甲": a}, [toy_book("甲", a)])
+    html = basket._recessions(
+        r, None, None, lambda i: None, toy_market(spy, ief), {"篮子": a}, flag
+    )
+    # the whole record begins after it, so there is nothing to say of that stretch
+    assert "经济衰退" in html and "这些年份里没有碰到衰退。" in html
+
+
+def test_a_recession_no_book_holds_whole_is_said_so(monkeypatch):
+    no_market_lake(monkeypatch)
+    d, flag, spy, ief = recession_world()
+    a = pd.Series(0.001, index=d[d >= "2020-04-01"])  # the records begin inside it
+    r = toy_result({"甲": a}, [toy_book("甲", a)])
+    html = basket._recessions(
+        r, None, None, lambda i: None, toy_market(spy, ief), {"篮子": a}, flag
+    )
+    assert "里面的策略和旧底仓也没有一条有完整记录。" in seen(html) and "<table" not in html
+
+
+def test_days_that_are_never_fearful_have_no_two_halves():
+    d, vix, a = storm_world()
+    vix[:] = 15.0
+    r = toy_result({"甲": a}, [toy_book("甲", a)])
+    market = toy_market(pd.Series(0.0, index=d))
+    html = basket._fearful(
+        r, None, lambda i: None, market, {"篮子": r.held.daily}, vix, None
+    )
+    assert "这些年份里的日子分不成两半。" in html
+
+
+def test_a_review_with_no_position_before_its_first_day_says_so():
+    d = toy_days(4)
+    review_ = toy_held(pd.DataFrame({"SPY": [1.0] * 4}, index=d), over_the_day=False)
+    item = toy_book("甲", zeros(d))
+    said = basket._holding(lambda i: review_, item, d[:3], before=True)
+    assert said == "那时还没有持仓"
+
+
+def test_the_s_and_p_beside_a_basket_of_screens_is_on_their_clock(monkeypatch):
+    d = toy_days(40)
+    swing = np.where(np.arange(40) % 2 == 0, 1.0, -1.0)
+    open_days = pd.Series(0.001 + 0.01 * swing, index=d)
+    monkeypatch.setattr(basket, "_open_market", lambda reader: open_days)
+    close = pd.Series(-0.5, index=d)
+    r = SimpleNamespace(
+        chosen=[
+            toy_book("甲", zeros(d), clock="open"),
+            toy_book("乙", zeros(d), clock="open"),
+        ],
+        held=SimpleNamespace(daily=zeros(d)),
+        lines=pd.DataFrame({"market": close}),
+    )
+    beside, said = basket._sp_beside(r, None)
+    assert said == "这些策略都按开盘到开盘记账，旁边的标普也按开盘算。"
+    k = 0.10 / (
+        0.01 * np.sqrt(40 / 39) * np.sqrt(252)
+    )  # one number over the basket's days
+    pd.testing.assert_series_equal(beside, open_days * k, check_names=False)
+    # one strategy of another clock, or one of futures, and it is the page's own line again
+    for other in (
+        toy_book("丙", zeros(d), clock="close"),
+        toy_book("丙", zeros(d), clock="open", what="只做多", futures=True),
+    ):
+        r.chosen = [r.chosen[0], other]
+        beside, said = basket._sp_beside(r, None)
+        assert said == ""
+        pd.testing.assert_series_equal(beside, r.lines["market"])
+
+
+def test_a_screens_holdings_are_proven_from_its_run_and_kept(world):
+    run, saved, whole = screened(world.data, "sig_910")
+    told = world.data / "signal_runs/sig_910/h1/signal_eval.json"
+    said = json.loads(told.read_text())
+    told.write_text(json.dumps({**said, "cost_bps_one_way": 5.0}))
+    reader = curves.Reader(world.data)
+    cover = reader.signal_run(run, "IDEA-910")
+    items = basket.saved_books(cover, reader, "IDEA-910", "IDEA-910", "pass")
+    assert [i.key for i in items] == ["IDEA-910.long", "IDEA-910.ls"]
+    assert all(i.saved.is_file() and i.kind == "screen" for i in items)
+    for item in items:
+        h = basket.proven(reader, item)
+        assert h.proof, h.reason
+    long_book, short_book = items
+    days = long_book.daily.index
+    desk = world.desk
+    first = desk._stood(long_book)
+    assert first.proof and desk._stood(long_book) is first  # worked out once
+    said_long = basket._holding(desk._stood, long_book, days)
+    assert said_long.startswith("其他 ")  # the made-up funds are in no class
+    assert basket._holding(desk._stood, short_book, days).startswith("多：其他")
+    # days that the holdings do not give back get none: here the saved ones are moved by a millionth
+    moved = replace(long_book, daily=long_book.daily + 1e-6)
+    assert not basket.proven(reader, moved).proof
+    assert basket._holding(desk._stood, moved, days) == basket.NOT_SAVED
+
+
+def test_a_book_without_a_file_or_with_a_broken_one_has_no_holdings(world):
+    reader = curves.Reader(world.data)
+    item = basket.Item("x", "x", "账", HELD, "close")
+    assert basket.proven(reader, item) is None and world.desk._stood(item) is None
+    gone = replace(item, saved=world.data / "nowhere.parquet", kind="review")
+    assert basket.proven(reader, gone) is None and world.desk._stood(gone) is None
+
+
+def fred(world, series: str, values: pd.Series):
+    write(
+        pd.DataFrame({"date": values.index, "value": values.to_numpy()}),
+        world.root / basket.FRED.format(series),
+    )
+
+
+def crisis(world, *keys):
+    return ask(
+        world,
+        "&".join(["go=1", *(f"s={k}" for k in keys), "w=equal_vol", "part=crisis"]),
+    )
+
+
+def made_up_lake(world):
+    """A share fund with two falls, a bond fund that falls with it, a VIX with one stormy day, a dollar and NBER's
+    months, all made up: what the block reads from the lake."""
+    total = pd.Series(BILL, index=DAYS)
+    total.iloc[900:910] = -0.015
+    total.iloc[910:960] = 0.004
+    total.iloc[1700:1710] = -0.012
+    bars = pd.DataFrame(
+        {
+            "session_date": DAYS,
+            "ret_total": total.to_numpy(),
+            "close": 100 * (1 + total).cumprod().to_numpy(),
+            "open": 100 * (1 + total).cumprod().shift(1).fillna(100).to_numpy(),
+            "tr_index": 100 * (1 + total).cumprod().to_numpy(),
+        }
+    )
+    write(bars, world.root / basket.SPY)
+    bond = pd.Series(BILL, index=DAYS)
+    bond.iloc[900:910] = -0.003
+    bond.iloc[1700:1710] = -0.003
+    write(
+        pd.DataFrame({"session_date": DAYS, "ret_total": bond.to_numpy()}),
+        world.root / IEF,
+    )
+    vix = pd.Series(15.0, index=DAYS)
+    vix.iloc[900] = 31.7
+    fred(world, "VIXCLS", vix)
+    step = pd.Series(0.01, index=DAYS)
+    step[DAYS.to_period("M") == "2016-06"] = -0.05
+    fred(world, "DTWEXBGS", 100 + step.cumsum())
+    months = pd.date_range("2012-01-01", "2019-12-01", freq="MS")
+    flag = pd.Series(0.0, index=months)
+    flag["2017-03-01":"2017-05-01"] = 1.0
+    fred(world, "USREC", flag)
+
+
+def test_the_crisis_block_is_closed_and_empty_until_it_is_opened(world):
+    html = ask(world, f"go=1&s={POOL}&s={LONG}")
+    assert (
+        '<details class="rh-bkall" data-k="bk-crisis"><summary>危机时期</summary>' in html
+    )
+    assert "股灾" not in seen(html) and "打开这一栏时才算。" in html
+    assert "还没有勾策略。" in seen(crisis(world))
+
+
+def test_the_whole_block_is_drawn_from_the_lake(world):
+    made_up_lake(world)
+    html = crisis(world, POOL, LONG)
+    for title in (
+        "股灾",
+        "股、债、美元一起跌的月份",
+        "恐慌指数高过 25 的日子，前后各 10 个交易日",
+        "经济衰退",
+    ):
+        assert f"<h3>{title}</h3>" in html
+    assert "次股灾里有" in seen(html)
+    assert basket.NOT_SAVED in html  # the fixture's review saved no replay
+    part = seen(html.split("<h3>恐慌指数")[1])
+    assert "31.7" not in html and f"{DAYS[900]:%Y-%m-%d}" not in part
+    assert "过线" not in seen(html) and "没过线" not in seen(html)
+
+
+def test_a_missing_series_costs_only_its_own_part(world):
+    made_up_lake(world)
+    said = seen(crisis(world, POOL, LONG))
+    for series in ("VIXCLS", "DTWEXBGS", "USREC"):
+        (world.root / basket.FRED.format(series)).unlink()
+    cut = seen(crisis(world, POOL, LONG))
+    for sentence in (
+        "读不到美元指数（DTWEXBGS）",
+        "读不到盖住这些年份的 VIX",
+        "读不到 NBER 的衰退月份",
+    ):
+        assert sentence in cut and sentence not in said
+    (world.root / IEF).unlink()
+    assert "读不到盖住这些年份的 SPY 或 IEF 数据，这一栏算不了" in seen(crisis(world, POOL, LONG))
+
+
+def test_the_crisis_block_is_asked_for_the_same_way():
+    told = subprocess.run(
+        ["node", "-e", RUN_THE_FOLD.replace("bk-deep", "bk-crisis"), basket.SCRIPT],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    seen_, url = json.loads(told.stdout)
+    assert seen_ == [0, 1, "没算出来：收起这一栏再打开，试一次。", "", 2, "<h3>ok</h3>", 2]
+    assert url == "/basket?part=crisis&go=1&s=M-900"

@@ -59,9 +59,8 @@ BUCKET_NOTE = {
     "method": "讲方法的卡，用在别的研究里，本身不做试验。",
 }
 
-#: the colours only charts and figures use: c1-c4 lines, k1-k5 bars; and the two the shared look has no name for
+#: the colours only charts and figures use: c1-c4 lines, k1-k5 bars; and the one the shared look has no name for
 _CHART_LIGHT = {
-    "sayline": "#c3d6ef",
     "veil": "rgba(255,255,255,.92)",
     "c1": "#257de0",
     "c2": "#c2650f",
@@ -74,7 +73,6 @@ _CHART_LIGHT = {
     "k5": "#8a94a6",
 }
 _CHART_DARK = {
-    "sayline": "rgba(125,180,255,.35)",
     "veil": "rgba(24,27,31,.88)",
     "c1": "#4da6ff",
     "c2": "#fbbf24",
@@ -147,7 +145,7 @@ _PAGE_CSS = """
 .rh .rh-pane { display: none; }
 .rh .rh-pane.rh-solo { display: block; }
 
-.rh .rh-body a { overflow-wrap: anywhere; }
+.rh .rh-body :is(a, p) { overflow-wrap: anywhere; } /* a run's long name must not push a phone sideways */
 .rh .rh-body { overflow-wrap: break-word; }
 .rh .rh-scroll { overflow-x: auto; }
 .rh .rh-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; font-size: var(--desk-size-small); }
@@ -232,6 +230,39 @@ _PAGE_CSS = """
 .rh .rh-v-list > details > .rh-body { padding: 12px 0 0; }
 .rh .rh-v-themes > .rh-scroll { background: var(--desk-sheet); border-radius: var(--desk-corner-sheet); padding: 16px 28px 20px; }
 
+/* 团队 and 规则 (G272): the title on the desk, what a tab says first in one large line, and each thing that runs now, or
+   each principle of a charter, on a white card of its own; folded blocks are white keys side by side */
+.rh .rh-p-team > .rh-panel, .rh .rh-p-rules > .rh-panel { background: transparent; border-radius: 0; padding: 8px 0 0; }
+.rh .rh-p-team > .rh-panel > .rh-phead h2, .rh .rh-p-rules > .rh-panel > .rh-phead h2 { font-size: var(--desk-size-title); }
+.rh .rh-p-team > .rh-panel > p.rh-lead { font-size: var(--desk-size-head); line-height: 1.55; margin: 0 0 16px; }
+.rh .rh-p-team > .rh-panel > .rh-scroll table.rh-stack { display: block; }
+.rh .rh-p-team > .rh-panel > .rh-scroll tbody { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(460px, 100%), 1fr)); }
+.rh .rh-p-team > .rh-panel > .rh-scroll tr { display: grid; grid-template-columns: max-content minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 10px 14px;
+  align-items: center; padding: 16px 22px 14px; border: 0; background: var(--desk-sheet); border-radius: var(--desk-corner-card); }
+.rh .rh-p-team > .rh-panel > .rh-scroll tr.rh-h { display: none; }
+.rh .rh-p-team > .rh-panel > .rh-scroll td, .rh .rh-p-team > .rh-panel > .rh-scroll tr:hover td { padding: 0; border: 0; background: transparent; }
+.rh .rh-p-team > .rh-panel > .rh-scroll td:first-child { grid-column: 1 / -1; align-self: start; }
+.rh .rh-p-team > .rh-panel > details, .rh .rh-p-rules > .rh-panel > details { display: inline-block; vertical-align: top; margin: 0 8px 8px 0; }
+.rh .rh-p-team > .rh-panel > details[open], .rh .rh-p-rules > .rh-panel > details[open] { display: block; margin-right: 0; }
+.rh .rh-p-team > .rh-panel > details > summary, .rh .rh-p-rules > .rh-panel > details > summary { background: var(--desk-sheet);
+  box-shadow: 0 3px 0 var(--desk-well); margin-bottom: 3px; }
+.rh .rh-p-team > .rh-panel > details > summary:hover, .rh .rh-p-rules > .rh-panel > details > summary:hover { background: var(--desk-accent-soft); }
+.rh .rh-p-team > .rh-panel > details > .rh-body, .rh .rh-p-rules > .rh-panel > details > .rh-body { margin-top: 8px; padding: 18px 28px 22px;
+  background: var(--desk-sheet); border-radius: var(--desk-corner-sheet); }
+.rh .rh-p-rules > .rh-panel > h3 { font-size: var(--desk-size-head); margin: 8px 0 4px; }
+.rh .rh-p-rules > .rh-panel > p.rh-mute { margin: 0 0 12px; }
+.rh .rh-rules > .rh-rule { margin: 0 0 8px; padding: 18px 24px 16px; background: var(--desk-sheet); border-radius: var(--desk-corner-card); }
+.rh .rh-rules > .rh-rule > b { display: block; font-size: var(--desk-size-name); font-weight: 600; line-height: 1.55; }
+.rh .rh-rules > .rh-rule p { font-size: var(--desk-size-small); }
+
+/* the search for a card: each card it finds on a white card of its own */
+.rh .rh-panel.rh-found { background: transparent; border-radius: 0; padding: 0; }
+.rh ul.rh-hits { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(460px, 100%), 1fr)); }
+.rh ul.rh-hits li { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 14px 20px;
+  background: var(--desk-sheet); border-radius: var(--desk-corner-card); }
+.rh p.rh-hits { padding: 18px 24px; background: var(--desk-sheet); border-radius: var(--desk-corner-card); }
+.rh .rh-found > p.rh-lead { font-size: var(--desk-size-head); margin: 0; }
+
 /* the search for one card, on top of every page the server draws */
 .rh .rh-thead > .rh-find { float: right; margin: 0 0 4px 12px; }
 
@@ -260,6 +291,7 @@ _PAGE_CSS = """
 .rh .rh-tdoor { display: inline-flex; align-items: center; gap: 5px; }
 .rh .rh-tdoor > svg { flex: none; }
 .rh .rh-cv { position: relative; aspect-ratio: 260 / 111; background: var(--bg2); }
+.rh .rh-cv:has(> svg.rh-tall) { aspect-ratio: auto; }  /* a drawing with a row per name is as tall as its names */
 /* a drawing's labels are in its own units and grow with the cover: each step of width takes a smaller size */
 .rh .rh-gal .rh-cv { container-type: inline-size; }
 @container (min-width: 290px) { .rh .rh-gal .rh-cv .rh-ax { font-size: 11.7px; } }
@@ -286,7 +318,21 @@ _PAGE_CSS = """
 .rh.rh-dark .rh-cv .rh-shot { filter: invert(.92) hue-rotate(180deg); }
 .rh .rh-sc .rh-cv .rh-shot { position: absolute; inset: 0; }
 .rh .rh-cvbig > div { height: 100%; }
-.rh .rh-atnarrow { display: none; }
+/* which drawing of a card's figure is shown goes by the box's own width, so its labels are never under 13 px */
+.rh .rh-cvbig { container-type: inline-size; }
+.rh .rh-atmid, .rh .rh-atnarrow, .rh .rh-attiny { display: none; }
+@container (max-width: 759.98px) {
+  .rh .rh-atwide { display: none; }
+  .rh .rh-atmid { display: block; }
+}
+@container (max-width: 499.98px) {
+  .rh .rh-atmid { display: none; }
+  .rh .rh-atnarrow { display: block; }
+}
+@container (max-width: 299.98px) {
+  .rh .rh-atnarrow { display: none; }
+  .rh .rh-attiny { display: block; }
+}
 .rh .rh-cvpic { aspect-ratio: auto; margin: 12px 0 6px; border: 1px solid var(--line2); border-radius: var(--desk-corner-key); overflow: hidden; }
 .rh .rh-cvpic .rh-shot { height: auto; max-height: 460px; }
 .rh .rh-flg { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; color: var(--tx2); margin: 0 0 4px; }
@@ -327,7 +373,7 @@ _PAGE_CSS = """
 .rh .rh-cpanel h3 { margin: 0 0 2px; font-size: var(--desk-size-small); }
 .rh .rh-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--tx2); margin: 6px 0; }
 .rh .rh-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
-.rh .rh-chart { position: relative; height: 210px; margin: 10px 0 34px 32px; }
+.rh .rh-chart { position: relative; height: 210px; margin: 10px 0 44px 32px; } /* 44px: a week under a bar takes two lines */
 .rh .rh-chart .rh-gl { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line2); }
 .rh .rh-chart .rh-gl span { position: absolute; left: -32px; top: -9px; width: 27px; text-align: right; font-size: 13px; color: var(--tx2); }
 .rh .rh-chart .rh-cols { position: absolute; inset: 0; display: flex; gap: 8px; align-items: flex-end; border-bottom: 1px solid var(--line); }
@@ -350,12 +396,24 @@ _PAGE_CSS = """
 .rh .rh-cards th:last-child { min-width: 132px; }
 .rh .rh-rule { margin: 8px 0; }
 
-/* topic page */
-.rh .rh-thead { padding: 22px 28px; margin-bottom: 14px; }
+/* a card's page (G272): the card itself on one large sheet, and under it each block on a sheet of its own. What the
+   card says first, large: its title, its state and its result. */
+.rh .rh-thead { padding: 26px 32px 30px; margin-bottom: var(--desk-gap-4); }
 .rh .rh-idl { font-size: 13px; color: var(--tx2); }
+/* no title, column name or fold key leaves one character alone on its line, and a paragraph does not end on one */
+.rh :is(h1, h2, h3, h4, th, summary), .rh table.rh-fit td:first-child { text-wrap: balance; }
+.rh :is(p, li, .rh-verdict, .rh-dsaid) { text-wrap: pretty; }
 /* a card number never breaks at its hyphen */
 .rh .rh-nb, .rh .rh-cards td:first-child > a, .rh a.rh-rc > b, .rh a.rh-fcard { white-space: nowrap; }
-.rh .rh-thead h1 { font-size: 22px; margin: 6px 0 8px; }
+.rh .rh-thead h1 { font-size: var(--desk-size-title); line-height: 1.3; margin: 8px 0 12px; }
+.rh .rh-thead .rh-keys { gap: 8px; margin: 0 0 12px; }
+.rh .rh-thead .rh-keys .rh-pill { font-size: var(--desk-size-name); line-height: 26px; padding: 2px 16px; }
+/* a link to another page of the site is a white key with an edge, as on the other pages */
+.rh .rh-thead .rh-keys > a, .rh :is(.rh-tcols, .rh-side) .rh-blk p > b > a { display: inline-flex; align-items: center; min-height: 34px;
+  padding: 4px 14px; border: 1px solid var(--desk-well); border-radius: var(--desk-corner-key); background: var(--desk-sheet);
+  box-shadow: 0 2px 0 var(--desk-well); margin-bottom: 2px; font-size: var(--desk-size-small); font-weight: 600; }
+.rh .rh-thead .rh-keys > a:hover, .rh :is(.rh-tcols, .rh-side) .rh-blk p > b > a:hover { background: var(--desk-accent-soft); text-decoration: none; }
+.rh .rh-thead h2.rh-gap { font-size: var(--desk-size-head); margin: 28px 0 10px; }
 .rh .rh-steps { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0; }
 .rh .rh-steps span { font-size: 13px; color: var(--tx2); padding: 4px 12px; background: var(--bg2); border-radius: 999px; }
 .rh .rh-steps .rh-past { color: var(--tx); }
@@ -363,6 +421,7 @@ _PAGE_CSS = """
 .rh .rh-steps .rh-here { color: var(--bg); background: var(--tx); font-weight: 600; }
 .rh .rh-verdict { font-size: var(--desk-size-small); color: var(--tx2); }
 .rh .rh-verdict b { color: var(--tx); }
+.rh .rh-thead .rh-verdict { font-size: var(--desk-size-text); line-height: 1.7; color: var(--tx); }
 /* the card's two pages (G272): side by side, one under the other on a phone; a missing one is a dashed outline */
 .rh .rh-doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
 .rh .rh-door { position: relative; display: flex; gap: 10px; align-items: flex-start; padding: 14px 18px;
@@ -394,7 +453,15 @@ _PAGE_CSS = """
 .rh .rh-tmain table.rh-fit th { white-space: normal; vertical-align: bottom; }
 .rh .rh-tmain table.rh-fit th, .rh .rh-tmain table.rh-fit td { padding-left: 6px; padding-right: 6px; }
 .rh .rh-tmain table.rh-fit td:first-child { min-width: 8em; }
-.rh .rh-tcols { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 14px; align-items: start; }
+.rh .rh-tcols { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 0 var(--desk-gap-4); align-items: start; }
+.rh .rh-tcols > div { min-width: 0; }
+/* the sheets: the columns of a card's page, and the side column of the friends' card page */
+.rh :is(.rh-tcols, .rh-side) .rh-blk { background: var(--desk-sheet); border-radius: var(--desk-corner-sheet); padding: 24px 32px 26px;
+  margin-bottom: var(--desk-gap-4); min-width: 0; }
+.rh :is(.rh-tcols, .rh-side) .rh-bhead { margin-bottom: 12px; }
+.rh :is(.rh-tcols, .rh-side) .rh-bhead h2 { font-size: var(--desk-size-head); }
+.rh :is(.rh-tcols, .rh-side) .rh-bhead .rh-sub { font-size: var(--desk-size-small); color: var(--tx2); margin: 4px 0 0; }
+.rh :is(.rh-tcols, .rh-side) .rh-blk > :last-child { margin-bottom: 0; }
 .rh ol.rh-tl { list-style: none; padding: 0; margin: 0; }
 .rh li.rh-ev { display: grid; grid-template-columns: 44px 18px minmax(0, 1fr); gap: 0 10px; }
 .rh li.rh-ev .rh-when { font-size: 13px; color: var(--tx2); text-align: right; padding-top: 2px; }
@@ -404,7 +471,7 @@ _PAGE_CSS = """
   background: var(--card); border: 2px solid var(--tx3); }
 .rh li.rh-ev.rh-record .rh-rail::after { background: var(--tx2); border-color: var(--tx2); }
 .rh li.rh-ev .rh-body { padding-bottom: 14px; min-width: 0; }
-.rh li.rh-ev h4 { font-size: var(--desk-size-small); margin: 0 0 3px; }
+.rh li.rh-ev h4 { font-size: var(--desk-size-text); line-height: 1.5; margin: 0 0 4px; }
 .rh li.rh-ev .rh-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 13px; color: var(--tx2); }
 .rh li.rh-ev ul { font-size: var(--desk-size-small); color: var(--tx2); }
 
@@ -416,8 +483,6 @@ _PAGE_CSS = """
   .rh .rh-doors { grid-template-columns: 1fr; gap: 8px; }
 }
 @media (max-width: 760px) {
-  .rh .rh-atwide { display: none; }
-  .rh .rh-atnarrow { display: block; }
   .rh .rh-top .rh-in, .rh .rh-panes { padding-left: 12px; padding-right: 12px; }
   .rh .rh-top .rh-in { gap: 4px 12px; }
   .rh .rh-top .rh-find { flex: 1 1 8em; }
@@ -426,13 +491,18 @@ _PAGE_CSS = """
   .rh .rh-today > .rh-panel:first-child { padding: 4px 0 0; }
   .rh .rh-today > .rh-panel:first-child .rh-phead h2, .rh .rh-p-gal > .rh-panel > .rh-phead h2 { font-size: 24px; }
   .rh li.rh-wait, .rh .rh-ask { border-radius: 22px; padding: 14px 16px 12px; }
+  .rh .rh-p-team > .rh-panel > .rh-phead h2, .rh .rh-p-rules > .rh-panel > .rh-phead h2 { font-size: 24px; }
+  .rh .rh-p-team > .rh-panel > p.rh-lead, .rh .rh-found > p.rh-lead { font-size: var(--desk-size-name); }
+  .rh .rh-p-team > .rh-panel > .rh-scroll tr, .rh .rh-rules > .rh-rule, .rh ul.rh-hits li, .rh p.rh-hits { border-radius: 22px; padding: 14px 16px 12px; }
+  .rh .rh-p-team > .rh-panel > details > .rh-body, .rh .rh-p-rules > .rh-panel > details > .rh-body { border-radius: 24px; padding: 14px 16px 16px; }
   .rh ul.rh-run li { grid-template-columns: 1fr; gap: 4px; }
   .rh ul.rh-run .rh-pages { justify-content: flex-start; }
   .rh .rh-views { display: flex; }
-  .rh .rh-views label { flex: 1 1 auto; text-align: center; padding-left: 8px; padding-right: 8px; }
+  .rh .rh-views label { display: flex; flex: 1 1 auto; align-items: center; justify-content: center; min-height: 40px;
+    padding-left: 8px; padding-right: 8px; }
   .rh .rh-p-gal > .rh-panel:has(> .rh-views) > .rh-views { flex: 1 1 100%; }
   .rh #rh-gtog { display: inline-block; }
-  .rh .rh-gtog { display: inline-flex; align-items: center; min-height: 34px; margin: 0 10px 3px 0; padding: 4px 14px 4px 12px;
+  .rh .rh-gtog { display: inline-flex; align-items: center; min-height: 40px; margin: 0 10px 10px 0; padding: 4px 14px 4px 12px;
     border-radius: var(--desk-corner-key); background: var(--desk-sheet); box-shadow: 0 3px 0 var(--desk-well);
     font-size: var(--desk-size-small); font-weight: 600; color: var(--desk-accent-dark); cursor: pointer; }
   .rh .rh-gtog::before { content: "▸"; display: inline-block; width: 14px; color: var(--desk-ink2); }
@@ -441,9 +511,31 @@ _PAGE_CSS = """
   .rh #rh-gtog:not(:checked) + .rh-gtog + .rh-gtools { display: inline-flex; margin: 0; vertical-align: middle; }
   .rh #rh-gtog:not(:checked) + .rh-gtog + .rh-gtools > :not(.rh-gcnt) { display: none; }
   .rh .rh-v-list > details, .rh .rh-v-themes > .rh-scroll { border-radius: 24px; padding: 14px 16px 16px; }
+  /* a finger needs about 40 px (page_look has the tabs, boxes, keys and folds): the rows of a list of links are that
+     high and the link fills them; a link on its own gets a wider reach that moves nothing around it */
+  .rh ul.rh-fresh li:not(.rh-day) { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; min-height: 40px;
+    padding: 0; }
+  .rh ul.rh-fresh li > svg { margin-right: 0; }
+  .rh ul.rh-fresh li > a { display: inline-flex; align-items: center; min-height: 40px; }
+  .rh ul.rh-run li > a.rh-rc { display: block; padding: 9px 0; }
+  .rh .rh-rpts { padding-top: 2px; padding-bottom: 6px; }
+  .rh .rh-rpts a { display: inline-flex; align-items: center; min-height: 40px; }
+  .rh table.rh-stack td[data-h="报告"] { display: flex; flex-wrap: wrap; align-items: center; column-gap: 20px; }
+  .rh table.rh-stack td[data-h="报告"] br { display: none; }
+  .rh table.rh-stack td[data-h="报告"] a { display: inline-flex; align-items: center; min-height: 40px; }
+  .rh li.rh-ev .rh-meta a, .rh .rh-brand a, .rh .rh-idl a, .rh p > a:only-child, .rh .rh-v-themes td a { display: inline-block;
+    padding: 10px 6px; margin: -10px -6px; }
+  .rh .rh-wdo > a:not(.rh-mini), .rh li.rh-wait summary, .rh .rh-p-gal .rh-swt, .rh .rh-thead .rh-keys > a,
+  .rh .rh-tmain .rh-bcw input[type=text], .rh :is(.rh-tcols, .rh-side) .rh-blk p > b > a { min-height: 40px; }
+  .rh .rh-v-list > details > summary { min-height: 40px; padding: 5px 0; }
+  .rh :is(.rh-tcols, .rh-side) .rh-blk li > a { display: inline-block; padding: 10px 0; }
   .rh .rh-thead { padding: 16px 16px 18px; }
-  .rh .rh-thead > .rh-find { float: none; margin: 0 0 8px; }
+  .rh .rh-thead > .rh-find { float: none; margin: 0 0 10px; }
   .rh .rh-thead > .rh-find input { width: 100%; }
+  .rh .rh-thead h1 { font-size: 24px; }
+  .rh .rh-thead .rh-keys .rh-pill { font-size: var(--desk-size-text); }
+  .rh :is(.rh-tcols, .rh-side) .rh-blk { border-radius: 24px; padding: 16px 16px 18px; }
+  .rh .rh-bcw { padding: 10px 6px; }
   .rh li.rh-ev { grid-template-columns: 44px 18px minmax(0, 1fr); gap: 0 6px; }
   /* a table with sentences: each row a block, its cells under each other */
   .rh table.rh-stack, .rh table.rh-stack tbody { display: block; }
@@ -455,6 +547,19 @@ _PAGE_CSS = """
   .rh table.rh-fit th { white-space: normal; vertical-align: bottom; }
   .rh table.rh-fit th, .rh table.rh-fit td { padding-left: 5px; padding-right: 5px; }
   .rh table.rh-fit td:first-child { min-width: 8em; }
+  /* six weeks side by side: a date stays on one line, so 本周 keeps to the second line under its week */
+  .rh .rh-cpanel { padding: 12px 10px; }
+  .rh .rh-chart .rh-cols { gap: 3px; }
+  .rh .rh-chart .rh-x { white-space: nowrap; }
+}
+@media (max-width: 360px) {
+  /* the narrowest phones: a table of three books still fits its sheet */
+  .rh table.rh-fit th, .rh table.rh-fit td, .rh .rh-tmain table.rh-fit th, .rh .rh-tmain table.rh-fit td {
+    padding-left: 3px; padding-right: 3px; }
+  .rh table.rh-fit td:first-child, .rh .rh-tmain table.rh-fit td:first-child { min-width: 6em; }
+  /* no room for a date on one line there: it breaks at the dash, and the chart keeps room for three lines */
+  .rh .rh-chart { margin-bottom: 62px; }
+  .rh .rh-chart .rh-x { white-space: normal; }
 }
 """
 
@@ -1635,7 +1740,7 @@ def _week_line(v: state.View) -> str:
         limit = f"上限 {cap} 次{over}" if cap is not None else "上限不知道"
         trials = f"本周做了 {led['trials']} 次试验，{limit}。"
     merged = f"本周合并了 {week['total']} 个改动（PR）" + (f"，{share}" if share else "")
-    return f"<p>{trials}{merged}。</p>"
+    return f'<p class="lead">{trials}{merged}。</p>'
 
 
 def _stages(v: state.View) -> str:
@@ -2069,6 +2174,11 @@ def _team(v: state.View, links: Links) -> str:
     return out
 
 
+def _rule_cards(cards: Sequence[str]) -> str:
+    """Principles of a charter, each on a card of its own; on a wide page they stand in two columns (G272)."""
+    return f'<div class="rules">{"".join(cards)}</div>' if cards else ""
+
+
 def _rules(v: state.View, links: Links) -> str:
     out = "<h3>研究章程：怎么得到一个结果</h3>" + _research_charter(v, links)
     if v.reporting:  # nothing to show while the file is not on the main branch
@@ -2172,12 +2282,17 @@ def _research_charter(v: state.View, links: Links) -> str:
         if since
         else f'<p class="mute small">{esc(_status_zh(v.in_force))}。{original}。</p>'
     ]
-    for i in [k for k in v.blocks if re.fullmatch(r"P\d+", k)]:
-        out.append(
-            f'<div class="rule"><b>{i[1:]}．{said(i)}</b>{stale(i)}'
-            f'<p><span class="mute">为什么</span>　{said(i, "why")}</p>'
-            f'<p><span class="mute">案例</span>　{said(i, "case")}</p></div>'
+    out.append(
+        _rule_cards(
+            [
+                f'<div class="rule"><b>{i[1:]}．{said(i)}</b>{stale(i)}'
+                f'<p><span class="mute">为什么</span>　{said(i, "why")}</p>'
+                f'<p><span class="mute">案例</span>　{said(i, "case")}</p></div>'
+                for i in v.blocks
+                if re.fullmatch(r"P\d+", i)
+            ]
         )
+    )
 
     def undecided(i: str) -> str:
         return (
@@ -2272,11 +2387,13 @@ def _reporting_charter(v: state.View, links: Links) -> str:
         f'<p><span class="tag rec">{status}</span> '
         f'<span class="mute small">目前只有英文原文，没有翻译。{a(links.repo(state.charter.REPORTING), "REPORTING.md")}</span></p>'
     ]
+    cards = []
     for i in [k for k in v.reporting if re.fullmatch(r"R\d+", k)]:
         lines = v.reporting[i].text.splitlines()
         title = re.sub(r"^\*\*|\*\*$", "", lines[0])
         rest = "".join(_reporting_line(x) for x in lines[1:])
-        out.append(f'<div class="rule"><b>{esc(title)}</b>{rest}</div>')
+        cards.append(f'<div class="rule"><b>{esc(title)}</b>{rest}</div>')
+    out.append(_rule_cards(cards))
     groups: Dict[str, List[str]] = {}
     for i in v.reporting:
         if not re.fullmatch(r"R\d+", i):
@@ -2548,10 +2665,13 @@ def _figure_cover(f: figures.Figure) -> str:
 
 
 def _both_widths(draw) -> str:
-    """One drawing for a wide screen and one for a phone: a single one would be squeezed there, its labels with it."""
+    """Drawings for a small phone, a phone, a narrow column and a wide one, the one that fits the box shown (the
+    stylesheet's @container rules): a drawing squeezed to a column would draw its labels under 13 px.
+    """
     return (
-        f'<div class="cv cvbig"><div class="atwide">{draw(920, 220)}</div>'
-        f'<div class="atnarrow">{draw(330, 220)}</div></div>'
+        f'<div class="cv cvbig"><div class="atwide">{draw(760, 220)}</div>'
+        f'<div class="atmid">{draw(500, 220)}</div><div class="atnarrow">{draw(300, 220)}</div>'
+        f'<div class="attiny">{draw(260, 220)}</div></div>'
     )
 
 
@@ -3369,14 +3489,14 @@ def found(v: state.View, links: Links, said: str, hits: Sequence[pipeline.Row]) 
         for r in hits
     )
     told = (
-        f"<p>“{esc(said)}”对得上 {len(hits)} 张卡：</p><ul>{listed}</ul>"
+        f'<p class="lead">“{esc(said)}”对得上 {len(hits)} 张卡：</p><ul class="hits">{listed}</ul>'
         if hits
-        else f"<p>没有找到“{esc(said)}”。卡号（如 70、IDEA-070）或名字里的几个字都可以。</p>"
+        else f'<p class="hits">没有找到“{esc(said)}”。卡号（如 70、IDEA-070）或名字里的几个字都可以。</p>'
     )
     body = (
         f'<div class="thead"><div class="idl">{a(links.base + "/", "← 研究主页")}</div>'
         f"<h1>找卡：{esc(said)}</h1></div>"
-        f'<section class="panel">{told}</section>'
+        f'<section class="panel found">{told}</section>'
     )
     stamp = f"读取时间 {v.now:%Y-%m-%d %H:%M:%S}；刷新页面就重新读一遍"
     top = _top(
@@ -3471,6 +3591,30 @@ def _thread_origin(
     if decisions:
         rows.append("提到的决定：" + "、".join(f"{d}（{'、'.join(w)}）" for d, w in decisions))
     return _origin("thread", rows, "英文记录、编号和每次合并")
+
+
+def _lines(block: str) -> int:
+    """About how many lines a block of a card's page takes with its folds closed, its own padding included; 0 for none."""
+    if not block:
+        return 0
+    shown = re.sub(r"<details.*?</details>", "<p>▸</p>", block, flags=re.S)
+    pieces = (
+        re.sub(r"<[^>]+>", "", p).strip()
+        for p in re.split(r"</(?:p|li|h2|h3|h4|div|summary)>", shown)
+    )
+    return 2 + sum(1 + len(p) // 40 for p in pieces if p)
+
+
+def _two_columns(history: str, blocks: List[str]) -> Tuple[str, str]:
+    """The two columns under a card. The history opens the left one, and the first of the other blocks move under it
+    while that makes the columns more even. Their order stays, so a phone shows them one under another as before.
+    """
+    tall = [_lines(history)] + [_lines(b) for b in blocks]
+    moved = min(
+        range(len(blocks) + 1),
+        key=lambda k: abs(sum(tall[: k + 1]) - sum(tall[k + 1 :])),
+    )
+    return history + "".join(blocks[:moved]), "".join(blocks[moved:])
 
 
 def topic(
@@ -3610,10 +3754,11 @@ def topic(
         + "</section>"
     )
     stamp = f"读取时间 {v.now:%Y-%m-%d %H:%M:%S}；刷新页面就重新读一遍"
+    left, right = _two_columns("".join(tl), side)
     body = scope(
         head
         + extra  # a full-width block the server hands in (收益分布, G306)
-        + f'<div class="tcols"><div>{"".join(tl)}</div><div class="side">{"".join(side)}</div></div>'
+        + f'<div class="tcols"><div>{left}</div><div class="side">{right}</div></div>'
     )
     return _shell(
         f"{row.id} {row.zh}",

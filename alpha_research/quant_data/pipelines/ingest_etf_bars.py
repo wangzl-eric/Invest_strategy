@@ -67,6 +67,15 @@ Fetcher = Callable[[str], tuple[pd.DataFrame, dict[str, Any]]]
 VIX_UNIVERSE = "vix_etp"
 VIX_ETPS = ("VIXY", "VIXM", "VXX", "VXZ", "SVXY", "UVXY")
 
+#: Funds drawn as comparison lines on charts only (G312, DX217): QQQ for the Nasdaq-100, DIA for the Dow Jones.
+#: A dataset of their own (``yfinance/bars/benchmark_etf/1d``) with its own verification and owner sign-off, so
+#: that no strategy universe and no signed-off dataset changes because a line was added to a chart.
+BENCHMARK_UNIVERSE = "benchmark_etf"
+BENCHMARK_ETFS = ("QQQ", "DIA")
+
+#: Universes with a fixed list; ``etf_us`` reads ``UNIVERSE_FILE``.
+FIXED_UNIVERSES = {VIX_UNIVERSE: VIX_ETPS, BENCHMARK_UNIVERSE: BENCHMARK_ETFS}
+
 
 def dataset_ids(universe: str = UNIVERSE) -> tuple[DatasetId, DatasetId]:
     """(bars, corporate actions) dataset ids of one universe."""
@@ -276,16 +285,16 @@ def main() -> None:
     p.add_argument(
         "--universe",
         default=UNIVERSE,
-        choices=(UNIVERSE, VIX_UNIVERSE),
-        help="etf_us (default) or vix_etp, each its own dataset",
+        choices=(UNIVERSE, *FIXED_UNIVERSES),
+        help="etf_us (default), vix_etp or benchmark_etf, each its own dataset",
     )
     args = p.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     symbols = (
         [s.strip().upper() for s in args.symbols.split(",") if s.strip()]
         if args.symbols
-        else list(VIX_ETPS)
-        if args.universe == VIX_UNIVERSE
+        else list(FIXED_UNIVERSES[args.universe])
+        if args.universe in FIXED_UNIVERSES
         else load_universe()
     )
     m = ingest_etf_bars(symbols, universe=args.universe)
