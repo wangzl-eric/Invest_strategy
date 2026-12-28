@@ -305,9 +305,9 @@ function names(e){var P=window.Plotly,F=e._fullLayout,a=e.querySelector('.infola
  o=Math.ceil(o*1.2)+8;P.relayout(e,{height:F.height+o,'legend.y':F.legend.y-o/F._size.h}).then(charts)}
 function legends(){document.querySelectorAll('.js-plotly-plot').forEach(names)}
 document.addEventListener('DOMContentLoaded',function(){cols()});
-addEventListener('load',function(){small();boxes();cells();wide();cols(1);fit();charts();legends();setTimeout(function(){wide();charts();legends()},1500);
+addEventListener('load',function(){small();boxes();cells();wide();cols(1);fit();charts();legends();setTimeout(function(){small();wide();charts();legends()},1500);
  var m=window.MathJax;if(m&&m.startup&&m.startup.promise)m.startup.promise.then(fit)});
-document.addEventListener('toggle',function(){wide();cols(1);fit();charts();legends()},true);
+document.addEventListener('toggle',function(){small();wide();cols(1);fit();charts();legends()},true);
 addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function(){wide();cols(1);fit();charts();legends()},200)})})()""".replace(
     "%WIDE%", str(page_look.WIDE_FROM)
 )

@@ -79,8 +79,8 @@ before the charts draw: `book_chart` takes its phone form from `window.innerWidt
 the band of its kind (spaced for the sheet, `page_look.band(sheet=True)`), which still runs across the whole window: corners of 36 px (24 on a phone), 16 px of desk at each
 side (6 on a phone), at most 1,760 px wide plus its own margins. Table lines and head cells, note boxes, folds and the
 converted Markdown front get the shapes and colours of `page_look.DESK`; a verdict's green and red stay, and a wide table
-or formula scrolls inside the sheet. Nothing a reader reads is left under 13 px: the band's script lifts only what is
-smaller (charts, formulas, sub and sup keep their sizes). All of it is in the one style block and the one script, so words,
+or formula scrolls inside the sheet. The band's script lifts print smaller than 13 px, also in tables a page draws in its
+first moments (charts, formulas, sub and sup keep their sizes; so does a table that a page draws anew on a later click). All of it is in the one style block and the one script, so words,
 numbers and order do not change and `?raw=1` sends the file as it is. Three sorts of page get the band and the type but no
 sheet: one that draws a desk of its own (a style of its own names `--desk-ground`), one in `NOT_WIDE`, and one with a dark
 look of its own (a `<style>` names `prefers-color-scheme`; a script that only names it, as the chart library does, is not
