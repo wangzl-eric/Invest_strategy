@@ -95,6 +95,9 @@ def table(
     in_fall = pd.Series(month.isin(inside.index), index=z_week.index)
     used = pd.Series(month.isin(by_class.index), index=z_week.index)
     marks = [str(m) for m in inside.index]
+    # the plain one, as joint_falls_plan.md asks
+    # no overlap: each row holds the position changes of its own month only, no report is in two rows
+    error = inside.std(ddof=1) / np.sqrt(len(inside))
     rows = lambda t, idx: t.loc[t.index.isin(idx)]  # noqa: E731
     return {
         "reading": reading(inside.mean(), outside.mean()),
@@ -108,9 +111,7 @@ def table(
         "mean Z, joint falls": inside.mean().to_dict(),
         "mean Z, other months": outside.mean().to_dict(),
         "mean Z, joint falls without 2013": without.mean().to_dict(),
-        "standard error, joint falls": (
-            inside.std(ddof=1) / np.sqrt(len(inside))
-        ).to_dict(),
+        "standard error, joint falls": error.to_dict(),
         "share of joint falls in which funds sold": inside.lt(0).mean().to_dict(),
         "share of other months in which funds sold": outside.lt(0).mean().to_dict(),
         "producers took, joint falls": taken_by(

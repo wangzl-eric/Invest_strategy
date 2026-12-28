@@ -69,3 +69,12 @@
   check still says HOLD, because the plan and the empty results file came in one commit; left as it is on the lead's word.
 - Files: `knowledge/reports/IDEAS.md`, `alpha_research/research/card_reasons_zh.yaml`, `study.yaml` of both studies
 - Status: BLOCKED (paused by the owner)
+
+### 2026-12-28 — G315: the guard checks made green, three second readings (researcher session new-strategies)
+- PR 516 failed the repository's guard tests in four places. The standard error in `joint_falls.py` keeps its number and says why its
+  rows are separate. IDEA-105's page, the page on all strategies and IDEA-117's findings were read by a second reader (Sonnet).
+- The two old pages keep their correction: it repairs a wrong statement (60/40 lost money, not "shares and bonds both fell"). The
+  reader found one fault in it, now repaired: the 22 of 77 months come from other series than the page's futures, and the page says so.
+- Left for the lead, not changed: older phrases on IDEA-105's page that can still be read as "both fell"; what the page on all
+  strategies does not say about 1998; the reader's doubts on the wording of IDEA-117's findings (`second_reader.yaml`).
+- Status: BLOCKED (the commodity line stays paused)
