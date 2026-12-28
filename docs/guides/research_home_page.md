@@ -1017,14 +1017,26 @@ in the friends' edition.
   (`sixty_forty` where it may buy share funds and Treasuries, `equal_shares` otherwise). Add one only if it holds no
   exchange data.
 - **On the page, in order:** the card's one result and the list's `note` (where the card's name and the saved book
-  differ); one sentence with the answer; a line under it with the simple portfolio's own totals and the days outside
-  all four kinds; Sharpe, what is left a year after taking off what moves with the simple portfolio (the intercept, with
-  its t) beside the plain difference at equal volatility, the two betas, the monthly correlations, the deepest fall; the
-  red-line picture of `/returns`; the four blocks. Every sentence is written by rule from the numbers.
-- **Words by rule:** a total within half a point of zero is neither a gain nor a loss; two totals within 3 points are
-  差不多, and the page says so. 说明什么 names the class of funds that lost or made the money, funds of Treasury bills
-  count as one in 变动最大的, and the two bases of 占本金 are written in the table heads: holdings as saved, earnings at
-  10% volatility. Costs: the strategy and the old base book pay them; 60/40, the S&P 500 and the equal shares do not.
+  differ); for a long-only book, that the page reads that one and the card draws the other; what 简单组合 is where it is
+  equal shares (every fund it may buy, back to equal each day); that everything below is in sample; one sentence with the
+  answer; a line under it with the simple portfolio's own totals and the days outside the kinds that have a number;
+  Sharpe, what is left a year after taking off what moves with the simple portfolio (the intercept, with its t; 每年反而少
+  when it is negative) beside the plain difference at equal volatility, the two betas, the monthly correlations, the
+  deepest fall, and two sentences on why the second cell has two numbers; the red-line picture of `/returns`; the window,
+  what was multiplied and who pays costs; what the fund codes stand for; the four blocks. Every sentence is written by
+  rule from the numbers.
+- **Words by rule:** a total within half a point of zero is neither a gain nor a loss. Two totals under 3 points apart,
+  read as they are printed, are 差不多, everywhere (`closeup.compare`): the answer, the count line of each block (好 a 次，
+  差不多 b 次，差 c 次) and 说明什么. 说明什么 decides on the book's own total after costs: within half a point it names what
+  lost and what made it back and credits neither; otherwise one class of fund is called the main one (主要) only where
+  it is more than half of all that was gained, or lost. Funds of Treasury bills count as one in 变动最大的. A book that may
+  hold more than 30 funds is told by class. A column with no number on any row is not drawn, and a kind of bad day that
+  never happened in the record's years is said not to have happened. The two bases of 占本金 are written in the table
+  heads: holdings as saved, earnings at 10% volatility. Costs: the strategy and the old base book pay them; 60/40, the
+  S&P 500 and the equal shares do not.
+- **The address:** `?s=` takes a book's key or a card's id; anything else is said to be unknown and the first of the
+  list is shown. A list that cannot be read costs `/basket` one red line, not the fold it stands in. The kept page is
+  made again when main, a curve, the list, a lake file it reads or the card's result moves.
 - **The four rules** are `alpha_research/portfolio/bad_times.py` (the same ones `/basket`'s 危机时期 uses). Totals over a
   stretch, never a yearly rate; a stretch a record does not hold to its end is left out and said, never cut.
 - **Holdings** appear only where `portfolio/held.py` gives the saved series back to 1e-9; otherwise the page says so and

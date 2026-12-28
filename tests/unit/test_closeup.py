@@ -5,6 +5,7 @@ are worked out by hand in the comments.
 """
 
 import json
+import os
 from dataclasses import replace
 
 import numpy as np
@@ -159,15 +160,44 @@ def test_the_answer_says_where_it_made_and_lost_and_how_it_did_beside_its_simple
     ).replace("−", "-")
     # the other two days: 1.01^2 - 1 = +2.0% beside 1.02^2 - 1 = +4.0%
     under = closeup.under_answer(c, unions)
-    assert "这四类以外的日子，它合计 +2.0%，60/40 合计 +4.0%。" in under
-    assert "差 3 个点以内算差不多" in under
+    assert "这三类以外的日子，它合计 +2.0%，60/40 合计 +4.0%。" in under
+    assert "差不到 3 个点算差不多。" in under
 
 
 def test_a_total_of_next_to_nothing_is_neither_a_gain_nor_a_loss():
     c, d = made_case([-0.001, -0.001], [-0.01, -0.01])
     assert closeup.answer(c, [("衰退里", d)]).startswith("回头看，它在衰退里（")
     assert "不赚不亏" in closeup.answer(c, [("衰退里", d)])
-    assert "说不出" in closeup.answer(c, [("衰退里", d[:0])])
+    # no day of the kind in the record's years is not the same as no stretch it covers from end to end
+    assert closeup.answer(c, [("衰退里", d[:0])]) == (
+        "这条记录的年份里没有发生过经济衰退。所以说不出坏日子里它帮了还是拖了后腿。"
+    )
+    assert "一段也没有完整记录" in closeup.answer(c, [("衰退里", None)])
+    # one kind of two without a number: the other side of the answer says how many kinds it leaves
+    two, both = made_case([0.04, -0.01], [0.01, -0.01])
+    under = closeup.under_answer(two, [("衰退里", both[:1]), ("股市大跌时", None)])
+    assert "这一类以外的日子" in under and "四类" not in under
+
+
+def test_a_gap_is_read_from_the_two_totals_as_they_are_printed():
+    assert closeup.compare(0.0, -0.0296)[0] == "better"  # -3.0% as printed
+    assert closeup.compare(0.0, -0.0294)[0] == "near"  # -2.9% as printed
+    assert closeup.compare(-0.03, 0.0)[0] == "worse"
+    assert closeup.compare(None, 0.0) is None and closeup.compare(0.0, None) is None
+    # 2.98 points apart as worked out, 3.0 as the two are printed: the answer and the table say the same
+    c, d = made_case([0.0206], [-0.0092])
+    assert "和60/40比，衰退里更好。" in closeup.answer(c, [("衰退里", d)])
+    assert closeup._against(0.0206, -0.0092) == "比它好 3.0 个点"
+
+
+def test_the_count_line_of_a_block_uses_the_same_three_points():
+    c, _ = made_case([0.0], [0.0])
+    said = closeup._counted(c, [0.02, -0.01, -0.06], [-0.02, -0.01, -0.01])
+    assert said == "3 次里它赚钱 1 次。和60/40比：好 1 次，差不多 1 次，差 1 次。"
+    assert "（能比的 2 次）" in closeup._counted(
+        c, [0.02, -0.01, -0.06], [-0.02, None, -0.01]
+    )
+    assert closeup._counted(c, [0.02], [None]) == "1 次里它赚钱 1 次。"
 
 
 def test_a_move_between_two_funds_of_bills_is_no_move():
@@ -279,7 +309,7 @@ def test_every_line_stands_at_ten_over_the_strategy_s_days(lake):
     assert list(c.lines) == [
         "本策略",
         "60/40（它的简单组合）",
-        "标普 500",
+        basket.MARKET_SHOWN,  # the index at 10%, not the index
     ]  # the old base book is not beside itself
     for line in c.lines.values():
         assert line.std() * np.sqrt(252) == pytest.approx(0.10)
@@ -332,10 +362,62 @@ def test_the_numbers_are_those_of_the_returns_page(lake):
     assert "收益分布页上它的夏普是" in closeup._elsewhere(c, other)
 
 
-def test_an_address_the_list_does_not_have_shows_the_first_strategy(lake):
-    assert '<a href="/closeup?s=IDEA-902.long" aria-current="page">' in page_of(
-        lake, "IDEA-999"
+def test_an_address_the_list_does_not_have_says_so_and_shows_the_first(lake):
+    html = page_of(lake, "IDEA-999")
+    assert '<a href="/closeup?s=IDEA-902.long" aria-current="page">' in html
+    assert "这一页没有「IDEA-999」这条策略" in seen(html)
+    assert "这一页没有" not in seen(page_of(lake))
+    assert "<b>" not in page_of(lake, "%3Cb%3E").split("这一页没有「")[1][:20]
+
+
+def test_an_address_may_name_the_card_and_not_the_book():
+    listed_ = closeup.entries()
+    assert closeup.chosen(listed_, "IDEA-070").key == "IDEA-070.long"
+    assert closeup.chosen(listed_, "IDEA-070.ls").key == "IDEA-070.long"
+    assert closeup.chosen(listed_, "IDEA-037").key == closeup.OLD  # its card
+    assert closeup.chosen(listed_, "IDEA-07") is None
+    assert closeup.chosen(listed_, "") is None
+
+
+def test_the_kept_page_is_made_again_when_the_list_or_a_file_of_the_lake_moves(
+    lake, monkeypatch
+):
+    made = []
+    draw = closeup.body_of
+    monkeypatch.setattr(
+        closeup, "body_of", lambda *a, **k: made.append(1) or draw(*a, **k)
     )
+    page_of(lake, LONG)
+    page_of(lake, LONG)
+    assert len(made) == 1
+    later = (lake.root / IEF).stat().st_mtime + 60
+    os.utime(lake.root / IEF, (later, later))
+    page_of(lake, LONG)
+    assert len(made) == 2
+    text = closeup.LIST.read_text("utf-8")
+    closeup.LIST.write_text(
+        text.replace("simple: equal_shares}", "simple: equal_shares, note: 改过一句。}"),
+        "utf-8",
+    )
+    assert "改过一句。" in seen(page_of(lake, LONG))
+    assert len(made) == 3
+
+
+def test_the_kept_page_follows_the_card_s_result(lake, monkeypatch):
+    assert "结论：通过。" in seen(page_of(lake, LONG))
+    monkeypatch.setattr(closeup.page, "result_key", lambda row: "fail")
+    assert "结论：没通过。" in seen(page_of(lake, LONG))
+
+
+def test_a_list_that_cannot_be_read_costs_the_basket_page_one_red_line(
+    lake, tmp_path, monkeypatch
+):
+    bad = tmp_path / "bad.yaml"
+    bad.write_text("strategies:\n  - {key: IDEA-000, card: IDEA-000, simple: gold}\n")
+    monkeypatch.setattr(closeup, "LIST", bad)
+    html = crisis(lake, LONG)
+    assert "细看链接显示不出来" in seen(html)
+    assert "/closeup?s=" not in html
 
 
 def test_a_computer_without_the_lake_still_opens_the_page(world, tmp_path, monkeypatch):
@@ -355,13 +437,42 @@ def test_the_basket_page_leads_here_for_a_listed_strategy(lake):
 
 
 def test_the_reading_line_says_in_which_class_the_money_was_lost_and_what_stood_against_it():
-    # shares lose 3 + 2 = 5, the Treasury fund makes 2, costs are not a class: lost on the whole, so the loss leads
+    # shares lose 3 + 2 = 5, the Treasury fund makes 2, costs are not a class: 3.1 lost on the whole, so the loss leads
     parts = pd.Series({"SPY": -0.03, "EFA": -0.02, "IEF": 0.02, hd.COSTS: -0.001})
     kinds = closeup._by_class(parts)
     assert kinds["股票"] == pytest.approx(-0.05)
-    assert closeup._reading(kinds) == "亏主要在股票（-5.0%），中长期美债补回 +2.0%"
-    assert closeup._reading(-kinds) == "主要靠股票赚的（+5.0%），中长期美债亏掉 -2.0%"
-    assert closeup._reading(kinds * 0) == ""
+    assert closeup._reading(kinds, -0.031, 0.0, -0.001) == (
+        "亏主要在股票（-5.0%），中长期美债补回 2.0%"
+    )
+    assert closeup._reading(-kinds, 0.029, 0.0, -0.001) == (
+        "主要靠股票赚的（+5.0%），中长期美债亏掉 2.0%"
+    )
+    assert closeup._reading(kinds * 0, -0.001) == ""
+
+
+def test_a_total_of_next_to_nothing_names_both_sides_and_credits_neither():
+    kinds = pd.Series({"短债": 0.05, "信用债": -0.04, "股票": -0.005})
+    said = closeup._reading(kinds, -0.002, 0.0, -0.007)
+    assert said == "信用债、其他几类和成本亏掉的，由短债补回"
+    assert "主要" not in said
+
+
+def test_one_class_is_called_the_main_one_only_when_it_is_most_of_it():
+    gains = pd.Series({"股票": 0.030, "商品": 0.025, "短债": 0.020})
+    assert closeup._reading(gains, 0.075) == "赚得最多的是股票（+3.0%），其次是商品（+2.5%）"
+    assert closeup._reading(-gains, -0.075) == "亏得最多的是股票（-3.0%），其次是商品（-2.5%）"
+    costly = pd.Series({"股票": 0.012, "信用债": -0.002})
+    assert closeup._reading(costly, -0.010, 0.0, -0.020) == "亏主要是成本，股票补回 1.2%"
+
+
+def test_the_line_below_a_block_decides_on_the_book_s_own_total(monkeypatch):
+    # the classes and costs add to -0.2%: neither a gain nor a loss, whatever one class made
+    c, d = made_case([-0.001, -0.001], [-0.01, -0.01])
+    parts = pd.Series({"SPY": -0.040, "SHY": 0.045, hd.COSTS: -0.007})
+    monkeypatch.setattr(closeup, "_parts", lambda case, days_: parts)
+    said = closeup._meaning(c, d)
+    assert said.startswith("这些日子合起来不赚不亏：股票和成本亏掉的，由短债补回，成本一共 0.7%。")
+    assert "主要靠" not in said
 
 
 def test_two_totals_three_points_apart_or_less_are_about_the_same():

@@ -15,6 +15,7 @@ by one multiple a series over the strategy's own days.
 from __future__ import annotations
 
 import html
+import re
 import threading
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -47,14 +48,40 @@ FLAT_TOTAL = 0.005  # a total this close to 0 is neither a gain nor a loss: half
 CLOSE = 0.03  # two totals this close are 差不多: 3 points, said on the page
 #: the funds of Treasury bills: a move from one of them to another is no move
 BILLS = "短债基金"
+#: a book that may hold more funds than this is told by class of fund, not fund by fund
+MANY = 30
+#: what the codes of the funds on the page stand for
+TICKERS = {
+    "SPY": "美股大盘",
+    "IWM": "美股小盘",
+    "EFA": "美国以外发达市场股票",
+    "EEM": "新兴市场股票",
+    "EWJ": "日本股票",
+    "IEF": "7 到 10 年期美国国债",
+    "TLT": "20 年以上美国国债",
+    "SHY": "1 到 3 年期美国国债",
+    "TIP": "通胀保值国债",
+    "BIL": "1 到 3 个月国库券",
+    "SGOV": "3 个月以内国库券",
+    "LQD": "投资级公司债",
+    "HYG": "高收益公司债",
+    "EMB": "新兴市场美元债",
+    "GLD": "黄金",
+    "SLV": "白银",
+    "CPER": "铜",
+    "USO": "原油",
+    "DBA": "农产品",
+    "GSG": "一篮子商品",
+}
+_UNBROKEN = re.compile(r"\d{4}-\d{2}(?:-\d{2})?|美元")
 esc = html.escape
 
-#: the four blocks: key, title, and the words the answer on top uses
+#: the four blocks: key, title, the words the answer on top uses, and what it is called where it never happened
 BLOCKS = (
-    ("recessions", "经济衰退", "衰退里"),
-    ("storms", "波动率冲高（VIX 高过 25）", "波动冲高时"),
-    ("falls", "股市大跌", "股市大跌时"),
-    ("months", "股票、国债、美元一起跌的月份", "股债美元齐跌的月份"),
+    ("recessions", "经济衰退", "衰退里", "经济衰退"),
+    ("storms", "波动率冲高（VIX 高过 25）", "波动冲高时", "VIX 高过 25 的日子"),
+    ("falls", "股市大跌", "股市大跌时", "股市大跌"),
+    ("months", "股票、国债、美元一起跌的月份", "股债美元齐跌的月份", "股、债、美元一起跌的月份"),
 )
 
 
@@ -160,13 +187,29 @@ def beyond(book: pd.Series, simple: pd.Series) -> Optional[Tuple[float, float, f
     return fit["alpha_annual"], fit["alpha_tstat"], direct
 
 
-def told(parts: pd.Series) -> List[Tuple[str, float]]:
-    """The rows of who earned and who lost, which add up to the book's total: every holding where there are few, else
-    the :data:`LEADERS` best and worst and the rest as one; then the cash line and the costs.
-    """
+def _by_class(parts: pd.Series) -> pd.Series:
+    """The parts of the holdings added up by class of fund; costs and interest are left out."""
     own = parts.drop([hd.COSTS, hd.INTEREST], errors="ignore")
+    return own.groupby([_class(n) for n in own.index]).sum()
+
+
+def _class(fund_name: object) -> str:
+    return next(
+        (k for k, funds in bp.CLASSES.items() if str(fund_name) in funds), bp.OTHER
+    )
+
+
+def told(parts: pd.Series, by_class: bool = False) -> List[Tuple[str, float]]:
+    """The rows of who earned and who lost, which add up to the book's total: every holding where there are few, else
+    the :data:`LEADERS` best and worst and the rest as one; or one row a class of fund (``by_class``); then the cash
+    line and the costs.
+    """
+    if by_class:
+        own = _by_class(parts)
+    else:
+        own = parts.drop([hd.COSTS, hd.INTEREST], errors="ignore")
     own = own[own.abs() > 5e-5].sort_values(ascending=False)
-    if len(own) <= SHOWN:
+    if by_class or len(own) <= SHOWN:
         rows = [(str(k), float(v)) for k, v in own.items()]
     else:
         best = own[own > 0].head(LEADERS)
@@ -181,6 +224,18 @@ def told(parts: pd.Series) -> List[Tuple[str, float]]:
         rows.append(("现金的利息和借钱费用", cash))
     rows.append(("成本", float(parts[hd.COSTS])))
     return rows
+
+
+def compare(
+    mine: Optional[float], theirs: Optional[float]
+) -> Optional[Tuple[str, float]]:
+    """Which way ``mine`` stands against ``theirs`` ("better", "near", "worse") and the gap, from the two totals as
+    they are printed (to a tenth of a point). Under :data:`CLOSE` they are 差不多. None where one has no number.
+    """
+    if mine is None or theirs is None:
+        return None
+    gap = round((round(mine, 3) - round(theirs, 3)) * 1000) / 1000
+    return ("near" if abs(gap) < CLOSE else "better" if gap > 0 else "worse"), gap
 
 
 # ----------------------------------------------------------------------------- reading
@@ -260,7 +315,7 @@ def case(
     wanted: List[Tuple[str, Optional[pd.Series]]] = [(simple_name, simple)]
     if entry.key != OLD:
         wanted.append(("旧底仓", None if old is None else old.daily))
-    wanted.append(("标普 500", market))
+    wanted.append((basket.MARKET_SHOWN, market))
     if entry.simple != "sixty_forty":
         wanted.append(("60/40", mixed))
     lines, missing = {"本策略": sized}, []
@@ -327,21 +382,24 @@ def _signed(x: Optional[float]) -> str:
 def _performance(
     c: Case, rows: Sequence[Tuple[str, pd.DatetimeIndex]], first: str
 ) -> str:
-    """Totals over each row's days, every line at 10%."""
-    head = [first, *c.lines]
+    """Totals over each row's days, every line at 10%. A line with no number on any row has no column."""
+    totals = {n: [total(v, days) for _, days in rows] for n, v in c.lines.items()}
+    names = [
+        n for n, t in totals.items() if n == "本策略" or any(x is not None for x in t)
+    ]
     body = [
         [
             label,
             *(
-                f"<b>{_signed(total(v, days))}</b>"
-                if n == 0
-                else _signed(total(v, days))
-                for n, v in enumerate(c.lines.values())
+                f"<b>{_signed(totals[n][i])}</b>"
+                if n == "本策略"
+                else _signed(totals[n][i])
+                for n in names
             ),
         ]
-        for label, days in rows
+        for i, (label, _) in enumerate(rows)
     ]
-    return page._table(head, body, 1, stack=True)
+    return page._table([first, *names], body, 1, stack=True)
 
 
 def _parts(c: Case, days: pd.DatetimeIndex) -> Optional[pd.Series]:
@@ -355,11 +413,17 @@ def _parts(c: Case, days: pd.DatetimeIndex) -> Optional[pd.Series]:
         return None
 
 
+def _many(c: Case) -> bool:
+    """Whether the book is told by class of fund: it may hold more than :data:`MANY` of them."""
+    h = c.held
+    return h is not None and h.weights is not None and len(h.weights.columns) > MANY
+
+
 def _who(c: Case, days: pd.DatetimeIndex) -> str:
     parts = _parts(c, days)
     if parts is None:
         return ""
-    rows = [[esc(name), _signed(v)] for name, v in told(parts)]
+    rows = [[esc(name), _signed(v)] for name, v in told(parts, _many(c))]
     rows.append(["<b>合计（本策略）</b>", f"<b>{_signed(total(c.lines['本策略'], days))}</b>"])
     return page._table(["赚亏在谁身上", "占本金（调到 10% 波动后）"], rows, 1, fit=True)
 
@@ -374,6 +438,12 @@ def _bills_as_one(h: hd.Held) -> hd.Held:
     return replace(h, weights=weights)
 
 
+def _as_classes(h: hd.Held) -> hd.Held:
+    """``h`` with one column a class of fund."""
+    weights = h.weights.T.groupby([_class(n) for n in h.weights.columns]).sum().T
+    return replace(h, weights=weights)
+
+
 def _positions(c: Case, stood: basket.Stood, days: pd.DatetimeIndex) -> str:
     """What the book held going in, on average, and what moved most (as a share of its capital, as saved)."""
     before = basket._holding(stood, c.item, days, before=True)
@@ -383,7 +453,7 @@ def _positions(c: Case, stood: basket.Stood, days: pd.DatetimeIndex) -> str:
     if h is not None and h.proof and not c.item.futures:
         mine = h.weights.index[h.weights.index.isin(days)]
         if len(mine):
-            a = _bills_as_one(h).around(mine)
+            a = (_as_classes if _many(c) else _bills_as_one)(h).around(mine)
             if a.largest is not None and a.before is not None:
                 was, now = a.before[a.largest], a.furthest[a.largest]
                 moved = (
@@ -391,8 +461,9 @@ def _positions(c: Case, stood: basket.Stood, days: pd.DatetimeIndex) -> str:
                     if abs(now - was) < 0.005
                     else f"{esc(a.largest)}：{was:.0%} → {now:.0%}"
                 )
+    most = "变动最大的一类" if _many(c) else "变动最大的（短债基金合在一起算）"
     return page._table(
-        ["持仓", "开始前拿着", "期间平均", "变动最大的（短债基金合在一起算；开始前 → 期间最远）"],
+        ["持仓", "开始前拿着", "期间平均", f"{most}：开始前 → 期间最远"],
         [["占本金（原账，没放大）", before, average, moved]],
         9,
         stack=True,
@@ -431,60 +502,91 @@ def _left_out(
             part += 1
     said = ""
     if earlier:
-        said += f"更早的 {earlier} 次（{since} 年以来的）这条记录还没开始，没有算。"
+        said += f"{since} 年以来另有 {earlier} 次发生在这条记录开始之前，没有算。"
     if part:
         said += f"另有 {part} 次记录只盖住一部分，没有算（不截断）。"
     return said
 
 
 def _against(mine: Optional[float], theirs: Optional[float]) -> str:
-    """How ``mine`` stands against ``theirs`` in points of total return, with the same 差不多 as the sentence on top;
-    '' where one of the two has no number."""
-    if mine is None or theirs is None:
+    """How ``mine`` stands against ``theirs`` in points of total return, by :func:`compare`; '' where one of the two
+    has no number."""
+    said = compare(mine, theirs)
+    if said is None:
         return ""
-    gap = round(mine, 3) - round(theirs, 3)  # as the two are printed
-    if abs(gap) < CLOSE:
+    way, gap = said
+    if way == "near":
         return f"和它差不多（差 {abs(gap) * 100:.1f} 个点）"
-    return f"比它{'好' if gap > 0 else '差'} {abs(gap) * 100:.1f} 个点"
+    return f"比它{'好' if way == 'better' else '差'} {abs(gap) * 100:.1f} 个点"
 
 
-def _by_class(parts: pd.Series) -> pd.Series:
-    """The parts of the holdings added up by class of fund; costs and interest are left out."""
-    of = {fund: name for name, funds in bp.CLASSES.items() for fund in funds}
-    own = parts.drop([hd.COSTS, hd.INTEREST], errors="ignore")
-    return own.groupby([of.get(str(n), bp.OTHER) for n in own.index]).sum()
+def _and(names: Sequence[str]) -> str:
+    return "和".join(["、".join(names[:-1]), names[-1]]) if len(names) > 1 else names[0]
 
 
-def _reading(kinds: pd.Series) -> str:
-    """One clause: in which class the money was lost or made, and what stood against it."""
-    made = kinds[kinds > NOTHING].sort_values(ascending=False)
-    lost = kinds[kinds < -NOTHING].sort_values()
-    if len(lost) and (kinds.sum() < 0 or not len(made)):
-        said = f"亏主要在{lost.index[0]}（{_signed(float(lost.iloc[0]))}）"
-        return said + (
-            f"，{made.index[0]}补回 {_signed(float(made.iloc[0]))}" if len(made) else ""
-        )
-    if not len(made):
+def _reading(
+    kinds: pd.Series, mine: float, interest: float = 0.0, costs: float = 0.0
+) -> str:
+    """One clause on who made and who lost, decided on the book's own total after costs ``mine``.
+
+    Where that total is neither a gain nor a loss (:data:`FLAT_TOTAL`), both sides are named and neither is credited.
+    Else the side of the total leads, and one name is called the main one only where it is more than half of all that
+    was gained (or lost, costs among the losses). ``costs`` and ``interest`` are signed as the holdings give them.
+    """
+    signed = {str(k): float(v) for k, v in kinds.items() if abs(v) > NOTHING}
+    if abs(interest) > NOTHING:
+        signed["现金的利息和借钱费用"] = float(interest)
+    made = sorted(((v, k) for k, v in signed.items() if v > 0), reverse=True)
+    lost = sorted((v, k) for k, v in signed.items() if v < 0)
+    paid = max(-costs, 0.0)
+    if abs(mine) <= FLAT_TOTAL:
+        losers = [k for _, k in lost[:1]] + (["其他几类"] if len(lost) > 1 else [])
+        losers += ["成本"] if paid > NOTHING else []
+        winners = [k for _, k in made[:1]] + (["其他几类"] if len(made) > 1 else [])
+        return f"{_and(losers)}亏掉的，由{_and(winners)}补回" if losers and winners else ""
+    if mine > 0:
+        if not made:
+            return ""
+        v, k = made[0]
+        if v > sum(x for x, _ in made) / 2:
+            said = f"主要靠{k}赚的（{_signed(v)}）"
+        else:
+            said = f"赚得最多的是{k}（{_signed(v)}），其次是{made[1][1]}（{_signed(made[1][0])}）"
+        return said + (f"，{lost[0][1]}亏掉 {-lost[0][0]:.1%}" if lost else "")
+    gross = paid - sum(x for x, _ in lost)
+    if paid > gross / 2:
+        said = "亏主要是成本"
+    elif not lost:
         return ""
-    said = f"主要靠{made.index[0]}赚的（{_signed(float(made.iloc[0]))}）"
-    return said + (
-        f"，{lost.index[0]}亏掉 {_signed(float(lost.iloc[0]))}" if len(lost) else ""
-    )
+    else:
+        v, k = lost[0]
+        if -v > gross / 2:
+            said = f"亏主要在{k}（{_signed(v)}）"
+        elif len(lost) > 1:
+            said = f"亏得最多的是{k}（{_signed(v)}），其次是{lost[1][1]}（{_signed(lost[1][0])}）"
+        else:
+            said = f"{k}亏掉 {-v:.1%}"
+    return said + (f"，{made[0][1]}补回 {made[0][0]:.1%}" if made else "")
 
 
-def _meaning(c: Case, days: pd.DatetimeIndex) -> str:
+def _meaning(c: Case, days: pd.DatetimeIndex, these: str = "这些日子") -> str:
     """说明什么, by rule: in which class of fund the money was made and lost over all these days, and how the total
     stands against the simple portfolio."""
     mine = total(c.lines["本策略"], days)
     theirs = total(c.lines.get(c.simple), days)
+    flat = mine is not None and abs(mine) <= FLAT_TOTAL
     said = []
     parts = _parts(c, days)
-    if parts is not None:
-        reading = _reading(_by_class(parts))
+    if parts is not None and mine is not None:
+        costs = float(parts[hd.COSTS])
+        reading = _reading(
+            _by_class(parts), mine, float(parts.get(hd.INTEREST, 0.0)), costs
+        )
         if reading:
             said.append(esc(reading))
-        said.append(f"成本一共 {_signed(float(parts[hd.COSTS]))}")
-    out = "这些日子合起来，" + ("，".join(said) + "。" if said else "")
+        said.append(f"成本一共 {max(-costs, 0.0):.1%}")
+    out = f"{these}合起来" + ("不赚不亏" if flat else "")
+    out += (("：" if flat else "，") + "，".join(said) + "。") if said else "，"
     out += f"本策略合计 {_signed(mine)}"
     gap = _against(mine, theirs)
     return out + (
@@ -494,15 +596,18 @@ def _meaning(c: Case, days: pd.DatetimeIndex) -> str:
 
 #: said under a block of stretches only where the book's holdings are proven and so shown
 HOW_WHO = (
-    "点开一段看持仓：持仓按存下来的原账写；赚亏在谁身上按放大或缩小到 10% 之后算，竖着加起来等于本策略的数。"
+    "点开一段看持仓：持仓按原账写（原账是研究里记录下来的那本账，没有按这一页的倍数放大或缩小）；"
+    "赚亏在谁身上按放大或缩小到 10% 之后算，竖着加起来等于本策略的数。"
     "短债基金的数是比国库券利率多出或少掉的部分，略低就显示为亏。"
 )
+#: said beside it of a long-only book traded with a no-trade band
+HOW_BAND = "持仓有时略超过 100%、同时借一点钱：偏离不大就不调仓，旧仓位会稍稍偏大。"
 HOW = {
     "recessions": "表里是这一段从头到尾一共赚亏多少（超过现金、各自按 10% 波动），不换算成一年；"
     "中间可能跌得比合计深得多；写 — 的格子是那一条没有盖满这一段。",
     "storms": "两行的天数差很多，不要上下比总数；每一行横着看，本策略和它的简单组合、标普比。再看五段里哪一段最差；"
     "每一段都是从头到尾的合计，中间可能跌得深得多。",
-    "falls": "一行是一次大跌，从高点到低点；本策略这一列和它的简单组合比，看少亏了多少。",
+    "falls": "一行是一次大跌，从高点到低点；本策略这一列和它的简单组合比，看它多亏还是少亏。",
     "months": "第一行把三样一起跌的月份连在一起算；第二行是股和债一起跌的月份，作对照。",
 }
 
@@ -520,6 +625,19 @@ def _no_data(key: str, title: str, what: str) -> str:
     )
 
 
+def _counted(c: Case, got: Sequence[float], simple: Sequence[Optional[float]]) -> str:
+    """ "N 次里它赚钱 K 次。和X比：好 a 次，差不多 b 次，差 c 次。", every comparison by :func:`compare`."""
+    line = f"{len(got)} 次里它赚钱 {sum(x > NOTHING for x in got)} 次。"
+    ways = [w[0] for w in map(compare, got, simple) if w is not None]
+    if not ways:
+        return line
+    some = "" if len(ways) == len(got) else f"（能比的 {len(ways)} 次）"
+    return line + (
+        f"和{c.simple.split('（')[0]}比{some}：好 {ways.count('better')} 次，"
+        f"差不多 {ways.count('near')} 次，差 {ways.count('worse')} 次。"
+    )
+
+
 def _episodes(
     c: Case,
     d: basket._Days,
@@ -529,39 +647,44 @@ def _episodes(
     every: Sequence[pd.DatetimeIndex],
     rule: str,
     label,
-) -> Tuple[str, pd.DatetimeIndex]:
-    """A block of named stretches (recessions, share falls): each with its totals and its own holdings."""
+) -> Tuple[str, Optional[pd.DatetimeIndex]]:
+    """A block of named stretches (recessions, share falls): each with its totals and its own holdings. With it, the
+    days of the block: empty where none happened in the record's years, None where no number can be given.
+    """
+    index = c.daily.index
     seen = [x for x in every if d.over(c.daily, x) is not None]
     skipped = _left_out(every, seen, c, d.calendar[0].year)
-    none = pd.DatetimeIndex([])
     if not seen:
-        return _no_data(key, title, f"{rule}这条记录没有从头到尾盖住任何一次。{skipped}"), none
-    index = c.daily.index
+        if any(x[-1] >= index[0] and x[0] <= index[-1] for x in every):
+            why, none = "这条记录没有从头到尾盖住任何一次。", None
+        else:
+            why = f"{index[0]:%Y} 到 {index[-1]:%Y} 年里没有发生过。"
+            none = pd.DatetimeIndex([])
+        return _no_data(key, title, f"{rule}{why}{skipped}"), none
     named = [(label(x), bt.days_of(index, x, d.calendar)) for x in seen]
     got = [total(c.lines["本策略"], days) for _, days in named]
     simple = [total(c.lines.get(c.simple), days) for _, days in named]
-    won = sum(x > NOTHING for x in got)
-    better = sum(a - b > NOTHING for a, b in zip(got, simple) if b is not None)
-    compared = sum(b is not None for b in simple)
-    line = f"{len(seen)} 次里它赚钱 {won} 次"
-    if compared:
-        line += f"，比{c.simple.split('（')[0]}好 {better} 次"
     union = over_all(index, seen, d.calendar)
     body = f"<p>{rule}{skipped}</p>" + _performance(c, named, "时期")
     body += "".join(
         _one(c, stood, f"cl-{c.entry.key}-{key}-{days[0]:%Y%m%d}", label_, days)
         for label_, days in named
     )
-    how = HOW[key] + (
-        HOW_WHO if key == "recessions" and _parts(c, union) is not None else ""
+    how = HOW[key]
+    if key == "recessions" and _parts(c, union) is not None:
+        how += HOW_WHO + (HOW_BAND if c.item.key.endswith(".long") else "")
+    return (
+        _section(key, title, _counted(c, got, simple), body, how, _meaning(c, union)),
+        union,
     )
-    return _section(key, title, line + "。", body, how, _meaning(c, union)), union
 
 
-def _recessions(c: Case, d, stood, s: Stretches) -> Tuple[str, pd.DatetimeIndex]:
+def _recessions(
+    c: Case, d, stood, s: Stretches
+) -> Tuple[str, Optional[pd.DatetimeIndex]]:
     key, title = BLOCKS[0][:2]
     if s.recessions is None:
-        return _no_data(key, title, "读不到 NBER 的衰退月份，这一段算不了。"), pd.DatetimeIndex([])
+        return _no_data(key, title, "读不到 NBER 的衰退月份，这一段算不了。"), None
     return _episodes(
         c,
         d,
@@ -574,7 +697,7 @@ def _recessions(c: Case, d, stood, s: Stretches) -> Tuple[str, pd.DatetimeIndex]
     )
 
 
-def _falls(c: Case, d, stood, s: Stretches) -> Tuple[str, pd.DatetimeIndex]:
+def _falls(c: Case, d, stood, s: Stretches) -> Tuple[str, Optional[pd.DatetimeIndex]]:
     key, title = BLOCKS[2][:2]
     return _episodes(
         c,
@@ -589,15 +712,17 @@ def _falls(c: Case, d, stood, s: Stretches) -> Tuple[str, pd.DatetimeIndex]:
     )
 
 
-def _storms(c: Case, d, stood, s: Stretches) -> Tuple[str, pd.DatetimeIndex]:
+def _storms(c: Case, d, stood, s: Stretches) -> Tuple[str, Optional[pd.DatetimeIndex]]:
     key, title = BLOCKS[1][:2]
-    none = pd.DatetimeIndex([])
     if s.storms is None or s.vix.index[0] > c.daily.index[0]:
-        return _no_data(key, title, "读不到盖住这些年份的 VIX，这一段算不了。"), none
+        return _no_data(key, title, "读不到盖住这些年份的 VIX，这一段算不了。"), None
     index = c.daily.index
     inside, outside, part = bt.inside_outside(index, s.storms, d.calendar)
+    if not len(inside) and not len(part):
+        why = f"{index[0]:%Y} 到 {index[-1]:%Y} 年里 VIX（美股的恐慌指数）没有高过 25。"
+        return _no_data(key, title, why), pd.DatetimeIndex([])
     if not len(inside) or not len(outside):
-        return _no_data(key, title, "这些年份里的日子分不成两半。"), none
+        return _no_data(key, title, "这些年份里的日子分不成两半。"), None
     seen = [x for x in s.storms if d.over(c.daily, x) is not None]
     mine = total(c.lines["本策略"], inside)
     line = (
@@ -605,8 +730,8 @@ def _storms(c: Case, d, stood, s: Stretches) -> Tuple[str, pd.DatetimeIndex]:
         f"其余日子合计 {_signed(total(c.lines['本策略'], outside))}。"
     )
     body = (
-        "<p>VIX 高过 25 的日子和它前后各 10 个交易日，连在一起算一段。"
-        + ("记录只盖住一部分的段两边都不算。" if part else "")
+        "<p>VIX（美股的恐慌指数）高过 25 的日子和它前后各 10 个交易日，连在一起算一段。"
+        + ("记录只盖住一部分的段，这些日子和其余日子里都不算。" if part else "")
         + "</p>"
         + _performance(c, [("这些日子合计", inside), ("其余日子合计", outside)], "时期")
         + page._table(
@@ -670,11 +795,10 @@ def _month_table(c: Case, months: Sequence[pd.DatetimeIndex]) -> str:
     return _performance(c, rows, "月份")
 
 
-def _months(c: Case, d, stood, s: Stretches) -> Tuple[str, pd.DatetimeIndex]:
+def _months(c: Case, d, stood, s: Stretches) -> Tuple[str, Optional[pd.DatetimeIndex]]:
     key, title = BLOCKS[3][:2]
-    none = pd.DatetimeIndex([])
     if s.months is None:
-        return _no_data(key, title, "读不到美元指数（DTWEXBGS），这一段算不了。"), none
+        return _no_data(key, title, "读不到美元指数（DTWEXBGS），这一段算不了。"), None
     index = c.daily.index
     sets = []
     for label, months in (("股、债、美元一起跌", s.months), ("股和债一起跌（不论美元）", s.two)):
@@ -682,7 +806,10 @@ def _months(c: Case, d, stood, s: Stretches) -> Tuple[str, pd.DatetimeIndex]:
         sets.append((label, seen, over_all(index, seen, d.calendar)))
     label, seen, days = sets[0]
     if not seen:
-        return _no_data(key, title, "这条记录里没有一个月是三样一起跌的。"), none
+        if any(x[-1] >= index[0] and x[0] <= index[-1] for x in s.months):
+            return _no_data(key, title, "三样一起跌的月份，这条记录没有一个是从头到尾盖住的。"), None
+        why = f"{index[0]:%Y} 到 {index[-1]:%Y} 年里没有一个月是三样一起跌的。"
+        return _no_data(key, title, why), pd.DatetimeIndex([])
     got = [total(c.lines["本策略"], bt.days_of(index, x, d.calendar)) for x in seen]
     lost = sum(x < -NOTHING for x in got)
     line = f"股、债、美元一起跌的 {len(seen)} 个月里，它亏钱的有 {lost} 个，合计 {_signed(total(c.lines['本策略'], days))}。"
@@ -707,61 +834,71 @@ def _months(c: Case, d, stood, s: Stretches) -> Tuple[str, pd.DatetimeIndex]:
         + _who(c, days)
         + _fold(f"cl-{c.entry.key}-{key}-each", "每个三样一起跌的月份", _month_table(c, seen))
     )
-    return _section(key, title, line, body, HOW[key], _meaning(c, days)), days
+    return _section(key, title, line, body, HOW[key], _meaning(c, days, "这几个月")), days
 
 
-def answer(c: Case, unions: Sequence[Tuple[str, pd.DatetimeIndex]]) -> str:
+def answer(c: Case, unions: Sequence[Tuple[str, Optional[pd.DatetimeIndex]]]) -> str:
     """One plain sentence, by rule, from the totals of the four kinds of bad days: where it made money and where it
-    lost, and where it did better, about the same (:data:`CLOSE`) and worse than its simple portfolio.
+    lost, and where it did better, about the same and worse than its simple portfolio (:func:`compare`). A kind that
+    never happened in the record's years (no days) is said to be so; one without a number (None) is left out.
     """
-    made, lost, flat = [], [], []
-    better, near, worse = [], [], []
+    made, lost, flat, never = [], [], [], []
+    ways: Dict[str, List[str]] = {"better": [], "near": [], "worse": []}
     for word, days in unions:
-        mine = total(c.lines["本策略"], days)
+        if days is not None and not len(days):
+            never.append(next(b[3] for b in BLOCKS if b[2] == word))
+            continue
+        mine = None if days is None else total(c.lines["本策略"], days)
         if mine is None:
             continue
         where = made if mine > FLAT_TOTAL else lost if mine < -FLAT_TOTAL else flat
         where.append(f"{word}（{_signed(mine)}）")
-        theirs = total(c.lines.get(c.simple), days)
-        if theirs is not None:
-            gap = mine - theirs
-            (near if abs(gap) < CLOSE else better if gap > 0 else worse).append(word)
+        way = compare(mine, total(c.lines.get(c.simple), days))
+        if way is not None:
+            ways[way[0]].append(word)
+    missed = f"这条记录的年份里没有发生过{'、'.join(never)}。" if never else ""
     if not (made or lost or flat):
-        return "这几类坏日子它一段也没有完整记录，说不出帮了还是拖了后腿。"
+        if never and len(never) == len(unions):
+            return missed + "所以说不出坏日子里它帮了还是拖了后腿。"
+        return "这几类坏日子它一段也没有完整记录，说不出帮了还是拖了后腿。" + missed
     said = "回头看，它" + "，".join(
         f"在{'、'.join(x)}{verb}"
         for verb, x in (("赚钱", made), ("不赚不亏", flat), ("亏钱", lost))
         if x
     )
     name = c.simple.split("（")[0]
-    if better or near or worse:
+    if any(ways.values()):
         said += f"；和{name}比，" + "，".join(
-            f"{'、'.join(x)}{how}"
-            for how, x in (("更好", better), ("差不多", near), ("更差", worse))
-            if x
+            f"{'、'.join(ways[way])}{how}"
+            for way, how in (("better", "更好"), ("near", "差不多"), ("worse", "更差"))
+            if ways[way]
         )
-    return said + "。"
+    return said + "。" + missed
 
 
-def under_answer(c: Case, unions: Sequence[Tuple[str, pd.DatetimeIndex]]) -> str:
-    """What the answer is measured against, and the other side of it: the days outside all four kinds."""
+def under_answer(
+    c: Case, unions: Sequence[Tuple[str, Optional[pd.DatetimeIndex]]]
+) -> str:
+    """What the answer is measured against, and the other side of it: the days outside the kinds that have a number."""
     simple = c.lines.get(c.simple)
     if simple is None:
         return ""
     name = c.simple.split("（")[0]
-    theirs = [(word, total(simple, days)) for word, days in unions]
+    counted = [(word, days) for word, days in unions if days is not None]
+    theirs = [(word, total(simple, days)) for word, days in counted]
     theirs = [f"{word} {_signed(x)}" for word, x in theirs if x is not None]
     if not theirs:
         return ""
     lead = f"{name} " if name[-1].isascii() else name  # no space after a Chinese name
-    said = f"{lead}在{'，'.join(theirs)}（差 {CLOSE * 100:.0f} 个点以内算差不多）。"
+    said = f"{lead}在{'，'.join(theirs)}。差不到 {CLOSE * 100:.0f} 个点算差不多。"
     bad = pd.DatetimeIndex([])
-    for _, days in unions:
+    for _, days in counted:
         bad = bad.union(days)
     other = c.daily.index.difference(bad)
     mine, its = total(c.lines["本策略"], other), total(simple, other)
     if mine is not None and its is not None:
-        said += f"这四类以外的日子，它合计 {_signed(mine)}，{lead}合计 {_signed(its)}。"
+        kinds = ("这一类", "这两类", "这三类", "这四类")[len(counted) - 1]
+        said += f"{kinds}以外的日子，它合计 {_signed(mine)}，{lead}合计 {_signed(its)}。"
     return said
 
 
@@ -770,12 +907,14 @@ def _facts(c: Case) -> str:
     cells: List[Tuple[str, str]] = [("夏普", shapes.two(rs.sharpe(c.daily)))]
     more = beyond(c.daily, c.lines[c.simple]) if c.simple in c.lines else None
     name = c.simple.split("（")[0]
-    if more is None:
-        value = "—"
-    else:
+    left, value = "每年还剩", "—"
+    if more is not None:
         side = "多赚" if more[2] >= 0 else "少赚"
-        value = f"{basket._gain(more[0])}<small>t {more[1]:.2f}；同样波动直接比，每年{side} {abs(more[2]):.1%}</small>"
-    cells.append((f"扣掉跟着{name}涨跌的部分，每年还剩", value))
+        short = round(more[0], 3) < 0  # as it is printed
+        left = "每年反而少" if short else "每年还剩"
+        number = f"{-more[0]:.1%}" if short else basket._gain(more[0])
+        value = f"{number}<small>t {more[1]:.2f}；同样波动直接比，每年{side} {abs(more[2]):.1%}</small>"
+    cells.append((f"扣掉跟着{name}涨跌的部分，{left}", value))
     both = None if c.market is None else betas(sized, c.market.reindex(sized.index))
     cells.append(
         ("贝塔：真实标普 / 同波动标普", "—" if both is None else f"{both[0]:.2f} / {both[1]:.2f}")
@@ -788,11 +927,9 @@ def _facts(c: Case) -> str:
     if c.market is not None:
         spx = rs.month_correlation(c.daily, c.market)[0]
     cells.append(
-        (
-            "月度相关性：旧底仓 / 标普",
-            ("就是它自己" if c.entry.key == OLD else shapes.two(corr))
-            + f" / {shapes.two(spx)}",
-        )
+        ("月度相关性：标普", shapes.two(spx))
+        if c.entry.key == OLD
+        else ("月度相关性：旧底仓 / 标普", f"{shapes.two(corr)} / {shapes.two(spx)}")
     )
     cells.append(
         ("最深回撤（10% 波动）", f"{drawdown(to_growth(sized.to_frame('x'))).min()['x']:.1%}")
@@ -801,13 +938,22 @@ def _facts(c: Case) -> str:
         '<dl class="shp-facts">'
         + "".join(f"<div><dt>{esc(k)}</dt><dd>{v}</dd></div>" for k, v in cells)
         + "</dl>"
+        + ("" if more is None else f'<p class="cl-note">{esc(_two_numbers(name))}</p>')
+    )
+
+
+def _two_numbers(name: str) -> str:
+    """Why the second cell holds two numbers, and two t's stand on the page."""
+    return (
+        f"第二格的大数，是把跟着{name}一起涨跌的那部分扣掉以后剩下的；小字的直接比，是把{name}赚的整个减掉。"
+        "两者越不同步，两个数差得越远。格子里的 t 问剩下的这块像不像运气，下面图里的 t 问它自己赚的钱像不像运气。"
     )
 
 
 def _picture(name: str, book: Optional[shapes.Book]) -> str:
     """The picture of the average with its red line, the one of ``/returns`` (the same figure, the same words)."""
     if book is None or book.shape is None:
-        why = "这条记录不够长，画不出来。" if book is None else book.problem
+        why = "收益分布页上没有这条记录，这张图画不出来。" if book is None else book.problem
         return f'<p class="shp-none">{esc(why)}</p>'
     a = book.shape.average
     return (
@@ -867,27 +1013,63 @@ def _shorter(c: Case) -> str:
 
 def _window(c: Case) -> str:
     first, last = c.daily.index[0], c.daily.index[-1]
+    if c.entry.key == OLD:
+        paid = "本策略扣过成本，60/40 和标普没有扣。"
+    elif c.entry.simple == "sixty_forty":
+        paid = "本策略和旧底仓扣过成本，60/40 和标普没有扣。"
+    else:
+        paid = "本策略和旧底仓扣过成本，简单组合、60/40 和标普没有扣。"
     said = (
         f"这条记录从 {first:%Y-%m-%d} 到 {last:%Y-%m-%d}（{bk.END:%Y-%m-%d} 以后的不看）。"
-        "收益都是超过现金的部分；本策略和旧底仓扣过成本，60/40、标普和简单组合没有扣。"
+        f"收益都是超过现金的部分；{paid}"
         f"各条按一个固定倍数调到每年 10% 波动（本策略乘 {c.k:.2f}）。"
     )
-    if c.entry.key == OLD:
-        said += "旧底仓是记录下来的那一本账整段乘一个倍数，不是策略篮子页“现有池子”那一行（那一行每月重新定大小）。"
+    if c.entry.key == OLD or "旧底仓" in c.lines:
+        what = "旧底仓是" if c.entry.key == OLD else "旧底仓这一列是"
+        said += f"{what}记录下来的那一本账整段乘一个倍数；策略篮子页“现有池子”那一行每月重新定大小，所以两处的数不同。"
     said += _shorter(c)
-    if c.item.key.endswith(".long"):
-        said += "这里看的是只买不卖空、能照着拿的那一本；卡片上画的是有买有卖的那一本，要卖空 ETF，拿不了。"
-    if c.entry.simple == "equal_shares":
-        said += "简单组合：它可以买的那些基金每只一样多、一直拿着，不收费用。"
     if c.missing:
         said += f"读不到数据、下面表里没有的：{'、'.join(c.missing)}。"
     return said
 
 
-ALL_IN_SAMPLE = (
-    "下面全部是回头看：哪些日子算坏日子是按事先写好的规则划的，但策略的记录研究时就看过了，"
-    "这里的好坏不作为通过或淘汰的依据，也不代表以后。另有一条已经结束研究的汇率策略没有放在这一页。"
-)
+IN_SAMPLE = "下面全部是样本内、回头看：哪些日子算坏日子是按事先写好的规则划的，但策略的记录研究时就看过了，" "这里的好坏不作为通过或淘汰的依据，也不代表以后。"
+LEFT_OUT = "另有一条已经结束研究的汇率策略没有放在这一页。"
+
+
+def _codes(c: Case) -> str:
+    """What the codes on the page stand for: the two funds of the rules, and the book's own where they are named."""
+    names = ["SPY", "IEF"]
+    h = c.held
+    if h is not None and h.proof and not c.item.futures and not _many(c):
+        names += [str(n) for n in h.weights.columns if str(n) not in names]
+    said = "；".join(f"{n} {TICKERS[n]}" for n in names if n in TICKERS)
+    return f"英文代号是美国上市的基金（ETF）：{said}。"
+
+
+def unbroken(markup: str) -> str:
+    """Dates and 美元 in the text of ``markup`` (never inside a tag) are not broken over two lines."""
+    parts = re.split(r"(<[^>]*>)", markup)
+    parts[::2] = [
+        _UNBROKEN.sub(lambda m: f'<span class="cl-nw">{m[0]}</span>', x)
+        for x in parts[::2]
+    ]
+    return "".join(parts)
+
+
+def _top_lines(c: Case, result: str) -> str:
+    """Under the name: the card's result, which version the page reads, and that all of it is in sample."""
+    said = (f"这张卡在研究里的结论：{result}。" if result else "") + c.entry.note
+    version = []
+    if c.item.key.endswith(".long"):
+        version.append("这页看的是只买的那一版（不卖空，能照着拿）；卡片上画的是有买有卖的那一版，要卖空 ETF，拿不了。")
+    if c.entry.simple == "equal_shares":
+        version.append("简单组合：它可以买的那些基金，每天调回每只一样多，不收费用。")
+    return (
+        (f'<p class="cl-state">{esc(said)}</p>' if said else "")
+        + (f'<p class="cl-top">{esc("".join(version))}</p>' if version else "")
+        + f'<p class="cl-top">{IN_SAMPLE}</p>'
+    )
 
 
 def body_of(
@@ -900,21 +1082,18 @@ def body_of(
     result: str,
 ) -> str:
     """Everything below the buttons for one strategy."""
-    head = f"<h1>{esc(name)}</h1>"
-    said = (f"这张卡在研究里的结论：{result}。" if result else "") + c.entry.note
-    if said:
-        head += f'<p class="cl-state">{esc(said)}</p>'
+    head = f"<h1>{esc(name)}</h1>" + _top_lines(c, result)
     notes = (
         f'<p class="cl-note">{esc(_window(c) + _elsewhere(c, book))}</p>'
-        f'<p class="cl-note">{ALL_IN_SAMPLE}</p>'
+        f'<p class="cl-note">{LEFT_OUT}</p>'
     )
     if d is None:
         return (
-            head
-            + notes
+            unbroken(head)
             + _facts(c)
             + _picture(name, book)
-            + ("<p>读不到这台机器上的行情数据，坏日子那几段算不了。</p>")
+            + unbroken(notes)
+            + "<p>读不到这台机器上的行情数据，坏日子那几段算不了。</p>"
         )
     s = stretches(d, reader)
     held_ok = c.held is not None and c.held.proof and not c.item.futures
@@ -923,16 +1102,18 @@ def body_of(
         html_, days = make(c, d, stood, s)
         blocks.append(html_)
         unions.append((BLOCKS[n][2], days))
+    notes += f'<p class="cl-note">{_codes(c)}</p>'
     if not held_ok:
         notes += f'<p class="cl-note">{basket.NOT_SAVED}。下面只写赚亏。</p>'
     return (
-        head
-        + f'<p class="cl-answer">{esc(answer(c, unions))}</p>'
-        + f'<p class="cl-note">{esc(under_answer(c, unions))}</p>'
+        unbroken(
+            head
+            + f'<p class="cl-answer">{esc(answer(c, unions))}</p>'
+            + f'<p class="cl-note">{esc(under_answer(c, unions))}</p>'
+        )
         + _facts(c)
         + _picture(name, book)
-        + notes
-        + "".join(blocks)
+        + unbroken(notes + "".join(blocks))
     )
 
 
@@ -946,6 +1127,8 @@ CSS = """
 .rh .rh-cl-page p { max-width: 56em; }
 .rh .rh-cl-answer { font-size: var(--desk-size-head); font-weight: 700; }
 .rh .rh-cl-state { font-weight: 700; color: var(--desk-ink2); }
+.rh .rh-cl-page .rh-cl-top { margin: 4px 0; }
+.rh .rh-cl-nw { white-space: nowrap; }
 .rh .rh-cl-note { font-size: var(--desk-size-small); color: var(--desk-ink2); }
 .rh .rh-cl-page .rh-shp-facts dd small { display: block; line-height: 1.5; }
 .rh .rh-cl-line { font-weight: 700; }
@@ -969,7 +1152,13 @@ class Closeup:
     def page(self, v: state.View, links: page.Links, query: str = "") -> str:
         listed = entries()
         asked = parse_qs(query).get("s", [""])[0]
-        entry = next((e for e in listed if e.key == asked), listed[0])
+        found = chosen(listed, asked)
+        entry = found or listed[0]
+        unknown = (
+            f'<p class="cl-top">这一页没有「{esc(asked)}」这条策略，下面是{esc(_button(entry))}。</p>'
+            if asked and found is None
+            else ""
+        )
         tabs = (
             '<nav class="cl-tabs">'
             + "".join(
@@ -981,7 +1170,7 @@ class Closeup:
             )
             + "</nav>"
         )
-        inner = f'<div class="cl-page">{tabs}{self._body(v, entry)}</div>'
+        inner = f'<div class="cl-page">{tabs}{unknown}{self._body(v, entry)}</div>'
         stamp = f"读取时间 {v.now:%Y-%m-%d %H:%M:%S}；刷新页面就重新读一遍"
         top = page._top(
             stamp,
@@ -1008,18 +1197,6 @@ class Closeup:
         old = items.get(OLD)
         reader = self.desk.reader
         d = basket._Days.of(reader)
-        stamp = (
-            v.repo.sha,
-            basket._stamp(
-                [x for x in (item, old) if x is not None], basket.market(reader)
-            ),
-        )
-        with self._lock:
-            kept = self._kept.get(entry.key)
-            if kept and kept[0] == stamp:
-                return kept[1]
-        c = case(entry, item, old, reader, self.desk._stood(item))
-        book = next((b for b in self.returns.books(v) if b.key == item.key), None)
         row = next((r for r in v.rows if r.id == entry.card), None)
         name = (
             "旧底仓（M-010）"
@@ -1028,12 +1205,63 @@ class Closeup:
         )
         # the base book is a book, not a card under test: no result is said of it
         key = "" if row is None or entry.key == OLD else page.result_key(row)
+        # a new record can change a card's result or name, and the lake can move, while main and the curves stay
+        stamp = (
+            v.repo.sha,
+            basket._stamp(
+                [x for x in (item, old) if x is not None], basket.market(reader)
+            ),
+            entry,
+            name,
+            key,
+            tuple(_filed(f) for f in _read_files(reader, item)),
+        )
+        with self._lock:
+            kept = self._kept.get(entry.key)
+            if kept and kept[0] == stamp:
+                return kept[1]
+        c = case(entry, item, old, reader, self.desk._stood(item))
+        book = next((b for b in self.returns.books(v) if b.key == item.key), None)
         out = body_of(
             c, d, reader, self.desk._stood, name, book, words.RESULT.get(key, "")
         )
         with self._lock:
             self._kept[entry.key] = (stamp, out)
         return out
+
+
+def chosen(listed: Sequence[Entry], asked: str) -> Optional[Entry]:
+    """The entry an address names: by its book's key, else by a card's id or the card's other book; None for none."""
+    exact = next((e for e in listed if e.key == asked), None)
+    if exact is not None or not asked:
+        return exact
+    stem = asked.partition(".")[0]
+    return next((e for e in listed if stem in (e.card, e.key.partition(".")[0])), None)
+
+
+def _read_files(reader: curves.Reader, item: basket.Item) -> List[Optional[Path]]:
+    """The files a page of ``item`` is worked out from, beside the curves themselves."""
+    lake = reader.data.parent
+    return [
+        LIST,
+        item.saved,
+        lake / basket.SPY,
+        lake / basket.SPY.replace("symbol=SPY", "symbol=IEF"),
+        *(
+            lake / basket.FRED.format(x)
+            for x in (basket.VIX, basket.RECESSION, basket.DOLLAR)
+        ),
+        lake / curves.LAKE_BILLS,
+    ]
+
+
+def _filed(path: Optional[Path]) -> tuple:
+    """When a file was written and how long it is; () where it is not there."""
+    try:
+        said = Path(path).stat()
+    except (OSError, TypeError):
+        return ()
+    return (said.st_mtime_ns, said.st_size)
 
 
 def _button(e: Entry) -> str:

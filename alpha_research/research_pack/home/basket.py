@@ -2510,9 +2510,13 @@ def _crisis(r: Result, old: Optional[Item], reader: curves.Reader, stood: Stood)
 
 def _closeup_line(r: Result) -> str:
     """The way to ``/closeup`` (G309) for the chosen strategies that stand on it; '' for none."""
-    from alpha_research.research_pack.home import closeup  # it imports this module
 
-    return closeup.link_for([i.key for i in r.chosen])
+    def draw() -> str:
+        from alpha_research.research_pack.home import closeup  # it imports this module
+
+        return closeup.link_for([i.key for i in r.chosen])
+
+    return page._safe("细看链接", draw)
 
 
 def _share_falls(
