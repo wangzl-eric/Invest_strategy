@@ -2402,7 +2402,7 @@ Lead, 2026-12-27: close. The case that could tell true from false, a quarter-end
 
 **Evidence so far.** Published, not ours: Keynes (1930) and Hicks (1939) give the normal-backwardation argument; de Roon, Nijman & Veld (2000) find that hedging pressure moves futures risk premia across 20 markets; Basu & Miffre (2013) build long-short hedging-pressure factors on commodity futures and find a premium separate from momentum and the curve; Gorton, Hayashi & Rouwenhorst (2013) find positions add little once inventories are known. Ours: nothing tested. The nearest results are SCREEN-053 (the curve-carry rank on five commodity ETFs, FAIL) and [IDEA-060](#idea-060) (the time-series form, awaiting its replication).
 
-**To test later.** First the look without returns, under way since 2026-12-27. If it holds, the owner is asked before any return is read; if it does not, the card closes. Inside the joint commodity question the card would ask one thing: when producers of one market lean harder than usual against others of its class, is the holder of the other side paid more.
+**To test later.** First the look without returns, begun on 2026-12-27 and paused half-way the same day. If it holds, the owner is asked before any return is read; if it does not, the card closes. Inside the joint commodity question the card would ask one thing: when producers of one market lean harder than usual against others of its class, is the holder of the other side paid more.
 
 ---
 
@@ -4329,7 +4329,7 @@ and earn the premia the long-only sleeve gives away.
 - **Open:** "not luck of the recipe" was met on shifted signals only, which are not a basis (DX155); no real-data check has been run.
 - **What it corrects:** the `*eda:*` line's "a hedge shape (LO's equity beta removed), not a premium". The role `risk` rests on the old reading; the lead decides it.
 
-**To test later.** First the joint commodity question: on 1993 to 2010-05, do hedgers' lean and negative skew add anything to trend and carry in the months when stocks and bonds lose; if not, or if the gain is gone without 2008, no further commodity card. That question is opened or dropped when IDEA-061's look without returns, under way since 2026-12-27, has its answer. 2022 onward stays closed; the drafted rule for that window must be rewritten without resampling and frozen again before anyone asks for it.
+**To test later.** First the joint commodity question: on 1993 to 2010-05, do hedgers' lean and negative skew add anything to trend and carry in the months when stocks and bonds lose; if not, or if the gain is gone without 2008, no further commodity card. That question is opened or dropped when IDEA-061's look without returns, begun on 2026-12-27 and paused half-way the same day, has its answer. 2022 onward stays closed; the drafted rule for that window must be rewritten without resampling and frozen again before anyone asks for it.
 
 <a id="idea-106"></a>
 ### IDEA-106 · cut-risk-when-surveys-weaken-before-activity

@@ -172,22 +172,32 @@ readings:
     E-09:
       question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
         it is not?'
-      quote: '按整股算更差，−3.9 个点，t −2.5'
-      answer: '各账都扣现金利息、调到 10% 波动，和标普、国债比同样的月份。不齐的是底仓用整股评审、其他账多用纸面版本，纸面偏有利，070 按整股更差，页面写了。'
+      quote: 按整股算更差，−3.9 个点，t −2.5
+      answer: 各账都扣现金利息、调到 10% 波动，和标普、国债比同样的月份。不齐的是底仓用整股评审、其他账多用纸面版本，纸面偏有利，070 按整股更差，页面写了。
     E-10:
       question: Which number would come out like this whatever the market did, because of how it is built or picked?
-      quote: '这张表偏好看：是从画出的 17 本没进的里，事后挑出最高的五本。'
-      answer: '挑最高的五本，不管行情怎样都会有五本排在前面，五本没有一本 t 到 2。只做多的账和股票同向高，也多半是拿法决定的。'
+      quote: 这张表偏好看：是从画出的 17 本没进的里，事后挑出最高的五本。
+      answer: 挑最高的五本，不管行情怎样都会有五本排在前面，五本没有一本 t 到 2。只做多的账和股票同向高，也多半是拿法决定的。
     E-11:
       question: What is left of the main result without its best year or episode? Give the number.
-      quote: '按我们看到结果以后分的类，“趋势”和“拿着就有息”9 次里 4 次，其他几类 22 次里一次也没有。'
-      answer: '4 次达标里 049 和 067 再看一眼没站住，去掉只剩 31 次里 2 次。账本一侧 006 去掉最好 5 个月后明显变小，017 改正后是 -0.5。'
+      quote: 按我们看到结果以后分的类，“趋势”和“拿着就有息”9 次里 4 次，其他几类 22 次里一次也没有。
+      answer: 4 次达标里 049 和 067 再看一眼没站住，去掉只剩 31 次里 2 次。账本一侧 006 去掉最好 5 个月后明显变小，017 改正后是 -0.5。
     E-12:
       question: Which choice (period, group, version, line) was made after seeing the result, and does the page
         say so?
-      quote: '按测试之前就写好的家族分，4 次散在 4 个家族里，看不出哪一类更容易。'
-      answer: '收入来源的分类是看到结果后定的，页面写了，并给了测试前写好的家族分法作对照。12 月 27 日关于 061 的补记和 017 的改账都标了日期。'
+      quote: 按测试之前就写好的家族分，4 次散在 4 个家族里，看不出哪一类更容易。
+      answer: 收入来源的分类是看到结果后定的，页面写了，并给了测试前写好的家族分法作对照。12 月 27 日关于 061 的补记和 017 的改账都标了日期。
     E-13:
       question: Which sentence explains instead of measuring, and which data would show it?
-      quote: '它和 061 是近亲，061 你说过先不做，所以动手前会先问你。'
-      answer: '“跟急着换仓的商品基金做对手能赚钱”是说法，页面这一段没有量过。要看基金换仓的日期和仓位，以及那几天前后近远月价差怎么走。'
+      quote: 它和 061 是近亲，061 你说过先不做，所以动手前会先问你。
+      answer: “跟急着换仓的商品基金做对手能赚钱”是说法，页面这一段没有量过。要看基金换仓的日期和仓位，以及那几天前后近远月价差怎么走。
+  again:
+  - 'on': '2026-12-28'
+    by: 研究主管
+    why: 'Only the dated note on IDEA-061 changed: the look without returns is paused, not going on; no number and
+      no conclusion changed'
+    words:
+      knowledge/studies/2026-12-24_what_gets_in/2026-12-24_全部策略_哪类更容易进_复核.html:
+      - 619b7adbdd
+      - 10d6a9e818
+      - 3aa5bb6f3b
