@@ -4,6 +4,7 @@ Every series here is made up: hand-written days and random numbers, no market da
 are worked out by hand in the comments.
 """
 
+import dataclasses
 import json
 import os
 from dataclasses import replace
@@ -177,6 +178,25 @@ def test_a_total_of_next_to_nothing_is_neither_a_gain_nor_a_loss():
     two, both = made_case([0.04, -0.01], [0.01, -0.01])
     under = closeup.under_answer(two, [("衰退里", both[:1]), ("股市大跌时", None)])
     assert "这一类以外的日子" in under and "四类" not in under
+    either = closeup.answer(c, [("衰退里", d[:0]), ("股市大跌时", None)])
+    assert either.startswith("这条记录的年份里没有发生过经济衰退。其余几类坏日子")
+    assert either.count("没有完整记录") == 1
+
+
+def test_the_days_of_a_stretch_covered_in_part_are_on_neither_side():
+    # six days; the record starts inside the first fall (its days 1 and 2), covers the second (day 5) in full
+    c, d = made_case([-0.20, -0.20, 0.01, 0.01, -0.05, 0.01], [0.0] * 6)
+    sessions = pd.bdate_range(d[0] - pd.offsets.BDay(3), d[-1])
+    falls = [sessions[1:5], d[4:5]]
+    s = closeup.Stretches(*[None] * len(closeup.Stretches.__dataclass_fields__))
+    s = dataclasses.replace(s, falls=falls)
+    partly = closeup.in_part(d, s, sessions)
+    assert list(partly) == list(d[:2])
+    under = closeup.under_answer(c, [("股市大跌时", d[4:5])], partly)
+    # 1.01^3 - 1 = +3.0%; with the two days of the first fall it would be a loss of a third
+    assert "这一类以外的日子，它合计 +3.0%" in under and "只盖住一部分" in under
+    without = closeup.under_answer(c, [("股市大跌时", d[4:5])], partly[:0])
+    assert "合计 -34.1%" in without and "只盖住一部分" not in without
 
 
 def test_a_gap_is_read_from_the_two_totals_as_they_are_printed():
@@ -453,7 +473,9 @@ def test_the_reading_line_says_in_which_class_the_money_was_lost_and_what_stood_
 def test_a_total_of_next_to_nothing_names_both_sides_and_credits_neither():
     kinds = pd.Series({"短债": 0.05, "信用债": -0.04, "股票": -0.005})
     said = closeup._reading(kinds, -0.002, 0.0, -0.007)
-    assert said == "信用债、其他几类和成本亏掉的，由短债补回"
+    assert said == "信用债、股票和成本亏掉的，由短债补回"
+    more = pd.Series({"短债": 0.052, "商品": 0.048, "中长期美债": 0.03, "信用债": -0.106})
+    assert closeup._reading(more, 0.0, 0.0, -0.018) == ("信用债和成本亏掉的，由短债、商品和中长期美债补回")
     assert "主要" not in said
 
 

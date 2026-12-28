@@ -423,14 +423,22 @@ def _who(c: Case, days: pd.DatetimeIndex) -> str:
     parts = _parts(c, days)
     if parts is None:
         return ""
-    rows = [[esc(name), _signed(v)] for name, v in told(parts, _many(c))]
+    by_class = (
+        _many(c) and len(_by_class(parts)) > 1
+    )  # one class says no more than the total
+    rows = [[esc(name), _signed(v)] for name, v in told(parts, by_class)]
     rows.append(["<b>合计（本策略）</b>", f"<b>{_signed(total(c.lines['本策略'], days))}</b>"])
     return page._table(["赚亏在谁身上", "占本金（调到 10% 波动后）"], rows, 1, fit=True)
 
 
+def _bills(h: hd.Held) -> list:
+    """The funds of Treasury bills among the holdings."""
+    return [c for c in h.weights.columns if str(c) in bp.CLASSES["短债"]]
+
+
 def _bills_as_one(h: hd.Held) -> hd.Held:
     """``h`` with its funds of Treasury bills added into one column."""
-    mine = [c for c in h.weights.columns if str(c) in bp.CLASSES["短债"]]
+    mine = _bills(h)
     if not mine:
         return h
     weights = h.weights.drop(columns=mine)
@@ -540,9 +548,8 @@ def _reading(
     lost = sorted((v, k) for k, v in signed.items() if v < 0)
     paid = max(-costs, 0.0)
     if abs(mine) <= FLAT_TOTAL:
-        losers = [k for _, k in lost[:1]] + (["其他几类"] if len(lost) > 1 else [])
-        losers += ["成本"] if paid > NOTHING else []
-        winners = [k for _, k in made[:1]] + (["其他几类"] if len(made) > 1 else [])
+        losers = [k for _, k in lost] + (["成本"] if paid > NOTHING else [])
+        winners = [k for _, k in made]
         return f"{_and(losers)}亏掉的，由{_and(winners)}补回" if losers and winners else ""
     if mine > 0:
         if not made:
@@ -562,6 +569,8 @@ def _reading(
         v, k = lost[0]
         if -v > gross / 2:
             said = f"亏主要在{k}（{_signed(v)}）"
+            if len(lost) > 1 and lost[1][0] <= v / 2:
+                said += f"，其次是{lost[1][1]}（{_signed(lost[1][0])}）"
         elif len(lost) > 1:
             said = f"亏得最多的是{k}（{_signed(v)}），其次是{lost[1][1]}（{_signed(lost[1][0])}）"
         else:
@@ -598,8 +607,9 @@ def _meaning(c: Case, days: pd.DatetimeIndex, these: str = "这些日子") -> st
 HOW_WHO = (
     "点开一段看持仓：持仓按原账写（原账是研究里记录下来的那本账，没有按这一页的倍数放大或缩小）；"
     "赚亏在谁身上按放大或缩小到 10% 之后算，竖着加起来等于本策略的数。"
-    "短债基金的数是比国库券利率多出或少掉的部分，略低就显示为亏。"
 )
+#: said beside it of a book that holds funds of Treasury bills
+HOW_BILLS = "短债基金的数是比国库券利率多出或少掉的部分，略低就显示为亏。"
 #: said beside it of a long-only book traded with a no-trade band
 HOW_BAND = "持仓有时略超过 100%、同时借一点钱：偏离不大就不调仓，旧仓位会稍稍偏大。"
 HOW = {
@@ -672,7 +682,8 @@ def _episodes(
     )
     how = HOW[key]
     if key == "recessions" and _parts(c, union) is not None:
-        how += HOW_WHO + (HOW_BAND if c.item.key.endswith(".long") else "")
+        how += HOW_WHO + (HOW_BILLS if _bills(c.held) else "")
+        how += HOW_BAND if c.item.key.endswith(".long") else ""
     return (
         _section(key, title, _counted(c, got, simple), body, how, _meaning(c, union)),
         union,
@@ -860,7 +871,8 @@ def answer(c: Case, unions: Sequence[Tuple[str, Optional[pd.DatetimeIndex]]]) ->
     if not (made or lost or flat):
         if never and len(never) == len(unions):
             return missed + "所以说不出坏日子里它帮了还是拖了后腿。"
-        return "这几类坏日子它一段也没有完整记录，说不出帮了还是拖了后腿。" + missed
+        which = "其余几类" if never else "这几类"
+        return f"{missed}{which}坏日子它一段也没有完整记录，说不出帮了还是拖了后腿。"
     said = "回头看，它" + "，".join(
         f"在{'、'.join(x)}{verb}"
         for verb, x in (("赚钱", made), ("不赚不亏", flat), ("亏钱", lost))
@@ -876,10 +888,24 @@ def answer(c: Case, unions: Sequence[Tuple[str, Optional[pd.DatetimeIndex]]]) ->
     return said + "。" + missed
 
 
+def in_part(index: pd.DatetimeIndex, s: Stretches, sessions) -> pd.DatetimeIndex:
+    """The record's days of bad stretches that it covers only in part: they are in no sum, neither in a kind's own nor
+    in that of the days outside."""
+    days = index[:0]
+    for every in (s.recessions, s.storms, s.falls, s.months):
+        inside, outside, _ = bt.inside_outside(index, every or (), sessions)
+        days = days.union(index.difference(inside).difference(outside))
+    return days
+
+
 def under_answer(
-    c: Case, unions: Sequence[Tuple[str, Optional[pd.DatetimeIndex]]]
+    c: Case,
+    unions: Sequence[Tuple[str, Optional[pd.DatetimeIndex]]],
+    partly: Optional[pd.DatetimeIndex] = None,
 ) -> str:
-    """What the answer is measured against, and the other side of it: the days outside the kinds that have a number."""
+    """What the answer is measured against, and the other side of it: the days outside the kinds that have a number.
+    ``partly`` are the days of stretches covered only in part (:func:`in_part`), which are left out.
+    """
     simple = c.lines.get(c.simple)
     if simple is None:
         return ""
@@ -895,10 +921,14 @@ def under_answer(
     for _, days in counted:
         bad = bad.union(days)
     other = c.daily.index.difference(bad)
+    left_out = 0 if partly is None else len(other.intersection(partly))
+    if left_out:
+        other = other.difference(partly)
     mine, its = total(c.lines["本策略"], other), total(simple, other)
     if mine is not None and its is not None:
         kinds = ("这一类", "这两类", "这三类", "这四类")[len(counted) - 1]
-        said += f"{kinds}以外的日子，它合计 {_signed(mine)}，{lead}合计 {_signed(its)}。"
+        said += f"{kinds}以外的日子，它合计 {_signed(mine)}，{lead}合计 {_signed(its)}"
+        said += "（记录只盖住一部分的段，两边都不算）。" if left_out else "。"
     return said
 
 
@@ -1109,7 +1139,7 @@ def body_of(
         unbroken(
             head
             + f'<p class="cl-answer">{esc(answer(c, unions))}</p>'
-            + f'<p class="cl-note">{esc(under_answer(c, unions))}</p>'
+            + f'<p class="cl-note">{esc(under_answer(c, unions, in_part(c.daily.index, s, d.calendar)))}</p>'
         )
         + _facts(c)
         + _picture(name, book)
