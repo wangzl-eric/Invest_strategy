@@ -6,6 +6,9 @@ after costs, and nothing after :data:`END` is used. The cut-offs are lines that 
 G306, and the basket page's own rule for a book that helps (``portfolio.basket.three_ticks``), whose answers the caller
 hands to :func:`tier`. The tiers are a description, not a gate: no card's result moves and nothing enters the pool.
 
+A standing rule since 2026-12-28 (owner decision DX219): every strategy with a saved daily series gets its tier by
+script, a new one too. The cut-offs were written before the first list was seen and are never moved for a list.
+
 * **第一档** (:func:`answers`, all three): it earned more a year than its trivial portfolio; the intercept of its daily
   return on that portfolio's has a t of at least :data:`RED_LINE` (``spanning_alpha``, Newey-West); its deepest fall is
   no deeper. Both are scaled by one constant each to :data:`TARGET` volatility over the days they share.
