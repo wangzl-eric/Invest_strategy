@@ -1,0 +1,27 @@
+id: 2026-12-28_eda_dollar-safe-asset
+date: 2026-12-28
+title: "EDA: the dollar as the safe part when shares and Treasuries move together"
+question: "When shares and Treasuries both fall, does the dollar rise, and does holding dollars in place of Treasuries while the two move together beat 60/40 and a mix that holds dollars all the time?"
+status: active
+kind: eda
+card: IDEA-119
+data_cutoff: 2025-09-30
+inputs:
+  - name: "SPY total return: returns to 2005-12, only dates counted from 2006 on"
+    dataset: yfinance/bars/etf_us/1d
+    series: [SPY]
+    read_from: 1993-01-29
+    read_to: 2025-09-30
+    frequency: [daily, monthly]
+    check: signed-off
+  - name: "10-year Treasury yield and three-month bill rate: returns to 2005-12, only dates counted from 2006 on"
+    dataset: fred/macro/global/native
+    series: [DGS10, DTB3]
+    read_from: 1993-01-01
+    read_to: 2025-09-30
+    frequency: [daily, monthly]
+    check: signed-off
+report: eda_plan.md
+ideas: [IDEA-119]
+verdict: ""
+next_step: "the lead reads the plan; the dollar-index future (pysystemtrade DX, month-end rows 1993-01 to 2005-12) becomes an input only with the lead's written release in RESERVATIONS.yaml"
