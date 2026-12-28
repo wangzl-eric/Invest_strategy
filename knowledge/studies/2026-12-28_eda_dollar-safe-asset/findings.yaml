@@ -1,0 +1,27 @@
+study: 2026-12-28_eda_dollar-safe-asset
+card: IDEA-119
+findings:
+  - zh: "股票和国债同时跌的月份，美元多半在涨：2006 年 2 月到 2025 年 9 月有 36 个月，美元涨了 28 个，36 个月平均涨 1.48%，没算利息；别的 200 个月只涨了 80 个。这是同一个月里的事；一个月看一次信号，提前看不出来。"
+    where: "eda_plan.md §0"
+    product: [equity, rates, fx]
+    driver: [rates, flows]
+    who_pays: "没有查；说得通的是要还美元债和要补现金的人"
+    when: during_stress
+    evidence: also_2022_2025
+    use: none
+  - zh: "股债相关系数一个月看一次，不能提前告诉你下个月它们会一起跌：2006 到 2021 年，信号亮着时 12.5% 的月份同跌，没亮时 10.8%；2022 年以后是 32% 和 30%。1993 到 2005 年分得开（19% 对 7%），后来没有重复。"
+    where: "§9 Why, in the data"
+    product: [equity, rates]
+    driver: [rates]
+    who_pays: "没有人付钱，这是一个预警准不准"
+    when: before_stress
+    evidence: also_2022_2025
+    use: none
+  - zh: "把九种预警放到同样的 35 次同跌上，一个月看一次，没有一种在 2022 年前后两段都管用。2022 年以后通胀和加息看着分得开（通胀高于 3% 时 38.7%，否则 14.3%），可那只是一轮行情。"
+    where: "§9 Scope comparison"
+    product: [equity, rates]
+    driver: [inflation, rates]
+    who_pays: "没有人付钱，这是一个预警准不准"
+    when: before_stress
+    evidence: also_2022_2025
+    use: none

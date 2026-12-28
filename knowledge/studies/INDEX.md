@@ -6,6 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [EDA: the dollar as the safe part when shares and Treasuries move together](2026-12-28_eda_dollar-safe-asset/) | 2026-12-28 | complete | 2025-09-30 | [eda.md](2026-12-28_eda_dollar-safe-asset/eda.md) | [IDEA-119](../reports/IDEAS.md#idea-119) |
 | [EDA: four commodity premia in one book](2026-12-28_eda_four-commodity-premia/) | 2026-12-28 | active | 2025-09-30 | [eda.md](2026-12-28_eda_four-commodity-premia/eda.md) | [IDEA-118](../reports/IDEAS.md#idea-118) |
 | [EDA: do hurried funds pay commodity hedgers](2026-12-27_eda_hurried-funds/) | 2026-12-27 | active | 2025-09-30 | [eda.md](2026-12-27_eda_hurried-funds/eda.md) | [IDEA-117](../reports/IDEAS.md#idea-117) |
 | [G311: every recorded backtest once more with today's method](2026-12-27_rerun_all/) | 2026-12-27 | complete | 2026-06-11 (override) | [2026-12-28_全部策略_按现在的方法重跑_复核.html](2026-12-27_rerun_all/2026-12-28_全部策略_按现在的方法重跑_复核.html) | — |
@@ -114,6 +115,21 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## EDA: the dollar as the safe part when shares and Treasuries move together
+
+`2026-12-28_eda_dollar-safe-asset` · complete · data to 2025-09-30
+
+- **Question**: When shares and Treasuries both fall, does the dollar rise, and does holding dollars in place of Treasuries while the two move together beat 60/40 and a mix that holds dollars all the time?
+- **Verdict**: Closed (lead, 2026-12-28) before the reserved years were opened; the switch was not computed. It closes one form: a switch set at the month's end and held for a month. Read once a month, the state (63-day correlation of shares and Treasuries above zero) does not tell the months in which both fall: 12.5% with it on against 10.8% off in 2006 to 2021, 32% against 30% since 2022. None of eight other warnings, by dates only and also read once a month, works both before and since 2022. A state updated during the month was not tested. The dollar index rose in 28 of 36 joint falls since 2006, a fact of the same month that gives no rule. RES-003 stays closed.
+- **Next step**: none; the reserved dollar futures stay reserved. The next direction is a state updated on every close, with fast and slow signals from many assets, on a new card that counts these looks and has to work in at least two separate eras
+
+| Input | From | Check |
+|---|---|---|
+| SPY total return: returns to 2005-12, only dates counted from 2006 on | lake `yfinance/bars/etf_us/1d` | signed-off |
+| 10-year Treasury yield and three-month bill rate: returns to 2005-12, only dates counted from 2006 on | lake `fred/macro/global/native` | signed-off |
+| after the stop, on years already seen: 7-10 year Treasury fund | lake `yfinance/bars/etf_us/1d` | signed-off |
+| after the stop, on years already seen: broad dollar index, Fed funds rate, consumer prices | lake `fred/macro/global/native` | signed-off |
 
 ## EDA: four commodity premia in one book
 
