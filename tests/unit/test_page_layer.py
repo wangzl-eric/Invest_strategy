@@ -399,10 +399,96 @@ def test_two_legends_that_lie_over_each_other_are_parted_on_a_phone(tmp_path):
     subprocess.run([node, str(tmp_path / "probe.js")], check=True)
 
 
+def test_small_print_is_lifted_to_13_px_and_charts_and_formulas_are_left_alone(
+    tmp_path,
+):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("no node here")
+    start = layer._SCRIPT.index("function small(){")
+    code = layer._SCRIPT[
+        start : layer._SCRIPT.index("\n", layer._SCRIPT.index("k.forEach", start))
+    ]
+    probe = """
+    function px(v){return parseFloat(v)||0}
+    function el(size,inside){return {size:size,style:{},closest:function(s){return inside&&s.indexOf(inside)>=0}}}
+    var els=[el(12),el(12.5),el(13),el(16),el(10,'svg'),el(9,'sup'),el(11,'mjx-container')];
+    var nodes=els.map(function(e){return {textContent:'字',parentElement:e}});nodes.push({textContent:' ',parentElement:el(8)});
+    var i=0,document={body:{},createTreeWalker:function(){return {nextNode:function(){return nodes[i++]||null}}}};
+    function getComputedStyle(e){return {fontSize:e.size+'px'}}
+    %s
+    small();
+    var got=els.map(function(e){return e.style.fontSize||''}).join();
+    if(got!=='13px,13px,,,,,'){console.error(got);process.exit(1)}
+    """
+    (tmp_path / "probe.js").write_text(probe % code, encoding="utf-8")
+    subprocess.run([node, str(tmp_path / "probe.js")], check=True)
+
+
 def test_a_notation_table_saved_before_gets_the_phone_blocks_too():
     out = layer.dressed(made().encode(), "a_回测.html", "backtest").decode()
     assert "html.rp body .notation td:nth-child(2)::before" in out
     assert "左右滑动看全表" in out
+
+
+# ------------------------------------------------------------------ look B over a saved page (G272, DX202)
+def style_of(page, rel="a_回测.html"):
+    out = layer.dressed(page.encode(), rel, "backtest").decode()
+    return re.search(r"<style>(\s*html\.rp\{.*?)</style>", out, re.S)[1]
+
+
+def test_a_saved_page_is_a_sheet_on_the_desk_and_its_band_lines_up_with_it():
+    out = layer.dressed(made().encode(), "a_回测.html", "backtest").decode()
+    style = style_of(made())
+    assert f"html.rp{{background:{page_look.DESK['--desk-ground']};" in style
+    assert "border-radius:36px" in style and "display:flow-root" in style
+    assert f"html.rp body{{color:{page_look.INK}}}" in style
+    assert not re.search(r"%[A-Z0-9]+%", style)  # every stand-in was filled
+    assert (
+        page_look.BAND_GUTTER in out
+    )  # the band's words start where the sheet's words start
+    assert f"margin:0 -{page_look.DESK_MARGIN}px {page_look.DESK_MARGIN}px" in style
+
+
+@pytest.mark.parametrize(
+    "head, rel",
+    [
+        (
+            "<style>:root{--desk-ground:#dbe4ee}</style>",
+            "a_复核.html",
+        ),  # draws a desk of its own
+        (
+            "<style>@media (prefers-color-scheme:dark){body{color:#e6edf3}}</style>",
+            "a_复核.html",
+        ),
+        ("", "研究页面重做_方案.html"),  # left out of the width rule
+    ],
+)
+def test_a_page_with_a_look_of_its_own_keeps_it(head, rel):
+    style = style_of(made(head=head), rel)
+    assert "html.rp{background:" not in style and "border-radius:36px" not in style
+
+
+def test_a_dark_look_of_the_page_s_own_stands_in_the_dark():
+    """The house ink on the dark ground of such a page could not be read."""
+    style = style_of(
+        made(
+            head="<style>@media (prefers-color-scheme:dark){body{background:#0d1117}}</style>"
+        )
+    )
+    assert (
+        f"@media (prefers-color-scheme:light){{html.rp body{{color:{page_look.INK}}}"
+        in style
+    )
+    assert style.count(f"html.rp body{{color:{page_look.INK}}}") == 1
+
+
+def test_a_script_that_only_names_a_dark_scheme_is_no_dark_look():
+    """The chart library in most pages names one in a sheet that it writes itself: those pages get the sheet too."""
+    words = "@media (prefers-color-scheme:light){.m{}} --desk-ground"
+    assert "html.rp{background:" in style_of(
+        made(f'<script>var css="{words}";</script><p>正文</p>')
+    )
 
 
 # ------------------------------------------------------------------ the look
@@ -429,11 +515,14 @@ def test_the_words_the_sign_and_the_edge_can_be_read(key):
 def test_text_and_links_can_be_read_on_white():
     assert contrast(page_look.INK, "#ffffff") >= 7
     assert contrast(page_look.LINK, "#ffffff") >= 4.5
+    desk = page_look.DESK  # a table's head and a fold's line on a saved page
+    assert contrast(desk["--desk-ink2"], desk["--desk-fill"]) >= 4.5
+    assert contrast(desk["--desk-accent-dark"], desk["--desk-accent-soft"]) >= 4.5
 
 
 def test_no_css_variable_is_set_or_read():
     """Old pages define --ink and --soft of their own: a band that set them turned one of their boxes dark."""
-    css = layer._STYLE + page_look._CSS
+    css = layer._STYLE + layer._WORDS + layer._DESK + page_look._CSS
     css += "".join(f".band{{background:{x.ground}}}" for x in page_look.LOOKS.values())
     assert not re.search(r"(?<![\w-])--[\w-]+\s*:", css)
     assert "var(" not in css

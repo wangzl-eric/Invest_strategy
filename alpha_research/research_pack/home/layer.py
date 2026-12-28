@@ -2,9 +2,10 @@
 
 Why on the server: the saved pages were made by many builders over months, and a page that is built again can lose its
 numbers or the lead's box. The band says what kind of page it is (``reports.KINDS``), gives the ways back (研究主页 and the
-card) and a door to the card's other page. The style sets one font, one scale of headings, one text and link colour, and
-keeps a page from being wider than a phone. ``?raw=1`` gives the file as it is. Plan:
-``docs/plans/2026-12-23_research_pages_redesign.md``, section 7.
+card) and a door to the card's other page. The style sets one font, one scale of headings, one text and link colour,
+keeps a page from being wider than a phone, and puts it on a white sheet on the tinted desk of look B (the band stays
+across the window). ``?raw=1`` gives the file as it is. Plan: ``docs/plans/2026-12-23_research_pages_redesign.md``,
+sections 1 and 7.
 """
 
 from __future__ import annotations
@@ -36,7 +37,7 @@ NOT_WIDE = {
 }
 
 # Set on top of the page's own style. The prefix wins over plain element rules and leaves the page's classes alone. On a
-# desk, text size and tables stay as the page has them, and the column fills the window (``page_look.wide_css``, G294; the
+# computer, text size and tables stay as the page has them, and the column fills the window (``page_look.wide_css``, G294; the
 # script draws the charts again at their new width). No CSS variables
 # here: old pages have their own --ink and --soft, and one box turned dark when this layer set --soft for itself. The phone
 # rules are in place before the page draws its charts: a chart takes its phone form from window.innerWidth when it is drawn,
@@ -46,13 +47,13 @@ _NO_UPLOAD = (
 )
 _STYLE = """
 html.rp{color-scheme:light;-webkit-text-size-adjust:100%}
-html.rp body{font-family:%FONT%;color:%INK%;-webkit-font-smoothing:antialiased}
+html.rp body{font-family:%FONT%;-webkit-font-smoothing:antialiased}
 html.rp body :is(h1,h2,h3,h4,p,li,td,th,summary,button,select,input,figcaption,dt,dd){font-family:inherit}
-html.rp body h1{font-size:28px;line-height:1.4;font-weight:700;letter-spacing:0}
-html.rp body h2{font-size:21px;line-height:1.45;font-weight:700;letter-spacing:0}
-html.rp body h3{font-size:17px;line-height:1.5;font-weight:700}
-html.rp body a:not([class]){color:%LINK%}
-html.rp body :focus-visible{outline:3px solid %LINK%;outline-offset:2px}
+html.rp body h1{font-size:30px;line-height:1.35;font-weight:600;letter-spacing:-0.01em}
+html.rp body h2{font-size:20px;line-height:1.45;font-weight:600;letter-spacing:-0.01em}
+html.rp body h3{font-size:17px;line-height:1.5;font-weight:600}
+html.rp body #zh-front h1{font-size:30px}
+html.rp body #zh-front h2{font-size:20px}
 html.rp .rp-scroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
 html.rp body .rp-hint{margin:6px 0 2px;font-size:13px;line-height:1.5;color:#5f5f5f;text-align:left}
 html.rp body table.rp-stick tr>:first-child{position:sticky;left:0;z-index:1;box-shadow:1px 0 0 #d9d9d9}
@@ -84,8 +85,8 @@ html.rp body :is(td,th).rp-words{text-align:left}
 @media (max-width:760px){
  /* room for the coloured edge; the page's own margin and padding stay, so its charts keep their width */
  html.rp body{border-left:6px solid transparent;overflow-wrap:break-word}
- html.rp body h1{font-size:23px}
- html.rp body h2{font-size:19px}
+ html.rp body h1,html.rp body #zh-front h1{font-size:23px}
+ html.rp body h2,html.rp body #zh-front h2{font-size:19px}
  html.rp body table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
  /* a short column was one character wide */
  html.rp body :is(td,th){min-width:3.2em}
@@ -103,6 +104,62 @@ html.rp body :is(td,th).rp-words{text-align:left}
  html.rp body :is(#left,#right,.container,figure) svg:not(.main-svg){max-width:100%;height:auto}
 }
 """
+# The house colour of the words and links, and the ring round what the keyboard is on. A page with a dark look of its own
+# gets them in light only: in the dark its own colours must stand (the dark house ink on its dark ground was unreadable).
+_WORDS = (
+    "html.rp body{color:%INK%}html.rp body a:not([class]){color:%LINK%}"
+    "html.rp body :focus-visible{outline:3px solid %LINK%;outline-offset:2px}"
+)
+# Look B over a saved page (G272, DX202): the page is a white sheet on the tinted desk, under the band of its kind, which
+# still runs across the whole window. Colours and corners are those of ``page_look.DESK``, written plainly (no variables,
+# see above). Tables, notes and folds get their lines and grounds, never a verdict's green or red. Not for a page that
+# draws a desk of its own, one left out of the width rule, or one with a dark look of its own: those keep theirs.
+_DESK = """
+html.rp{background:%GROUND%;padding:0 %M%px 20px}
+html.rp>rp-band{display:block;margin:0 -%M%px %M%px}
+:where(html.rp body){display:flow-root;background-color:%SHEET%}
+html.rp body{margin-top:0!important;margin-bottom:0!important;border-radius:36px;padding:20px 24px 32px!important}
+html.rp body>:is(main,.container,.wrap,.page,#zh-front){padding-left:0!important;padding-right:0!important}
+html.rp body table :is(th,td),html.rp body #zh-front :is(th,td){border-color:%HAIR%}
+html.rp body table :is(thead th,tr:first-child:has(>th+th)>th),html.rp body #zh-front th{background-color:%FILL%;color:%INK2%}
+html.rp body #zh-front table.stack tr{border-color:%HAIR%;border-radius:12px}
+html.rp body :is(h1,h2,hr){border-color:%HAIR%}
+html.rp body :is(.note,.box,.toc,.verdict,.concl,.answer,.warn,.kind,.lead,pre){border-radius:12px}
+html.rp body #zh-front .answer{border-left:0;border-radius:12px;background:%SOFT%;padding:14px 18px}
+html.rp body :is(.how,.means){color:%INK2%}
+html.rp body :is(.how,.means) :is(b,strong){color:%INK%}
+html.rp body summary:not(:is(td,th,li) summary){background-color:%SOFT%;color:%DARK%;border-radius:12px;padding:8px 12px}
+@media (min-width:%WIDE%px){
+ html.rp body{margin-left:auto!important;margin-right:auto!important;max-width:calc(%MOST%px + 2*%SIDE%)!important;
+  padding-left:%SIDE%!important;padding-right:%SIDE%!important}
+}
+@media (max-width:760px){
+ html.rp{padding:0 6px 12px}
+ html.rp>rp-band{margin:0 -6px 10px}
+ html.rp body{border-left:0;margin-left:0!important;margin-right:0!important;border-radius:24px;padding:16px 10px 24px!important}
+ /* a box the page pulls out to the screen's edge (a header with a negative margin) stays inside the sheet */
+ html.rp body>:is(header,section,div,aside,nav,footer){margin-left:0!important;margin-right:0!important}
+ html.rp body>header{padding-left:10px;padding-right:10px}
+}
+"""
+#: what stands for what in the three styles above
+_SAID = {
+    "%FONT%": page_look.FONT,
+    "%WIDE%": str(page_look.WIDE_FROM),
+    "%LINE%": page_look.LINE,
+    "%INK%": page_look.INK,
+    "%LINK%": page_look.LINK,
+    "%GROUND%": page_look.DESK["--desk-ground"],
+    "%SHEET%": page_look.DESK["--desk-sheet"],
+    "%HAIR%": page_look.DESK["--desk-line"],
+    "%FILL%": page_look.DESK["--desk-fill"],
+    "%INK2%": page_look.DESK["--desk-ink2"],
+    "%SOFT%": page_look.DESK["--desk-accent-soft"],
+    "%DARK%": page_look.DESK["--desk-accent-dark"],
+    "%MOST%": str(page_look.MOST),
+    "%SIDE%": page_look.SIDE,
+    "%M%": str(page_look.DESK_MARGIN),
+}
 # It takes the band out of the page's own column, and gives a table, picture or formula wider than the window a scroll of
 # its own: when the page is there, when its formulas are set, when a fold opens and when the window changes. A table that
 # scrolls says so in one line over it and keeps its first column in sight (G284: cut tables looked complete). A number
@@ -112,7 +169,9 @@ html.rp body :is(td,th).rp-words{text-align:left}
 _SCRIPT = """(function(){
 var b=document.querySelector('rp-band'),t;
 if(b&&b.parentNode===document.body)document.documentElement.insertBefore(b,document.body);
-function fit(){var W=document.documentElement.clientWidth+1;
+function fit(){var R=document.documentElement,W=R.clientWidth+1;
+ /* on a desk, what is wider than the sheet's text scrolls inside the sheet, not out over the desk */
+ if(parseFloat(getComputedStyle(R).paddingRight))W=Math.min(W,document.body.getBoundingClientRect().right-parseFloat(getComputedStyle(document.body).paddingRight)+1);
  document.querySelectorAll('body table,body svg,body pre,body mjx-container').forEach(function(e){
   var p=e.parentElement;
   if(!p||e.closest('.rp-scroll,.js-plotly-plot,.plotly-graph-div,rp-band'))return;
@@ -173,6 +232,11 @@ function wide(){if(innerWidth<%WIDE%)return;var P=window.Plotly;
    if(x.clientWidth>50*f&&x.textContent.trim().length>50&&!x.querySelector('table,img,svg,canvas,div')){e.classList.add('rp-text');return}}})}
 var BUSY='div,section,table,img,canvas,figure,video,iframe,pre,details,input,select,button,script,svg:not(mjx-container svg)';
 function px(v){return parseFloat(v)||0}
+/* nothing a reader reads is under 13 px (G272): only what is smaller is lifted; charts, formulas, sub and sup stay */
+function small(){var w=document.createTreeWalker(document.body,4),n,k=[];
+ while((n=w.nextNode())){var e=n.parentElement;
+  if(n.textContent.trim()&&!e.closest('svg,math,mjx-container,.MathJax,.katex,sub,sup,rp-band,script,style')&&px(getComputedStyle(e).fontSize)<12.95)k.push(e)}
+ k.forEach(function(e){e.style.fontSize='13px'})}
 function room(e){var s=getComputedStyle(e);return /^(block|flow-root|list-item)$/.test(s.display)&&s.columnCount==='auto'?
  e.clientWidth-px(s.paddingLeft)-px(s.paddingRight):0}
 function prose(e){if(!/^(P|UL|OL|DL|BLOCKQUOTE)$/.test(e.nodeName)||!e.offsetHeight||e.querySelector(BUSY))return false;
@@ -229,7 +293,7 @@ function names(e){var P=window.Plotly,F=e._fullLayout,a=e.querySelector('.infola
  o=Math.ceil(o*1.2)+8;P.relayout(e,{height:F.height+o,'legend.y':F.legend.y-o/F._size.h}).then(charts)}
 function legends(){document.querySelectorAll('.js-plotly-plot').forEach(names)}
 document.addEventListener('DOMContentLoaded',function(){cols()});
-addEventListener('load',function(){cells();wide();cols(1);fit();charts();legends();setTimeout(function(){wide();charts();legends()},1500);
+addEventListener('load',function(){small();cells();wide();cols(1);fit();charts();legends();setTimeout(function(){wide();charts();legends()},1500);
  var m=window.MathJax;if(m&&m.startup&&m.startup.promise)m.startup.promise.then(fit)});
 document.addEventListener('toggle',function(){wide();cols(1);fit();charts();legends()},true);
 addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function(){wide();cols(1);fit();charts();legends()},200)})})()""".replace(
@@ -270,6 +334,21 @@ def _find(blob: bytes, needle: bytes, start: int = 0) -> int:
         if end < 0:
             return -1
         start = end + len(b"</script>")
+
+
+def _styled(blob: bytes, needle: bytes) -> bool:
+    """Whether a style sheet of the page's own says ``needle``. A script's text is not one: the plotly library in most
+    pages names a dark scheme in a sheet of its own.
+    """
+    at = _find(blob, b"<style")
+    while at >= 0:
+        end = blob.find(b"</style>", at)
+        if end < 0:
+            return False
+        if blob.find(needle, at, end) >= 0:
+            return True
+        at = _find(blob, b"<style", end)
+    return False
 
 
 def _has_band(blob: bytes) -> bool:
@@ -332,13 +411,18 @@ def dressed(
     if not _VIEWPORT.search(blob, 0, head_end if head_end >= 0 else len(blob)):
         head += '<meta name="viewport" content="width=device-width,initial-scale=1">'
     head += "" if old else tag
-    style = _STYLE.replace("%FONT%", page_look.FONT)
-    style = style.replace("%WIDE%", str(page_look.WIDE_FROM))
-    style = style.replace("%LINE%", page_look.LINE)
     own = any(part in rel for part in NOT_WIDE)
-    style += "" if own else page_look.wide_css("html.rp")
+    dark = _styled(blob, b"prefers-color-scheme")  # a page with a dark look of its own
+    desk = not (
+        own or dark or _styled(blob, b"--desk-ground")
+    )  # or one that draws its own desk
+    style = _STYLE + ("" if own else page_look.wide_css("html.rp"))
     style += notation.PHONE_CSS.replace(".notation ", "html.rp body .notation ")
-    head += f"<style>{style.replace('%INK%', page_look.INK).replace('%LINK%', page_look.LINK)}</style>"
+    style += f"@media (prefers-color-scheme:light){{{_WORDS}}}" if dark else _WORDS
+    style += _DESK if desk else ""
+    for name, value in _SAID.items():
+        style = style.replace(name, value)
+    head += f"<style>{style}</style>"
     line = f"{k.is_}；{k.isnt}。" if k.isnt else f"{k.is_}。"
     label = f"{card} {short}".strip()
     band = page_look.band(k.key, k.zh, line, card, label, day, doors, note, find)

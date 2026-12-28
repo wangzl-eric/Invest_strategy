@@ -69,10 +69,22 @@ The kind of a page comes from the suffix of its name (`…_回测.html`, DX177),
 of its path in `alpha_research/research/page_kinds.yaml` (read from `origin/main`; the copy beside the code until main
 has one). The saved copy of the home page (`研究主页.html`) sends the reader to the live one.
 
-The style sets one font, one scale of headings and one text and link colour. On a phone (up to 760 px) it adds 6 px on
-the left for the coloured edge, lets long words break, and gives a table, code block or formula wider than the screen a
-scroll of its own, so a page is not wider than the phone. It is in the page before the charts draw: `book_chart` takes
-its phone form from `window.innerWidth` at that moment.
+The style sets one font, one scale of headings (30, 20 and 17 px; 23 and 19 on a phone) and one text and link colour. On
+a phone (up to 760 px) it keeps 6 px free on the left for the coloured edge, lets long words break, and gives a table,
+code block or formula wider than the screen a scroll of its own, so a page is not wider than the phone. It is in the page
+before the charts draw: `book_chart` takes its phone form from `window.innerWidth` at that moment.
+
+**Look B over a saved page (G272 step 4, 2026-12-28).** A saved page stands as one white sheet on the tinted desk, under
+the band of its kind, which still runs across the whole window: corners of 36 px (24 on a phone), 16 px of desk at each
+side (6 on a phone), at most 1,760 px wide plus its own margins. Table lines and head cells, note boxes, folds and the
+converted Markdown front get the shapes and colours of `page_look.DESK`; a verdict's green and red stay, and a wide table
+or formula scrolls inside the sheet. Nothing a reader reads is left under 13 px: the band's script lifts only what is
+smaller (charts, formulas, sub and sup keep their sizes). All of it is in the one style block and the one script, so words,
+numbers and order do not change and `?raw=1` sends the file as it is. Three sorts of page get the band and the type but no
+sheet: one that draws a desk of its own (a style of its own names `--desk-ground`), one in `NOT_WIDE`, and one with a dark
+look of its own (a `<style>` names `prefers-color-scheme`; a script that only names it, as the chart library does, is not
+one). The last gets the house text colours only where the browser is light: in the dark, its own colours stand. A page that
+carries a band of its own (the two handbooks) is not touched at all.
 
 **Width on a computer (G294, 2026-12-24).** From 1,101 px of window on, every page fills it, with 24 to 56 px of quiet
 margin at each side: more room means more columns, and a line of running text stays at most 48 characters of its own size
@@ -181,7 +193,7 @@ corner is a variable of `DESK` in `knowledge/shared/page_look.py` (`DESK_DARK` i
 page shares (header, sheets, keys, folds, tables, chips, inputs, notes, focus ring) are `page_look.desk_parts()`. Change
 a colour there, not in a rule of `page.CSS`; `page.CSS` keeps only its layout, and its short names (`--tx`, `--line`, …)
 are read from the same variables. Steps 1 to 3 (G272) gave it to the shared parts, 今天, 卡片, each card's page, 团队,
-规则, 发现库, 研报探索 and the card search; the served reports and the page builders follow in later steps.
+规则, 发现库, 研报探索 and the card search, and step 4 to the served reports (above); the page builders follow in step 5.
 
 On 团队, 规则, 发现库 and 研报探索 the title of a section stands on the desk and each thing under it (what runs now, a
 principle of a charter, a finding, a lesson, an idea, a report) on a white card of its own; a folded block that stands on

@@ -184,6 +184,14 @@ Of the links, 35 lead to pages that are not among the four, and say so. Two rule
 code. It gives the house font, one scale of headings, one text colour, the link colour, a visible focus, a tab title and
 icon, and fixes for the phone. It leaves text size, width, tables and charts alone, because the pages were laid out for them.
 
+**Step 4 of look B (2026-12-28).** The layer also puts the page on a white sheet on the tinted desk, with the headings of
+the look (30 and 20 px), its table lines and head cells, note boxes and folds, and keeps a wide table or formula inside
+the sheet, and lifts any text under 13 px to 13. A verdict's green and red, the text of the page and `?raw=1` are
+untouched. A page that draws a desk of its own (`--desk-ground` in its style), one in `NOT_WIDE` and one with a dark look
+of its own get the band and the type, not the sheet; a dark one gets the house text colours in light only, because on main
+the dark house ink on its dark ground could not be read (十条原则). A page with a band of its own (the two handbooks) is
+left as it is. The figures below are the checks of step 1.
+
 Tried on copies of all 136 pages, with the layer as it stands here:
 
 | Check | Result |

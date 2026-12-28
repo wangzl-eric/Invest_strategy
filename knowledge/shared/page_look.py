@@ -25,6 +25,10 @@ MOST = 1760  # px: the main column of a report grows to this, then stands in the
 SIDE = "clamp(24px,2.5vw,56px)"  # the quiet margin at each side
 GUTTER = f"max({SIDE},calc(50% - {MOST // 2}px))"  # a report's margin at each side
 LINE = "48em"  # a line of running text: 48 Chinese characters of its own size
+# a served report is a sheet on a desk (home/layer.py), with this much desk beside it on a computer; the words of its
+# band start where the words on the sheet start
+DESK_MARGIN = 16  # px
+BAND_GUTTER = f"max(calc({SIDE} + {DESK_MARGIN}px),calc(50% - {MOST // 2}px))"
 #: what the page builders so far wrap a page in; each fills the body, and the body alone keeps the margin
 COLUMNS = (
     "main",
@@ -413,7 +417,7 @@ _CSS = """
 :host{display:block;font-family:%(font)s;-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
 .edge{position:fixed;left:0;top:0;bottom:0;width:8px;z-index:2147483000}
-.band{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,380px);grid-template-rows:auto auto;column-gap:18px;row-gap:3px;padding:10px 28px 11px 36px}
+.band{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,380px);grid-template-rows:auto auto;column-gap:18px;row-gap:3px;padding:10px 32px 11px 40px}
 .sign{grid-column:3;grid-row:1/-1;width:100%%;height:100%%;max-height:92px;align-self:center}
 p{margin:0}
 a{color:inherit;text-underline-offset:3px}
@@ -433,10 +437,10 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 .say{grid-column:1/3;font-size:15px;line-height:1.6;margin-top:4px}
 .say a{display:inline-block;padding:1px 0;font-weight:600}
 /* the words of the band start where the page under it starts (G294) */
-@media (min-width:%(from)spx){.band{padding-left:max(36px,%(gutter)s);padding-right:max(28px,%(gutter)s)}}
+@media (min-width:%(from)spx){.band{padding-left:%(gutter)s;padding-right:%(gutter)s}}
 @media (max-width:760px){
  .edge{width:6px}
- .band{grid-template-columns:auto minmax(0,1fr);grid-template-rows:none;column-gap:14px;padding:10px 14px 12px 20px}
+ .band{grid-template-columns:auto minmax(0,1fr);grid-template-rows:none;column-gap:14px;padding:10px 14px 12px 16px}
  .head{display:contents}
  .way,.pair,.is,.say{grid-column:1/-1}
  .way{grid-row:1}
@@ -500,7 +504,7 @@ def band(
         else ""
     )
     return (
-        f'<rp-band data-kind="{kind}"><template shadowrootmode="open"><style>{_CSS % {"font": FONT, "from": WIDE_FROM, "gutter": GUTTER}}'
+        f'<rp-band data-kind="{kind}"><template shadowrootmode="open"><style>{_CSS % {"font": FONT, "from": WIDE_FROM, "gutter": BAND_GUTTER}}'
         f".band{{background:{look.ground};color:{look.words}}}.edge{{background:{edge}}}</style>"
         f'<div class="edge" aria-hidden="true"></div><header class="band">{picture}'
         f'<div class="head"><nav class="way" aria-label="回去的路">{way}</nav>'
