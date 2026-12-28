@@ -191,28 +191,32 @@ def one_session(
 
 
 def book(
-    data, f: pd.DataFrame, lever: pd.Series, start=START, end=END, cost=COST
+    data, f: pd.DataFrame, lever: pd.Series, start=START, end=END, cost=COST, into=False
 ) -> pd.DataFrame:
     """The daily book: decided at a close, traded at the next open, marked at every close.
 
     A leg trades to its target in full when L was read (month end) and when its f changed; else only beyond the band.
+    ``into``: the shares that are cut go into IEF and not into bills (shown beside, decides nothing).
     """
     days = data["close"].index
     legs = ["SPY", "IEF"]
     c, o = data["close"][legs].to_numpy(), data["open"][legs].to_numpy()
     frac = f.to_numpy(float)
-    target = MIX * lever.to_numpy()[:, None] * frac
+    share = MIX * frac
+    if into:
+        share[:, 1] += MIX[0] * (1 - frac[:, 0])
+    target = lever.to_numpy()[:, None] * share
     rate, reads = data["cash"].to_numpy(), month_ends(days)
     a = days.searchsorted(pd.Timestamp(start))
     b = days.searchsorted(pd.Timestamp(end), side="right")
     w, rows = np.zeros(2), []
     for t in range(a, b):
-        full = (frac[t - 1] != frac[t - 2]) | reads[t - 1] | (t == a)
+        full = (share[t - 1] != share[t - 2]) | reads[t - 1] | (t == a)
         trade = full | (np.abs(w - target[t - 1]) > BAND)
         value, w, traded = one_session(
             w, target[t - 1], trade, o[t] / c[t - 1], c[t] / o[t], rate[t], cost
         )
-        rows.append((value - 1, *w, *traded, *(traded > 0)))
+        rows.append((value - 1, *w, *traded, *(traded > 0), cost * traded.sum()))
     names = [
         "ret",
         "SPY",
@@ -221,6 +225,7 @@ def book(
         "sold or bought IEF",
         "trade SPY",
         "trade IEF",
+        "cost",
     ]
     return pd.DataFrame(rows, days[a:b], names)
 
@@ -253,13 +258,14 @@ def noise_mix(f: pd.DataFrame, storm: pd.DataFrame, inside: np.ndarray) -> pd.Da
     return out
 
 
-def books(data) -> Tuple[pd.DataFrame, Dict[str, pd.DataFrame]]:
+def books(data, clocks=CLOCKS) -> Tuple[pd.DataFrame, Dict[str, pd.DataFrame]]:
     """The eight switches and f of every book of section 4."""
     y, days = readings(data["ret"], data["cash"]), data["close"].index
     inside, storm = period(days), noisy(data["ret"])
     f = {"step 1": pd.DataFrame(1.0, days, ["shares", "treasuries"])}
     sw = {
-        step: switches(y, many) for step, many in (("step 2", False), ("step 3", True))
+        step: switches(y, many, clocks)
+        for step, many in (("step 2", False), ("step 3", True))
     }
     f["step 2"], f["step 3"] = fractions(sw["step 2"]), fractions(sw["step 3"])
     f["step 2m"] = at_month_ends(f["step 2"])

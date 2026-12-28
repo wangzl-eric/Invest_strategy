@@ -136,7 +136,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Do a fast and a slow trend, read at every close and averaged over several assets, take 60/40 out of its falls in time, and better than holding the same smaller amount all the time?
 - **Verdict**: —
-- **Next step**: part 3 is done; looks 1 and 2 wait for a written release
+- **Next step**: programs of looks 1 and 2 are written and agree on made-up prices; the looks wait for a written release
 
 | Input | From | Check |
 |---|---|---|

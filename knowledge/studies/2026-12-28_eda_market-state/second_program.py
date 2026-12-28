@@ -136,7 +136,7 @@ def one_state(ms, signs, rho, k):
     return a / unit, a, unit
 
 
-def state_series(y, signs_by_name, own):
+def state_series(y, signs_by_name, own, half_life=HALF_LIFE):
     """Z of each clock on every session, for one list of witnesses."""
     names = list(signs_by_name)
     values = y[names].to_numpy(dtype=float)
@@ -145,7 +145,7 @@ def state_series(y, signs_by_name, own):
     ms = {}
     for c in CLOCKS:
         ms[c] = np.column_stack(
-            [clock(values[:, i], HALF_LIFE[c]) for i in range(len(names))]
+            [clock(values[:, i], half_life[c]) for i in range(len(names))]
         )
 
     n_days = len(y.index)
@@ -173,7 +173,7 @@ def state_series(y, signs_by_name, own):
         signs = [signs_by_name[names[i]] for i in active]
         for c in CLOCKS:
             z[c][t] = one_state(
-                [ms[c][t, i] for i in active], signs, rho, gain(HALF_LIFE[c])
+                [ms[c][t, i] for i in active], signs, rho, gain(half_life[c])
             )[0]
     return {c: pd.Series(z[c], index=y.index) for c in CLOCKS}
 
@@ -256,9 +256,10 @@ def should_trade(size_read, f_now, f_before, weight, target):
     return abs(weight - target) > BAND
 
 
-def one_session(units, cash, open_px, close_px, target, trade, bill):
+def one_session(units, cash, open_px, close_px, target, trade, bill, cost=COST):
     """One session of a book: trade at the open, interest on the cash of the close before,
-    mark at the close. Returns units, cash, value at the close, fills, sizes over open value.
+    mark at the close. Returns units, cash, value at the close, fills, sizes over open value,
+    cost paid.
     """
     value_open = cash
     for i in range(2):
@@ -267,6 +268,7 @@ def one_session(units, cash, open_px, close_px, target, trade, bill):
     units = list(units)
     filled = [False, False]
     size = [0.0, 0.0]
+    paid = 0.0
     for i in range(2):
         if not trade[i]:
             continue
@@ -274,7 +276,8 @@ def one_session(units, cash, open_px, close_px, target, trade, bill):
         amount = wanted - units[i] * open_px[i]
         if abs(amount) <= 1e-12:
             continue
-        cash -= amount + COST * abs(amount)
+        cash -= amount + cost * abs(amount)
+        paid += cost * abs(amount)
         units[i] = wanted / open_px[i]
         filled[i] = True
         size[i] = amount / value_open
@@ -282,12 +285,31 @@ def one_session(units, cash, open_px, close_px, target, trade, bill):
     value_close = cash
     for i in range(2):
         value_close += units[i] * close_px[i]
-    return units, cash, value_close, filled, size
+    return units, cash, value_close, filled, size, paid
 
 
-def run_book(f_shares, f_treasuries, size, month_end, opens, closes, bills, i0, i1):
-    """Sessions i0..i1. The book is all cash at the close of i0 - 1."""
+def run_book(
+    f_shares,
+    f_treasuries,
+    size,
+    month_end,
+    opens,
+    closes,
+    bills,
+    i0,
+    i1,
+    cost=COST,
+    into_treasuries=False,
+):
+    """Sessions i0..i1. The book is all cash at the close of i0 - 1.
+
+    ``into_treasuries``: the shares sold go into Treasuries instead of bills.
+    """
     f = [f_shares, f_treasuries]
+    # what a change of is a turned switch, for each of the two legs
+    share = list(f)
+    if into_treasuries:
+        share[1] = MIX["treasuries"] * f_treasuries + MIX["shares"] * (1 - f_shares)
     units = [0.0, 0.0]
     cash = 1.0
     value = 1.0
@@ -296,6 +318,8 @@ def run_book(f_shares, f_treasuries, size, month_end, opens, closes, bills, i0, 
     for t in range(i0, i1 + 1):
         d = t - 1
         target = targets(size[d], f[0][d], f[1][d])
+        if into_treasuries:
+            target[1] += MIX["shares"] * size[d] * (1 - f[0][d])
         if any(math.isnan(x) for x in target):
             raise RuntimeError("stop: a target is blank inside the period")
         trade = []
@@ -303,21 +327,21 @@ def run_book(f_shares, f_treasuries, size, month_end, opens, closes, bills, i0, 
             trade.append(
                 should_trade(
                     bool(month_end[d]) or d == i0 - 1,
-                    f[leg][d],
-                    f[leg][d - 1],
+                    share[leg][d],
+                    share[leg][d - 1],
                     weight[leg],
                     target[leg],
                 )
             )
-        units, cash, new_value, filled, _ = one_session(
-            units, cash, opens[t], closes[t], target, trade, bills[t]
+        units, cash, new_value, filled, _, paid = one_session(
+            units, cash, opens[t], closes[t], target, trade, bills[t], cost
         )
         weight = [units[leg] * closes[t][leg] / new_value for leg in range(2)]
-        rows.append(
-            (weight[0], weight[1], filled[0], filled[1], new_value / value - 1.0)
-        )
+        day = (new_value / value - 1.0, paid / value)
+        rows.append((weight[0], weight[1], filled[0], filled[1], *day))
         value = new_value
-    return pd.DataFrame(rows, columns=["w_spy", "w_ief", "t_spy", "t_ief", "ret"])
+    columns = ["w_spy", "w_ief", "t_spy", "t_ief", "ret", "cost"]
+    return pd.DataFrame(rows, columns=columns)
 
 
 def held_from_month_end(f, month_end):
@@ -330,7 +354,24 @@ def held_from_month_end(f, month_end):
     return np.array(out)
 
 
-def build(data, with_mixes=True):
+def book_of(data, out, fs, cost=COST, into_treasuries=False):
+    """One book of ``build``'s output from its f of the two legs."""
+    return run_book(
+        fs["shares"],
+        fs["treasuries"],
+        out["size"],
+        out["month_end"],
+        data["open"][["SPY", "IEF"]].to_numpy(),
+        data["close"][["SPY", "IEF"]].to_numpy(),
+        data["cash"].to_numpy(),
+        out["i0"],
+        out["i1"],
+        cost,
+        into_treasuries,
+    )
+
+
+def build(data, with_mixes=True, half_life=HALF_LIFE, bad_at=BAD_AT):
     """Everything from the data: Z, switches, f, L, targets and the books."""
     days = data["days"]
     y, sigma = readings(data["ret"], data["cash"])
@@ -340,12 +381,12 @@ def build(data, with_mixes=True):
     for step in (2, 3):
         for leg in LEGS:
             signs = {OWN[leg]: 1} if step == 2 else WITNESSES[leg]
-            by_clock = state_series(y, signs, OWN[leg])
+            by_clock = state_series(y, signs, OWN[leg], half_life)
             for c in CLOCKS:
                 key = f"step {step}, {leg} {c}"
                 z[key] = by_clock[c]
                 sw[key] = pd.Series(
-                    switch(by_clock[c].to_numpy(), BAD_AT[c]), index=days
+                    switch(by_clock[c].to_numpy(), bad_at[c]), index=days
                 )
 
     month_end = month_end_flags(days)
@@ -379,24 +420,7 @@ def build(data, with_mixes=True):
         "i1": i1,
     }
 
-    opens = data["open"][["SPY", "IEF"]].to_numpy()
-    closes = data["close"][["SPY", "IEF"]].to_numpy()
-    bills = data["cash"].to_numpy()
-
-    def book(fs):
-        return run_book(
-            fs["shares"],
-            fs["treasuries"],
-            size,
-            month_end,
-            opens,
-            closes,
-            bills,
-            i0,
-            i1,
-        )
-
-    books = {name: book(f[name]) for name in ("1", "2", "2m", "3")}
+    fs = {name: f[name] for name in ("1", "2", "2m", "3")}
 
     if with_mixes:
         noisy = {}
@@ -413,10 +437,11 @@ def build(data, with_mixes=True):
                 on_noisy = series[in_period & noisy[leg]].mean()
                 on_calm = series[in_period & ~noisy[leg]].mean()
                 matched[leg] = np.where(noisy[leg], on_noisy, on_calm)
-            books[f"fixed {name}"] = book(fixed)
-            books[f"noise {name}"] = book(matched)
+            fs[f"fixed {name}"] = fixed
+            fs[f"noise {name}"] = matched
 
-    out["books"] = books
+    out["fs"] = fs
+    out["books"] = {name: book_of(data, out, legs) for name, legs in fs.items()}
     return out
 
 
@@ -568,7 +593,7 @@ def known_answers():
         f"SPY {spy:.2f}, IEF {ief:.2f}, bills {bills:.2f}",
     )
 
-    _, _, value, _, size = one_session(
+    _, _, value, _, size, _ = one_session(
         [0.6 / 100, 0.0], 0.4, [98.0, 1.0], [99.0, 1.0], [0.30, 0.0], [True, False], 0.0
     )
     report(
@@ -579,7 +604,7 @@ def known_answers():
 
     left = should_trade(False, 1, 1, 0.57, 0.45)
     moved = should_trade(False, 1, 1, 0.58, 0.45)
-    units, _, _, _, _ = one_session(
+    units, *_ = one_session(
         [0.0058, 0.0],
         0.42,
         [100.0, 1.0],

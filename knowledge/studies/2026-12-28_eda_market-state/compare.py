@@ -43,6 +43,27 @@ def differences(a: pd.DataFrame, b: pd.DataFrame) -> pd.DataFrame:
     ).set_index("column")
 
 
+def disagreements(a, b, at: str = "") -> list:
+    """Where two nested results differ: other keys, other words, or numbers more than 1e-6 apart."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        out = [f"{at}/{k}: in one result only" for k in sorted(set(a) ^ set(b))]
+        return out + [
+            x for k in a if k in b for x in disagreements(a[k], b[k], f"{at}/{k}")
+        ]
+    if isinstance(a, list) and isinstance(b, list):
+        if len(a) != len(b):
+            return [f"{at}: {len(a)} and {len(b)} rows"]
+        return [
+            x
+            for i, (p, q) in enumerate(zip(a, b))
+            for x in disagreements(p, q, f"{at}/{i}")
+        ]
+    number = (int, float)
+    if all(isinstance(v, number) and not isinstance(v, bool) for v in (a, b)):
+        return [] if abs(a - b) <= 1e-6 else [f"{at}: apart by {abs(a - b):.2e}"]
+    return [] if type(a) is type(b) and a == b else [f"{at}: not the same"]
+
+
 if __name__ == "__main__":
     first, second = pd.read_parquet(sys.argv[1]), same_names(
         pd.read_parquet(sys.argv[2])
