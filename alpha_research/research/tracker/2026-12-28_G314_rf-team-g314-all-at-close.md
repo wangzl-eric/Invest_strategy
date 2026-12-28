@@ -72,3 +72,24 @@
 - Docs updated: `docs/guides/research_home_page.md`, `alpha_research/portfolio/README.md`.
 - Files: `alpha_research/portfolio/`, `alpha_research/research_pack/home/`, `tests/unit/`.
 - Status: COMPLETE (this session's part; merge is the lead's)
+
+### 2026-12-28 — G314: two gaps of the price check closed (researcher session, lead's last plan)
+- Accounting only, nothing recorded, no trial, no number on a page moved: the 46 books of the shelf are the same bit for
+  bit as before this change, the kept baskets and the 26 covers too, and no real book is refused.
+- Why: the check compared only the return from one open to the next. A close, or opens all off by one factor, never
+  showed in it, and a day with no return from the bars was left out of the comparison (a hole in `tr_index` alone hid
+  a wrong close).
+- Now (`at_close.check_bars`), for every fund of a run, held or not: the open and the close lie within that day's low
+  and high (1e-6 for rounding; bars without low and high are refused), and a day with a saved return and no return
+  from the bars refuses the book. Real ETF bars have neither on any day (1,070,199 fund-days with a saved return, run
+  bars and lake bars), so no page leaves a fund out.
+- Planted on copies of the 36 screen books, still accepted with another number: one close 1% wrong inside the day's
+  range with its total-return index built from it (11 of 72 plants); one open 0.09% wrong, under the line of 0.1%
+  (33 of 72); one day filled with the previous day's bar (13, the largest day 0.22%); for a fund that pays nothing,
+  every close set to its open (12, the largest day 6%). The first and last are the stated limit: a close wrong at the
+  source and inside the day's range.
+- The test fixtures' bars now carry low and high. Docs updated: `docs/guides/research_home_page.md`,
+  `alpha_research/portfolio/README.md`, the docstrings of `at_close.py`. The handbook page has the lead's box and is
+  signed again; no number on it changed.
+- Files: `alpha_research/portfolio/`, `tests/unit/`, `strategies/saved_basket_v1/handbook/`.
+- Status: COMPLETE (push and merge are the lead's)
