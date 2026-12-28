@@ -20,6 +20,6 @@
 - Recomputed with a second program (`seen_years.py`): nine warnings against the dates of the joint falls, and a fixed 20% in dollars
   on the seen years. It agrees with the lead's program, apart from one month in one row (Treasuries below cash over 12 months).
 - The failure review is in `eda.md` section 9. Next: a warning on shares and Treasuries alone that works in two separate eras.
-- Files: `knowledge/studies/2026-12-28_eda_dollar-safe-asset/`, `knowledge/reports/IDEAS.md`, `knowledge/studies/INDEX.md`,
+- Files: `tests/unit/test_eda_idea119.py`, `knowledge/studies/2026-12-28_eda_dollar-safe-asset/`, `knowledge/reports/IDEAS.md`, `knowledge/studies/INDEX.md`,
   `alpha_research/research/card_reasons_zh.yaml`
 - Status: COMPLETE
