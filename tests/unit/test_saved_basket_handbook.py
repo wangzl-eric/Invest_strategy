@@ -106,35 +106,6 @@ def test_the_loan_by_hand():
     assert out["share_above"] == pytest.approx(1 / 3)  # above the limit of 1.5
 
 
-def test_a_strategy_that_trades_at_the_open_shares_the_hours_of_the_day_before():
-    """One asset held twice, once booked from open to open and once from close to close: together it swings twice as much
-    as alone. Nights are flat here, so the open-dated row of a day is the session of the day before.
-    """
-    s = 0.01 * pd.Series([1, 1, -1, -1, 1, 1, -1, -1, 1.0])
-    both = pd.DataFrame({"o": s.shift(1).fillna(0.0), "c": s})
-    hours = {"o": "open", "c": "close"}
-    keep = [False] + [True] * 8  # the first day has no day before it
-    alone = math.sqrt(8 * 0.0001 / 7) * math.sqrt(252)
-    # variances 1 + 1, the same date 0 (the products add up to nothing), the day before 1, twice: 4, so twice the swing
-    assert bb.true_volatility(both, hours, keep) == pytest.approx(2 * alone)
-    # adding the two rows of each date up says only the square root of 2
-    plain = both.sum(axis=1)[keep].std() * math.sqrt(252)
-    assert plain == pytest.approx(math.sqrt(2) * alone)
-    mean = both.sum(axis=1)[keep].mean() * 252
-    assert bb.sharpe_of(both + 0.001, hours, keep) == pytest.approx(
-        (mean + 0.002 * 252) / (2 * alone)
-    )
-
-
-def test_on_one_clock_the_ruler_is_the_plain_volatility_of_the_days():
-    parts = pd.DataFrame({"a": [0.01, -0.02, 0.0, 0.01], "b": [0.0, 0.01, 0.01, -0.03]})
-    plain = parts.sum(axis=1).std() * math.sqrt(252)
-    for hour in ("open", "close"):
-        assert bb.true_volatility(parts, dict.fromkeys(parts, hour)) == pytest.approx(
-            plain
-        )
-
-
 def test_the_sharpe_by_stretches_of_two_days_by_hand():
     x = pd.Series([0.01, 0.01, 0.02, -0.01, 0.01])
     # from the first day: 1.01 x 1.01 and 1.02 x 0.99; from the second: 1.01 x 1.02 and 0.99 x 1.01
@@ -182,12 +153,6 @@ def files():
 
 
 @pytest.fixture(scope="module")
-def ruled(files):
-    """The same files with the sizes and holdings the page shows: both baskets at 10% on the ruler of 60/40."""
-    return bb.on_one_ruler(files)
-
-
-@pytest.fixture(scope="module")
 def saved_text():
     return (FOLDER / bb.NUMBERS).read_text(encoding="utf-8")
 
@@ -197,44 +162,18 @@ def found(saved_text):
     return json.loads(saved_text)
 
 
+#: the builder's own numbers since DX218 (every day marked at the close); nobody has counted them a second time yet:
+#: Sharpe ratio with the interest on cash taken off, deepest fall
+ONE_RULER = {"saved": (0.8592, -0.2183), "buy_only": (0.7792, -0.2253)}
+
+
 @pytest.mark.parametrize("version", VERSIONS)
-def test_size_times_return_gives_the_drawn_curve(files, version):
+def test_size_times_return_gives_the_drawn_curve_at_ten_percent(files, found, version):
     curve = bb.curve_from_sizes(files, version)
-    held = bb.bk.basket(
-        files.daily[bb.VERSIONS[version]], bb.METHOD, files.sources["clocks"]
-    )
+    held = bb.bk.basket(files.daily[bb.VERSIONS[version]], bb.METHOD)
     pd.testing.assert_series_equal(curve, held.daily, check_names=False, atol=1e-9)
-    times = files.sources["vol_times"][version]
-    assert curve.std() * math.sqrt(252) * times == pytest.approx(0.10, abs=1e-9)
-    want = {"saved": 0.9386, "buy_only": 0.8026}[version]
-    assert curve.mean() * 252 / 0.10 == pytest.approx(want, abs=0.0005)
-
-
-#: the second person's numbers, from a program of their own (2026-12-28): Sharpe and deepest fall on the one ruler
-ONE_RULER = {"saved": (0.8787, -0.2064), "buy_only": (0.8102, -0.2295)}
-
-
-@pytest.mark.parametrize("version", VERSIONS)
-def test_the_drawn_curve_is_at_ten_percent_on_the_ruler_of_sixty_forty(
-    files, ruled, found, version
-):
-    curve = bb.curve_from_sizes(ruled.files, version)
-    pd.testing.assert_series_equal(
-        curve, ruled.held[version].daily, check_names=False, atol=1e-9
-    )
-    sizes = bb.sizes_of(ruled.files.sizes, version)
-    parts = pd.DataFrame(
-        {
-            k: files.daily.loc[curve.index, k]
-            * bb.monthly_to_days(sizes[k], curve.index)
-            for k in bb.VERSIONS[version]
-        }
-    )
-    # written out here a second time: the five that trade at the open against 086 on its date and on the date before
-    late = parts["IDEA-086"]
-    early = parts.drop(columns="IDEA-086").sum(axis=1)
-    pair = early.cov(late) + early.cov(late.shift(1))
-    swing = math.sqrt(252 * (early.var() + late.var() + 2 * pair))
+    # one volatility: the standard deviation of the days above cash times the square root of 252
+    swing = curve.std() * math.sqrt(252)
     assert swing == pytest.approx(0.10, abs=1e-9)
     sharpe, depth = ONE_RULER[version]
     assert curve.mean() * 252 / swing == pytest.approx(sharpe, abs=0.0001)
@@ -244,21 +183,23 @@ def test_the_drawn_curve_is_at_ten_percent_on_the_ruler_of_sixty_forty(
     assert (row["sharpe"], row["max_dd"]) == pytest.approx((sharpe, depth), abs=0.0001)
 
 
-def test_the_known_numbers_of_the_basket_page(found):
-    said = found["s1_summary"]["basket_page"]
+def test_the_handbook_and_the_basket_page_have_one_number(files, found):
+    for v in VERSIONS:
+        assert found["s1_summary"]["table"][v]["sharpe"] == pytest.approx(
+            files.sources["paper_sharpe"][v], abs=1e-9
+        )
+    mine = found["s1_summary"]["table"]["saved"]
     for what, value in bb.KNOWN.items():
-        assert said["table"]["saved"][what] == pytest.approx(value, abs=0.0005)
-    assert said["whole_shares_sharpe"] == pytest.approx(bb.KNOWN_WHOLE, abs=0.0005)
-    # 60/40 and the S&P 500 are the same on both pages: they were always measured by their days
-    mine = found["s1_summary"]["table"]
-    for k in ("sixty", "spy"):
-        assert said["table"][k]["sharpe"] == pytest.approx(mine[k]["sharpe"], abs=1e-9)
-    assert said["swings"]["saved"] == pytest.approx(0.1068, abs=0.0001)
+        said = mine["beta_real" if what == "beta" else what]
+        assert said == pytest.approx(value, abs=0.0005)
+    assert found["s1_summary"]["whole_shares_sharpe"] == pytest.approx(
+        bb.KNOWN_WHOLE, abs=0.0005
+    )
 
 
 @pytest.mark.parametrize("version", VERSIONS)
-def test_parts_add_up_to_the_basket(ruled, found, version):
-    curve = bb.curve_from_sizes(ruled.files, version)
+def test_parts_add_up_to_the_basket(files, found, version):
+    curve = bb.curve_from_sizes(files, version)
     by_year = found["s5_each_year"][version]["by_year"]
     for year, row in by_year.items():
         assert set(row) == set(bb.VERSIONS[version])
@@ -287,28 +228,22 @@ def test_gross_is_size_times_each_book(files, version):
     )
 
 
-def test_what_was_held_on_2018_02_05(files, ruled):
-    for f, gross, without_cash in (
-        (files, 4.45, 4.42),
-        (ruled.files, 4.168, 4.139),
-    ):
-        row = f.exposure.loc["2018-02-05"]
-        assert row["saved:gross"] == pytest.approx(gross, abs=0.005)
-        assert row["saved:gross"] - row["saved:cash"] == pytest.approx(
-            without_cash, abs=0.005
-        )
+def test_what_was_held_on_2018_02_05(files):
+    row = files.exposure.loc["2018-02-05"]
+    assert row["saved:gross"] == pytest.approx(3.944, abs=0.005)
+    assert row["saved:gross"] - row["saved:cash"] == pytest.approx(3.915, abs=0.005)
 
 
 def test_the_first_deepest_fall(found):
     fall = found["s6_falls"]["falls"]["saved"][0]
-    assert (fall["first"], fall["bottom"]) == ("2018-01-29", "2018-02-09")
-    assert fall["depth"] == pytest.approx(-0.2064, abs=0.0001)
+    assert (fall["first"], fall["bottom"]) == ("2018-01-29", "2018-02-08")
+    assert fall["depth"] == pytest.approx(-0.2183, abs=0.0001)
     assert sum(fall["by_strategy"].values()) == pytest.approx(fall["depth"], abs=1e-9)
 
 
 def test_the_bad_months_counted_again(files, found):
     """Whole months in which the S&P 500 and the Treasury fund both ended lower, by the levels at the month ends; the
-    dollar by the dates of its own values. March 2025 is not whole: the window ends on the 25th.
+    dollar by the dates of its own values. March 2025 is not whole: the window ends on the 24th.
     """
     d = files.daily
     ief = (d["r_m001"] - 0.6 * d["spy_tr"]) / 0.4
@@ -333,10 +268,10 @@ def test_the_bad_months_counted_again(files, found):
 
 
 def test_no_day_after_the_window(files, found):
-    assert files.daily.index[-1] == pd.Timestamp("2025-03-25")
-    assert files.exposure.index[-1] == pd.Timestamp("2025-03-25")
+    assert files.daily.index[-1] == pd.Timestamp("2025-03-24")
+    assert files.exposure.index[-1] == pd.Timestamp("2025-03-24")
     assert files.sizes["month"].max() == "2025-03"
-    assert found["window"]["last"] == "2025-03-25"
+    assert found["window"]["last"] == "2025-03-24"
 
 
 def _same(a, b, where=""):
@@ -369,15 +304,15 @@ def test_the_gzip_files_carry_no_time():
 
 # --- with 60/40 (plan, section 9) --------------------------------------------------------------------------------------
 
-#: the second person's table, from a program of their own: Sharpe, after the loan without and with SHY, deepest fall,
-#: 2022
+#: the builder's own numbers since DX218, not counted a second time: Sharpe (interest on cash taken off), after the
+#: loan without and with SHY, deepest fall, 2022
 WITH_SIXTY = {
-    ("saved", "half"): (1.0009, 0.9366, 0.9219, -0.2036, -0.1807),
-    ("saved", "seventh"): (0.9454, 0.8656, 0.8421, -0.2019, -0.1397),
-    ("buy_only", "half"): (0.9148, 0.8739, 0.8677, -0.2323, -0.1910),
-    ("buy_only", "seventh"): (0.8536, 0.7990, 0.7887, -0.2281, -0.1752),
-    ("saved", "half_with_spy"): (0.9848, 0.9471, 0.9333, -0.1856, -0.1470),
-    ("buy_only", "half_with_spy"): (0.8999, 0.8811, 0.8761, -0.2013, -0.1603),
+    ("saved", "half"): (0.9754, 0.9165, 0.9026, -0.2018, -0.1780),
+    ("saved", "seventh"): (0.9211, 0.8468, 0.8245, -0.2050, -0.1384),
+    ("buy_only", "half"): (0.8865, 0.8503, 0.8446, -0.2319, -0.1900),
+    ("buy_only", "seventh"): (0.8214, 0.7718, 0.7623, -0.2247, -0.1750),
+    ("saved", "half_with_spy"): (0.9564, 0.9237, 0.9110, -0.1797, -0.1441),
+    ("buy_only", "half_with_spy"): (0.8688, 0.8539, 0.8494, -0.1997, -0.1589),
 }
 
 
@@ -385,8 +320,8 @@ def test_half_and_half_by_hand():
     days = pd.date_range("2001-01-01", periods=4)
     a = pd.DataFrame({"a": [0.01, -0.01, 0.01, -0.01]}, index=days)
     b = pd.Series([0.01, -0.01, -0.01, 0.01], index=days)
-    # half of each: +1%, -1%, 0, 0; its volatility a day is sqrt(0.0002 / 3), one clock, so read from the days
-    parts, factor = bb.half_and_half(a, b, {"a": "close"})
+    # half of each: +1%, -1%, 0, 0; its volatility a day is sqrt(0.0002 / 3)
+    parts, factor = bb.half_and_half(a, b)
     want = 0.10 / (math.sqrt(0.0002 / 3) * math.sqrt(252))
     assert factor == pytest.approx(want)
     assert parts["a"].tolist() == pytest.approx((0.5 * want * a["a"]).tolist())
@@ -418,11 +353,7 @@ def test_the_money_and_the_loan_of_the_seventh_way_by_hand():
 @pytest.mark.parametrize("version", VERSIONS)
 def test_the_parts_of_the_seventh_way_add_up_to_its_curve(files, version):
     daily = files.daily
-    h = bb.seventh(
-        daily[bb.VERSIONS[version]],
-        daily["r_m001"] - daily["cash"],
-        files.sources["clocks"],
-    )
+    h = bb.seventh(daily[bb.VERSIONS[version]], daily["r_m001"] - daily["cash"])
     parts = bb.bk.parts(h)
     assert list(parts) == bb.VERSIONS[version] + ["sixty"]
     pd.testing.assert_series_equal(
@@ -468,9 +399,9 @@ def test_the_numbers_with_sixty_forty(found, version, way):
 
 def test_sixty_forty_alone_and_the_old_book_with_it(found):
     block = found["s9_with_sixty"]
-    assert block["sixty"]["sharpe"] == pytest.approx(0.8643, abs=0.0005)
+    assert block["sixty"]["sharpe"] == pytest.approx(0.8631, abs=0.0005)
     assert block["sixty"]["sharpe_after_loan"]["with_shy"] == pytest.approx(
-        0.8614, abs=0.0005
+        0.8603, abs=0.0005
     )
     assert block["sixty"]["max_dd"] == pytest.approx(-0.2230, abs=0.0005)
     assert block["sixty"]["year_2022"] == pytest.approx(-0.1838, abs=0.0005)
@@ -490,14 +421,13 @@ def test_the_most_crowded_days_by_hand():
     assert (none["days"], none["first"], none["in_a_row"]) == (0, None, False)
 
 
-def test_the_sizes_are_the_limits_own_count(ruled, found):
-    """Counted again here: bought and sold, one fund netted, cash funds left out; the day of most is in the deepest fall."""
-    files = ruled.files
+def test_the_sizes_are_the_limits_own_count(files, found):
+    """Counted again here: bought and sold, one fund netted, cash funds left out; the most was held into the first fall."""
     told = found["s3_holdings"]["exposure"]
     held = {}
     for v, mean, above, most in (
-        ("saved", 1.8671, 0.7722, 4.1385),
-        ("buy_only", 1.3773, 0.3438, 3.3364),
+        ("saved", 1.8263, 0.7366, 3.9866),
+        ("buy_only", 1.3406, 0.2976, 3.1921),
     ):
         x = files.exposure[f"{v}:gross_netted"] - files.exposure[f"{v}:cash"]
         held[v] = x = x.dropna()
@@ -505,23 +435,26 @@ def test_the_sizes_are_the_limits_own_count(ruled, found):
         assert x.mean() == pytest.approx(mean, abs=1e-4)
         assert told[v]["above_1.5"] == pytest.approx((x > 1.5).mean())
         assert (x > 1.5).mean() == pytest.approx(above, abs=1e-4)
-        assert (str(x.idxmax())[:10], round(x.max(), 4)) == ("2018-02-01", most)
-        assert told[v]["day_of_most"] == "2018-02-01"
-    above = held["saved"][held["saved"] > 4.0]
+        assert (str(x.idxmax())[:10], round(x.max(), 4)) == ("2018-01-10", most)
+        assert told[v]["day_of_most"] == "2018-01-10"
+    above = held["saved"][held["saved"] > bb.CROWDED]
     row = told["saved"]["crowded"]
     ends = (str(above.index[0])[:10], str(above.index[-1])[:10])
     assert (row["days"], row["first"], row["last"]) == (len(above), *ends)
-    assert (len(above), *ends) == (20, "2018-01-11", "2018-02-08")
-    assert row["in_a_row"] and (held["saved"].loc[ends[0] : ends[1]] > 4.0).all()
+    assert (len(above), *ends) == (20, "2018-01-10", "2018-02-07")
+    assert row["in_a_row"] and (held["saved"].loc[ends[0] : ends[1]] > bb.CROWDED).all()
     fall = found["s6_falls"]["falls"]["saved"][0]
-    assert fall["first"] <= told["saved"]["day_of_most"] <= fall["bottom"]
+    assert ends[0] < fall["first"] <= ends[1] <= fall["bottom"]
+    assert fall["held_the_day_before"]["held"] == pytest.approx(
+        held["saved"].max(), abs=0.005
+    )
 
 
 def test_the_loan_when_a_short_is_first_set_against_a_long(found):
     saved, buy = found["s11_loan"]["saved"], found["s11_loan"]["buy_only"]
-    assert saved["netted"]["mean"] == pytest.approx(1.5985, abs=1e-4)
-    assert saved["with_shy"]["mean"] == pytest.approx(1.6383, abs=1e-4)
-    assert saved["netted"]["sharpe_after"] == pytest.approx(0.7840, abs=1e-4)
+    assert saved["netted"]["mean"] == pytest.approx(1.5636, abs=1e-4)
+    assert saved["with_shy"]["mean"] == pytest.approx(1.6023, abs=1e-4)
+    assert saved["netted"]["sharpe_after"] == pytest.approx(0.7699, abs=1e-4)
     assert buy["netted"]["sharpe_after"] == pytest.approx(
         buy["with_shy"]["sharpe_after"]
     )
@@ -529,13 +462,12 @@ def test_the_loan_when_a_short_is_first_set_against_a_long(found):
     short = found["s10_what_is_missing"]["shorts"]
     held = found["s3_holdings"]["exposure"]["saved"]["columns"]["held"]["mean"]
     assert short["saved"]["mean"] == pytest.approx(held - saved["netted"]["mean"])
-    assert short["saved"]["mean"] == pytest.approx(0.2686, abs=1e-4)
-    assert short["saved"]["most"] == pytest.approx(1.4980, abs=1e-4)
+    assert short["saved"]["mean"] == pytest.approx(0.2628, abs=1e-4)
+    assert short["saved"]["most"] == pytest.approx(1.4214, abs=1e-4)
     assert short["buy_only"] == {"mean": 0.0, "most": 0.0}
 
 
-def test_what_016_added_on_the_day_and_what_070_keeps_when_off(ruled, found):
-    files = ruled.files
+def test_what_016_added_on_the_day_and_what_070_keeps_when_off(files, found):
     days = files.exposure["saved:held"].dropna().index
     size = files.sizes.query("version == 'saved' and strategy == 'IDEA-016.long'")
     size = size.set_index("month")["size"]
@@ -552,7 +484,8 @@ def test_what_016_added_on_the_day_and_what_070_keeps_when_off(ruled, found):
 def test_the_baskets_own_worst_month(found):
     own = found["s7_bad_times"]["own_worst_month"]
     row = found["s1_summary"]["table"]["saved"]
-    assert (own["month"], own["saved"]) == (row["worst_month_is"], row["worst_month"])
+    assert own["month"] == row["worst_month_is"]
+    assert own["saved"] == pytest.approx(row["worst_month"], abs=1e-12)
     assert own["month"] == "2018-02" and own["month"] not in str(
         found["s7_bad_times"]["spy_ten_worst"]
     )
@@ -560,12 +493,12 @@ def test_the_baskets_own_worst_month(found):
 
 def test_without_016(found):
     row = found["s8_how_sure"]["without_each"]["saved"]["IDEA-016.long"]
-    assert row["max_dd"] == pytest.approx(-0.2307, abs=0.0005)
-    assert (row["max_dd_first"], row["max_dd_bottom"]) == ("2020-03-10", "2020-03-19")
-    assert row["over_the_days_of_the_first_fall"] == pytest.approx(-0.1479, abs=0.0005)
+    assert row["max_dd"] == pytest.approx(-0.2040, abs=0.0005)
+    assert (row["max_dd_first"], row["max_dd_bottom"]) == ("2020-03-09", "2020-03-18")
+    assert row["over_the_days_of_the_first_fall"] == pytest.approx(-0.1673, abs=0.0005)
     # the other five in March 2020, added up: with 016 beside them, and without it
-    assert row["the_others_with_it"] == pytest.approx(2.6325, abs=0.0005)
-    assert row["the_others_without_it"] == pytest.approx(2.9396, abs=0.0005)
+    assert row["the_others_with_it"] == pytest.approx(2.5476, abs=0.0005)
+    assert row["the_others_without_it"] == pytest.approx(2.8135, abs=0.0005)
 
 
 # --- the page ---------------------------------------------------------------------------------------------------------
@@ -596,22 +529,23 @@ def test_the_saved_page_is_the_one_the_builder_makes(files, found):
         assert made == saved
 
 
-def test_the_page_says_the_basket_pages_numbers_beside_its_own(found):
+def test_the_first_table_says_the_numbers(found):
     page = bb.page_file(found).read_text(encoding="utf-8")
     for words, cells in (
-        ("夏普", ("0.88", "0.81", "0.86", "0.78")),
-        ("存篮子那页写的夏普", ("0.94", "0.80", "0.86", "0.78")),
-        ("最深的跌", ("−20.6%", "−23.0%", "−22.3%", "−20.9%")),
-        ("存篮子那页写的最深的跌", ("−21.9%", "−22.8%", "−22.3%", "−20.9%")),
+        ("夏普", ("0.86", "0.78", "0.86", "0.78", "0.49")),
+        ("夏普，小账户只买整股", ("0.83", "0.75", "—", "—", "—")),
+        ("最深的跌", ("−21.8%", "−22.5%", "−22.3%", "−20.9%", "−27.3%")),
     ):
         assert "".join(f"<td>{c}</td>" for c in (words, *cells)) in page, words
+    # one way to measure since DX218: no word about two hours of the day
+    assert "半天" not in page and "从开盘算到开盘" not in page
 
 
 def test_the_rivals_volatility_is_a_year_not_a_month_taken_for_a_day(found):
     """2026-12-28: read from months but annualised as days, the sentence said 39.9% and 41.4%."""
     page = bb.page_file(found).read_text(encoding="utf-8")
     a, b = re.search(r"同样的波动：一年 ([\d.]+)% 和 ([\d.]+)%", page).groups()
-    assert 8 < float(a) < 10 and 8 < float(b) < 10
+    assert (a, b) == ("10.0", "10.0")
 
 
 def test_the_best_of_each_year_is_the_best_of_all_four(found):
@@ -652,9 +586,9 @@ def test_the_page_never_says_a_version_can_be_held_as_it_is(found):
 def test_the_page_says_the_words_have_one_reader_until_the_record_is_there(found):
     page = bb.page_file(found).read_text(encoding="utf-8")
     record = (FOLDER / "second_reader.yaml").is_file()
-    assert ("这一页的话还没有第二个人读过" in page) is not record
+    assert ("话也还没有第二个人读过" in page) is not record
 
     module = bb._load("basket_handbook_page", FOLDER / "basket_handbook_page.py")
-    assert "还没有第二个人读过" in module.second_reader_line(None)
+    assert "数还没有第二个人重算，话也还没有第二个人读过" in module.second_reader_line(None)
     read = "readings:\n- 'on': '2026-12-28'\n- 'on': '2026-12-29'\n"
     assert module.second_reader_line(read).endswith("第二个人在 2026-12-29 从头读过一遍。")
