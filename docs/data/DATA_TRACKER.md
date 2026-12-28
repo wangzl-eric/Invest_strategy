@@ -61,7 +61,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `official/positions/cftc_cot/native` | success 2026-12-07 · rows 529,297, sessions 1986-01-15 → 2026-12-01 | WARN 2026-12-07 | WARN 2026-12-07 | — |
 | `official/positions/sec_insider/native` | success 2026-12-11 · rows 7,353,719, sessions 2006-01-03 → 2026-09-30 | WARN 2026-12-11 | WARN 2026-12-11 | — |
 | `pysystemtrade/futures_chain/pst/native` | success 2026-12-11 · rows 14,621,626, sessions 1969-12-01 → 2024-03-29 | WARN 2026-12-11 | WARN 2026-12-12 | — |
-| `yfinance/bars/benchmark_etf/1d` | success 2026-12-27 · rows 14,272, sessions 1998-01-20 → 2026-12-24 | FAIL 2026-12-27 | — | benchmark-dividends |
+| `yfinance/bars/benchmark_etf/1d` | success 2026-12-27 · rows 14,272, sessions 1998-01-20 → 2026-12-24 | FAIL 2026-12-27 | WARN 2026-12-28 | benchmark-dividends |
 | `yfinance/bars/etf_us/1d` | success 2026-12-21 · rows 636,840, sessions 1993-01-29 → 2026-12-18 | WARN 2026-12-21 | WARN 2026-12-21 | ETF-KI-2, ETF-KI-3, ETF-KI-6, ETF-KI-7, dividend-gaps |
 | `yfinance/bars/vix_etp/1d` | success 2026-12-12 · rows 20,124, sessions 2011-01-04 → 2026-12-11 | FAIL 2026-12-12 | WARN 2026-12-13 | ETP-KI-1, ETP-KI-2, ETP-KI-3 |
 | `yfinance/corporate_actions/benchmark_etf/1d` | success 2026-12-27 · rows 435 (dividends, capital gains, splits; 2 symbols) | — | — | — |
@@ -197,6 +197,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 
 - `issue` `yfinance/bars/etf_us/1d` **dividend-gaps** — Yahoo's dividend list has gaps and doubled rows: by each fund's own calendar 97 places (87 missing, 10 paid twice), of which 27 rows in 23 funds are proven vendor errors (22 missing, 5 too many), 4 are the fund's own doing and 66 are not settled. ret_total is built from this list. With the 27 rows put right no verdict or gate of a recorded check changes; the largest change of a review is Sharpe 0.520 to 0.526. ([ref](history/2026-12-28_etf_dividend_gaps.md))
 - `issue` `yfinance/bars/etf_us/1d` **dividend-gaps** — Yahoo's dividend list has gaps and doubled rows. The list of places looked at holds 103 (91 missing, 10 paid twice, 2 funds that stopped paying: INDA, SKYY) and names 15 funds too short to judge; the rule finds 99 of the 103 today. 27 rows in 23 funds are proven vendor errors (22 missing, 5 too many), 4 are the fund's own doing and 72 are not settled. ret_total is built from this list. With the 27 rows put right no verdict or gate of a recorded check changes; the largest change of a review is a Sharpe ratio above cash, after costs, of 0.520 to 0.526. Replaces the first entry of this issue. ([ref](history/2026-12-28_etf_dividend_gaps.md))
+- `signoff WARN` `yfinance/bars/benchmark_etf/1d` — owner sign-off 2026-12-28 ("签收", in the lead session's chat at about 12:00 SGT, DX221), answering the question on the prices of QQQ and DIA, which named their only use (the Nasdaq and Dow comparison lines on charts, read by no strategy) and the known fault: four wrong vendor dividends, each 0.1 to 0.24 points in one year. For comparison lines only; the rows are not patched. ([ref](history/2026-12-28_benchmark_etf_verification.md))
 
 ### 2026-12-27
 

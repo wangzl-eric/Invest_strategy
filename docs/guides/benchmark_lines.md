@@ -3,8 +3,9 @@
 2026-12-28, base-book researcher, at the owner's request. Plan: `docs/plans/2026-12-28_benchmark_lines_plan.md`.
 
 One list, `knowledge/shared/benchmark_lines.yaml`, names the lines that every shared growth chart of the website gets:
-the S&P 500, 60/40 and Treasuries today. The Nasdaq 100 and the Dow are on the list and switched off, because their
-prices are not in the lake and not signed off. These lines are for looking. What a strategy is judged against is the
+the S&P 500 and 60/40 when the page opens; Treasuries, the Nasdaq 100 and the Dow after a click on their name. The owner
+signed off the prices of the last two on 2026-12-28 for this use only (WARN, DX221): four dividend rows of the vendor are
+wrong, 0.1 to 0.24 points in one year each (`docs/data/history/2026-12-28_benchmark_etf_verification.md`). These lines are for looking. What a strategy is judged against is the
 rule of DX208.
 
 ## What the reader sees

@@ -134,8 +134,8 @@ def test_the_real_list_passes_and_bare_on_off_still_read(tmp_path, monkeypatch):
         "M-002": "on",
         "M-001": "on",
         "M-253": "click",
-        "M-254": "off",
-        "M-255": "off",
+        "M-254": "click",
+        "M-255": "click",
     }
 
 
