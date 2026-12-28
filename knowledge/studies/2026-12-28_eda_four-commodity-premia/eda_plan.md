@@ -4,9 +4,13 @@
 
 *Changed once, 2026-12-28, after the lead read it and still before any data run of this card (first version: 04f83479). One definition of a joint fall for all years; the row `commercials_follow_producers` and its line; two rows released before the others; section 1a. No line of section 5 or 6 moved.*
 
+*Changed a second time, 2026-12-28 13:31 Beijing time, on the lead's reading, before the rest of stage 1 and before any return is read. (a) The second test is look P7-3; "better than trend plus curve" stays line 6 and is read in the run of P7-1. The count stays nine. (b) What happens if the owner says no is fixed below. (c) One more row, `whole_contracts`, which decides nothing. (d) Positions set beside a joint fall that comes later: that question is dropped, not postponed. No line moved. The two stand-in rows had run by then (8aa1b116): skew is out, hedgers hold by one market. The lead wrote (b) before hearing the result for skew.*
+
 **In one paragraph.** Four things are said to pay in commodity futures: the price trend, the shape of the curve, standing opposite hedgers, and skew. Each is built in its plainest published form, given equal risk and decided once a month. Two questions: which of them still pays when the other three are held, and does the book earn in the months when shares and Treasuries both fall? 1993 to 2010 decides. 2010 to 2021 is a second test that can stop the idea and cannot rescue it. 2022 onward stays closed.
 
-**Nothing below is released by this file.** The lead has released three things without commodity returns: the two stand-in rows (`weekly_skew_stands_in`, `commercials_follow_producers`) and the calendar of joint falls. The rest of stage 1 starts on the lead's word. Stage 2 (returns) needs the lead's written release, and the hedger part also needs the owner's own yes, because it sets positions against later prices. If that yes does not come, the book of three is a different question: the lead decides on it before any return is read, never after.
+**Nothing below is released by this file.** The lead has released three things without commodity returns: the two stand-in rows (`weekly_skew_stands_in`, `commercials_follow_producers`) and the calendar of joint falls. The rest of stage 1 starts on the lead's word. Stage 2 (returns) needs the lead's written release, and the hedger part also needs the owner's own yes, because it sets positions against later prices.
+
+**If the owner says no** (decided 2026-12-28, before any return is read): the book goes on with trend, curve and skew, provided `weekly_skew_stands_in` holds; line 3 then asks for two of three, and nothing else moves. If that row fails as well, the card stops. *That row has failed. So a no stops the card.*
 
 ## 1. Economic chain
 
@@ -37,10 +41,11 @@
 | `fixed_list` | pressure | the pressure comes and goes, so each part changes its mind | Stage 1; per part, the share of rank variance that is a market's own average rank | hedgers about two thirds, others under one third | over one half: named "a fixed list", and stage 2 shows that part against its own average positions | descriptive |
 | `book_in_joint_falls` | returns | the book earns when shares and Treasuries both fall | Stage 2, P7-1 | above zero | section 5, line 1 | predictive |
 | `parts_beside_each_other` | returns | at least two of the four pay beside the other three | Stage 2, P7-2 | trend and one more | section 5, line 3 | predictive |
-| `better_than_two` | returns | four parts are better than IDEA-105's two | Stage 2, P7-3 | a little | section 5, line 6 | predictive |
+| `better_than_two` | returns | the book is better than IDEA-105's two | Stage 2, read in the run of P7-1 | a little | section 5, line 6 | predictive |
 | `without_1998_and_2008` | failure:one_or_two_years | the result does not hang on one or two years | Stage 2, the same numbers without 1998, without 2008, without both | smaller, same sign | section 5, line 2 | descriptive |
 | `sudden_stop` | failure:vol_spike | in a sudden stop of demand every commodity turns and the book loses | Stage 2, the book's mean in `vol_spike` months beside the others | below the other months | shown, decides nothing | descriptive |
-| `second_test` | failure:post_2021 | the pay did not vanish when index money came in | Stage 3, 2010-06 to 2021-12 | weaker than before | section 6 | descriptive |
+| `second_test` | failure:post_2021 | the pay did not vanish when index money came in | Stage 3, P7-3, 2010-06 to 2021-12 | weaker than before | section 6 | predictive |
+| `whole_contracts` | trace | the book can be held with whole contracts by a small investor | Stage 1; section 3, *Whole contracts*; share of positions that round to zero at 100,000, 300,000 and 1,000,000 dollars | many at 100,000, few at 1,000,000 | shown, decides nothing | descriptive |
 
 `failure:post_2021` can only be approached: this card may not read 2022 onward, so the row reads the ten years before it.
 
@@ -81,6 +86,14 @@ Of the other rows of stage 1, two can stop the card: `data_suffice` and `four_or
 
 The yields are dated by the day they were observed, because the month is only marked, never traded on. *Reported with it, before any return:* how many months the fund pair SPY and IEF marks in the same way from 2002-08 to 2021-12, and how many of the 77 down months of IDEA-105 are joint falls. Dates only.
 
+**Whole contracts** (row `whole_contracts`; sizes only, no return of any part or of the book is computed). At each month-end from 2010-06 to 2021-12 with positions in every part that is left:
+- *risk:* the covariance of the last 52 weekly returns of the markets (at least 46). Each part is scaled to 10% volatility with it, the parts are averaged, and the mean is scaled to 10% again. Stage 2 scales by a part's own past returns instead; that would compute them, so it is not done here;
+- *contracts:* capital times weight over (settle of the held contract times its size), rounded to the nearest whole number;
+- *sizes:* once with the full contract only, once with the smaller one where one is confirmed: one tenth for WTI, natural gas, gold, copper, corn, soybeans, wheat, soybean meal and soybean oil, one fifth for silver ([energy](https://cmegroup.com/articles/faqs/micro-henry-hub-natural-gas-futures-and-options-frequently-asked-questions.html), [grains](https://www.cmegroup.com/articles/faqs/faq-micro-agriculture-futures.html), the others in the repo's contract list). For Brent, heating oil, gasoline, platinum, palladium, rice and the three livestock markets none was confirmed, so the full one counts;
+- *shown:* the share of positions that round to zero, and the volatility of the difference between the rounded and the exact book as a share of 10%. For all months and for 2021 alone.
+
+These are today's contracts at the prices of those years; most of the small ones did not exist then. The sizes of capital are round numbers and say nothing about anyone's account.
+
 **The simple portfolio.** The same markets, all long, $1/\sigma_{i,t}$ each, scaled the same way to 10%, same cost.
 
 **The second yardstick.** IDEA-105's frozen rule, trend plus curve, by the code of its re-read, same months, same 10%. Its settings are not touched and its own reserved last run is not used.
@@ -102,11 +115,13 @@ The yields are dated by the day they were observed, because the month is only ma
 
 ## 4. P7 predictive looks (counted; at most 3)
 
-All three read pysystemtrade only, to 2010-05. They run together, once, on the lead's written release and the owner's yes.
+P7-1 and P7-2 read pysystemtrade only, to 2010-05. They run together, once, on the lead's written release and the owner's yes. P7-3 reads CME only and runs only as section 6 says, on its own written release. It can end the card, so it stands in the ledger as a look.
 
 - P7-1: in the months in which shares and Treasuries both fall, does the book of the four parts earn more than zero after cost, horizon 21 sessions, time_series
 - P7-2: do at least two of the four parts earn something the other three do not, read as the second-highest t of the four intercepts, horizon 21 sessions, time_series
-- P7-3: over all months, does the book of the four parts earn more than IDEA-105's trend plus curve at the same volatility, horizon 21 sessions, time_series
+- P7-3: on 2010-06 to 2021-12, does the same book earn more than zero after cost over all months and in the joint falls, horizon 21 sessions, time_series
+
+Line 6 of section 5, better than IDEA-105's trend plus curve, is read in the run of P7-1. It is a hurdle and gives no extra chance to pass, so it is not a look of its own.
 
 With the six looks of the parent cards the question then stands at **nine**. A later spec declares at least nine tries, plus the re-reads named in [known.md](known.md).
 
@@ -139,6 +154,7 @@ A separate test on CME settles from end to end, never joined to the first. Same 
 
 **It is not fresh.** IDEA-105 has read trend and curve on these years and found nothing on average, and IDEA-058 has read skew. Only the hedger part and the joint falls are new. So it can stop the card and cannot save it.
 
+- **It is look P7-3**, counted when it runs.
 - **Runs only if** the first test ends in *on to the second test*, and only on its own written release.
 - **Stops the card if** the book's mean over all months, or its mean in the joint falls, is at or below zero after cost, or it needs more than 1.5 times capital.
 - **Shown beside it:** skew from daily returns, the producers alone in place of all commercials, and IDEA-117's pair (all four classes, chosen now) as a small line of its own. None of them enters the book or changes the end.
@@ -171,8 +187,10 @@ A separate test on CME settles from end to end, never joined to the first. Same 
 
 ## 9. Order of work
 
-1. The two stand-in rows and the calendar of joint falls (released 2026-12-28).
-1. On the lead's word: the rest of stage 1, with the nine known answers as tests.
-2. The lead's written release for stage 2, and the owner's yes for the hedger part.
-3. Stage 2 once, with a second program written apart. Then one page for the owner.
-4. Stage 3 only as section 6 says.
+1. The two stand-in rows and the calendar of joint falls (released and run 2026-12-28).
+2. The rest of stage 1 (released by the lead 2026-12-28, no returns), with the nine known answers as tests.
+3. The lead's written release for stage 2, and the owner's yes for the hedger part.
+4. Stage 2 once, with a second program written apart. Then one page for the owner.
+5. Stage 3, look P7-3, only as section 6 says.
+
+**Not in this work, dropped 2026-12-28:** how funds or hedgers stood *before* a joint fall. Even during these months the funds took no common side, and 12 to 14 months cannot tell.

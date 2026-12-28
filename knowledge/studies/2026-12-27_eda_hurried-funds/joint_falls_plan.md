@@ -30,3 +30,5 @@
 **What changes, written before the second run.** Only the mark. A month is a joint fall when SPY and IEF both lose from the close of the last positions day of the month before to the close of the month's own last positions day (on a day without a session, the last close before it). Positions, the line of 0.25, the three readings and the months read stay as they are. The numbers of the first run are kept in eda.md beside the new ones.
 
 **Known answers.** Positions days 27 August, 3, 10, 17 and 24 September, 1 October. September runs from the close of 27 August to the close of 24 September. SPY 100 on 27 August, 99 on 24 September and 105 on 30 September, IEF 100 and 99.5: a joint fall, although SPY gained over the calendar month. If 27 August had no session, the close of 26 August is used.
+
+**"Before" is dropped, not postponed** (lead, 2026-12-28, after the second run). Even during these months the funds took no common side, and 12 to 14 months cannot tell. The owner is not asked for it.
