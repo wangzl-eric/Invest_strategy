@@ -26,7 +26,7 @@ findings:
     when: always
     evidence: also_2022_2025
     use: none
-  - zh: "标普 500 基金和 7 到 10 年国债基金一起跌的 14 个月里（2010 年 6 月到 2021 年），商品基金没有清楚地站到哪一边；去掉 2013 年两个月，就变成在撤出，所以结论靠一个夏天。"
+  - zh: "标普 500 基金和 7 到 10 年国债基金一起跌的 12 个月里（2010 年 6 月到 2021 年），商品基金没有清楚地站到哪一边；只有金属，12 个月里有 9 个月在卖。"
     where: "§2 Implications: results"
     product: [commodity, multi_asset]
     driver: [flows, rates]

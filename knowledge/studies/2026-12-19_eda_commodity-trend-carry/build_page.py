@@ -384,7 +384,7 @@ td,th{border:1px solid #ddd;padding:4px 8px;text-align:left}th{background:#f4f4f
 <h1>底仓里的商品，改成跟着趋势做、也可以做空，会更好吗？（IDEA-105）</h1>
 <p class='note'>2026-12-19 · 19 个商品期货，1993-01 至 2011-05，同一个数据源。</p>
 <div class='verdict'><p><b>2026-12-21：下面是当时的说法。后来重读，好处变薄，也不是对冲；这张卡现在暂存。</b></p>
-<p>当时的答案：股债一起亏钱的月份里，跟趋势每月比只做多多赚 <b>{pct(rule['mean_down_pct'], 2, False)}</b>，事先定的线过了。</p>
+<p>当时的答案：60/40 组合（六成股票、四成国债）亏钱的月份里，跟趋势每月比只做多多赚 <b>{pct(rule['mean_down_pct'], 2, False)}</b>，事先定的线过了。</p>
 <ul><li>从 1994-03 到 2011-05，股债 60/40 亏钱的月份有 {rule['down_months']} 个。去掉 2008 年还多 {pct(ex08['mean_down_pct'], 2, False)}，只看 1993–2005 年多 {pct(early['mean_down_pct'], 2, False)}。任意去掉一年，碰巧也能这么好的机会最多 {100 * ph['max_p']:.1f}%，线是 10%。</li>
 <li>其余的月份，跟趋势每月少赚 {pct(abs(rule['mean_up_pct']), 2, False)}。所有月份平均只多 {pct(res['d_whole_window']['numbers']['mean_D_pct'], 2, False)}：夏普 {tc['sharpe']:.2f} 对 {lo['sharpe']:.2f}，最大回撤 {pct(abs(tc['maxdd_pct']), 1, False)} 对 {pct(abs(lo['maxdd_pct']), 1, False)}。</li>
 <li>单看趋势就达标；单看展期差距也是正的，但晃得太厉害，不达标。</li>

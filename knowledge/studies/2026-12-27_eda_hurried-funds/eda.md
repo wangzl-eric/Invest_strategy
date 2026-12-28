@@ -30,14 +30,16 @@ Funds follow a rule and must trade this week. Somebody has to take the other sid
 | `enough_pairs_beside_a_heavy_lean` | failure:slow_lean | the part of the trade for which a payment was published happens often enough to be a habit | fewer than 12 a year, four classes together | **refuted** | both a year 5.79, one a year 11.1, none a year 11.1, both a year, old commercials 5.59 |
 <!-- eda-checks:end -->
 
-**In the months when SPY and IEF both fell** (14 of 139, 2010-06 to 2021-12; what traders did *during* the month, not before it):
+**In the months when SPY and IEF both fell** (12 of 139, 2010-06 to 2021-12; the change of positions between two report days beside the returns between the **same two days**, nothing before the fall):
 
 | | energy | metals | grains | livestock | all | standard error of all |
 |---|---|---|---|---|---|---|
-| funds' net buying, in usual months, joint falls | -0.32 | -0.49 | +0.28 | -0.25 | **-0.20** | 0.12 |
-| the same, other months | +0.03 | +0.05 | -0.01 | +0.01 | +0.02 | 0.04 |
+| funds' net buying, in usual months, joint falls | -0.07 | -0.73 | +0.20 | +0.08 | **-0.13** | 0.14 |
+| the same, other months | +0.00 | +0.07 | +0.00 | -0.02 | +0.01 | |
 
-The reading fixed beforehand is *no clear side* (the line is -0.25). Without 2013 the mean is -0.28 and the same rule would say *funds left commodities*, so two months of one summer decide the word. Producers took as much of it as in other months (0.72 against 0.73).
+The reading fixed beforehand is *no clear side* (the line is -0.25). Without 2013 the mean is -0.22 and the word stays. Metals are the exception: funds sold them in 9 of the 12 months (-0.73, standard error 0.31). Producers took a little less of it than in other months (0.66 against 0.74).
+
+*Repaired 2026-12-28.* The first run used calendar months, so up to a week of position changes came before the month's fall ([joint_falls_plan.md](joint_falls_plan.md), last section). It gave 14 months, -0.20 (standard error 0.12) and the same word, but -0.28 without 2013, which would have been *funds left commodities*. Those numbers are withdrawn.
 
 ## 3. Standard panels
 

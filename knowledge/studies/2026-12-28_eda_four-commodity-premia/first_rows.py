@@ -124,9 +124,8 @@ def skews(daily: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
         s = daily[r].dropna()
         w = (1 + s).resample("W-FRI").prod() - 1
         w = w.where(s.resample("W-FRI").count() > 0)
-        w.index = pd.DatetimeIndex(
-            np.minimum(w.index, s.index[-1])
-        )  # the last week may be cut
+        last = s.index[-1]  # the last week may be cut
+        w.index = pd.DatetimeIndex([min(d, last) for d in w.index])
         for out, x, n, least in (
             (weekly, w, WEEKS, MIN_WEEKS),
             (day, s, DAYS, MIN_DAYS),
@@ -150,7 +149,7 @@ def skew_row(daily: pd.DataFrame) -> dict:
 def read_marks() -> pd.DataFrame:
     """SPY and IEF total-return index and the 10-year yield by the day it was observed, 1993 to 2021."""
     from alpha_research.quant_data import research
-    from alpha_research.quant_data.settings import QuantDataSettings
+    from alpha_research.quant_data.qconfig import QuantDataSettings
 
     tr = research.load_wide(
         "etf_bars", ["SPY", "IEF"], "1993-01-01", END, END, fields=["tr_index"]

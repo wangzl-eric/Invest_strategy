@@ -85,7 +85,8 @@ def main():
     r, read, mac, jf = load()
     end = json.loads((HERE / "end_word.json").read_text())
     assert (
-        end["IDEA-117"] == "worth a return" and jf["reading"] == "no clear side"
+        end["IDEA-117"] == "worth a return"
+        and jf["reading"] == jf["reading without 2013"] == "no clear side"
     ), "the words of this page no longer fit"
     who, over = r["who_takes_the_other_side"]["numbers"], r["hurry_is_over"]["numbers"]
     heavy = r["enough_pairs_beside_a_heavy_lean"]["numbers"]
@@ -124,7 +125,7 @@ def main():
 <li><b>等我们能进场时，基金这一波基本做完了。</b>我们持有的那一周，基金只再走原来那一步的 {pct(over['C2'])}；25% 以上才算“还没完”。</li>
 <li><b>成本不算拦路，谷物最紧。</b>一次来回平均 {pct(cost['mean'], 2)}，公开论文里的报酬是 0.30%。谷物要 {pct(cost['grains'], 2)}。买卖价差没有实测，所以只能说“没有被否定”。</li>
 <li><b>机会不多：四类商品加起来一年 {nm(over['pairs'] / (800 / 52), 0)} 次。</b>论文说报酬集中在“基金的急，正好撞上生产商也站得很满”的时候，这种一年只有 {nm(heavy['both a year'], 0)} 次，低于事先定的 12 次。</li>
-<li><b>股票和国债一起跌的 {n_in} 个月里，看不出基金统一站哪一边。</b>能源和金属在卖，谷物反而在买，合起来 {nm(inside['all'])}，没到事先定的 −0.25。</li></ul></div>"""
+<li><b>股票和国债一起跌的 {n_in} 个月里，看不出基金统一站哪一边。</b>只有金属看得出在卖（{n_in} 个月里 {nm(n_in * jf['share of joint falls in which funds sold']['metals'], 0)} 个月），四类合起来 {nm(inside['all'])}，没到事先定的 −0.25。</li></ul></div>"""
 
     f1 = go.Figure()
     names = [
@@ -169,8 +170,8 @@ def main():
     f3.add_hline(y=-0.25, line_dash="dash", line_color=GREY, annotation_text="−0.25")
     c3 = chart("股票和国债一起跌的月份里，基金在买还是在卖", f3,
                "柱子朝下是在卖，−1 等于卖掉一个平常月份的量；平均低到 −0.25（虚线）才算基金在撤出。竖线是误差：竖线碰到 0，就分不清是不是碰巧。",
-               f"能源在 {n_in} 个月里有 {nm(n_in * jf['share of joint falls in which funds sold']['energy'], 0)} 个月是卖的，金属平均卖得最多，但只有这么几个月，每一类都不算稳。"
-               f"去掉 2013 年的两个月，平均变成 {nm(jf['mean Z, joint falls without 2013']['all'])}，刚好过线：结论会因为两个月翻过来，所以不能当真。")  # fmt: skip
+               f"金属在 {n_in} 个月里有 {nm(n_in * jf['share of joint falls in which funds sold']['metals'], 0)} 个月是卖的，是唯一明显的一类；其他三类的误差线都碰到 0。"
+               f"去掉 2013 年，平均是 {nm(jf['mean Z, joint falls without 2013']['all'])}，也没过线，说法不变。")  # fmt: skip
 
     each = pd.DataFrame(jf["each month"]).T
     f4 = go.Figure(go.Heatmap(z=each[list(CN)].T.values, x=list(each.index), y=list(CN.values()), zmid=0, zmin=-2.5, zmax=2.5,
@@ -179,7 +180,7 @@ def main():
     f4.update_xaxes(type="category")
     c4 = chart(f"每一个一起跌的月份，基金在每一类商品里做了什么", f4,  # noqa: F541
                "红色是卖，蓝色是买，颜色越深动作越大。一整列都红，才是“基金统一撤出商品”。",
-               "很少有一整列同色。基金在这些月份没有统一动作，所以“一起跌时被迫卖商品”不能当成规律。", height=300)  # fmt: skip
+               "很少有一整列同色。基金在这些月份没有统一动作，所以“一起跌时被迫卖商品”不能当成规律。金属那一行红得多一些，算一条线索。", height=300)  # fmt: skip
 
     by_in = jf["by market, joint falls"]
     order = sorted(by_in, key=by_in.get)
@@ -231,7 +232,7 @@ def main():
 <li><b>要你决定的只有一件：</b>能不能拿基金的仓位，去对报告公布以后的价格。主管会单独来问你。</li></ul>""",
         """<h2 id='s8'>8. 怎么算的</h2><ul><li>仓位来自美国商品期货交易委员会每周的分类持仓报告，20 个芝商所商品，2010-06 到 2025-09。凡是用到价格的，只到 2021 年底。</li>
 <li>一次机会：同一类商品里，买基金卖得最急的那个，卖基金买得最急的那个。四类各占一样的分量，免得谷物七个市场说了算。</li>
-<li>“一起跌”：标普 500 基金（SPY）和 7 到 10 年国债基金（IEF）当月总收益都是负的。</li>
+<li>“一起跌”：标普 500 基金（SPY）和 7 到 10 年国债基金（IEF）从上个月最后一个持仓日到这个月最后一个持仓日，总收益都是负的。仓位的变化也是在这同两天之间算的。第一次算用的是整月，差了几天，2026-12-28 改正，月份从 14 个变成 12 个，说法没变。</li>
 <li>计划在看数据之前写好并上传；动荡星期那一行第一次运行没有答案，因为次数不够，线没有动。</li>
 <li>重要的数字由两套分开写的程序各算一遍。第一次对出四处小差别，都是计划里一句话能有两种读法；读法统一以后，对过的数字每一位都一样，结论也从没变过。</li></ul>""",
     ]

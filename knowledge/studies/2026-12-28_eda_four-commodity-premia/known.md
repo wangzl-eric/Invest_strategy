@@ -13,7 +13,7 @@
 | skew | **never** | read: [IDEA-058](../2026-12-12_eda_skew-premium/eda.md) | ledger 49, 50, 51 |
 | funds in a hurry | no data before 2006 | positions only: [IDEA-117](../2026-12-27_eda_hurried-funds/eda.md) | none |
 
-Six counted looks. Four re-reads of IDEA-105 are not in the ledger and count as seen: the observation that started it (G161), its rule (G163), its less-exposure test (G178) and its monthly re-read (G197).
+Six counted looks. Four re-reads of IDEA-105 are not in the ledger and count as seen: the observation that started it (G161), its rule (G163), its less-exposure test (G178) and its monthly re-read inside the data sign-off (G197). IDEA-105's frozen rule and its unopened last run on 2022 onward stay as they are; the rule is only the second yardstick here.
 
 ## What they found
 
@@ -22,7 +22,7 @@ Six counted looks. Four re-reads of IDEA-105 are not in the ledger and count as 
 - **Trend plus curve after 2010** earned nothing on average in the CME years, and lost a little in the base book's bad months.
 - **Hedgers.** Two thirds of the variance of the producers' slow ranking is a fixed order of markets, and the ranking correlates 0.85 with itself a year earlier. Before 2006 only the old report's *commercials* exist, producers and swap dealers together. In crude oil and natural gas their lean hardly moves with the producers' (weekly correlation -0.26 and 0.24).
 - **Skew.** In the CME years the most negatively skewed markets did better, short of what a single look needs. The payer the papers name, a buyer of lottery tickets, left no trace in positions.
-- **Joint falls, positions only, 2010-06 to 2021-12:** 14 months; funds took no clear side.
+- **Joint falls, positions only, 2010-06 to 2021-12:** 12 months, counted between report days; funds took no clear side.
 
 ## What is still open, and is asked in the plan
 

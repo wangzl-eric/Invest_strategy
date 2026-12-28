@@ -5,8 +5,8 @@
   (a) What the four cards already know, with the years read per part; a new card IDEA-118 is proposed for the joint question.
   (b) G304's paused look for IDEA-117 finished, positions only. Producers take 59% of what hurried funds trade (about 41%
   in energy and metals, 85% in grains); the hurry is over after a week; the part with a published payment comes 5.8 times a
-  year against a line of 12. In the 14 joint falls of SPY and IEF, 2010-06 to 2021-12, funds took no clear side, and two
-  months of 2013 decide that word. End word by the fixed rule: worth a return, a recommendation to ask. The researcher
+  year against a line of 12. In the 12 joint falls of SPY and IEF, 2010-06 to 2021-12, funds took no clear side (a first run
+  on calendar months gave 14 and is replaced; both are in `eda.md`). End word by the fixed rule: worth a return, a recommendation to ask. The researcher
   recommends `narrow`: one line in the second window of IDEA-118. A second program written apart gave small differences from
   four sentences of the plan that can be read two ways; read alike, every compared number is the same.
   (c) The plan of IDEA-118 with nine known answers and seven stopping lines, before any signal, position or return. While
@@ -18,3 +18,22 @@
   `knowledge/studies/INDEX.md`, `knowledge/reports/IDEAS.md`,
   `alpha_research/research/{cards_zh.yaml,card_reasons_zh.yaml,card_reports.yaml}`
 - Status: IN PROGRESS (waits for the lead's reading of the plan; returns only on written release)
+
+### 2026-12-28 — G315: the lead's reading of the plan, two rows without returns, one wording corrected (researcher session new-strategies)
+- What changed or was discussed, and why: the lead accepted IDEA-118 as its own card and asked for repairs before any look.
+  (a) IDEA-117's joint-fall table let up to a week of position changes fall before the month. The plan was repaired and
+  pushed first, then run again: 12 months, mean -0.13 (standard error 0.14), no clear side; metals sold in 9 of 12.
+  (b) IDEA-118 has one joint-fall definition for all years, SPY and a 10-year par bond from the yield. It gives the same mark
+  as SPY and IEF in 98.7% of 233 months. 21 joint falls in 1995-02 to 2010-05 (the plan stops below 20); 22 of IDEA-105's
+  77 down months are joint falls.
+  (c) Two stand-in rows, lines pushed before the run. Weekly skew does not rank like daily skew, so skew leaves the book. The
+  old commercials follow the producers in 13 of 19 markets (line 12), not in crude oil or natural gas. A second program
+  written apart gave the same. Researcher recommends `narrow` to trend, curve and hedgers; the lead decides.
+  (d) IDEA-105's gain of 1.09% a month is for the months in which the 60/40 mix lost money, not for months in which shares and
+  bonds both fell. Corrected with the date on the card, in its study and page, on the page of 2026-12-24 and in G182's
+  note. No number, label or verdict changed. Left as written: the frozen draft `holdout_spec.yaml` and the committed
+  plan `less_exposure_plan.md` of IDEA-105, and the frozen old tracker.
+- Files: the two study folders above, `knowledge/studies/2026-12-19_eda_commodity-trend-carry/`,
+  `knowledge/studies/2026-12-24_what_gets_in/`, `docs/plans/2026-12-20_g182_independent_check.md`, `knowledge/reports/IDEAS.md`,
+  `alpha_research/research/card_reasons_zh.yaml`, `.gitignore`
+- Status: IN PROGRESS (stopped as the brief says; returns only on the lead's written release and the owner's yes for hedgers)
