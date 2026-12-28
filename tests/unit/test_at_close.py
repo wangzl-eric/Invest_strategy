@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -395,7 +396,7 @@ RUNS = shared_path("data", "signal_runs")
 def test_every_book_of_the_real_shelf_is_at_the_close_or_refused_with_a_reason(
     tmp_path,
 ):
-    from alpha_research.research_pack.home import basket, state
+    from alpha_research.research_pack.home import basket, curves, state
 
     home = state.Home(
         Path(__file__).parents[2],
@@ -409,12 +410,20 @@ def test_every_book_of_the_real_shelf_is_at_the_close_or_refused_with_a_reason(
     items = {i.key: i for line in cards for i in line.items}
     assert items
 
-    proven_beside_a_replay = 0
+    proven_beside_a_replay, change = 0, []
     for item in items.values():
         if item.kind != "screen" or item.futures:
             continue
         got = at_close.mark_file(item.saved, corrected=item.again)
         assert got.daily is not None, (item.key, got.detail)
+        # Sharpe ratio of the same days, booked at the open and marked at the close
+        marked = got.daily.loc[curves.held(got.daily) :]
+        booked = got.at_open.reindex(marked.index).dropna()
+        marked = marked.loc[booked.index]
+        change.append(
+            abs(marked.mean() / marked.std() - booked.mean() / booked.std())
+            * np.sqrt(252)
+        )
         if item.replay is None:
             continue
         # the whole-share replay is valued at the close: the marked book moves with it, the open-booked one less
@@ -427,6 +436,9 @@ def test_every_book_of_the_real_shelf_is_at_the_close_or_refused_with_a_reason(
         assert at_the_close > open_booked + 0.1, (item.key, at_the_close, open_booked)
         proven_beside_a_replay += 1
     assert proven_beside_a_replay
+    # the pages say how far one book's Sharpe ratio moved: no book moved further
+    said = float(re.search(r"夏普最多差 ([0-9.]+)", at_close.SAID).group(1))
+    assert max(change) <= said + 5e-4, round(float(max(change)), 4)
 
 
 # ----------------------------------------------------------------------------- home check counts them

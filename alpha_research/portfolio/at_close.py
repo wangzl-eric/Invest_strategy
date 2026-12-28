@@ -62,9 +62,9 @@ CACHE_ENV = "RESEARCH_AT_CLOSE_CACHE"
 #: the lake's daily bars, for a run that did not save its own
 BARS = "data_lake/clean/yfinance/bars/etf_us/1d/symbol={}/part-000.parquet"
 SAVED_BARS = ("01_data/etf_bars.open.parquet", "01_data/etf_bars.close.parquet")
-#: said once on each page that shows a screen's book, in its details (DX218). 0.02 is the largest change of one book's
-#: Sharpe ratio from the open-booked days to these, same days and same bill (``test_at_close``, on the real shelf)
-SAID = "每天按收盘价记账；买卖还是在第二天开盘。检验报告里的旧数字按开盘记，单条策略的夏普最多差 0.02，结论不变。"
+#: said once on each page that shows a screen's book, in its details (DX218). 0.023 is the largest change of one book's
+#: Sharpe ratio from the open-booked days to these, same days and same bill (``test_at_close`` holds it to the real shelf)
+SAID = "每天按收盘价记账；买卖还是在第二天开盘。检验报告里的旧数字按开盘记，同样这些天比，单条策略的夏普最多差 0.023，结论不变。"
 #: what a page says before the reason why a book is not marked, and so not shown beside the others
 NOT_MARKED = "这本账没法按收盘价记账，所以不和别的账放在一起"
 #: kinds of refusal -> the page's words. The English detail stays in :attr:`Marked.detail`
