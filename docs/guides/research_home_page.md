@@ -882,7 +882,8 @@ free to leave for that reason, and the shelf says so.
   (`portfolio/at_close.py`: the same trades at the same opens and the same costs, the holdings valued at the close; the
   growth over the run is the run's own, proven against its saved series). So a volatility is one thing everywhere, the
   days' standard deviation times the square root of 252, and the S&P 500 and 60/40 are read close to close. A book that
-  cannot be marked is shown nowhere beside others and its cover says why; `home check` counts them. The marked series
+  cannot be marked is shown nowhere beside others and its cover says why; `home check` counts them and fails when a
+  screen's book beside others is not the marked series (skipped, with a line saying so, without the ledger). The marked series
   is cached in `data/at_close_cache` (`RESEARCH_AT_CLOSE_CACHE` moves it). The recorded numbers in a test's report stay
   as recorded, booked from open to open; the pages say so once, in their details (`at_close.SAID`). The second
   handbook's builder (`strategies/saved_basket_v1`) still passes the hours it froze.

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -426,3 +427,56 @@ def test_every_book_of_the_real_shelf_is_at_the_close_or_refused_with_a_reason(
         assert at_the_close > open_booked + 0.1, (item.key, at_the_close, open_booked)
         proven_beside_a_replay += 1
     assert proven_beside_a_replay
+
+
+# ----------------------------------------------------------------------------- home check counts them
+
+
+def shelf_card(file, daily, key="IDEA-900.ls", problem=""):
+    item = SimpleNamespace(
+        key=key, kind="screen", futures=False, saved=file, daily=daily, again=None
+    )
+    return SimpleNamespace(
+        card=key.partition(".")[0],
+        short="x",
+        note="",
+        problem=problem,
+        items=[] if problem else [item],
+    )
+
+
+def test_home_check_counts_the_books_at_the_close_and_fails_one_that_is_not(tmp_path):
+    from alpha_research.research_pack.home import cli
+
+    file = saved_run(tmp_path) / "portfolio_signal.parquet"
+    got = at_close.mark_file(file)
+    cover = SimpleNamespace(
+        kind="screen",
+        daily=got.daily,
+        path=str(file.relative_to(tmp_path)),
+        problem="",
+    )
+    assert cli._close_count(
+        [shelf_card(file, got.daily)], {"IDEA-900": cover}, tmp_path
+    ) == (1, [], [])
+
+    # the same book as the run booked it, from one open to the next, beside others: refused by name
+    marked, _, bad = cli._close_count(
+        [shelf_card(file, got.at_open)],
+        {"IDEA-900": SimpleNamespace(**{**vars(cover), "daily": got.at_open})},
+        tmp_path,
+    )
+    assert marked == 0 and len(bad) == 2
+    assert bad[0].startswith("IDEA-900.ls:") and bad[1].startswith("IDEA-900:")
+
+    # a book that cannot be marked is shown nowhere: counted, and not a failure
+    gone = shelf_card(file, None, key="IDEA-901", problem=f"{at_close.NOT_MARKED}：缺价格")
+    assert cli._close_count([gone], {}, tmp_path) == (0, ["IDEA-901"], [])
+
+
+def test_home_check_says_when_it_cannot_count(tmp_path, monkeypatch, capsys):
+    from alpha_research.research_pack.home import cli
+
+    monkeypatch.setattr("core.paths.shared_path", lambda *x: tmp_path.joinpath(*x))
+    assert cli._close_problems(tmp_path) == []
+    assert "not counted" in capsys.readouterr().out
