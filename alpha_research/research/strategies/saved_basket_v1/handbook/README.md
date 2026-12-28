@@ -48,11 +48,9 @@ pytest tests/unit/test_saved_basket_handbook.py
 
 ## Provisional
 
-- Since DX218 nobody has recounted the numbers or read the page a second time. The pins in the builder (`KNOWN`,
-  `KNOWN_WHOLE`) and in the tests are the builder's own measurements. A second reader writes `second_reader.yaml` (five
-  answers in Chinese, each with a sentence of the page, and the fingerprint of the page they read; the reader's own
-  words, never the author's) with `python -m knowledge.shared.guards read <page>`; until then guard E-10 is red, and it
-  is red again after any later change of the page.
+- A second person recounted the numbers with a program of their own and read the page after DX218 (2026-12-28); their
+  record is `second_reader.yaml` (five answers). The pins in the builder (`KNOWN`, `KNOWN_WHOLE`) and in the tests are
+  the builder's own measurements. A page whose words or numbers change is read again.
 - Typed in the page module, not read from `numbers.json`: the publication lags of section 12 (`LAGS`, read from the
   runs' own stage data), "divided by 360, about 252 sessions, so about 70%", and what the cards say in words. Of these
   "a little over 20%" for 070 while its switch is off is tested from the files; "two thirds, one third" for 017 was read

@@ -43,3 +43,13 @@
 - Files: `alpha_research/research/strategies/saved_basket_v1/handbook/`, `knowledge/shared/book_chart.py`,
   `alpha_research/portfolio/basket.py`, `alpha_research/research_pack/home/basket.py`, `tests/unit/`.
 - Status: IN PROGRESS (a second person's recount and reading of the handbook, and of the 36 books)
+
+### 2026-12-28 — G314: a second person's check (Opus session for the research lead)
+- Accounting only, nothing recorded, no trial. Every book on the shelf, the 73 different kept baskets, the shared-days
+  Sharpe ratios of `/returns` and the second handbook agree with a program written apart from the branch.
+- The second handbook is read and signed (`second_reader.yaml`); its page is rebuilt with that one line changed.
+- Open: the marking accepts bars that are not the run's own (opens and closes swapped, or a session off), and no test
+  notices the first of the two for bars taken from the lake; on today's main the page `/closeup` still calls the
+  open-to-open reader this branch removes.
+- Files: `strategies/saved_basket_v1/handbook/`, `docs/plans/2026-12-28_basket_handbook_plan.md`, this entry.
+- Status: IN PROGRESS (the two open points)

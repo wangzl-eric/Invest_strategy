@@ -297,5 +297,5 @@ Every strategy's day is now marked at the close, and a volatility is one thing e
 daily returns above cash times the square root of 252. The ruler for two clocks of section 10 is gone, from the handbook
 and from the shared chart and basket modules. The page was rebuilt and every sentence with a number read again against
 `numbers.json`. With the interest on cash taken off the Sharpe ratio of the saved basket is 0.86 (was 0.88), the
-buy-only one 0.78 (was 0.81), 60/40 0.86; the window ends one session earlier, 2025-03-24. The numbers have not been
-recounted and the words have not been read by a second person.
+buy-only one 0.78 (was 0.81), 60/40 0.86; the window ends one session earlier, 2025-03-24. A second
+person then recounted the numbers and read the words (`second_reader.yaml` beside the page).
