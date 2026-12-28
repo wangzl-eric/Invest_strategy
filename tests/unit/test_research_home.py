@@ -815,7 +815,10 @@ def read(rel):
     return (ROOT / rel).read_text(encoding="utf-8")
 
 
-def test_the_chinese_charter_matches_the_english_one():
+def test_the_chinese_charter_matches_the_english_one(monkeypatch):
+    # the books of the real shelf are not this test's: here their marking is stubbed (``open_booked``), and the count
+    # of ``home check`` is tested in test_at_close.py
+    monkeypatch.setattr(home_cli, "_close_problems", lambda root: [])
     assert charter.problems(read(charter.CHARTER), read(charter.ZH)) == []
     slugs = {k: v[0] for k, v in pipeline.cards(read(pipeline.IDEAS)).items()}
     assert charter.card_problems(slugs, read(charter.CARDS_ZH)) == []
