@@ -367,3 +367,15 @@ def test_the_reading_line_says_in_which_class_the_money_was_lost_and_what_stood_
 def test_two_totals_three_points_apart_or_less_are_about_the_same():
     assert closeup._against(-0.087, -0.114) == "和它差不多（差 2.7 个点）"
     assert closeup._against(-0.196, -0.142) == "比它差 5.4 个点"
+
+
+def test_the_equal_shares_are_read_from_the_holdings_loader_and_need_its_proof():
+    # two funds, three days: the second day has no price for B, so the day is A's alone
+    d = days(3)
+    returns = pd.DataFrame(
+        {"A": [0.01, 0.03, -0.02], "B": [0.03, np.nan, -0.04]}, index=d
+    )
+    got = closeup.equal_shares(hd.Held(True, returns=returns))
+    assert got.tolist() == pytest.approx([0.02, 0.03, -0.03])
+    assert closeup.equal_shares(hd.Held(False, reason="no file")) is None
+    assert closeup.equal_shares(None) is None

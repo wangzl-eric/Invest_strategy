@@ -212,25 +212,13 @@ def sixty_forty(reader: curves.Reader, by_open: bool) -> Optional[pd.Series]:
     return (both * pd.Series(MIXED)).sum(axis=1)
 
 
-def equal_shares(reader: curves.Reader, item: basket.Item) -> Optional[pd.Series]:
-    """Everything the recorded screen may hold that has a price that day, in equal shares set back every day, from the
-    run's own saved open-to-open returns, above cash, no cost (G308's plan, line 4)."""
-    try:
-        stages = item.saved.parent.parent
-        said = reader._json(stages.parent / "signal_eval.json")
-        r = (
-            reader._parquet(stages / "04_eval/open_to_open.parquet")
-            .mean(axis=1)
-            .dropna()
-        )
-        if said.get("asset_class") != "futures":
-            if (stages / "01_data/fred.value.parquet").exists():
-                r = r - reader._bill_rate(stages.parent, r.index)
-            else:
-                r = r - reader.bills(r.index)
-    except (OSError, KeyError, ValueError, TypeError, AttributeError):
+def equal_shares(held: Optional[hd.Held]) -> Optional[pd.Series]:
+    """Everything the recorded screen may hold that has a price that day, in equal shares set back every day, above cash,
+    no cost (G308's plan, line 4): from the returns by holding that the holdings' loader gives (``held.held``), so it is
+    marked at the same hour as the strategy. None without proven holdings."""
+    if held is None or not held.proof:
         return None
-    return r.dropna()
+    return held.returns.mean(axis=1).dropna()
 
 
 @dataclass(frozen=True)
@@ -259,6 +247,8 @@ def case(
     held: Optional[hd.Held],
 ) -> Case:
     daily = item.daily.loc[: bk.END].dropna()
+    # Until every saved series is marked at the close (DX218, goal G314), a screen's day runs from open to open, and
+    # what stands beside its book is read the same way. This line and the open branch of :func:`fund` go with G314.
     by_open = basket._by_open(item)
     sized, k = at_ten(daily)
     market = fund(reader, "SPY", by_open)
@@ -266,7 +256,7 @@ def case(
     if entry.simple == "sixty_forty":
         simple_name, simple = "60/40（它的简单组合）", mixed
     else:
-        simple_name, simple = "简单组合（每只一样多）", equal_shares(reader, item)
+        simple_name, simple = "简单组合（每只一样多）", equal_shares(held)
     wanted: List[Tuple[str, Optional[pd.Series]]] = [(simple_name, simple)]
     if entry.key != OLD:
         wanted.append(("旧底仓", None if old is None else old.daily))
@@ -884,8 +874,6 @@ def _window(c: Case) -> str:
     )
     if c.entry.key == OLD:
         said += "旧底仓是记录下来的那一本账整段乘一个倍数，不是策略篮子页“现有池子”那一行（那一行每月重新定大小）。"
-    if c.by_open:
-        said += "这条按开盘到开盘记账，标普、60/40 和简单组合也按开盘算；旧底仓按收盘到收盘。"
     said += _shorter(c)
     if c.item.key.endswith(".long"):
         said += "这里看的是只买不卖空、能照着拿的那一本；卡片上画的是有买有卖的那一本，要卖空 ETF，拿不了。"
