@@ -72,3 +72,6 @@ IDEA-016:
   exploration: knowledge/studies/2026-12-23_exploration_credit-funding-vs-stocks/2026-12-23_信用利差和资金面_数据探索.html
 IDEA-017:
   exploration: knowledge/studies/2026-12-23_exploration_credit-funding-vs-stocks/2026-12-23_信用利差和资金面_数据探索.html
+# the page of positions, kept on the owner's computer: parts of it are made from exchange settlement prices
+IDEA-117:
+  exploration: 2026-12-28_IDEA-117_赶着交易的基金_数据探索.html
