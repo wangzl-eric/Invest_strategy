@@ -1,0 +1,123 @@
+schema: second_reader/1
+readings:
+- author: base-book researcher (G317)
+  read_by: Claude, second reading agent (G317)
+  'on': '2026-12-28'
+  words:
+    knowledge/studies/2026-12-28_eda_market-state/2026-12-28_IDEA-120_每天收盘用快慢两个趋势看市场状态_数据探索.html:
+    - a76dff7bd1
+    - 4ccc873888
+    - 83b5cfa707
+    knowledge/studies/2026-12-28_eda_market-state/findings.yaml:
+    - 0f1ca7994d
+    - c19cacf522
+    - c219e47210
+    IDEA-120:
+    - 1f9aac0563
+    - 0705e30b32
+    - da39a3ee5e
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 它拿多少，是按整段时间的平均算的，事先不知道，所以只用来比，不能照着做。
+      answer: 日子、成本、现金利息和波动都一样，仓位却是看完整段才定的。去掉最好那次以后，它的平均仓位没有重算，计划写明这样对趋势略微不利，页面没有说；而第 6 条只差 0.016。调到 10% 波动以后，趋势有
+        1,659 天满仓时的倍数超过 1.5 倍的上限，它是 1,531 天，页面也没有说。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 37 次下跌一共躲开 81.3 点，低点后的 21 个交易日又还回去 76.5 点。
+      answer: 两个数都有一部分是定义带来的。低点是事后挑的，后面一定跟着至少 3% 的反弹，所以谁拿得少，谁就先躲开、后还回去。不看方向、一直少拿同样多的组合也躲开 30.3 点，低点后还回去约 21.6 点。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 事先定的线是，去掉最好的一次还要不输给波动大就少拿的做法。
+      answer: 去掉 2008 年 8 月 28 日开始的那次，趋势的夏普是 0.855，波动大就少拿的是 0.870，差 0.016，领先没有了。躲开的点数还领先，66.2 对 44.1，夏普也还高过一直少拿的
+        0.828；结论那段没有说这两点。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: 这个想法是看过结果才有的，同样的年份不能拿来证明它。
+      answer: “先想什么时候回来”是看过结果才有的，页面说了。把减股票分成 12 次来算账，也是看过结果以后做的复盘，前面几节没有说明。计划还写明，多看哪几种资产是知道这些下跌以后选的，页面也没有说。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 其余十次都是亏的，回来得太晚。
+      answer: 亏是量过的，“回来得太晚”是解释，而且不是每次都对：2007 年 2 月和 2019 年 8 月那两次一点也没躲开，2014 年 10 月是在低点当天才卖。要逐次列出卖出日、低点、买回日，把卖晚了和买晚了各亏多少点分开算。
+- author: base-book researcher (G317)
+  read_by: Claude, second reading agent (G317)
+  'on': '2026-12-28'
+  words:
+    knowledge/studies/2026-12-28_eda_market-state/2026-12-28_IDEA-120_每天收盘用快慢两个趋势看市场状态_数据探索.html:
+    - d07156ff8c
+    - 31f2b465b4
+    - 3333212b72
+    knowledge/studies/2026-12-28_eda_market-state/findings.yaml:
+    - eac926c5d0
+    - 944a722d61
+    - 71040204ad
+    IDEA-120:
+    - 1f9aac0563
+    - f4608d562c
+    - da39a3ee5e
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 还有一点对它稍微不利，去掉那次大跌以后，简单做法的平均仓位没有重新算，这是计划里先写明的。
+      answer: 日子、成本、现金利息和波动都一样，不公平的地方页面现在写出来了：对手的平均仓位事后才知道，去掉那次大跌以后也没有重算，对趋势稍微不利。差距只有 0.016，所以这一点可能改变第 6 条的结果，没有算过。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 一直少拿同样多，躲开 30.3 点，也要还回 21.6 点。
+      answer: 低点是事后挑的，所以拿得少的人本来就会先躲开、后还回去。趋势躲开 81.3 点、还回 76.5 点，里面有一部分就是这样来的；不看方向的组合也有 30.3 点和 21.6 点。页面现在写明了。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 可是去掉 2008 年 8 月开始的那次大跌，它的夏普就不比一个不看方向的简单做法好，虽然躲开的点数还是更多。
+      answer: 夏普剩 0.855，对手是 0.870，领先没有了，差 0.016。躲开的点数还领先，66.2 对 44.1，页面开头说了还是更多，数字在后面的完整记录里。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: 而且多看哪几样，是知道这些下跌以后才挑的。
+      answer: 页面说了三处：多看哪几种资产是知道这些下跌以后挑的，第 3、4 条是看过结果以后的复盘，“先想什么时候回来”也是看过结果才有的。没有说的是：挑出 37 次下跌的那把尺子，用到了 2025 年 9
+        月以前的波动。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 只有 2008 年 6 月到 2009 年 6 月那一次是赚的，多出 10.3 点，因为那次下跌一段接着一段。
+      answer: 多出 10.3 点是量过的，“因为一段接着一段”是解释。赚的只有这一次，分不出规律。要在更多次离场里比较：离场期间有几段下跌、中间反弹多大，和最后赚亏有没有关系；没看过的 1994 到 2006
+        年可以用来查。
+- author: base-book researcher (G317)
+  read_by: Claude, second reading agent (G317)
+  'on': '2026-12-28'
+  words:
+    knowledge/studies/2026-12-28_eda_market-state/2026-12-28_IDEA-120_每天收盘用快慢两个趋势看市场状态_数据探索.html:
+    - 5dfefcc974
+    - 31f2b465b4
+    - 6db74a6117
+    knowledge/studies/2026-12-28_eda_market-state/findings.yaml:
+    - eac926c5d0
+    - 944a722d61
+    - 71040204ad
+    IDEA-120:
+    - 1f9aac0563
+    - f4608d562c
+    - da39a3ee5e
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: '还有一点对它稍微不利，去掉那次大跌以后，简单做法的平均仓位没有重新算，这是计划里先写明的。'
+      answer: '日子、成本、现金利息和波动都一样，不公平的地方页面写出来了：对手的平均仓位事后才知道，去掉那次大跌以后也没有重算，对趋势稍微不利。差距只有 0.016，所以这一点可能改变第 6 条的结果，没有算过。'
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: '一直少拿同样多，躲开 30.3 点，也要还回 21.6 点。'
+      answer: '低点是事后挑的，所以拿得少的人本来就会先躲开、后还回去。趋势躲开 81.3 点、还回 76.5 点，里面有一部分就是这样来的；不看方向的组合也有 30.3 点和 21.6 点。页面写明了。'
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: '可是去掉 2008 年 8 月开始的那次大跌，它的夏普就不比一个不看方向的简单做法好，虽然躲开的点数还是更多。'
+      answer: '夏普剩 0.855，对手是 0.870，领先没有了，差 0.016。躲开的点数还领先，66.2 对 44.1，页面开头说了还是更多，数字在后面的完整记录里。'
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: '而且多看哪几样，是知道这些下跌以后才挑的。'
+      answer: '页面说了：多看哪几种资产是知道这些下跌以后挑的，第 3、4 条是看过结果以后的复盘，“先想什么时候回来”也是看过结果才有的，量下跌的尺子用到了 2025 年 9 月以前的波动。没有直说的是：这些年份早就被 IDEA-086 等几张卡看过，计划里写了。'
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: '只有 2008 年 6 月到 2009 年 6 月那一次是赚的，多出 10.3 点，因为那次下跌一段接着一段。'
+      answer: '多出 10.3 点是量过的，“因为一段接着一段”是解释。赚的只有这一次，分不出规律。要在更多次离场里比较：离场期间有几段下跌、中间反弹多大，和最后赚亏有没有关系；没看过的 1994 到 2006 年可以用来查。'

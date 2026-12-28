@@ -32,10 +32,12 @@ def review(ret: pd.DataFrame, f: pd.DataFrame, falls: pd.DataFrame) -> dict:
     """``ret``: daily returns of the books; ``f``: shares held of each leg, known at the close before."""
     inside = pd.Series(False, ret.index)
     after = pd.Series(False, ret.index)
+    rebound_of = pd.Series("", ret.index)  # the start of the last fall before it
     for row in falls.itertuples():
         inside |= (ret.index > row.start) & (ret.index <= row.low)
         i = ret.index.get_loc(row.low)
         after.iloc[i + 1 : i + 22] = True
+        rebound_of.iloc[i + 1 : i + 22] = str(row.start.date())
     after &= ~inside
     gap = {
         "60/40": 100 * (ret[STEP] - ret["step 1"]),
@@ -47,7 +49,22 @@ def review(ret: pd.DataFrame, f: pd.DataFrame, falls: pd.DataFrame) -> dict:
         "only Treasuries cut": (f["shares"] == 1) & (f["treasuries"] < 1),
         "both cut": (f["shares"] < 1) & (f["treasuries"] < 1),
     }
-    out: dict = {}
+    ours = gap["60/40"]
+    out: dict = {
+        "by fall": [
+            {
+                "start": str(row.start.date()),
+                "low": str(row.low.date()),
+                "avoided": ours[
+                    (ours.index > row.start) & (ours.index <= row.low)
+                ].sum(),
+                "21 sessions after": ours[
+                    after & (rebound_of == str(row.start.date()))
+                ].sum(),
+            }
+            for row in falls.itertuples()
+        ]
+    }
     for name, g in gap.items():
         out[f"against {name}"] = {
             "all": g.sum(),
@@ -90,7 +107,13 @@ def main() -> None:
     told = json.loads((HERE / "looks.json").read_text())
     out = review(ret, f[STEP].shift(1)[on], looks.read_falls()["60/40"])
     book = told["books"][STEP]
+    by_fall = out["by fall"]
     for ours, theirs in (
+        (sum(r["avoided"] for r in by_fall), book["points avoided"]),
+        (
+            sum(r["21 sessions after"] for r in by_fall),
+            out["against 60/40"]["21 sessions after a low"],
+        ),
         (out["against 60/40"]["in the falls"], book["points avoided"]),
         (
             out["against 60/40"]["all"],

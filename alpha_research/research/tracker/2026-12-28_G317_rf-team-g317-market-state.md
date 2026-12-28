@@ -14,3 +14,13 @@
 - **Mistake found after recording:** both rows carry the family `macro_regime`, the card says `ts_momentum` (hard-coded in `looks.py`; neither program checks it). No line depends on it. The ledger was not changed; the lead decides.
 - Files: `eda.md`, `looks.json`, `p7_looks.json`, `review_numbers.py`, `review.json`, `checks.py`, `eda_results.json`, `study.yaml`, `IDEAS.md` (this card), `card_reasons_zh.yaml`
 - Status: COMPLETE for looks 1 and 2; the card's close is the lead's decision
+
+### 2026-12-28 — G317: IDEA-120 closed, and a check of the family of a look (RF-TEAM base-book)
+- The lead recomputed both looks and the failure review with a program of their own, from the plan's text only, and got the same numbers; the card is closed on line 6. Not covered by that recomputation: the median of 4 sessions (both programs of the study give it) and the dates in the table of falls. For IDEA-086's saved line their fixed mix is rebalanced a little differently, so the text says "about the same", "about four tenths" and "about seven tenths" only.
+- Look 3 was not released: the returns of 1994 to 2006 stay unread on this card.
+- **Family recorded wrong:** ledger rows 114 and 115 say `macro_regime`, the card says `ts_momentum`. The rows stay. Adjusted p-values 0.43 and 0.37 in the recorded family (11 and 12 specs), 0.29 and 0.28 in the right one (22 specs); no verdict changes. **A later test in the `ts_momentum` family counts these two looks in its own `n_trials`.**
+- So that it cannot come back: `python -m knowledge.shared.eda check` holds a look recorded under another family than its card's (`predictive.wrong_family`). The two rows are the only known exception, with the reason; three failing cases in `tests/unit/test_eda_toolkit.py`. No other look in the ledger has this fault.
+- The page opens in Chinese (`eda_zh.md`) with two charts (`draw.py`, numbers of `review.json`): what each fall avoided and gave back, and the twelve cuts of shares.
+- A second reader read the page three times; their points on size above the 1.5 limit, on what is built into the points given back, and on the worst month are now said on the page.
+- Files: `knowledge/shared/eda/{predictive,gate}.py`, `tests/unit/test_eda_toolkit.py`, `docs/plans/2026-11-19_eda_step_design.md`, the study folder, `IDEAS.md`, `card_reasons_zh.yaml`
+- Status: COMPLETE

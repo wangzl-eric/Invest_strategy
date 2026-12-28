@@ -147,6 +147,32 @@ def late_looks(rows: pd.DataFrame) -> pd.DataFrame:
     return rows[(clocks.isna() | (clocks > train_end())).to_numpy()]
 
 
+#: Recorded looks whose family differs from their card's, let stand: signal id -> (family in the ledger, why). A row
+#: stays as it was recorded; a new entry needs the research lead's word.
+KNOWN_FAMILY = {
+    f"eda:IDEA-120:{look}": (
+        "macro_regime",
+        "2026-12-28: the program held the wrong word, found after the one run; no line of the plan uses it. Later "
+        "ts_momentum tests count both looks in their own n_trials",
+    )
+    for look in ("P7-1", "P7-2")
+}
+
+
+def wrong_family(rows: pd.DataFrame, family: Optional[str]) -> pd.DataFrame:
+    """The ledger looks recorded under another family than the card's ``family`` (known ones left out).
+
+    The family decides with which tests a look's p-value is adjusted, so a wrong one hides it from its own family.
+    """
+    if rows.empty:
+        return rows
+    known = [
+        KNOWN_FAMILY.get(sid, (None,))[0] == got
+        for sid, got in zip(rows["signal_id"], rows["family"])
+    ]
+    return rows[(rows["family"] != family).to_numpy() & ~np.array(known, dtype=bool)]
+
+
 def forward_returns(returns: pd.DataFrame, horizon: int) -> pd.DataFrame:
     """Compounded return over sessions t+1 … t+h (trade at the next session)."""
     lr = np.log1p(returns)

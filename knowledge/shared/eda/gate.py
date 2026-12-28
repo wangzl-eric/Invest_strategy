@@ -50,6 +50,7 @@ from knowledge.shared.eda.predictive import (
     MAX_LOOKS,
     card_looks,
     late_looks,
+    wrong_family,
 )
 from knowledge.shared.eda.report import (
     PLACEHOLDER,
@@ -68,6 +69,7 @@ _EDA_LINE = re.compile(
     r"^\*eda:\*.*?\.\./studies/([0-9]{4}-[0-9]{2}-[0-9]{2}_[A-Za-z0-9_.-]+)/", re.M
 )
 _ROLE = re.compile(r"role `([a-z_]+)`")
+_FAMILY = re.compile(r"^\*card:\*.*?family `([a-z_]+)`", re.M)
 
 
 def card_block(card: str, ideas: Path = IDEAS) -> str:
@@ -288,6 +290,20 @@ def gate(
                 "ok",
                 f"every P7 look stops at the train end {train_end().date()} or earlier",
             )
+        family = _FAMILY.search(block)
+        family = family.group(1) if family else None
+        wrong = wrong_family(held, family)
+        if len(wrong):
+            named = ", ".join(
+                f"{sid} ({got})"
+                for sid, got in zip(wrong["signal_id"], wrong["family"])
+            )
+            add(
+                "hold",
+                f"a P7 look is recorded under the card's family ({family}); under another one: {named}",
+            )
+        elif n_ledger:
+            add("ok", f"every P7 look is in the card's family {family}, or known")
         if spec_path:
             spec = yaml.safe_load(Path(spec_path).read_text()) or {}
             n_trials = int(spec.get("n_trials") or 0)
