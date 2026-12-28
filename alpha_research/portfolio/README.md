@@ -23,9 +23,10 @@ stretch a book does not cover in full is missing, never cut. `held.py` reads the
 run saved and splits a stretch by holding. It hands holdings out only when they give the saved daily series back to
 1e-9, and it runs no recorded test again.
 
-Three things a caller must keep. A screen runs open to open, so what stands beside it must too
-(`bad_times.same_clock`; futures screens are settle to settle). A screen's row of weights is what was held over that
-day, a review's is the position at that day's close: ask `Held.around` what was held before a stretch. A holding with no
-return that day is booked at 0 and still proves: name it (`Held.without_a_price`).
+Every day ends at the close (DX218): `at_close.py` marks a screen's trades there for the pages, and `held.held` hands
+out the same book (`held.at_open` is the open-to-open rebuild that proves it). Two things a caller must keep. A row of
+weights is what was held over that day, or the position at that day's close (`Held.over_the_day` says which): ask
+`Held.around` what was held before a stretch. A holding with no return that day is booked at 0 and still proves: name it
+(`Held.without_a_price`).
 
 It is a shared library, not an app. Keep transport concerns in `backend/` and raw signal research in `backtests/`.

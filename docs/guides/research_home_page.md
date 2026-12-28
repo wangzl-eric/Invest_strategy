@@ -794,9 +794,7 @@ free to leave for that reason, and the shelf says so.
   higher there too. A row whose books have no replay counts its paper figure in the whole-share column; a row that
   cannot be counted in whole shares gets no mark. A book that may only be compared says so; these baskets are not
   counted in 看过几个篮子; the sentence names the first of the days every row uses and says that unticking a strategy
-  may move them; and the basket's own row says when a column's volatility is counted with monthly correlations, naming
-  the column where it is only one of the two: books booked at different hours on paper, or in whole shares a replayed
-  account, valued at the close, beside books booked at the open), **每一年** (each calendar year beside 旧底仓, losing
+  may move them), **每一年** (each calendar year beside 旧底仓, losing
   years marked), **最深的三次下跌** (from the high to the low and back, and each strategy's part in points, which add up
   to the fall; a fall already under way on the first day says 已经在跌 under that date)
   and **股票和国债一起跌的月份** (whole months with SPY and IEF total return both below zero: how many, and what the basket
@@ -808,8 +806,8 @@ free to leave for that reason, and the shelf says so.
   worked out when its fold is opened (`?part=crisis`, a read), with one sentence at its head made from the numbers. The
   stretches are those of `alpha_research/portfolio/bad_times.py` and the holdings those of `portfolio/held.py` (G309:
   the rules stand there, none here); what the page computes itself is in `portfolio/basket_periods.py`. A stretch the
-  basket does not cover whole is left out and said so, never cut. The S&P beside the basket is on the basket's clock:
-  open to open where every ticked book is a screen's (not of futures, which settle at the close), else close to close.
+  basket does not cover whole is left out and said so, never cut. The S&P beside the basket is close to close, as every
+  book's day is (below, **Days end at the close**).
   **股灾**: every fall of SPY (total return) of 10% or more from the highest close of the last 252 sessions, from that
   high to the lowest close before a new such high (a rule, not a typed list of dates; the last one may be 还没走完). Each
   fall has its sessions, the basket, 旧底仓, the S&P at 10%, SPY itself and IEF, and opens to each strategy's part in
@@ -821,8 +819,8 @@ free to leave for that reason, and the shelf says so.
   count); a year's pace (252 times the mean day) and volatility inside and outside; and the old base book's own whole
   record split at 2009-09, sized after the fact, with the S&P over the same days. **经济衰退**: NBER's months (FRED USREC;
   announced much later, used only to look back), whole-stretch totals, never yearly rates; a recession the basket does
-  not cover is shown from the strategies' own records, each sized after the fact over its own record, with the S&P on
-  its clock over the same days. **Holdings** are said by class of fund, as parts of the strategy's own money, before the
+  not cover is shown from the strategies' own records, each sized after the fact over its own record, with the S&P over
+  the same days. **Holdings** are said by class of fund, as parts of the strategy's own money, before the
   basket's share and before the scaling to 10%, only where the run's saved holdings give back its saved daily series to
   1e-9; otherwise 持仓没有存下来，对不上，所以不写, and a book of futures has no classes. VIX values, the days above 25 and the holdings
   are read when the page is served; none is kept in the repository. 全部数字 holds every table and the list of kept baskets. Its
@@ -840,7 +838,7 @@ free to leave for that reason, and the shelf says so.
   the two give the same sizes, and the page says so. 最分散 and 等本金 left the menu on 2026-12-24 (G293): with two strategies
   three of the four old choices gave the same answer to the last digit, 等本金 gave IDEA-070 93% of the risk only because its saved
   book is larger, and 最分散 looks for what moves least together without asking whether it earns. A kept basket or bookmark that
-  names one of them opens with 风险平分 and is marked 旧办法 (`OLD`, `RENAMED`); a line kept before the rule changed is marked too.
+  names one of them opens with 风险平分 and is marked 旧办法 (`OLD`, `RENAMED`).
 - **Only what was known** (`basket`). At each month end: each strategy's volatility from its own last 36 months (`WINDOW`),
   the correlations from all the months before, shrunk towards 0 as before (Ledoit-Wolf), then the factor that brings the
   forecast of the whole to 10%; held for the next month. A strategy's history before the common start is used for its size.
@@ -868,8 +866,7 @@ free to leave for that reason, and the shelf says so.
   and what a review of today saves as its curve is that replay. The curves, the hurdle's chart columns and the correlations use
   the saved returns.
 - **Correlations** by month: all months, SPY's worst tenth, and after the part that moves with SPY is taken out; by day too,
-  for reference. A screen's day runs open to open and a review's close to close, so daily correlations between the two are too
-  low. In SPY's worst months the page counts first in how many of them both lost money.
+  for reference. In SPY's worst months the page counts first in how many of them both lost money.
 - **A closer look** (`without`, `sharpe_gap_error`, `yearly`, `parts` with `deepest_falls`, `both_fell`). Without a
   strategy: the others sized by the same rule over the same days; a set that cannot be held says why. How sure a gap in
   Sharpe is: each month's return over its own book's volatility, one book's minus the other's, and the Newey-West error
@@ -880,6 +877,15 @@ free to leave for that reason, and the shelf says so.
   `money_weighted`). Every window holds the days after the close of its first date up to the close of its last. Weights
   are read the way the engine reads them (a row with nothing keeps the last target; an empty cell in a row is nothing held),
   and what was held through a day is the target of the close of the session before.
+- **Days end at the close** (DX218, G314; accounting only, no trade moves). A screen trades at the open of the day
+  after its decision and keeps its book from one open to the next; every page marks that book at each close instead
+  (`portfolio/at_close.py`: the same trades at the same opens and the same costs, the holdings valued at the close; the
+  growth over the run is the run's own, proven against its saved series). So a volatility is one thing everywhere, the
+  days' standard deviation times the square root of 252, and the S&P 500 and 60/40 are read close to close. A book that
+  cannot be marked is shown nowhere beside others and its cover says why; `home check` counts them. The marked series
+  is cached in `data/at_close_cache` (`RESEARCH_AT_CLOSE_CACHE` moves it). The recorded numbers in a test's report stay
+  as recorded, booked from open to open; the pages say so once, in their details (`at_close.SAID`). The second
+  handbook's builder (`strategies/saved_basket_v1`) still passes the hours it froze.
 - **All of the bill rate.** A screen recorded from screen rule set 4 on takes all of it itself (DTB3 / 252 a session), and
   nothing more comes off. A screen recorded before takes only 70% (DTB3 / 360; G6) off the books that owe it, which are all
   but the long-short one of a cross-sectional signal and the books of a futures run; reviews, conditions, M-020 and SPY give
@@ -928,7 +934,9 @@ was made with the book that stood empty when the two credit funds tied; it has n
 风险平分 and marked 旧办法.
 
 **存下的篮子.** 「存下这个篮子」 adds the basket, with the date and the numbers shown, to the owner's own list; a click on its name
-opens it again. The list has the Sharpe on paper and the one by the replays side by side. It registers nothing and promotes
+opens it again. The list shows today's numbers, worked out again from the saved series each time (a dash where a strategy
+has left the shelf), never the ones a line saved: older lines were measured another way, and the page says so. A line is
+never rewritten. The list has the Sharpe on paper and the one by the replays side by side. It registers nothing and promotes
 nothing: a candidate goes through the review, paper and live take the owner's word. The list is one file,
 `data/strategy_baskets/baskets.jsonl` (`RESEARCH_BASKETS_FILE` puts it elsewhere), only ever appended to. Its own folder, or one
 it has to create, carries a `.gitignore`, since a line can hold numbers of data whose licence is open; a folder that is there
@@ -977,11 +985,8 @@ in code. It is not in the friends' edition, which builds its own pages and has n
 - **The basket page reads another Sharpe ratio off the same book**, and `/returns` says so near the top: `/basket`
   sets each book's size again every month from the 36 months before it, starts after those 36 months, and where a
   whole-share replay is saved reads the book that way too and keeps the lower of the two (`portfolio/basket.py`).
-- **t after S&P 500** (`spanning.spanning_alpha`, the lake's SPY above cash, cut to the strategy's days) is on the
-  book's own clock: from one open to the next for a screen's book (`shapes.open_market`), from close to close for every
-  other book and for a screen of futures, which fills at the settle. An open-to-open day set against a close-to-close
-  S&P 500 makes beta too small and the t wrong in both directions. The sentence with this t says that the S&P 500 is
-  read on the strategy's own clock.
+- **t after S&P 500** (`spanning.spanning_alpha`, the lake's SPY above cash, close to close, cut to the strategy's
+  days): every book's day ends at the close (above), so one S&P 500 serves them all.
 - **Days aside** are days with no position, from what the run saved (`shapes.holdings`: a screen's book built again from
   its saved scores by the screen's own functions, and used only when it gives the saved turnover back; a review's
   weights; a condition test's targets). Where a run saved nothing of it, a day with a return of 0 counts as aside, and
