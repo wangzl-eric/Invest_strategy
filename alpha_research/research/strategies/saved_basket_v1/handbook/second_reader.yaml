@@ -43,3 +43,11 @@ readings:
       - 65c37ca940
       - 022cf57cf4
       - fafca37e0d
+  - 'on': '2026-12-28'
+    by: 研究主管
+    why: Only the lead's box was reworded; no number changed.
+    words:
+      alpha_research/research/strategies/saved_basket_v1/handbook/2026-12-28_存的篮子说明书_复核.html:
+      - 65c37ca940
+      - 2373125be6
+      - fafca37e0d
