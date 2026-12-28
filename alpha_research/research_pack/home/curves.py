@@ -32,6 +32,11 @@ late run   a daily series the registry names (G237), else none  the registry's `
 A run with a known fault whose book a study computed again (``basket_faults.yaml``, ``corrected``) is drawn with the
 corrected days, and the cover says so with the recorded Sharpe ratio (G302).
 
+**Marked at the close (G314, DX218).** A screen books from one open to the next; both its lines are drawn with the same
+trades marked at each close (:func:`alpha_research.portfolio.at_close.mark_file`), as every other book. The Sharpe ratio
+under the cover is that of the drawn line; the recorded one, on the card's page, stays as recorded. A book that cannot be
+marked has no curve and the cover says why.
+
 A late run's study logs numbers only. When the lineage registry (``models.yaml``) gives the run a ``curve``
 (``<repo path>#<column>[:excess][@<from>:<to>]``, a committed CSV or CSV.gz of daily returns), the cover reads that saved
 column as the file holds it: a total return, or with ``:excess`` a return above cash already; its note says which. Where a
@@ -52,6 +57,7 @@ from pathlib import Path
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 from alpha_research.lineage.registry import EXCESS
+from alpha_research.portfolio import at_close
 
 KIND_ZH = {
     "review": "总评审",
@@ -297,15 +303,29 @@ class Reader:
                 ).get("sharpe")
                 c.sharpe_basis = "信号组合扣成本后"
                 c.path = f"{rel}/stages/05_portfolio/portfolio_signal.parquet"
-                book = self._booked_again(c, self._parquet(self.data / c.path)["net"])
-                base = self._parquet(
-                    folder / "stages/05_portfolio/portfolio_equal_weight.parquet"
-                )["net"]
-                c.max_dd = _max_dd(book)
-                c.bench_zh = "对照：同一批品种等额做多"
-                c.bench_daily = base
                 c.above_cash = True  # signals.evaluate takes the bill rate off every book that is not self-financing
-                c.note = "灰线：当天有打分的品种等额做多，没有打分的日子空仓；扣成本后"
+                file = self.data / c.path
+                saved = self._parquet(file)["net"]
+                days = None
+                if self._booked_again(c, saved) is not saved:
+                    from alpha_research.research_pack.home import strengths
+
+                    days = strengths._corrected_days(file)
+                got = at_close.mark_file(file, corrected=days)
+                if got.daily is None:
+                    c.problem = got.reason
+                    return c
+                book = got.daily
+                c.max_dd = _max_dd(book)
+                beside = at_close.mark_file(
+                    folder / "stages/05_portfolio/portfolio_equal_weight.parquet"
+                )
+                if beside.daily is None:
+                    c.note = "没有画对照线：同一批品种等额做多的账没法按收盘价记账"
+                else:
+                    c.bench_zh = "对照：同一批品种等额做多"
+                    c.bench_daily = beside.daily
+                    c.note = "灰线：当天有打分的品种等额做多，没有打分的日子空仓；扣成本后"
         except (OSError, KeyError, ValueError) as exc:
             c.problem = f"{MISSING}（{type(exc).__name__}：{_short(exc)}）"
             return c

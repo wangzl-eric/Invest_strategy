@@ -64,6 +64,7 @@ import yaml
 from plotly.offline import get_plotlyjs, get_plotlyjs_version
 
 from alpha_research.factory.config import FactoryConfig, FactoryConfigError
+from alpha_research.portfolio import at_close
 from alpha_research.portfolio import bad_times as bt
 from alpha_research.portfolio import basket as bk
 from alpha_research.portfolio import basket_periods as bp
@@ -173,6 +174,8 @@ class Item:
     futures: bool = False
     #: of the gated book of a condition test: the same method without its gate, as the same run saved it; never ticked
     plain: Optional["Item"] = None
+    #: the days a study booked again for it (:func:`corrected_days`); its holdings are the ones that give them
+    again: Optional[pd.DataFrame] = None
 
     @property
     def traded(self) -> bool:
@@ -476,9 +479,11 @@ def saved_books(
     name: str,
     tier: str,
     corrected: Optional[Dict[str, pd.DataFrame]] = None,
+    refused: Optional[List[str]] = None,
 ) -> List[Item]:
-    """The books a recorded run saved, those that can be held first. Nothing is computed but the bill rate taken off. Each
-    starts on the first day it holds something, as its cover does (``curves.held``, G277).
+    """The books a recorded run saved, those that can be held first. Each starts on the first day it holds something, as
+    its cover does (``curves.held``, G277). A screen's days are marked at the close (``at_close.mark_file``, G314), as
+    every other book's; one that cannot be is left out, and why goes into ``refused``.
     """
     run = (reader.data / c.path).parent
     if c.kind != "screen":  # one book, as total return; its day ends at the close
@@ -529,21 +534,29 @@ def saved_books(
         top = re.fullmatch(r"top_(\d+)", book)
         if book not in ("signal", "long_flat") and not top:
             continue  # portfolio_equal_weight is what the screen compared with
+        again = None
         if (
             corrected
         ):  # a study's days stand for the saved ones; its replay was of the faulty book
             if book not in corrected:
                 continue
-            daily, left = _above(reader, run, told, book, corrected[book]), pd.Series(
-                dtype=float
-            )
+            again = corrected[book]
+            daily, left = _above(reader, run, told, book, again), pd.Series(dtype=float)
         else:
             daily, left = reader._parquet(file)["net"].dropna(), _cash_left(
                 reader, file
             )
+        # the open-to-open series with the whole bill off it, which the rebuilt book must give back
+        shown = None
         if left is not None:
             daily = daily - left.reindex(daily.index).fillna(0.0)
-        daily = daily.loc[curves.held(daily) :]
+            shown = daily
+        got = at_close.mark_file(file, shown=shown, corrected=again)
+        if got.daily is None:
+            if refused is not None:
+                refused.append(got.reason)
+            continue
+        daily = got.daily.loc[curves.held(got.daily) :]
 
         def cash() -> pd.Series:
             """What the screen took off, and the rest that came off here. That rest is the saved book's: a replay holds
@@ -564,10 +577,11 @@ def saved_books(
                 f"{name} {zh}",
                 what,
                 daily,
-                "open",
+                got.clock,
                 held,
                 tier,
-                unpaid=left is None,
+                unpaid=futures and left is None,
+                again=again,
                 funded=_funded(told, book),
                 futures=futures,
                 banded=banded,
@@ -673,8 +687,9 @@ def shelf(
         line = Card(tier, card, title, pill, plain.get(card, title), stage)
         if mine:
             line.note, line.told = fault["note"], fault["told"]
+        refused: List[str] = []
         try:
-            books = saved_books(c, reader, key, name, tier, mine) if c else []
+            books = saved_books(c, reader, key, name, tier, mine, refused) if c else []
             more = {
                 "title": title,
                 "state": pill[1],
@@ -692,6 +707,11 @@ def shelf(
             ]
         except (OSError, KeyError, ValueError) as exc:
             line.problem = c.problem or f"读不出来：{type(exc).__name__}"
+        if refused:  # one book of the run can be marked and another not
+            if line.items:
+                line.note = "；".join(filter(None, [line.note, refused[0]]))
+            else:
+                line.problem = refused[0]
         if not line.items and not line.problem:
             line.problem = (c.problem if c else "账本里没有它的运行") or "没有国库券利率，算不出超过现金的收益"
         out.append(line)
@@ -2301,7 +2321,7 @@ def proven(reader: curves.Reader, item: Item) -> Optional[hd.Held]:
         if item.kind == "review":  # a replay's cash earns the bill rate
             days = pd.to_datetime(reader._parquet(item.saved).set_index("date").index)
             bill = reader.bills(days)
-        return hd.held(item.saved, bill=bill, shown=item.daily)
+        return hd.held(item.saved, bill=bill, shown=item.daily, corrected=item.again)
     except (OSError, KeyError, ValueError):
         return None
 

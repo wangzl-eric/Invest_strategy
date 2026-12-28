@@ -26,6 +26,8 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 #: the checkout this module is in: the corrected books are committed files
+from alpha_research.portfolio import at_close
+
 REPO = Path(__file__).resolve().parents[3]
 SPY = "data_lake/clean/yfinance/bars/etf_us/1d/symbol=SPY/part-000.parquet"
 TARGET = 0.10  # volatility a year of every line that is compared
@@ -305,25 +307,26 @@ def attach(
 
 def _long_only(c: Any, data: Path, spy) -> Optional[Facts]:
     """The four numbers of the long-only book a screen saved beside its long-short one."""
-    import pandas as pd
-
     path = data / c.path
     if path.name != "portfolio_signal.parquet":
         return None
     for name in ("portfolio_long_flat.parquet", "portfolio_top_*.parquet"):
         for p in sorted(path.parent.glob(name)):
-            book = _corrected(p)
-            if book is None:
-                book = pd.read_parquet(p)["net"]
-            # above cash already, like the signal book
-            book.index = pd.to_datetime(book.index)
-            return measure(book, spy)
+            # marked at the close and above cash already, like the signal book
+            got = at_close.mark_file(p, corrected=_corrected_days(p))
+            return None if got.daily is None else measure(got.daily, spy)
     return None
 
 
 def _corrected(saved: Path):
-    """The net days a study booked again for a saved book with a known fault; None when there are none, or a re-run of
-    the run (``stages_v<n>``) stands in its place."""
+    """The net days of :func:`_corrected_days`, as the study booked them; None when there are none."""
+    days = _corrected_days(saved)
+    return None if days is None else days["net"]
+
+
+def _corrected_days(saved: Path):
+    """The days (net, exposure) a study booked again for a saved book with a known fault; None when there are none, or
+    a re-run of the run (``stages_v<n>``) stands in its place."""
     import pandas as pd
 
     from alpha_research.research_pack.home import (  # basket imports this package's state
@@ -338,4 +341,5 @@ def _corrected(saved: Path):
     file = (fault or {}).get("corrected", {}).get(saved.stem.removeprefix("portfolio_"))
     if not file:
         return None
-    return pd.read_csv(REPO / file, index_col=0)["net"].dropna()
+    days = pd.read_csv(REPO / file, index_col=0, parse_dates=True)
+    return days[["net", "exposure"]].dropna()
