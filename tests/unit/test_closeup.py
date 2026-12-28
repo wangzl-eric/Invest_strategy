@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from alpha_research.portfolio import at_close
 from alpha_research.portfolio import held as hd
 from alpha_research.portfolio import return_shape as rs
 from alpha_research.research_pack.home import basket, closeup
@@ -141,7 +142,6 @@ def made_case(mine, simple):
             None,
             None,
             None,
-            False,
             (),
         ),
         d,
@@ -282,7 +282,16 @@ def lake(world, tmp_path, monkeypatch):
         ),
         world.root / IEF,
     )
-    run = screened(world.data, "sig_proof")[0]
+    run = screened(world.data, "sig_proof", first_empty=True)[0]
+    # the screen's bars, which the marking at the close reads: they give its saved open-to-open returns back
+    stages = world.data / "signal_runs/sig_proof/h1/stages"
+    label = pd.read_parquet(stages / "04_eval/open_to_open.parquet")
+    opens = 100 * (1 + label.fillna(0.0)).cumprod()
+    closes = opens * (1 + np.random.default_rng(3).normal(0, 0.005, label.shape))
+    high, low = np.maximum(opens, closes), np.minimum(opens, closes)
+    made = dict(open=opens, high=high, low=low, close=closes, tr_index=closes)
+    for field, frame in made.items():
+        write(frame, stages / f"01_data/etf_bars.{field}.parquet")
     told = world.data / "signal_runs/sig_proof/h1/signal_eval.json"
     said = json.loads(
         told.read_text()
@@ -313,7 +322,8 @@ def a_case(world, key):
 
 def test_the_parts_of_a_stretch_add_up_to_the_total_of_the_line(lake):
     c = a_case(lake, LONG)
-    assert c.held.proof and c.by_open
+    assert c.held.proof and c.held.prices == "run"  # the real marking at the close
+    assert list(c.held.returns.columns.levels[1]) == ["day", "night"]
     stretch = c.daily.index[900:910]
     parts = closeup._parts(c, stretch)
     assert parts.sum() == pytest.approx(
@@ -357,6 +367,7 @@ def test_the_page_has_its_four_blocks_and_a_button_for_each_strategy(lake):
     assert "赚亏在谁身上" in said and "回头看，它" in said
     assert basket.NOT_SAVED not in said
     assert "31.7" not in html  # no level of VIX, on any page
+    assert html.count(at_close.SAID) == 1  # days end at the close, said once (DX218)
 
 
 def test_the_stormy_days_are_a_rounded_share_with_no_count_beside_them(lake):
@@ -440,6 +451,7 @@ def test_a_list_that_cannot_be_read_costs_the_basket_page_one_red_line(
     assert "/closeup?s=" not in html
 
 
+@pytest.mark.usefixtures("open_booked")  # the made-up screen saved no scores to mark
 def test_a_computer_without_the_lake_still_opens_the_page(world, tmp_path, monkeypatch):
     listed(tmp_path, monkeypatch)
     (world.root / basket.SPY).unlink()
@@ -500,6 +512,30 @@ def test_the_line_below_a_block_decides_on_the_book_s_own_total(monkeypatch):
 def test_two_totals_three_points_apart_or_less_are_about_the_same():
     assert closeup._against(-0.087, -0.114) == "和它差不多（差 2.7 个点）"
     assert closeup._against(-0.196, -0.142) == "比它差 5.4 个点"
+
+
+def test_equal_shares_put_each_fund_s_night_and_day_together_before_averaging():
+    # From one close to the next open A moves -, +10%, -5% and B -, -2%, +3%; from open to close A moves +25%, -20%, 0
+    # and B 0, 0, +10%. The holdings' loader keeps the night's move times 1 + the daytime of the row before.
+    columns = pd.MultiIndex.from_tuples(
+        [(n, leg) for leg in ("night", "day") for n in ("A", "B")]
+    )
+    returns = pd.DataFrame(
+        [
+            [np.nan, np.nan, 0.25, 0.00],
+            [0.10 * 1.25, -0.02 * 1.00, -0.20, 0.00],
+            [-0.05 * 0.80, 0.03 * 1.00, 0.00, 0.10],
+        ],
+        days(3),
+        columns,
+    )
+    got = closeup.equal_shares(hd.Held(True, returns=returns))
+    # A: 0.25, 1.10 x 0.80 - 1 = -0.12, -0.05. B: 0, -0.02, 1.03 x 1.10 - 1 = 0.133. Halves of the two:
+    assert got.tolist() == pytest.approx([0.125, -0.07, 0.0415], abs=1e-15)
+    # mean 0.0965 / 3; squares add to 0.02224725, less 0.0965^2 / 3, over 2
+    assert got.mean() == pytest.approx(0.0965 / 3, abs=1e-15)
+    variance = (0.02224725 - 0.0965**2 / 3) / 2
+    assert got.std() * np.sqrt(252) == pytest.approx(np.sqrt(variance * 252), abs=1e-12)
 
 
 def test_the_equal_shares_are_read_from_the_holdings_loader_and_need_its_proof():

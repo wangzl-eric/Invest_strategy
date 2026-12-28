@@ -17,6 +17,12 @@ Three kinds of saved file can be proved:
 A review's ``weights.parquet`` is not read: what the engine saves there is already shifted to the day it is held,
 and the series a page shows is the replay's.
 
+**Every day is marked at the close (G314, DX218).** A screen of ETFs books its days from one open to the next.
+:func:`at_open` rebuilds and proves that book as the run booked it; :func:`held` then hands out the same trades marked
+at each close (:mod:`alpha_research.portfolio.at_close` says how), with the holdings held at that close. Every other
+book, and a screen of futures (from one settlement to the next), is close to close already and comes back as
+:func:`at_open` has it.
+
 **A stake with no price.** A screen can hold a name on a day it has no return for (it did not trade yet). The booking
 gave it 0, so the proof passes all the same. Such days are named (:meth:`Held.without_a_price`), never passed over.
 
@@ -36,6 +42,7 @@ from typing import Any, Dict, Optional, Tuple
 
 import pandas as pd
 
+from alpha_research.portfolio import corrected as fixed
 from alpha_research.signals import evaluate as ev
 
 #: the largest daily difference between the rebuilt and the saved series
@@ -75,8 +82,15 @@ class Held:
     net: Optional[pd.Series] = None  # (stakes * returns).sum(1) - costs
     #: date x holding: True where a stake was held in a name with no return that day
     unpriced: Optional[pd.DataFrame] = None
-    #: True: a row of ``weights`` is what was held over that day's return (a screen). False: at its close
+    #: True: a row of ``weights`` is what was held over that day's return (a book still on its open-to-open days, or
+    #: a screen of futures). False: at its close
     over_the_day: bool = False
+    #: False: a book that ties up money has a part of the bill rate left in it (its run saved no rate)
+    whole_bill: bool = True
+    #: of a book marked at the close: the proven open-to-open series it was made from
+    at_open: Optional[pd.Series] = None
+    #: and where its opens and closes came from: "run" or "lake"
+    prices: str = ""
 
     def around(self, days: pd.DatetimeIndex) -> Around:
         """What was held the day before ``days`` and during them.
@@ -115,6 +129,7 @@ class _Rebuilt:
     off_cash: pd.DataFrame  # as handed out: above the full bill
     unpriced: pd.DataFrame
     over_the_day: bool = False
+    whole_bill: bool = True
 
 
 class _NoProof(ValueError):
@@ -185,19 +200,102 @@ def held(
     *,
     bill: Optional[pd.Series] = None,
     shown: Optional[pd.Series] = None,
+    corrected: Optional[pd.DataFrame] = None,
 ) -> Held:
-    """The holdings of the book saved in ``book``, with its proof.
+    """The holdings of the book saved in ``book``, on close-to-close days, with its proof.
 
     ``bill`` is the bill rate a session that stands for cash. Without it, the run's own saved rate is used. ``shown``
     is the series a page shows for this book, above cash. When handed in, the holdings must give it back too, on
-    every day the book has (but the first one a review saved), or there is no proof.
+    every day it has (but the first one a review saved), or there is no proof. ``corrected``: the days (``net``,
+    ``exposure``) a study booked again for a screen with a known fault; the holdings are then those that give them.
+
+    A screen of ETFs is rebuilt and proven open to open (:func:`at_open`) and then marked at each close. A book a study
+    booked again, asked for without ``corrected``, raises ``corrected.NeedsCorrectedDays``.
+    """
+    book = Path(book)
+    if _a_screen(book):
+        fixed.require_days(book, corrected)
+    if not _a_screen(book) or _of_futures_screen(book):
+        return at_open(book, bill=bill, shown=shown, corrected=corrected)
+    opened = at_open(book, bill=bill, corrected=corrected)
+    if not opened.proof:
+        return opened
+    from alpha_research.portfolio import at_close
+
+    if not opened.whole_bill:
+        return Held(False, reason="the run did not save its bill rate")
+    try:
+        marked, source, _ = at_close.close_book(book, opened)
+    except (OSError, KeyError, ValueError) as exc:
+        return Held(False, reason=f"cannot be marked at the close: {exc}")
+    if shown is not None:
+        apart = _apart(marked.net, shown, None)
+        if apart:
+            return Held(False, apart[0], apart[1])
+    return Held(
+        True,
+        opened.difference,
+        "",
+        marked.weights,
+        marked.stakes,
+        marked.returns,
+        marked.costs,
+        marked.net,
+        marked.unpriced,
+        at_open=opened.net,
+        prices=source,
+    )
+
+
+def _a_screen(book: Path) -> bool:
+    return book.name.startswith("portfolio_") and book.suffix == ".parquet"
+
+
+def _of_futures_screen(book: Path) -> bool:
+    try:
+        told = json.loads((book.parents[2] / "signal_eval.json").read_text("utf-8"))
+        return told.get("asset_class") == "futures"
+    except (OSError, ValueError, IndexError, AttributeError):
+        return False
+
+
+def _apart(
+    net: pd.Series, shown: pd.Series, first_day: Optional[pd.Timestamp]
+) -> Optional[Tuple[Optional[float], str]]:
+    """None where ``net`` gives ``shown`` back; else how far apart they are, and why there is no proof."""
+    on = shown.dropna().index.intersection(net.index)
+    if first_day is not None:
+        on = on.drop(first_day, errors="ignore")
+    lacking = shown.dropna().index.difference(net.index)
+    if len(on) == 0 or len(lacking):
+        return None, "the series shown has days the book has not"
+    apart = float((net.reindex(on) - shown.reindex(on)).abs().max())
+    if not apart <= PROOF:
+        return (
+            apart,
+            f"not the series shown: they differ by up to {apart:.1e} on some day",
+        )
+    return None
+
+
+def at_open(
+    book: Path,
+    *,
+    bill: Optional[pd.Series] = None,
+    shown: Optional[pd.Series] = None,
+    corrected: Optional[pd.DataFrame] = None,
+) -> Held:
+    """The book as its run booked it, by holding, with its proof: a screen's days run from one open to the next.
+
+    The arguments are :func:`held`'s; ``shown`` must be on the run's own days. A book that is close to close as the run
+    saved it (a review, a condition test, a screen of futures) is the same here and there.
     """
     book = Path(book)
     try:
         if not book.is_file():
             raise _NoProof("no saved file for this book")
-        if book.name.startswith("portfolio_") and book.suffix == ".parquet":
-            r, first_day = _screen(book, bill), None
+        if _a_screen(book):
+            r, first_day = _screen(book, bill, corrected), None
         elif book.name == GATED:
             r, first_day = _gated(book, bill), None
         elif book.name in REVIEW:
@@ -206,7 +304,7 @@ def held(
             raise _NoProof("the run saved daily returns only, no holdings")
     except _NoProof as exc:
         return Held(False, reason=str(exc))
-    except (OSError, KeyError, ValueError) as exc:
+    except (OSError, KeyError, ValueError, LookupError) as exc:
         return Held(False, reason=f"cannot be rebuilt: {type(exc).__name__}: {exc}")
 
     booked = by_holding(r.stakes, r.returns).sum(axis=1) - r.costs
@@ -225,18 +323,9 @@ def held(
     )
     net = by_holding(stakes, returns).sum(axis=1) - costs
     if shown is not None:
-        on = shown.dropna().index.intersection(net.index)
-        if first_day is not None:
-            on = on.drop(first_day, errors="ignore")
-        lacking = shown.dropna().index.difference(net.index)
-        if len(on) == 0 or len(lacking):
-            return Held(False, difference, "the series shown has days the book has not")
-        apart = float((net.reindex(on) - shown.reindex(on)).abs().max())
-        if not apart <= PROOF:
-            reason = (
-                f"not the series shown: they differ by up to {apart:.1e} on some day"
-            )
-            return Held(False, apart, reason)
+        apart = _apart(net, shown, first_day)
+        if apart:
+            return Held(False, apart[0] or difference, apart[1])
     return Held(
         True,
         difference,
@@ -248,6 +337,7 @@ def held(
         net,
         r.unpriced.loc[days],
         r.over_the_day,
+        r.whole_bill,
     )
 
 
@@ -289,7 +379,10 @@ def _no_price(stakes: pd.DataFrame, prices: pd.DataFrame) -> pd.DataFrame:
     return (stakes.abs() > 1e-12) & prices.reindex_like(stakes).isna()
 
 
-def _screen(book: Path, bill: Optional[pd.Series]) -> _Rebuilt:
+def _screen(
+    book: Path, bill: Optional[pd.Series], corrected: Optional[pd.DataFrame] = None
+) -> _Rebuilt:
+    """A screen's book from its saved scores by the screen's own booking functions, in the rules the run recorded."""
     stages, name = book.parents[1], book.stem[len("portfolio_") :]
     told = _told(stages.parent / "signal_eval.json")
     label = pd.read_parquet(_need(stages / "04_eval/open_to_open.parquet"))
@@ -299,18 +392,35 @@ def _screen(book: Path, bill: Optional[pd.Series]) -> _Rebuilt:
     scores = pd.read_parquet(_need(stages / "03_scores/scores.parquet"))
     scores = scores.reindex(index=label.index, columns=label.columns)
     scope = told["scope"]
-    if name == "signal":
-        target = ev.positions(scores, scope, told["kind"])
+    #: screen rule set 4: a target of zero up to rounding is zero, and is sold in full inside the band
+    whole = told.get("zero_target") == "full_exit"
+    if name == "equal_weight":  # the line the screen compared its book with
+        target = ev.positions(
+            scores.notna().astype(float).where(scores.notna()), "time_series"
+        )
+        self_financing = False
+    elif corrected is not None:
+        target = fixed.target(book, name, scores, told, len(label.columns))
+        self_financing = name == "signal" and scope == "cross_sectional"
+    elif name == "signal":
+        target = ev.positions(scores, scope, told["kind"], exact_zero=whole)
         self_financing = scope == "cross_sectional"
     else:
-        made, target = ev.long_only_book(scores, scope, len(label.columns))
+        made, target = ev.long_only_book(
+            scores, scope, len(label.columns), exact_zero=whole
+        )
         if made != name:
             raise _NoProof(f"the screen's long-only book is {made}, not {name}")
         self_financing = False
     days = int(told["rebalance_days"])
     slot = (told.get("no_trade_band") or {}).get("fraction_of_equal_slot")
     band = ev.band_width(label, slot) if slot else None
-    kept = ev.held(target, days) if band is None else ev.banded_held(target, days, band)
+    target = target.reindex(columns=label.columns).fillna(0.0)
+    if band is None:
+        kept = ev.held(target, days)
+    else:
+        exits = label.notna() if whole else None
+        kept = ev.banded_held(target, days, band, exit_zero=exits)
     again = ev.portfolio_returns(
         target,
         label,
@@ -319,19 +429,32 @@ def _screen(book: Path, bill: Optional[pd.Series]) -> _Rebuilt:
         cost_bps=told["cost_bps_one_way"],
         self_financing=self_financing,
         band=band,
+        full_exit=whole,
     )
     weights = kept.shift(2).fillna(0.0)  # decided after t, earns from t+2
     costs = (again["gross"] - again["net"]).reindex(label.index).fillna(0.0)
     returns = label if self_financing else label.sub(taken, axis=0)
     off_cash = returns
+    whole_bill = True
     # a book that ties up money gives up the whole bill, where the screen took off a part of it
     if _funded(told, name) and taken.any():
         full = bill if bill is not None else _bill_of_run(stages, label.index)
+        whole_bill = full is not None
         if full is not None:
             off_cash = label.sub(full.reindex(label.index).fillna(0.0), axis=0)
-    net = pd.read_parquet(book)["net"]
+    if corrected is None:
+        net = pd.read_parquet(book)["net"]
+    else:
+        net = corrected["net"].dropna()
+        money = weights.where(label.notna()).sum(axis=1).reindex(net.index)
+        if not float(
+            (money - corrected["exposure"].reindex(net.index)).abs().max()
+        ) <= (PROOF):
+            raise _NoProof("the holdings do not give the corrected money held back")
     unpriced = _no_price(weights, label)
-    return _Rebuilt(weights, weights, returns, costs, net, off_cash, unpriced, True)
+    return _Rebuilt(
+        weights, weights, returns, costs, net, off_cash, unpriced, True, whole_bill
+    )
 
 
 # ----------------------------------------------------------------------------- a condition test on a book

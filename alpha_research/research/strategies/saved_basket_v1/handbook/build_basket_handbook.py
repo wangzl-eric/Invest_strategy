@@ -12,18 +12,13 @@ those and writes the page (``basket_handbook_page.py``).
 Only saved results are read: no backtest, no recorded run, no trial, no simulated or resampled number. The owner's list
 of saved baskets is never opened: the six keys are typed here.
 
-The basket mixes strategies whose day ends at the open with one whose day ends at the close, so the plain daily
-volatility of its curve reads too low. The basket page puts the volatility together from the days of each strategy and the
-correlations of their months (``alpha_research/portfolio/basket.py``), and reads 60/40 and the S&P 500 from days alone:
-two rulers. Here every curve is brought to 10% by one ruler, days, the open-dated part set against the close-dated part
-on both days they share (:func:`true_volatility`). The sizes of the strategies against each other stay the tool's; only
-the last constant that brings the basket to 10% differs. What the basket page itself shows stands apart (``basket_page``
-in ``numbers.json``), and ``sizes.csv`` and ``exposure.csv.gz`` keep its sizes.
+Every book's day ends at the close (DX218, 2026-12-28): the strategies' series are the ones the basket page draws
+(``alpha_research/portfolio/at_close.py`` marks a screen's trades there), and a volatility is the standard deviation of
+the daily returns above cash times the square root of 252. So the baskets here are the basket page's own.
 """
 
 from __future__ import annotations
 
-import dataclasses
 import datetime as dt
 import hashlib
 import importlib.util
@@ -82,10 +77,11 @@ VERSIONS = {
     ],
 }
 FORMS = list(dict.fromkeys(VERSIONS["saved"] + VERSIONS["buy_only"]))
-#: from the research lead's plan; the build stops when one is missed by more than TOLERANCE
-KNOWN = {"sharpe": 0.9386, "max_dd": -0.2192, "worst_month": -0.1418, "beta": 0.2554}
+#: the basket page's own numbers of the saved basket at the close (2026-12-28); the build stops when one is missed by
+#: more than TOLERANCE
+KNOWN = {"sharpe": 0.8592, "max_dd": -0.2183, "worst_month": -0.1294, "beta": 0.2476}
 #: the Sharpe ratio of a small account in whole shares, as the basket page shows it
-KNOWN_WHOLE = {"saved": 0.8712, "buy_only": 0.7434}
+KNOWN_WHOLE = {"saved": 0.8280, "buy_only": 0.7468}
 TOLERANCE = 0.0005
 #: what the page showed when the owner kept the basket, on the old curves of 017
 OLD_PAGE = {"sharpe": 0.905, "max_dd": -0.231, "whole_shares": 0.84, "paper": 0.91}
@@ -94,9 +90,6 @@ OLD_PAGE = {"sharpe": 0.905, "max_dd": -0.231, "whole_shares": 0.84, "paper": 0.
 MIXES_LOOKED_AT = 94
 #: the four mixes with 60/40 and the two with the S&P 500 (plan, section 9) were looked at after those 94
 MIXES_AFTER = 6
-#: the clock of 60/40: M-001 is SPY and IEF from close to close
-SIXTY_CLOCK = "close"
-
 SCREEN_RUNS = {
     "070": "momentum_after_gain_xs_idea070@5841d4e5e602",
     "016": "reserve_drain_idea016@260533001efe",
@@ -117,7 +110,7 @@ SPANS = {
 #: days in the longer stretches a Sharpe ratio is also read from
 STRETCHES = (5, 10, 21)
 #: the page names the days on which a version holds more than this many times the capital
-CROWDED = 4.0
+CROWDED = 3.8
 #: the day of the deepest fall the page looks at
 FALL_DAY = "2018-02-05"
 
@@ -227,131 +220,36 @@ def _sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _corrected_books(shared: Path, items: Mapping, reader) -> Dict[str, dict]:
-    """The books of 017 and 051 that the study of 2026-12-24 booked again, with their holdings from its own functions.
-
-    Proved twice: the holdings give the study's file back, and the file less what the screen left of the bill rate is
-    the series the basket tool uses.
-    """
-    from alpha_research.signals import evaluate as ev
-    from knowledge.shared.guards import tied_books
-
-    study = ROOT / "knowledge/studies/2026-12-24_what_gets_in"
-    runs = shared / "data/signal_runs"
-
-    def booked(run: Path, w: pd.DataFrame, result: str, key: str) -> dict:
-        told = json.loads((run / "signal_eval.json").read_text())
-        roo = pd.read_parquet(run / "stages/04_eval/open_to_open.parquet")
-        rf = pd.read_parquet(run / "stages/04_eval/risk_free_daily.parquet").iloc[:, 0]
-        w = w.reindex(columns=roo.columns).fillna(0.0)
-        out = ev.portfolio_returns(
-            w,
-            roo,
-            rf,
-            rebalance_days=told["rebalance_days"],
-            cost_bps=told["cost_bps_one_way"],
-            self_financing=False,
-        )
-        file = study / "results" / f"{result}.csv.gz"
-        saved = pd.read_csv(file, index_col=0, parse_dates=True)
-        held = ev.held(w, told["rebalance_days"]).shift(2).where(roo.notna())
-        held = held.fillna(0.0).reindex(saved.index)
-        net_gap = float((out["net"].reindex(saved.index) - saved["net"]).abs().max())
-        money_gap = float((held.sum(axis=1) - saved["exposure"]).abs().max())
-        rest = reader._bill_rate(run, rf.index) - rf
-        above = saved["net"] - rest.reindex(saved.index).fillna(0.0) * saved["exposure"]
-        daily = items[key].daily
-        daily = daily[daily.index <= END]
-        shown_gap = float((above.reindex(daily.index) - daily).abs().max(skipna=False))
-        need(
-            max(net_gap, money_gap, shown_gap) < 1e-9,
-            f"{key}: {net_gap:.1e} {money_gap:.1e} {shown_gap:.1e}",
-        )
-        return {
-            "weights": held,
-            "net": above,
-            "run": run,
-            "file": file,
-            "proof": {
-                "kind": "the study's own functions, against its file and the basket tool's series",
-                "gap_net_to_study_file": net_gap,
-                "gap_money_to_study_file": money_gap,
-                "gap_to_tool_series": shown_gap,
-            },
-        }
-
-    r17 = _book_of(runs, SCREEN_RUNS["017"])
-    columns = list(pd.read_parquet(r17 / "stages/04_eval/open_to_open.parquet").columns)
-    scores = pd.read_parquet(r17 / "stages/03_scores/scores.parquet")[columns]
-    out = {
-        "IDEA-017.long": booked(
-            r17,
-            tied_books.share_equally(scores, 1),
-            "idea017_corrected",
-            "IDEA-017.long",
-        )
-    }
-    c51 = _load("correct_051", study / "correct_051.py")
-    r51 = c51.saved_run()
-    need(
-        r51 == _book_of(runs, SCREEN_RUNS["051"]),
-        f"051: the study reads another run {r51}",
-    )
-    _, new = c51.scores_twice(r51)
-    told = json.loads((r51 / "signal_eval.json").read_text())
-    n = len(pd.read_parquet(r51 / "stages/04_eval/open_to_open.parquet").columns)
-    out["IDEA-051.ls"] = booked(
-        r51,
-        ev.positions(new, told["scope"], told["kind"]),
-        "idea051_corrected_long_short",
-        "IDEA-051.ls",
-    )
-    out["IDEA-051.long"] = booked(
-        r51,
-        ev.long_only_book(new, told["scope"], n)[1],
-        "idea051_corrected",
-        "IDEA-051.long",
-    )
-    return out
-
-
-def _books(shared: Path, items: Mapping, reader) -> Dict[str, dict]:
-    """strategy -> its holdings, proved."""
+def _books(shared: Path, items: Mapping) -> Dict[str, dict]:
+    """strategy -> its holdings on days that end at the close, proved against the series the basket tool draws."""
     from alpha_research.portfolio import held as hd
 
-    out = _corrected_books(shared, items, reader)
+    out = {}
     for key in FORMS:
-        if key in out:
-            continue
         item = items[key]
         daily = item.daily[item.daily.index <= END]
-        if key == "IDEA-086":
-            found = [
-                p
-                for p in (shared / "data/signal_runs").rglob("returns_gated.parquet")
-                if "trend_gate_6040_equity" in str(p)
-            ]
-            need(len(found) == 1, f"086: {found}")
-            file = found[0]
-            run = file.parents[2]
-            need(f"{run.parent.name}@{run.name[:12]}" == GATED_RUN, f"086: {run}")
-        else:
-            card, form = key[len("IDEA-") :].split(".")
-            run = _book_of(shared / "data/signal_runs", SCREEN_RUNS[card])
-            books = sorted(run.rglob("portfolio_signal.parquet"))
-            need(len(books) == 1, f"{key}: {books}")
-            file = hd.book_file(books[0], f"IDEA-{card}.{form}")
-        held = hd.held(file, shown=daily)
+        want = (
+            GATED_RUN
+            if key == "IDEA-086"
+            else SCREEN_RUNS[key[len("IDEA-") :].split(".")[0]]
+        )
+        file = item.saved
+        run = _book_of(shared / "data/signal_runs", want)
+        need(run in file.resolve().parents or run in file.parents, f"{key}: {file}")
+        held = hd.held(file, shown=daily, corrected=item.again)
         need(held.proof, f"{key}: no proof, {held.reason} ({held.difference})")
         shown_gap = float((held.net.reindex(daily.index) - daily).abs().max())
         need(shown_gap < 1e-9, f"{key}: {shown_gap:.1e} from the tool's series")
+        kind = "alpha_research.portfolio.held, marked at the close"
+        if item.again is not None:
+            kind += ", on the days the study of 2026-12-24 booked again"
         out[key] = {
             "weights": held.weights,
             "net": held.net,
             "run": run,
             "file": file,
             "proof": {
-                "kind": "alpha_research.portfolio.held",
+                "kind": kind,
                 "gap_to_saved_net": held.difference,
                 "gap_to_tool_series": shown_gap,
             },
@@ -375,7 +273,6 @@ def data(here: Path = HERE) -> None:
     pool = [i for i in items.values() if i.tier == "pool"]
     base = items.get("M-010")
     shared = hb.shared_root()
-    clocks = {k: items[k].clock for k in FORMS}
 
     results = {}
     for version, keys in VERSIONS.items():
@@ -390,7 +287,7 @@ def data(here: Path = HERE) -> None:
             frame.index.equals(full.index) and frame.equals(full[keys]),
             f"{version}: the six alone are not the six of the eight",
         )
-        held[version] = bk.basket(full[keys], METHOD, clocks)
+        held[version] = bk.basket(full[keys], METHOD)
         theirs = results[version].held
         gap = float((held[version].daily - theirs.daily).abs().max())
         need(gap < 1e-12, f"{version}: not the page's basket, gap {gap:.1e}")
@@ -439,7 +336,7 @@ def data(here: Path = HERE) -> None:
     sizes = pd.DataFrame(rows, columns=["version", "strategy", "month", "size"])
 
     # ---- holdings and exposure
-    books = _books(shared, items, desk.reader)
+    books = _books(shared, items)
     weights = {k: b["weights"] for k, b in books.items()}
     out = pd.DataFrame(index=daily.index)
     ffilled = {}
@@ -480,21 +377,13 @@ def data(here: Path = HERE) -> None:
                 gap < 1e-9, f"{version}: {part} by strategy does not add up, {gap:.1e}"
             )
 
-    # ---- the same basket with the whole-share replays in place of the paper books, as the basket page makes its number
-    whole = {}
+    # ---- which strategies the basket page's small account in whole shares replays
+    replayed = {}
     for version, keys in VERSIONS.items():
-        r = results[version]
-        chosen = [items[k] for k in keys]
-        replays = {i.name: page._over(i.replay, r.frame.index) for i in chosen}
-        replays = {n: x for n, x in replays.items() if x is not None}
-        # a replayed book is an account valued at the close
-        hours = {i.name: i.clock for i in chosen} | dict.fromkeys(replays, "close")
-        again, sold = page._sold(r.frame[list(hours)], replays, METHOD, hours)
-        need(abs(sold - r.sold) < 1e-12, f"{version}: whole shares {sold}")
-        whole[version] = {
-            "sharpe": sharpe_of(again.sleeves, hours),
-            "replayed": [k for k in keys if items[k].name in replays],
-        }
+        index = results[version].frame.index
+        replayed[version] = [
+            k for k in keys if page._over(items[k].replay, index) is not None
+        ]
 
     # ---- holdings x size x returns, less costs, is the drawn curve
     end_to_end = {}
@@ -511,12 +400,8 @@ def data(here: Path = HERE) -> None:
         "read_on": dt.date.today().isoformat(),
         "main_read_by_the_tool": view.repo.sha,
         "weighting": METHOD,
-        "clocks": clocks,
-        "vol_times": {v: h.vol_times for v, h in held.items()},
-        "vol_before": {v: h.vol_before for v, h in held.items()},
         "whole_shares_sharpe": {v: results[v].sold for v in VERSIONS},
-        "whole_shares_one_ruler": {v: x["sharpe"] for v, x in whole.items()},
-        "whole_shares_replayed": {v: x["replayed"] for v, x in whole.items()},
+        "whole_shares_replayed": replayed,
         "paper_sharpe": {
             v: float(results[v].table.at["basket", "sharpe"]) for v in VERSIONS
         },
@@ -594,19 +479,15 @@ def sizes_of(sizes: pd.DataFrame, version: str) -> pd.DataFrame:
 
 
 def baskets(files: SimpleNamespace) -> Dict[str, bk.Basket]:
-    """The two baskets again from the daily file; the saved sizes and vol_times must be theirs."""
+    """The two baskets again from the daily file, by the basket page's own rule; the saved sizes must be theirs."""
     out = {}
     for version, keys in VERSIONS.items():
-        h = bk.basket(files.daily[keys], METHOD, files.sources["clocks"])
+        h = bk.basket(files.daily[keys], METHOD)
         mine = h.path * (TARGET / h.vol_before)
         saved = sizes_of(files.sizes, version)
         need(mine.index.equals(saved.index), f"{version}: the months of sizes.csv")
         gap = float((mine - saved).abs().max().max())
         need(gap < 1e-9, f"{version}: sizes.csv is not the tool's sizes, gap {gap:.1e}")
-        need(
-            abs(h.vol_times - files.sources["vol_times"][version]) < 1e-9,
-            f"{version}: vol_times",
-        )
         out[version] = h
     return out
 
@@ -621,81 +502,16 @@ def curve_from_sizes(files: SimpleNamespace, version: str) -> pd.Series:
     )
 
 
-def true_volatility(
-    parts: pd.DataFrame,
-    clocks: Mapping[str, str],
-    keep: Optional[Sequence[bool]] = None,
-) -> float:
-    """Volatility a year of the sum of the columns of ``parts``, read from days, whatever hour each one ends its day.
-
-    A day of a strategy that trades at the open runs from the open before to this one. It shares the trading hours with
-    the day before of a book that trades at the close, and the night with that book's day of the same date. So the two
-    groups are set against each other on both days; inside a group the days are the same hours. On one clock this is the
-    plain volatility of the days. ``keep``: only these days count (the day before is still the real one).
-    """
-    late = [c for c in parts if clocks[c] == "close"]
-    closes = parts[late].sum(axis=1)
-    both = pd.DataFrame(
-        {
-            "open": parts.drop(columns=late).sum(axis=1),
-            "close": closes,
-            "close_before": closes.shift(1),
-        }
-    )
-    if keep is not None:
-        both = both[np.asarray(keep)]
-    c = both.cov()
-    shared = c.at["open", "close"] + c.at["open", "close_before"]
-    return math.sqrt(c.at["open", "open"] + c.at["close", "close"] + 2 * shared) * (
-        bk.YEAR
-    )
+def volatility(x: pd.Series) -> float:
+    """A year of the daily returns above cash: their standard deviation times the square root of 252."""
+    return float(x.std() * bk.YEAR)
 
 
-def sharpe_of(
-    parts: pd.DataFrame,
-    clocks: Mapping[str, str],
-    keep: Optional[Sequence[bool]] = None,
-) -> float:
-    """Mean a year over :func:`true_volatility` of the sum of ``parts`` (returns above cash), over the days ``keep``."""
+def sharpe_of(parts: pd.DataFrame, keep: Optional[Sequence[bool]] = None) -> float:
+    """Mean a year over :func:`volatility` of the sum of ``parts`` (returns above cash), over the days ``keep``."""
     x = parts.sum(axis=1)
     x = x if keep is None else x[np.asarray(keep)]
-    return float(x.mean() * 252 / true_volatility(parts, clocks, keep))
-
-
-def one_ruler(held: bk.Basket, clocks: Mapping[str, str]) -> bk.Basket:
-    """The same basket with its last step to 10% done by :func:`true_volatility`: one constant on the whole curve."""
-    vol = true_volatility(held.sleeves, clocks)
-    daily = held.sleeves.sum(axis=1)
-    return dataclasses.replace(
-        held,
-        daily=daily * (TARGET / vol),
-        vol_before=vol,
-        vol_times=vol / float(daily.std() * bk.YEAR),
-    )
-
-
-def on_one_ruler(files: SimpleNamespace) -> SimpleNamespace:
-    """What the page reads: the two baskets as the basket page has them (``tool``), the same two on one ruler (``held``),
-    and ``files`` with the sizes and holdings of the latter; ``ratio`` = one ruler's sizes over the basket page's.
-    """
-    clocks = files.sources["clocks"]
-    tool = baskets(files)
-    held = {v: one_ruler(h, clocks) for v, h in tool.items()}
-    ratio = {v: tool[v].vol_before / held[v].vol_before for v in VERSIONS}
-    exposure = files.exposure.copy()
-    for v in VERSIONS:
-        mine = [c for c in exposure if c.startswith(f"{v}:")]
-        exposure[mine] *= ratio[v]
-    sizes = files.sizes.copy()
-    sizes["size"] *= sizes["version"].map(ratio)
-    return SimpleNamespace(
-        tool=tool,
-        held=held,
-        ratio=ratio,
-        files=SimpleNamespace(
-            daily=files.daily, exposure=exposure, sizes=sizes, sources=files.sources
-        ),
-    )
+    return float(x.mean() * 252) / volatility(x)
 
 
 def fell_in_month(level: pd.Series) -> pd.Series:
@@ -721,7 +537,7 @@ def sharpe_by_stretches(x: pd.Series, days: int) -> float:
 
 def scale_factor(x: pd.Series) -> float:
     """How many times ``x`` is held to have 10% volatility over its days."""
-    return TARGET / float(x.std() * bk.YEAR)
+    return TARGET / volatility(x)
 
 
 def check_known(table: pd.DataFrame, known: Mapping[str, float] = KNOWN) -> None:
@@ -736,8 +552,7 @@ def check_known(table: pd.DataFrame, known: Mapping[str, float] = KNOWN) -> None
 def loan(money: pd.Series, mean_a_year: float) -> dict:
     """What money in funds above the capital costs at the bill rate plus the spread of our cost model.
 
-    The curve has 10% volatility on the one ruler, so the Sharpe ratio is the mean a year over 10% (the first handbook's
-    method).
+    The curve has 10% volatility, so the Sharpe ratio is the mean a year over 10% (the first handbook's method).
     """
     out = hb.leverage_need(money, 1.0, hb.PARAMS["gross_cap"])
     cost = hb.PARAMS["loan_spread"] * out["borrowed_mean"]
@@ -849,23 +664,18 @@ def summary_of_exposure(e: pd.DataFrame) -> dict:
 # --- the basket together with 60/40 (plan, section 9) -----------------------------------------------------------------
 
 
-def half_and_half(
-    parts: pd.DataFrame, other: pd.Series, clocks: Mapping[str, str]
-) -> tuple:
+def half_and_half(parts: pd.DataFrame, other: pd.Series) -> tuple:
     """Half the parts of a book and half ``other``, both already at 10%: (its parts at 10%, factor to 10%)."""
     sleeves = 0.5 * parts.assign(other=other)
-    factor = TARGET / true_volatility(sleeves, {**clocks, "other": SIXTY_CLOCK})
+    factor = TARGET / volatility(sleeves.sum(axis=1))
     return sleeves * factor, factor
 
 
-def seventh(
-    frame: pd.DataFrame, sixty: pd.Series, clocks: Mapping[str, str]
-) -> bk.Basket:
-    """The basket's own rule with 60/40 above cash as one more strategy, at 10% on the one ruler."""
+def seventh(frame: pd.DataFrame, sixty: pd.Series) -> bk.Basket:
+    """The basket's own rule with 60/40 above cash as one more strategy."""
     seven = frame.assign(sixty=sixty.reindex(frame.index))
     need(not seven["sixty"].isna().any(), "a day without 60/40")
-    hours = {**clocks, "sixty": SIXTY_CLOCK}
-    return one_ruler(bk.basket(seven, METHOD, hours), hours)
+    return bk.basket(seven, METHOD)
 
 
 def seventh_money(
@@ -883,7 +693,6 @@ def seventh_money(
 
 def mix_row(
     parts: pd.DataFrame,
-    clocks: Mapping[str, str],
     money: Mapping[str, pd.Series],
     sixty: Mapping[str, object],
     spy_excess: pd.Series,
@@ -891,10 +700,9 @@ def mix_row(
     """The numbers of one mix, the sum of ``parts`` (above cash, at 10%). ``sixty``: its curve and its Sharpe after the
     loan."""
     x = parts.sum(axis=1)
-    clocks = {**clocks, "other": SIXTY_CLOCK, "sixty": SIXTY_CLOCK}
     spy = page_scale(spy_excess)
     table = bk.numbers(pd.DataFrame({"x": x, "spy": spy}), spy_excess)
-    row, mine = table.loc["x"], sharpe_of(parts, clocks)
+    row, mine = table.loc["x"], sharpe_of(parts)
     fall = bk.deepest_falls(x.to_frame("x"), 1)[0]
     loans = {k: loan(m, float(x.mean() * 252)) for k, m in money.items()}
     months = bk.monthly(pd.DataFrame({"x": x, "sixty": sixty["curve"]}))
@@ -912,7 +720,7 @@ def mix_row(
         "worst_month_is": row["worst_when"],
         "year_2020": total(x[x.index.year == 2020]),
         "year_2022": total(x[x.index.year == 2022]),
-        "spans": {k: sharpe_of(parts, clocks, keep) for k, keep in spans.items()},
+        "spans": {k: sharpe_of(parts, keep) for k, keep in spans.items()},
         "beta_real": row["beta"],
         "beta_at_10": row["beta"] / table.at["spy", "beta"],
         "sharpe_after_loan": {k: v["sharpe_after"] for k, v in loans.items()},
@@ -937,7 +745,7 @@ def with_sixty(
     spy_excess: pd.Series,
 ) -> dict:
     """Section 9: two ways of putting 60/40 beside the basket, both versions; 60/40 alone; the old base book."""
-    daily, exp, clocks = files.daily, files.exposure, files.sources["clocks"]
+    daily, exp = files.daily, files.exposure
     days = curves.index
     k = scale_factor(plain["sixty"].loc[days])
     money_60 = pd.Series(k, index=days)
@@ -953,7 +761,6 @@ def with_sixty(
         "mixes_after": MIXES_AFTER,
         "sixty": mix_row(
             curves[["sixty"]],
-            clocks,
             {"without_shy": money_60, "with_shy": money_60},
             alone,
             spy_excess,
@@ -961,22 +768,20 @@ def with_sixty(
         "versions": {},
     }
     for v, keys in VERSIONS.items():
-        mix, factor = half_and_half(bk.parts(held[v]), curves["sixty"], clocks)
+        mix, factor = half_and_half(bk.parts(held[v]), curves["sixty"])
         money = {
             label: 0.5 * factor * (exp[f"{v}:money_{label}_shy"].loc[days] + money_60)
             for label in ("without", "with")
         }
         half = mix_row(
             mix,
-            clocks,
             {"without_shy": money["without"], "with_shy": money["with"]},
             alone,
             spy_excess,
         )
-        mix, factor = half_and_half(bk.parts(held[v]), curves["spy"], clocks)
+        mix, factor = half_and_half(bk.parts(held[v]), curves["spy"])
         half_spy = mix_row(
             mix,
-            clocks,
             {
                 f"{label}_shy": 0.5
                 * factor
@@ -986,13 +791,12 @@ def with_sixty(
             alone,
             spy_excess,
         )
-        h = seventh(daily[keys], daily["r_m001"] - daily["cash"], clocks)
+        h = seventh(daily[keys], daily["r_m001"] - daily["cash"])
         need(h.daily.index.equals(days), "the seventh way has other days")
         risky = exp[[f"money:{n}" for n in keys]].set_axis(keys, axis=1)
         shy = exp[[f"shy:{n}" for n in keys]].set_axis(keys, axis=1)
         row = mix_row(
             bk.parts(h),
-            clocks,
             {
                 "without_shy": seventh_money(h, risky, days),
                 "with_shy": seventh_money(h, risky + shy, days),
@@ -1010,12 +814,11 @@ def with_sixty(
         }
 
     old = page_scale(plain["m010"].loc[days])
-    hours = {**clocks, "old": SIXTY_CLOCK, "other": SIXTY_CLOCK}
-    mix, factor = half_and_half(old.to_frame("old"), curves["sixty"], hours)
+    mix, factor = half_and_half(old.to_frame("old"), curves["sixty"])
     money_old = exp["money:M-010"].loc[days] * scale_factor(plain["m010"].loc[days])
     money = 0.5 * factor * (money_old + money_60)
     out["old_base_book"] = {
-        "sharpe": sharpe_of(mix, hours),
+        "sharpe": sharpe_of(mix),
         "sharpe_after_loan": loan(money, float(mix.sum(axis=1).mean() * 252))[
             "sharpe_after"
         ],
@@ -1025,8 +828,7 @@ def with_sixty(
 
 def series(files: SimpleNamespace) -> SimpleNamespace:
     """The daily series the page draws: the four curves at 10%, each basket's parts and what it held."""
-    ruled = on_one_ruler(files)
-    held, files = ruled.held, ruled.files
+    held = baskets(files)
     days = held["saved"].daily.index
     window = files.daily.loc[days]
     others = {
@@ -1074,13 +876,10 @@ def page_step(here: Path = HERE) -> None:
 
 def compute(files: SimpleNamespace, made_on: str) -> dict:
     """Every number of sections 1 to 12, from the four files."""
-    ruled = on_one_ruler(files)
-    tool, held, files = ruled.tool, ruled.held, ruled.files
+    held = baskets(files)
     daily, sources = files.daily, files.sources
     days = held["saved"].daily.index
     need(days[-1] <= END and daily.index[-1] <= END, "a day after the end")
-    clocks = sources["clocks"]
-    vt = {v: h.vol_times for v, h in held.items()}
     window = daily.loc[days]
     cash = window["cash"]
     ief_all = (daily["r_m001"] - 0.6 * daily["spy_tr"]) / 0.4
@@ -1095,12 +894,11 @@ def compute(files: SimpleNamespace, made_on: str) -> dict:
     curves = pd.DataFrame(
         {"saved": held["saved"].daily, "buy_only": held["buy_only"].daily, **others}
     )
-    table = bk.numbers(curves, spy_excess, vt)
-    drawn = curves.assign(**{v: h.daily for v, h in tool.items()})
-    as_the_basket_page = bk.numbers(
-        drawn, spy_excess, {v: h.vol_times for v, h in tool.items()}
-    )
-    check_known(as_the_basket_page)
+    table = bk.numbers(curves, spy_excess)
+    check_known(table)
+    for v in VERSIONS:  # the basket page shows the same Sharpe ratio
+        gap = abs(table.at[v, "sharpe"] - sources["paper_sharpe"][v])
+        need(gap < 1e-9, f"{v}: not the basket page's Sharpe ratio, gap {gap:.1e}")
     months = bk.monthly(curves)
     parts = {v: bk.parts(h) for v, h in held.items()}
     sizes = {v: sizes_of(files.sizes, v) for v in VERSIONS}
@@ -1153,23 +951,7 @@ def compute(files: SimpleNamespace, made_on: str) -> dict:
         }
     s1 = {
         "table": first_table,
-        # what the basket page shows, on its own ruler; ``swings`` = the volatility those curves have on the one ruler
-        "basket_page": {
-            "table": {
-                k: {
-                    what: as_the_basket_page.at[k, what]
-                    for what in ("sharpe", "max_dd", "worst_month", "beta")
-                }
-                for k in ("saved", "buy_only", "sixty", "spy")
-            },
-            "whole_shares_sharpe": sources["whole_shares_sharpe"],
-            "paper_sharpe": sources["paper_sharpe"],
-            "swings": {
-                v: TARGET * held[v].vol_before / tool[v].vol_before for v in VERSIONS
-            },
-            "sizes_times": ruled.ratio,
-        },
-        "whole_shares_sharpe": sources["whole_shares_one_ruler"],
+        "whole_shares_sharpe": sources["whole_shares_sharpe"],
         "sharpe_after_loan": {
             v: {k: loans[v][k]["sharpe_after"] for k in ("with_shy", "without_shy")}
             for v in VERSIONS
@@ -1179,7 +961,6 @@ def compute(files: SimpleNamespace, made_on: str) -> dict:
             "held_at_one_multiple": table.at["m010", "sharpe"],
             "resized_each_month_as_the_pool_line": sources["pool_line_sharpe"],
         },
-        "vol_times": vt,
     }
 
     # --- 2
@@ -1224,10 +1005,7 @@ def compute(files: SimpleNamespace, made_on: str) -> dict:
             "corr_monthly_of_parts": bk.monthly(parts[v]).corr().to_dict(),
             "corr_monthly_alone": bk.monthly(
                 pd.DataFrame(
-                    {
-                        k: bk.basket(daily[[k]], bk.DEFAULT, clocks).daily
-                        for k in VERSIONS[v]
-                    }
+                    {k: bk.basket(daily[[k]], bk.DEFAULT).daily for k in VERSIONS[v]}
                 )
             )
             .corr()
@@ -1240,9 +1018,7 @@ def compute(files: SimpleNamespace, made_on: str) -> dict:
     s5 = {}
     for v, keys in VERSIONS.items():
         by_year = parts[v].groupby(parts[v].index.year).sum()
-        alone = pd.DataFrame(
-            {k: bk.basket(daily[[k]], bk.DEFAULT, clocks).daily for k in keys}
-        )
+        alone = pd.DataFrame({k: bk.basket(daily[[k]], bk.DEFAULT).daily for k in keys})
         alone = bk.numbers(alone, spy_excess)
         s5[v] = {
             "by_year": {int(y): row.to_dict() for y, row in by_year.iterrows()},
@@ -1315,7 +1091,7 @@ def compute(files: SimpleNamespace, made_on: str) -> dict:
     s6["march_2020"] = {
         v: {
             day: {c: exp[v].at[pd.Timestamp(day), c] for c in ("treasuries", "shy")}
-            for day in ("2020-03-12", "2020-03-13")
+            for day in ("2020-03-11", "2020-03-12")
         }
         for v in VERSIONS
     }
@@ -1366,9 +1142,8 @@ def compute(files: SimpleNamespace, made_on: str) -> dict:
     band = {}
     for k in curves:
         line = hb.red_line(curves[k], lags, z=bk.Z95)
-        times = vt.get(k, 1.0)
         # the range of the mean a year over the volatility it has: a range of the Sharpe ratio
-        vol = float(curves[k].std() * bk.YEAR) * times
+        vol = volatility(curves[k])
         band[k] = {
             "sharpe": line["mean"] / vol,
             "one_error": line["se"] / vol,
@@ -1377,23 +1152,19 @@ def compute(files: SimpleNamespace, made_on: str) -> dict:
             "t": line["t"],
         }
 
-    hours = {**clocks, **dict.fromkeys(others, SIXTY_CLOCK)}
     pieces = {**parts, **{k: curves[[k]] for k in others}}
 
     def sharpes(keep: Optional[np.ndarray] = None) -> dict:
-        return {k: sharpe_of(pieces[k], hours, keep) for k in curves}
+        return {k: sharpe_of(pieces[k], keep) for k in curves}
 
     year = days.year
     without_each = {}
     for v, keys in VERSIONS.items():
         without_each[v] = {}
-        for name, other in bk.without(daily[keys], METHOD, clocks).items():
+        for name, other in bk.without(daily[keys], METHOD).items():
             need(not isinstance(other, bk.BasketError), f"without {name}: {other}")
             need(other.daily.index.equals(days), f"without {name}: other days")
-            other = one_ruler(other, clocks)
-            row = bk.numbers(
-                other.daily.to_frame("x"), spy_excess, {"x": other.vol_times}
-            ).loc["x"]
+            row = bk.numbers(other.daily.to_frame("x"), spy_excess).loc["x"]
             deepest = bk.deepest_falls(bk.parts(other), 1)[0]
             first_fall, month = found[v][0], pd.Period(deepest.first, "M")
             without_each[v][name] = {
@@ -1405,7 +1176,6 @@ def compute(files: SimpleNamespace, made_on: str) -> dict:
                     other.daily.loc[first_fall.first : first_fall.bottom]
                 ),
                 "gap_one_error": bk.sharpe_gap_error(held[v].daily, other.daily),
-                "vol_times": other.vol_times,
                 # the sizes of the others in the month of that fall, added up: with this strategy and without it
                 "the_others_with_it": float(
                     sizes[v].loc[month, other.path.columns].sum()

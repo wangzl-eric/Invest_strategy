@@ -135,12 +135,80 @@ def _check(reports: bool = False) -> int:
     bad = charter.problems(read(charter.CHARTER), read(charter.ZH))
     bad += charter.card_problems(ids, read(charter.CARDS_ZH))
     bad += charter.reason_problems(read("alpha_research/research/card_reasons_zh.yaml"))
+    bad += _close_problems(root)
     if reports:
         bad += _report_problems(root)
     for p in bad:
         print("FAIL", p)
     print(f"{'FAIL' if bad else 'OK'}: {len(bad)} problem(s)")
     return 1 if bad else 0
+
+
+def _close_problems(root: Path) -> list:
+    """Every screen's book that a page sets beside others is the one marked at the close (G314, DX218). Needs the shared
+    ledger and saved runs; without them the books are not counted and a line says so."""
+    from core.paths import shared_path
+
+    db, data = shared_path("ibkr_analytics.db"), shared_path("data")
+    if not db.exists() or not (data / "signal_runs").is_dir():
+        print("not counted: books marked at the close (no ledger or saved runs here)")
+        return []
+    from alpha_research.research_pack.home import basket, state
+
+    home = state.Home(root, db, ref="HEAD", data=data)
+    view = home.view()
+    cards = basket.Desk(home, data).cards(view)  # the shelf, as the pages build it
+    marked, refused, bad = _close_count(cards, view.covers, data)
+    print(
+        f"books of a screen beside others: {marked} marked at the close; "
+        f"{len(refused)} card(s) with a book that cannot be, shown nowhere"
+        + (f" ({', '.join(refused)})" if refused else "")
+    )
+    return bad
+
+
+def _close_count(cards: list, covers: dict, data: Path) -> tuple:
+    """(screen books on the shelf that are the marked series, cards with a book that cannot be marked, the books that stand
+    beside others and are not the marked series). A screen of futures settles at the close and is not counted.
+    """
+    import numpy as np
+
+    from alpha_research.portfolio import at_close
+    from alpha_research.research_pack.home import strengths
+
+    def is_marked(file: Path, shown, corrected) -> bool:
+        got = at_close.mark_file(file, corrected=corrected)
+        if got.daily is None:
+            return False
+        want = got.daily.reindex(shown.index)
+        return bool(np.allclose(shown.to_numpy(), want.to_numpy(), rtol=0, atol=1e-12))
+
+    marked, bad = 0, []
+    for card in cards:
+        for i in card.items:
+            if i.kind != "screen" or i.futures:
+                continue
+            if is_marked(i.saved, i.daily.dropna(), i.again):
+                marked += 1
+            else:
+                bad.append(f"{i.key}: beside other books, and not marked at the close")
+    for name, c in covers.items():
+        if c.kind != "screen" or c.daily is None:
+            continue
+        file = data / c.path
+        if at_close.told_of(file).get("asset_class") == "futures":
+            continue
+        if not is_marked(file, c.daily.dropna(), strengths._corrected_days(file)):
+            bad.append(f"{name}: its cover is not marked at the close")
+    refused = sorted(
+        {
+            c.card or c.short
+            for c in cards
+            if at_close.NOT_MARKED in f"{c.note}{c.problem}"
+        }
+        | {n for n, c in covers.items() if at_close.NOT_MARKED in c.problem}
+    )
+    return marked, refused, bad
 
 
 def _report_problems(root: Path) -> list:

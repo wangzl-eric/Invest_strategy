@@ -228,11 +228,10 @@ def test_the_menu_starts_with_the_default_and_an_old_name_leads_to_it():
     assert set(bk.RENAMED) == set(bk.OLD) and not set(bk.OLD) & set(bk.WEIGHTINGS)
 
 
-@pytest.mark.parametrize("clocks", [None, {"a": "open", "b": "close"}])
-def test_a_book_and_its_mirror_leave_nothing_to_bring_to_ten_percent(clocks):
+def test_a_book_and_its_mirror_leave_nothing_to_bring_to_ten_percent():
     x = made_up(5, 0.6, 0.10)
     with pytest.raises(bk.BasketError, match="互相抵消"):
-        bk.basket(pd.DataFrame({"a": x, "b": -x}), "equal_vol", clocks)
+        bk.basket(pd.DataFrame({"a": x, "b": -x}), "equal_vol")
 
 
 def test_one_strategy_is_sized_by_its_own_past_and_a_flat_one_is_refused():
@@ -519,43 +518,6 @@ def test_half_a_day_apart_shows_in_days_not_in_months():
     out = bk.correlations(two_clocks())
     assert out["day"].values.at["close", "open"] == pytest.approx(0.5, abs=0.05)
     assert out["month"].values.at["close", "open"] > 0.9
-
-
-def test_a_basket_on_two_clocks_is_not_made_to_look_calm():
-    """Two copies of one strategy do not offset at all: the basket must be as risky as each, whatever the hour of the
-    books, and its Sharpe ratio no better than theirs."""
-    f = two_clocks()
-    clocks = {"close": "close", "open": "open"}
-    fooled, right = bk.basket(f), bk.basket(f, clocks=clocks)
-    assert fooled.vol_before < 0.09 and fooled.vol_times == 1.0
-    assert right.vol_before == pytest.approx(0.10, rel=0.08)
-    assert right.vol_times == pytest.approx(right.vol_before / fooled.vol_before)
-    told = bk.hindsight(f, clocks=clocks)
-    r = bk.correlations(f)["month"].values.at["close", "open"]
-    by_hand_ = (sharpe(f["close"]) + sharpe(f["open"])) / np.sqrt(2 * (1 + r))
-    out = bk.numbers(told.daily.to_frame("b"), vol_times={"b": told.vol_times})
-    assert out.at["b", "sharpe"] == pytest.approx(by_hand_, rel=0.01)
-    assert out.at["b", "vol"] == pytest.approx(0.10)
-    assert bk.basket(f, clocks=dict.fromkeys(f, "open")).vol_times == 1.0
-    added = bk.against_pool("open", dict(f.items()), clocks=clocks)
-    assert added.after["sharpe"] == pytest.approx(sharpe(right.daily) / right.vol_times)
-    assert added.little["vol"] == pytest.approx(0.10)
-
-
-def test_a_pool_whose_members_end_their_day_at_different_hours():
-    """Its own Sharpe ratio, and that of the pool with a little of a newcomer, take the volatility the months show."""
-    f = two_clocks().assign(new=made_up(9, 0.3, 0.2))
-    clocks = {"close": "close", "open": "open", "new": "close"}
-    out = bk.against_pool("new", dict(f.items()), clocks=clocks)
-    pool = bk.basket(f[["close", "open"]], clocks=clocks)
-    alone = bk.basket(f[["new"]])
-    assert pool.vol_times > 1.1
-    assert out.before["sharpe"] == pytest.approx(sharpe(pool.daily) / pool.vol_times)
-    ten = pd.DataFrame({"pool": pool.daily, "new": alone.daily})  # both at 10%
-    r = bk.monthly(ten).corr().at["pool", "new"]
-    mean = (0.9 * ten["pool"] + 0.1 * ten["new"]).mean() * 252
-    vol = 0.10 * np.sqrt(0.81 + 0.01 + 2 * 0.09 * r)
-    assert out.little["sharpe"] == pytest.approx(mean / vol)
 
 
 # ---------------------------------------------------------------- the three ticks (G293 section F)

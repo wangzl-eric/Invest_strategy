@@ -597,7 +597,7 @@ def test_what_is_left_after_the_market_says(t, own, words):
     after = rs.AfterMarket(t=t, yearly=0.01, beta=0.5, days=500, lags=5)
     said = rs.market_says(_shape(average=_average(own), market=after))
     assert words in said and "S&P 500" in said
-    assert said.endswith("（大盘用和这条策略同样的时间算：开盘到开盘，或收盘到收盘）")
+    assert said.endswith("。")
 
 
 def test_a_loss_after_the_market_is_not_called_steady():

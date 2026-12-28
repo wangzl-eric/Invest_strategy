@@ -123,6 +123,8 @@ data/research_tracker/
 data/rerun_all/
 # the owner's list of strategy baskets and which ones were looked at (G278), written by the home page
 data/strategy_baskets/
+# G314: screens' books marked at the close, kept by the home page (alpha_research/portfolio/at_close.py)
+data/at_close_cache/
 
 # UP-8 planted-signal harness: simulated runs (never research results)
 data/planted_runs/

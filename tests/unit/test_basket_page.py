@@ -29,6 +29,7 @@ import yaml
 from sklearn.covariance import ledoit_wolf
 
 from alpha_research.backtests.strategies.manifest import StrategyManifest
+from alpha_research.portfolio import at_close
 from alpha_research.portfolio import basket as bk
 from alpha_research.portfolio import held as hd
 from alpha_research.research_pack.home import (
@@ -46,7 +47,8 @@ from knowledge.shared import book_chart
 from tests.unit import test_research_home as pages
 from tests.unit.test_futures_research_only import _payload
 
-pytestmark = pytest.mark.unit
+pytestmark = [pytest.mark.unit, pytest.mark.usefixtures("open_booked")]
+MARK_FILE = at_close.mark_file  # the real one, before any test stands another in
 ROOT = Path(__file__).resolve().parents[2]
 NOW = datetime(2026, 12, 23, 10, 0, tzinfo=SGT)
 DAYS = pd.bdate_range("2013-01-01", "2019-12-31")
@@ -108,15 +110,18 @@ def screen(data, signal_id, asset_class="etf", **books):
     }
 
 
-def screened(data, signal_id, scope="cross_sectional", a_year=360):
+def screened(data, signal_id, scope="cross_sectional", a_year=360, first_empty=False):
     """A screen's saved files as the screen's own functions make them from made-up prices and scores, the bill rate taken
     off at 1 / ``a_year`` a session. Gives the run, its books as saved, and the same books with all of the rate off.
+    ``first_empty``: no return on the first session, as in a real run, for a book whose bars are held against it.
     """
     from alpha_research.signals import evaluate as ev
 
     draw = np.random.default_rng(11)
     names = [f"E{i}" for i in range(6)]
     label = pd.DataFrame(draw.normal(4e-4, 0.01, (len(DAYS), 6)), DAYS, names)
+    if first_empty:
+        label.iloc[0] = np.nan
     scores = pd.DataFrame(draw.normal(size=label.shape), DAYS, names)
     rate = pd.DataFrame({"DTB3": np.linspace(1.0, 5.0, len(DAYS))}, index=DAYS)
     run = screen(data, signal_id)
@@ -362,16 +367,14 @@ def test_the_shelf_says_that_a_card_stands_there_by_one_run(world):
 
 def test_each_book_says_which_saved_book_it_is_and_whether_it_can_be_held(world):
     on = shelved(world)
-    told = {
-        i.key: (i.name, i.what, i.clock, i.held) for c in on.values() for i in c.items
-    }
+    told = {i.key: (i.name, i.what, i.held) for c in on.values() for i in c.items}
     assert told == {
-        POOL: (f"{POOL} 示例旧账", "总评审的账，只做多", "close", True),
-        LONG: ("IDEA-902 只做多", "只做多，排在最前的 25 只", "open", True),
-        SHORT: ("IDEA-902 多空", "多空", "open", False),
-        "M-020": ("M-020 风险平价核心", "研究里存下来的账，只做多", "close", True),
-        "IDEA-903": ("IDEA-903", "加了门控的账，只做多", "close", True),
-        "IDEA-904.ls": ("IDEA-904 多空", "多空，期货", "open", True),
+        POOL: (f"{POOL} 示例旧账", "总评审的账，只做多", True),
+        LONG: ("IDEA-902 只做多", "只做多，排在最前的 25 只", True),
+        SHORT: ("IDEA-902 多空", "多空", False),
+        "M-020": ("M-020 风险平价核心", "研究里存下来的账，只做多", True),
+        "IDEA-903": ("IDEA-903", "加了门控的账，只做多", True),
+        "IDEA-904.ls": ("IDEA-904 多空", "多空，期货", True),
     }
     # the form that can be held stands first, and is the one ticked for a passed card
     assert [i.key for i in on["pass", "IDEA-902"].items] == [LONG, SHORT]
@@ -536,7 +539,7 @@ def test_a_screen_gives_up_the_whole_bill_rate(world, scope):
         assert [i.key for i in books] == ["k.long", "k.ls"]
         for i in books:
             form = i.key[2:]
-            assert np.allclose(i.daily, whole[form], atol=1e-15) and not i.unpaid
+            assert np.allclose(i.daily, whole[form], atol=1e-15)
             assert i.funded == (form in owes)
             paid = saved[form].mean() - i.daily.mean() > 1e-7
             assert paid == (form in owes and a_year == 360), (form, a_year)
@@ -570,11 +573,8 @@ def test_a_study_s_days_stand_above_cash_as_the_other_books_do(world):
         owed = (
             0.5 * rest if form == "long" else 0.0 * rest
         )  # long as much as short borrows nothing
-        assert (
-            np.allclose(
-                i.daily, (saved[form] - owed).dropna().loc[i.daily.index], atol=1e-15
-            )
-            and not i.unpaid
+        assert np.allclose(
+            i.daily, (saved[form] - owed).dropna().loc[i.daily.index], atol=1e-15
         )
         assert i.no_replay == "改正后的曲线没有回放"
     # a study that computed one book again: the other is not offered from its faulty days
@@ -608,8 +608,14 @@ def test_a_study_s_days_are_read_whole_or_not_at_all():
 
 
 @pytest.mark.parametrize("broken", ["gone", "other book"])
-def test_a_screen_whose_missing_bills_cannot_be_told_says_so(world, broken):
-    run, saved, _ = screened(world.data, "sig_907")
+def test_a_screen_that_cannot_be_marked_is_not_offered_and_says_why(
+    world, monkeypatch, tmp_path, broken
+):
+    """G314: a book shown beside the others is marked at the close. One that cannot be is left out, never shown open to
+    open or with a part of the bill rate still in it."""
+    monkeypatch.setattr(at_close, "mark_file", MARK_FILE)
+    monkeypatch.setenv(at_close.CACHE_ENV, str(tmp_path / "at_close"))
+    run, _, _ = screened(world.data, "sig_907")
     stages = world.data / "signal_runs/sig_907/h1/stages"
     (file,) = (stages / "05_portfolio").glob("portfolio_top_*.parquet")
     if broken == "gone":
@@ -618,12 +624,9 @@ def test_a_screen_whose_missing_bills_cannot_be_told_says_so(world, broken):
         write(pd.read_parquet(file) * 1.01, file)
     reader = curves.Reader(world.data)
     world.v.covers["IDEA-902"] = reader.signal_run(run, "IDEA-902")
-    book = shelved(world)["pass", "IDEA-902"].items[0]
-    assert book.key == LONG and book.unpaid
-    assert np.allclose(book.daily, saved["long"] * (1 if broken == "gone" else 1.01))
-    said = "IDEA-902 只做多：第 4 套规则以前的检验只扣了七成的国库券利率，剩下的三成补不上"
-    assert said in seen(ask(world, f"go=1&s={POOL}&s={LONG}"))
-    assert said not in seen(ask(world, f"go=1&s={POOL}&s=M-020"))
+    line = shelved(world)["pass", "IDEA-902"]
+    assert not any(i.key == LONG for i in line.items)
+    assert at_close.NOT_MARKED in line.problem
 
 
 def test_a_screen_of_rule_set_4_has_nothing_left_to_take_off(world):
@@ -642,7 +645,7 @@ def test_a_screen_of_rule_set_4_has_nothing_left_to_take_off(world):
     reader = curves.Reader(world.data)
     world.v.covers["IDEA-902"] = reader.signal_run(run, "IDEA-902")
     book = shelved(world)["pass", "IDEA-902"].items[0]
-    assert book.key == LONG and not book.unpaid and not book.banded
+    assert book.key == LONG and not book.banded
     assert np.allclose(book.daily, saved["long"].loc[book.daily.index], atol=1e-15)
     assert "只扣了七成的国库券利率" not in seen(ask(world, f"go=1&s={POOL}&s={LONG}"))
 
@@ -929,10 +932,7 @@ def test_the_page_shows_the_calculations_own_numbers(world):
         held.append(frame[month_of == months[i]] * times)
     sleeves = pd.concat(held)
     daily = sleeves.sum(axis=1)
-    # one book ends its day at the open, the other at the close: their volatility together comes from the months
-    size = sleeves.std() * np.sqrt(252)
-    monthly = (1 + sleeves).groupby(sleeves.index.to_period("M")).prod() - 1
-    vol = float(np.sqrt(size @ monthly.corr() @ size))
+    vol = float(daily.std() * np.sqrt(252))  # one volatility: the days show it
     daily = daily * 0.10 / vol
     grown = (1 + daily).cumprod()
     deepest = (grown / grown.cummax().clip(lower=1.0) - 1).min()
@@ -965,11 +965,10 @@ def test_everything_compared_stands_at_ten_percent_by_the_chosen_method(world, m
     r = basket.work([*pool, by[SHORT]], pool, None, mkt, method)
     assert r.method == method
     assert np.allclose(r.table["vol"], 0.10) and np.allclose(r.own["vol"], 0.10)
-    clocks = {i.name: i.clock for i in pool}
-    alone = bk.basket(r.frame[[i.name for i in pool]], method, clocks)
+    alone = bk.basket(r.frame[[i.name for i in pool]], method)
     assert np.allclose(r.lines["pool"], alone.daily)
     assert r.table.at["pool", "sharpe"] == pytest.approx(
-        alone.daily.mean() / alone.daily.std() * np.sqrt(252) / alone.vol_times
+        alone.daily.mean() / alone.daily.std() * np.sqrt(252)
     )
     assert f"实际波动 {r.held.vol_before:.1%}，目标 10%" in seen(basket._aside(r))
     html = basket._each(r, page.Links())
@@ -1036,49 +1035,26 @@ def test_every_pair_stands_in_the_monthly_table_both_ways_round(world):
 
 def test_few_common_years_are_said(world):
     by = {i.key: i for c in world.desk.cards(world.v) for i in c.items}
-    late = basket.Item("late", "晚的", "假数据", TOP["2016-01-04":], "close")
+    late = basket.Item("late", "晚的", "假数据", TOP["2016-01-04":])
     r = basket.work([by[POOL], late], [by[POOL]], None, None, "equal_vol")
     assert r.months == 12  # 48 common months, the first 36 only size the rest
     assert "能比的只有 12 个月，上面的数都很不准。" in seen(" ".join(basket._remarks(r)))
-    later = basket.Item("later", "更晚的", "假数据", TOP["2017-01-02":], "close")
+    later = basket.Item("later", "更晚的", "假数据", TOP["2017-01-02":])
     with pytest.raises(bk.BasketError, match="共同的年份只有 36 个月"):
         basket.work([by[POOL], later], [by[POOL]], None, None, "equal_vol")
     long = pd.bdate_range("2010-01-01", "2019-12-31")  # 120 months: 84 are walked
-    many = basket.Item("many", "多的", "假数据", made_up(1, 0.5, 0.1, long), "close")
+    many = basket.Item("many", "多的", "假数据", made_up(1, 0.5, 0.1, long))
     r = basket.work([many], [], None, None, "equal_vol")
     assert r.months >= bk.SHORT_MONTHS and "很不准" not in seen(
         " ".join(basket._remarks(r))
     )
 
 
-def test_what_the_days_would_say_is_told_with_its_direction(world):
-    """Books of different hours: taken by day, the Sharpe ratio comes out too high or too low. Of one hour: nothing to
-    say."""
-    r = worked(world, POOL, LONG)
-    for times, word in ((1.1, "会算高"), (0.9, "会算低")):
-        r.held = replace(r.held, vol_times=times)
-        off = f"要是按天算，每份风险赚的{word} {0.1 * r.table.at['basket', 'sharpe']:.2f}。"
-        assert off in seen(basket._how(r, 1, ""))
-    r.held = replace(r.held, vol_times=1.0005)
-    assert "要是按天算" not in seen(basket._how(r, 1, ""))  # nothing to tell
-    r.held = replace(r.held, vol_times=1.002)
-    assert "要是按天算，每份风险赚的几乎一样。" in seen(basket._how(r, 1, ""))
-    assert "每天（会偏向 0：两本账收在不同的时刻）" in seen(basket._together(r))
-    near = "改了起点以后是近似"
-    assert near in seen(basket._how(r, 1, ""))
-    one = worked(world, LONG, SHORT)  # both from open to open
-    text = seen(basket._together(one))
-    assert "每天" in text and "会偏向 0" not in text
-    assert "要是按天算" not in seen(basket._how(one, 1, ""))
-    one.times = dict.fromkeys(one.times, 1.0)
-    assert near not in seen(basket._how(one, 1, ""))
-
-
 def test_nothing_after_the_cutoff_reaches_the_page(world):
     late = pd.bdate_range("2018-01-01", "2026-06-30")
 
     def item(key, seed):
-        return basket.Item(key, key, "假数据", made_up(seed, 0.5, 0.1, late), "close")
+        return basket.Item(key, key, "假数据", made_up(seed, 0.5, 0.1, late))
 
     r = basket.work(
         [item("a", 1), item("b", 2)], [item("c", 3)], None, None, "equal_vol"
@@ -1091,7 +1067,7 @@ def test_a_pool_from_other_years_is_left_out_and_said(world):
     early, late = pd.bdate_range("2005-01-03", "2009-12-31"), DAYS
 
     def item(key, days):
-        return basket.Item(key, key, "假数据", made_up(1, 0.5, 0.1, days), "close")
+        return basket.Item(key, key, "假数据", made_up(1, 0.5, 0.1, days))
 
     new, old = item("新的", late), item("旧的", early)
     r = basket.work([new], [old], None, None, "equal_vol")
@@ -1128,7 +1104,7 @@ def added(own=0.3, line=0.2, t=0.0, before=0.5, after=0.52, extra=0.02, error=0.
 
 
 def made_item(tier="pass", held=True, state=""):
-    return basket.Item("X", "X", "", BOTH, "open", held, tier, state=state)
+    return basket.Item("X", "X", "", BOTH, held, tier, state=state)
 
 
 def test_the_answer_in_words():
@@ -1177,7 +1153,7 @@ def test_a_strategy_held_far_beyond_its_saved_size_is_named_with_how_it_gets_the
     """Past three times its saved size a line says so: a loan for what is paid for in full, margin for what is not."""
 
     def item(key, daily, funded=True):
-        return basket.Item(key, key, "假数据", daily, "close", funded=funded)
+        return basket.Item(key, key, "假数据", daily, funded=funded)
 
     calm = made_up(11, 0.5, 0.012)  # 10% of risk takes about six times of it
     loud = made_up(12, 0.5, 0.2)
@@ -1211,9 +1187,7 @@ def test_a_month_in_which_a_strategy_could_not_be_sized_is_told(world):
     flat = made_up(12, 0.5, 0.1)
     flat[(flat.index >= "2015-01-01") & (flat.index < "2018-03-01")] = 0.0
     other = made_up(11, 0.5, 0.1)
-    items = [
-        basket.Item(k, k, "假数据", d, "close") for k, d in (("a", other), ("b", flat))
-    ]
+    items = [basket.Item(k, k, "假数据", d) for k, d in (("a", other), ("b", flat))]
     r = basket.work(items, [], None, None, "equal_vol")
     assert r.held.idle["b"] == 3 and r.held.idle["a"] == 0  # 2018-01, 02 and 03
     assert f"有 3 个月，「b」前 {bk.WINDOW} 个月一直空仓，没法定大小，那几个月不拿它。" in seen(basket._borrow(r))
@@ -1424,11 +1398,11 @@ def test_the_worse_number_of_the_basket_speaks_first(world):
     # the sizes are worked out from the replays too, not taken over from the saved books
     replayed(world.data, run, top_25=2 * traded)
     assert worked(world, POOL, LONG).sold == pytest.approx(sold, abs=1e-3)
-    # two replays that are their books, valued at one hour, come out better than on paper: nothing to say
+    # two replays that are their books give the paper's number: nothing to say
     replayed(world.data, run, top_25=TOP)
     replay_file(world.data, "run1")
     r = worked(world, POOL, LONG)
-    assert r.sold > r.table.at["basket", "sharpe"]
+    assert r.sold == pytest.approx(r.table.at["basket", "sharpe"], abs=1e-9)
     assert "纸面" not in seen(basket._score(r))
     # the pool by itself is what its review saved, and that is one number
     r = worked(world, POOL)
@@ -1499,7 +1473,7 @@ def test_a_second_beta_is_read_against_the_sp500_at_the_same_volatility(world):
 
 RUN_THE_BETAS = """
 const d = JSON.parse(process.argv[1]), C = BookChartCore;
-const of = (k, y) => C.betas(d.dates, {y: y, sharpe: 'excess', vt: d.times[k]}, null, d.market, 0, 0.1, true)[1];
+const of = (k, y) => C.betas(d.dates, {y: y, sharpe: 'excess'}, null, d.market, 0, 0.1, true)[1];
 console.log(JSON.stringify(Object.fromEntries(Object.entries(d.lines).map(([k, y]) => [k, of(k, y)]))));
 """
 
@@ -1521,9 +1495,6 @@ def test_the_second_beta_is_the_one_the_shared_chart_under_it_prints(world):
         "dates": [f"{d:%Y-%m-%d}" for d in days],
         "market": grown(MARKET.reindex(r.lines.index)),  # as it is; the chart scales it
         "lines": {k: grown(r.lines[k]) for k in ("basket", "pool", "market")},
-        "times": {
-            k: r.times.get(k, 1.0) for k in ("basket", "pool", "market")
-        },  # as the page hands them to the chart
     }
     got = subprocess.run(
         ["node", "-e", book_chart._CORE_JS + RUN_THE_BETAS, json.dumps(data)],
@@ -1614,7 +1585,7 @@ def test_a_curve_better_than_its_replay_is_said_to_be(world):
     [(0.334, 0.226, False), (0.334, 0.224, True), (0.1, 0.9, False)],
 )
 def test_more_than_a_tenth_apart_goes_by_the_decimals_shown(paper, real, told):
-    item = basket.Item("X", "X", "", BOTH, "open")
+    item = basket.Item("X", "X", "", BOTH)
     own, again = (pd.DataFrame({"sharpe": [x]}, index=["X"]) for x in (paper, real))
     r = SimpleNamespace(own=own, real=again)
     assert bool(basket._better_on_paper(r, item)) is told
@@ -1769,7 +1740,7 @@ def test_two_books_of_one_card_are_said_to_be_one_idea(world):
     assert said + keep in seen(ask(world, f"go=1&s={POOL}&s={LONG}&s={SHORT}"))
     # where both can be held, as with futures, which one stays is for the reader to say
     two = [
-        basket.Item(f"IDEA-9.{k}", k, "假数据", made_up(n, 0.5, 0.1), "close")
+        basket.Item(f"IDEA-9.{k}", k, "假数据", made_up(n, 0.5, 0.1))
         for n, k in enumerate(("long", "ls"))
     ]
     text = " ".join(basket._remarks(basket.work(two, [], None, None, "equal_vol")))
@@ -1814,7 +1785,7 @@ def test_the_chart_is_the_shared_one_with_registered_names(world, tmp_path):
     r = worked(world, POOL, LONG)
     start_note = f"前三年用来量波动，所以从 2016 年 1 月开始算；到 2019 年 12 月，{r.months} 个月，样本内。"
     assert start_note in text and r.months == 48
-    alone = basket.Item("a", "a", "假数据", TOP, "close")
+    alone = basket.Item("a", "a", "假数据", TOP)
     said = seen(basket._chart(basket.work([alone], [], None, None, "equal_vol"))[0])
     # one line by itself: not each of them, and no other whose risk it shares
     assert said.count(" 这条线放大或缩小到一年 10% 波动，越陡越好。") == 1
@@ -1855,9 +1826,8 @@ console.log(EL[id].innerHTML.replace(/<\\/tr>/g,'\\n').replace(/<\\/t[dh]>/g,'|'
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
 def test_the_browsers_table_says_what_the_page_says(world):
-    """The chart's own table is worked out in the browser: two books of different hours, so the ratio matters."""
+    """The chart's own table is worked out in the browser."""
     r = worked(world, POOL, LONG)
-    assert abs(r.held.vol_times - 1) > 0.01
     told = subprocess.run(
         ["node", "-e", RUN_THE_CHART],
         input=ask(world, f"part=1&go=1&s={POOL}&s={LONG}"),
@@ -1958,8 +1928,8 @@ def test_a_basket_is_kept_with_what_the_page_showed_and_can_be_taken_off(world):
 
 
 def test_a_kept_basket_keeps_the_replays_number_too(world):
-    """By whole shares where that is lower, with the paper's small beside it; a line kept before the number was added has
-    the paper's alone. The old weightings cannot be saved any more."""
+    """Its line keeps it; the list shows today's numbers, by whole shares where that is lower, with the paper's small
+    beside it. The old weightings cannot be saved any more."""
     assert send(world, "keep", [POOL, LONG], "equal_money") == (
         400,
         {"why": "内容不是一个篮子"},
@@ -1976,27 +1946,35 @@ def test_a_kept_basket_keeps_the_replays_number_too(world):
         round(after["sold"], 2) < round(after["basket"]["sharpe"], 2)
         and before["sold"] is None
     )
-    before.pop("sold")  # as every line was written until the number was added
+    # numbers of another measurement in a line are never shown, and the line stays as it was written
+    for x in (before, after):
+        x["basket"] = {**x["basket"], "sharpe": 7.77, "max_dd": -0.777}
+        x["pool"] = {**x["pool"], "sharpe": 8.88}
     lines = "".join(json.dumps(x) + "\n" for x in (before, after))
     world.desk.file.write_text(lines, "utf-8")
     text = seen(ask(world).replace("<wbr>", "")).split("存下的篮子")[-1]
-    assert "每份风险赚多少 当时的池子 最多跌多少" in text
-    for x, shown in (
-        (after, f"{r.sold:.2f} 纸面 {after['basket']['sharpe']:.2f}"),
-        (before, f"{before['basket']['sharpe']:.2f}"),
-    ):
-        pool, fell = x["pool"]["sharpe"], f"{100 * x['basket']['max_dd']:.1f}%".replace(
-            "-", "−"
+    assert world.desk.file.read_text("utf-8") == lines
+    assert "每份风险赚多少 现在的池子 最多跌多少" in text and basket.KEPT_SAID in text
+    assert not any(x in text for x in ("7.77", "8.88", "77.7%"))
+    by = {i.key: i for c in world.desk.cards(world.v) for i in c.items}
+    for x in (before, after):
+        # the replay saved since the first line was kept counts there too
+        now = basket.work([by[k] for k in x["s"]], [by[POOL]], None, None, x["w"])
+        paper, pool, fell = (
+            now.table.at["basket", "sharpe"],
+            now.table.at["pool", "sharpe"],
+            basket._pct(now.table.at["basket", "max_dd"]).replace("-", "−"),
         )
+        assert round(now.sold, 2) < round(paper, 2)
         assert (
-            f" 存，{bk.WEIGHTINGS[x['w']].zh}，2016–2019 {shown} {pool:.2f} {fell} "
+            f" 存，{bk.WEIGHTINGS[x['w']].zh}，2016–2019 {now.sold:.2f} 纸面 {paper:.2f} {pool:.2f} {fell} "
             in text
         ), x["w"]
 
 
 def test_a_weighting_under_its_old_name_is_still_found(world):
     """最分散 and 等本金 left the menu (G293). An address with such a word reads by 风险平分; a line of the file with one says
-    it was sized the old way, and the file stays as it was written."""
+    it was kept the old way, and the file stays as it was written."""
     old = "most_diversified"
     line = {"at": "2026-12-23T10:00:00+0800", "s": [LONG, POOL], "w": old}
     file = world.desk.file
@@ -2006,7 +1984,7 @@ def test_a_weighting_under_its_old_name_is_still_found(world):
     html = ask(world, f"go=1&w={old}&s={POOL}&s={LONG}")
     assert '<input type="hidden" name="w" value="equal_vol" form="rh-bk">' in html
     listed = seen(html).split("存下的篮子")[-1]
-    assert "通过的那一条、池子里的那一条 2026-12-23 存，旧办法：最分散，–" in listed
+    assert "通过的那一条、池子里的那一条 2026-12-23 存，旧办法：最分散，2016–2019" in listed
     assert (
         "已存下，拿掉" in seen(html)
         and f"/basket?go=1&amp;w=equal_vol&amp;s={LONG}&amp;s={POOL}" in html
@@ -2208,8 +2186,8 @@ def test_a_line_that_cannot_be_read_is_counted_not_hidden(world):
     assert f"存篮子的文件里有 {len(bad) + 2} 行读不出来" in text
     listed = text.split("存下的篮子")[-1]
     assert "池子里的那一条、通过的那一条" in listed
-    # a way nobody knows now, on a line with no mark of this rule: sized the old way, whatever it was called
-    assert " a、b " in listed and listed.count("旧办法：整段年份定大小") == 1
+    # strategies no longer on the shelf, a way nobody knows now: the line stands with dashes
+    assert " a、b " in listed and "a method of old times — — —" in listed
 
 
 def test_a_line_cut_short_costs_only_itself(world):
@@ -3140,24 +3118,16 @@ def test_the_first_row_is_the_basket_on_top_and_each_other_row_one_strategy_less
         "夏普",
         "最多跌多少",
     ]  # nothing has a replay: one Sharpe column
-    # the books here are booked at different hours, and the basket's own row says how its volatility was read
-    assert abs(r.held.vol_times - 1) > 0.001
     assert rows[1][:2] == [
-        "都留着（现在的篮子） 波动用每月的相关算",
+        "都留着（现在的篮子）",
         basket._two(r.table.at["basket", "sharpe"]),
     ]
     names = [i.name for i in r.chosen]
-    clocks = {i.name: i.clock for i in [*r.chosen, *r.pool]}
     without = taken_away(rows)
     assert set(without) == {i.short or i.name for i in r.chosen}
     for i in r.chosen:
-        rest = bk.basket(
-            r.frame[[n for n in names if n != i.name]], "equal_vol", clocks
-        )
-        # the books are valued at different times of day, which the volatility is corrected for
-        sharpe = bk.numbers(rest.daily.to_frame("it"), None, {"it": rest.vol_times}).at[
-            "it", "sharpe"
-        ]
+        rest = bk.basket(r.frame[[n for n in names if n != i.name]], "equal_vol")
+        sharpe = bk.numbers(rest.daily.to_frame("it")).at["it", "sharpe"]
         assert without[i.short or i.name][1].startswith(basket._two(sharpe)), i.name
 
 
@@ -3256,7 +3226,7 @@ def four(*values):
 
 def held_of(daily: pd.Series):
     """A basket whose days are already at 10% volatility, as far as the block that reads it can tell."""
-    return SimpleNamespace(daily=daily, vol_times=1.0)
+    return SimpleNamespace(daily=daily)
 
 
 FLAT = four(
@@ -3271,7 +3241,6 @@ def stand_in(names, only_compare="", **held):
             name=n,
             short=n,
             key=n,
-            clock="close",
             replay=None,
             held=n != only_compare,
             traded=False,
@@ -3286,7 +3255,6 @@ def stand_in(names, only_compare="", **held):
         frame=frame,
         method="equal_vol",
         sold=float("nan"),
-        sold_times=1.0,
         **held,
     )
 
@@ -3325,7 +3293,7 @@ def test_by_hand_the_sharpe_and_deepest_fall_without_each_strategy(monkeypatch):
     assert rows[5] == ["去掉d 夏普反而更高 这条只能比较", "6.87 比现在 高 2.27 ±0.22", "−2.0% 浅 1.0 个 点"]
 
 
-def test_by_hand_every_row_says_it_keeps_the_baskets_days_and_how_volatility_was_read(
+def test_by_hand_every_row_says_it_keeps_the_baskets_days(
     monkeypatch,
 ):
     rest = {n: held_of(four(0.02, -0.01, 0.02, -0.01)) for n in "ab"}
@@ -3335,46 +3303,6 @@ def test_by_hand_every_row_says_it_keeps_the_baskets_days_and_how_volatility_was
     html = basket._without(r)
     # the basket's first day here is Monday 4 January 2021
     assert "每一行都和现在的篮子用同样的日子（2021-01-04 起）" in html
-    assert "波动用每月的相关算" not in html  # one clock: the days show the volatility
-    r.held.vol_times = 1.056  # books that end their day at different hours
-    rows = shown(basket._without(r), "去掉它以后")
-    assert rows[1][0] == "都留着（现在的篮子） 波动用每月的相关算"
-
-
-@pytest.mark.parametrize(
-    "paper,whole,said",
-    [
-        (1.0, 1.0, ""),
-        (1.056, 1.056, " 波动用每月的相关算"),
-        # the books were booked at different hours, their accounts are all valued at the close
-        (1.056, 1.0, " 纸面的数：波动用每月的相关算"),
-        # the books were booked at the same hour, but a replayed one is an account valued at the close
-        (1.0, 1.056, " 整股那列：波动用每月的相关算"),
-    ],
-)
-def test_by_hand_the_note_says_which_column_was_counted_with_monthly_correlations(
-    monkeypatch, paper, whole, said
-):
-    rest = {n: held_of(four(0.02, -0.01, 0.02, -0.01)) for n in "ab"}
-    monkeypatch.setattr(basket.bk, "without", lambda *a, **k: rest)
-    monkeypatch.setattr(basket.bk, "sharpe_gap_error", lambda *a: 0.11)
-    monkeypatch.setattr(basket, "_sold", lambda *a: (None, 0.33))
-    r = stand_in("ab", table=numbers_row(4.58, -0.01))
-    r.held.vol_times, r.sold, r.sold_times = paper, 0.44, whole
-    r.chosen[0].replay = four(0.02, -0.01, 0.02, -0.01)
-    rows = shown(basket._without(r), "去掉它以后")
-    assert rows[1][0] == "都留着（现在的篮子）" + said
-
-
-def test_a_basket_of_books_booked_at_the_open_with_a_replay_says_so_for_that_column(
-    world,
-):
-    # both booked at the open; LONG's replay is an account valued at the close
-    replayed(world.data, "signal_runs/sig_902/h1", top_25=TOP - 0.10 / 252)
-    r = worked(world, LONG, SHORT)
-    assert r.held.vol_times == 1.0 and abs(r.sold_times - 1) > 0.001
-    rows = block(deep(world, LONG, SHORT), "去掉它以后")
-    assert rows[1][0] == "都留着（现在的篮子） 整股那列：波动用每月的相关算"
 
 
 def test_by_hand_a_row_that_changes_nothing_says_so(monkeypatch):
@@ -3392,7 +3320,7 @@ def test_by_hand_the_whole_share_column_and_how_many_count_on_paper(monkeypatch)
     monkeypatch.setattr(basket.bk, "without", lambda *a, **k: rest)
     asked = []
 
-    def sold(frame, replays, method, hours):
+    def sold(frame, replays, method):
         asked.append((list(frame.columns), sorted(replays)))
         return None, 0.33
 
@@ -3717,14 +3645,13 @@ def toy_days(n, start="2020-01-06"):
     return pd.bdate_range(start, periods=n)
 
 
-def toy_book(name, daily, clock="close", what="账", futures=False):
-    """What the block reads of a book: its names, its days and the hour they end at."""
+def toy_book(name, daily, what="账", futures=False):
+    """What the block reads of a book: its names and its days."""
     return SimpleNamespace(
         key=name,
         name=name,
         short=name,
         what=what,
-        clock=clock,
         daily=daily,
         traded=False,
         saved=None,
@@ -4117,8 +4044,6 @@ def test_every_saved_book_of_a_futures_screen_is_marked_as_one(world, asset_clas
         ("k.long", futures),
         ("k.ls", futures),
     ]
-    # a screen of futures settles at the close; any other screen books from one open to the next
-    assert [basket._by_open(i) for i in books] == [not futures] * 2
 
 
 def test_a_storm_the_basket_holds_in_part_is_left_out_of_both_sides():
@@ -4188,8 +4113,7 @@ def recession_world():
 
 def no_market_lake(monkeypatch):
     """The recessions read SPY for the strategies' own records; these cases need none."""
-    for name in ("market", "_open_market"):
-        monkeypatch.setattr(basket, name, lambda reader: None)
+    monkeypatch.setattr(basket, "market", lambda reader: None)
 
 
 def test_by_hand_a_recession_the_basket_covers(monkeypatch):
@@ -4223,19 +4147,17 @@ def test_by_hand_a_recession_the_basket_cannot_see(monkeypatch):
     turn = np.where(np.arange(n) % 2 == 0, 1.0, -1.0)
     a = pd.Series(0.002 + 0.010 * turn, index=d)  # +1.2% and -0.8% in turn
     b = pd.Series(-0.002 + 0.008 * turn, index=d)
-    books = [toy_book("甲", a), toy_book("乙", b, clock="open")]
+    books = [toy_book("甲", a), toy_book("乙", b)]
     frame = {"甲": a.loc["2020-05":], "乙": b.loc["2020-05":]}
     r = toy_result(frame, books)
-    by_close = pd.Series(0.01 + 0.02 * turn, index=d)  # +3% and -1%
-    by_open = pd.Series(-0.01 + 0.02 * turn, index=d)  # +1% and -3%
-    monkeypatch.setattr(basket, "market", lambda reader: by_close)
-    monkeypatch.setattr(basket, "_open_market", lambda reader: by_open)
+    sp = pd.Series(0.01 + 0.02 * turn, index=d)  # +3% and -1%
+    monkeypatch.setattr(basket, "market", lambda reader: sp)
     html = basket._recessions(
         r, None, None, lambda i: None, toy_market(spy, ief), {"篮子": r.held.daily}, flag
     )
     said = seen(html)
     assert "篮子的记录从 2020-05 到 2020-06，盖不住这一段" in said
-    assert "标普用和它一样的记账时间" in said
+    assert "标普也调到 10%。" in said
 
     def sized(mean, swing, spread):
         """The recession's 44 days (22 of each kind) of a series scaled once to 10% over all 130."""
@@ -4248,11 +4170,9 @@ def test_by_hand_a_recession_the_basket_cannot_see(monkeypatch):
     assert block(html, "经济衰退") == [
         ["", "这一段一共", "同期标普（10%波动）"],
         ["甲", said_of(sized(0.002, 0.010, 0.010)), said_of(sized(0.01, 0.02, 0.02))],
-        ["乙", said_of(sized(-0.002, 0.008, 0.008)), said_of(sized(-0.01, 0.02, 0.02))],
+        ["乙", said_of(sized(-0.002, 0.008, 0.008)), said_of(sized(0.01, 0.02, 0.02))],
     ]
     assert "同一段里，标普本身 -8.4%，美债（IEF）+2.2%。" in said
-    # the two clocks give different markets here, so a swap would show
-    assert said_of(sized(0.01, 0.02, 0.02)) != said_of(sized(-0.01, 0.02, 0.02))
 
 
 def test_a_recession_that_no_record_reaches_is_said_so(monkeypatch):
@@ -4298,37 +4218,6 @@ def test_a_review_with_no_position_before_its_first_day_says_so():
     assert said == "那时还没有持仓"
 
 
-def test_the_s_and_p_beside_a_basket_of_screens_is_on_their_clock(monkeypatch):
-    d = toy_days(40)
-    swing = np.where(np.arange(40) % 2 == 0, 1.0, -1.0)
-    open_days = pd.Series(0.001 + 0.01 * swing, index=d)
-    monkeypatch.setattr(basket, "_open_market", lambda reader: open_days)
-    close = pd.Series(-0.5, index=d)
-    r = SimpleNamespace(
-        chosen=[
-            toy_book("甲", zeros(d), clock="open"),
-            toy_book("乙", zeros(d), clock="open"),
-        ],
-        held=SimpleNamespace(daily=zeros(d)),
-        lines=pd.DataFrame({"market": close}),
-    )
-    beside, said = basket._sp_beside(r, None)
-    assert said == "这些策略都按开盘到开盘记账，旁边的标普也按开盘算。"
-    k = 0.10 / (
-        0.01 * np.sqrt(40 / 39) * np.sqrt(252)
-    )  # one number over the basket's days
-    pd.testing.assert_series_equal(beside, open_days * k, check_names=False)
-    # one strategy of another clock, or one of futures, and it is the page's own line again
-    for other in (
-        toy_book("丙", zeros(d), clock="close"),
-        toy_book("丙", zeros(d), clock="open", what="只做多", futures=True),
-    ):
-        r.chosen = [r.chosen[0], other]
-        beside, said = basket._sp_beside(r, None)
-        assert said == ""
-        pd.testing.assert_series_equal(beside, r.lines["market"])
-
-
 def test_a_screens_holdings_are_proven_from_its_run_and_kept(world):
     run, saved, whole = screened(world.data, "sig_910")
     told = world.data / "signal_runs/sig_910/h1/signal_eval.json"
@@ -4358,7 +4247,7 @@ def test_a_screens_holdings_are_proven_from_its_run_and_kept(world):
 
 def test_a_book_without_a_file_or_with_a_broken_one_has_no_holdings(world):
     reader = curves.Reader(world.data)
-    item = basket.Item("x", "x", "账", HELD, "close")
+    item = basket.Item("x", "x", "账", HELD)
     assert basket.proven(reader, item) is None and world.desk._stood(item) is None
     gone = replace(item, saved=world.data / "nowhere.parquet", kind="review")
     assert basket.proven(reader, gone) is None and world.desk._stood(gone) is None

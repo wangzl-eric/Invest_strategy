@@ -11,9 +11,8 @@ Where the rows come from:
 * one row per saved book of a card (只买 and 有买有卖 apart), and the base book, grouped by the home page's one rule for a
   card's result (:func:`page.result_key`);
 * two yardsticks, S&P 500 and 60/40, from the file of the base book study (after costs, above cash, to 2025-09-30);
-* the S&P 500 that is taken out of a strategy before its second t, cut by the regression to the strategy's own days, on
-  the strategy's own clock: from one open to the next for a screen's book (:func:`open_market`), from close to close for
-  every other book and for a screen of futures, which fills at the settle (:func:`basket.market`);
+* the S&P 500 that is taken out of a strategy before its second t, cut by the regression to the strategy's own days:
+  close to close, as every book's day is (:func:`basket.market`; DX218);
 * which days a book held something, from what its run saved (:func:`holdings`); where a run saved nothing of it, a day
   with a return of 0 counts as aside, and the book's block says that no positions were saved.
 
@@ -30,12 +29,13 @@ import re
 import threading
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 from urllib.parse import parse_qs
 
 import numpy as np
 import pandas as pd
 
+from alpha_research.portfolio import at_close
 from alpha_research.portfolio import basket as bk
 from alpha_research.portfolio import return_shape as rs
 from alpha_research.research_pack.home import basket, curves, page, state, words
@@ -60,8 +60,6 @@ GROUPS = (
 BLUE, ORANGE, RED, GREY = "#257de0", "#f47230", "#ec4647", "#8a94a6"
 #: behind the curve of a passed card that cannot be held as it stands; the basket page's words for it
 LOOK_ONLY = "只能比较"
-#: beside a book dated from one open to the next: what "a day" and its date mean there
-OPEN_DAYS = "这条按开盘到开盘记账：图里说的某一天，是前一天开盘到这天开盘这一段，日期写的是结束的那天。"
 #: in the block of a book whose run saved nothing that says which days it held something
 NO_POSITIONS = "这条没有存下每天的持仓，哪些日子空着看不出来。"
 #: why the basket page reads another Sharpe ratio off the same strategy
@@ -87,7 +85,6 @@ class Book:
     problem: str = ""  # why there is no shape
     private: bool = False  # its numbers may not leave this computer
     note: str = ""  # what was corrected in its curve
-    open_clock: bool = False  # dated open to open
     weights: Optional[pd.Series] = None  # how much was on, dated as daily
     beside: Optional[rs.Beside] = None  # with the old base book
     spx: Optional[float] = None  # monthly correlation with S&P 500, on beside's days
@@ -121,15 +118,10 @@ def assemble(
     yards: Sequence[Book],
     base: Optional[pd.Series],
     market: Optional[pd.Series],
-    market_open: Optional[pd.Series] = None,
 ) -> List[Book]:
-    """The yardsticks and the books, each with its shape, and beside the old base book and the S&P 500. ``market`` and
-    ``market_open``: the S&P 500 above cash from close to close and from open to open; a book is set against the one of
-    its own clock, or against none."""
-    out = [
-        _shaped(b, None if b.key == SPX else (market_open if b.open_clock else market))
-        for b in [*yards, *items]
-    ]
+    """The yardsticks and the books, each with its shape, and beside the old base book and the S&P 500. ``market``: the
+    S&P 500 above cash, close to close."""
+    out = [_shaped(b, None if b.key == SPX else market) for b in [*yards, *items]]
     spx = next((b.daily for b in yards if b.key == SPX), None)
     for b in out:
         if base is None:
@@ -142,27 +134,6 @@ def assemble(
 
 
 # ----------------------------------------------------------------------------- reading
-def open_market(reader: curves.Reader) -> Optional[pd.Series]:
-    """SPY from one open to the next, above cash: the clock a screen keeps its books on
-    (``signals.evaluate.open_to_open_returns`` of the adjusted open, ``open x total return index / close``). None where
-    the lake or its opens cannot be read."""
-    try:
-        d = reader._parquet(reader.data.parent / basket.SPY)
-        days = pd.to_datetime(d["session_date"])
-
-        def column(name: str) -> pd.Series:
-            return pd.Series(d[name].astype(float).to_numpy(), days)
-
-        total = (1 + column("ret_total").fillna(0.0)).cumprod()
-        adjusted = column("open") * total / column("close")
-        bills = reader.bills(adjusted.index)
-    except (OSError, KeyError, ValueError):
-        return None
-    if bills is None:
-        return None
-    return (adjusted / adjusted.shift(1) - 1 - bills).dropna()
-
-
 def _covers(v: state.View, reader: curves.Reader) -> Dict[str, curves.Cover]:
     """The run the basket read each book from, by the part of the book's key before ``.long`` or ``.ls``: the rule of
     ``basket.shelf``."""
@@ -232,12 +203,26 @@ def _held_by_run(
     """'' (a run with one book), 'long' or 'ls' -> how much was on, dated as that book's returns are."""
     run = (reader.data / c.path).parent
     if c.kind == "screen":
+        stages = run.parent
+        if told.get("asset_class") != "futures":
+            # the book is marked at the close (G314): its days and what it held come from the one loader
+            out = {}
+            for file in sorted(run.glob("portfolio_*.parquet")):
+                book = file.stem[len("portfolio_") :]
+                wanted = book in ("signal", "long_flat") or re.fullmatch(
+                    r"top_\d+", book
+                )
+                if not wanted or (corrected and book not in corrected):
+                    continue
+                on = at_close.mark_file(file, corrected=corrected.get(book)).on
+                if on is not None:
+                    out["ls" if book == "signal" else "long"] = on
+            return out
         if corrected:
             return {
                 "ls" if book == "signal" else "long": days["exposure"].abs()
                 for book, days in corrected.items()
             }
-        stages = run.parent
         label = pd.read_parquet(stages / "04_eval/open_to_open.parquet")
         scores = pd.read_parquet(stages / "03_scores/scores.parquet").reindex(
             index=label.index, columns=label.columns
@@ -263,9 +248,9 @@ def _held_by_run(
     return {}
 
 
-def holdings(v: state.View, desk: basket.Desk) -> Tuple[Dict[str, pd.Series], Set[str]]:
-    """How much each book held, a day at a time, by the book's key, and the keys (before ``.long`` or ``.ls``) whose
-    screen traded futures. A book whose run saved nothing that says so is not in the first.
+def holdings(v: state.View, desk: basket.Desk) -> Dict[str, pd.Series]:
+    """How much each book held, a day at a time, by the book's key. A book whose run saved nothing that says so is not
+    in it.
     """
 
     def blob(path: str) -> bytes:
@@ -274,7 +259,6 @@ def holdings(v: state.View, desk: basket.Desk) -> Tuple[Dict[str, pd.Series], Se
     reader = desk.reader
     faults = basket.known_faults(blob(basket.FAULTS)) or {}
     held: Dict[str, pd.Series] = {}
-    futures: Set[str] = set()
     for head, c in _covers(v, reader).items():
         try:
             told: Dict[str, Any] = {}
@@ -291,13 +275,11 @@ def holdings(v: state.View, desk: basket.Desk) -> Tuple[Dict[str, pd.Series], Se
             if c.kind == "screen":
                 run = (reader.data / c.path).parent
                 told = reader._json(run.parents[1] / "signal_eval.json")
-                if told.get("asset_class") == "futures":
-                    futures.add(head)
             for side, on in _held_by_run(reader, c, told, corrected).items():
                 held[f"{head}.{side}" if side else head] = on
         except (OSError, KeyError, ValueError, TypeError):
             continue
-    return held, futures
+    return held
 
 
 class Returns:
@@ -311,7 +293,6 @@ class Returns:
     def books(self, v: state.View) -> List[Book]:
         cards = self.desk.cards(v)
         market = basket.market(self.desk.reader)
-        market_open = open_market(self.desk.reader)
         pairs = [(c, i) for c in cards for i in c.items]
         rows = {r.id: r for r in v.rows}
         results = {r: page.result_key(row) for r, row in rows.items()}
@@ -319,13 +300,12 @@ class Returns:
         stamp = (
             v.repo.sha,
             basket._stamp([i for _, i in pairs], market),
-            basket._stamp([], market_open),
             tuple((c.card, c.short, results.get(c.card, "")) for c in cards),
         )
         with self._lock:
             if self._kept[0] == stamp:
                 return self._kept[1]
-        held, futures = holdings(v, self.desk)
+        held = holdings(v, self.desk)
         items = []
         for c, i in pairs:
             said = version(i.key)
@@ -338,8 +318,6 @@ class Returns:
                     daily=i.daily.dropna(),
                     private=i.private,
                     note=c.note if i.renewed else "",
-                    open_clock=i.clock == "open"
-                    and i.key.partition(".")[0] not in futures,
                     weights=held.get(i.key),
                     holdable=i.held,
                 )
@@ -354,7 +332,7 @@ class Returns:
                 ),
                 None,
             )
-        books = assemble(items, self._yards(v), base, market, market_open)
+        books = assemble(items, self._yards(v), base, market)
         with self._lock:
             self._kept = (stamp, books)
         return books
@@ -770,8 +748,6 @@ def one_html(b: Book) -> str:
         out += f'<p class="shp-warn">{esc(said)}</p>'
     if s.market is not None:
         out += f"<p>{esc(rs.market_says(s))}</p>"
-    if b.open_clock:
-        out += f'<p class="shp-small">{esc(OPEN_DAYS)}</p>'
     bars = (("bar", "真实的天数"), ("bell", "钟形曲线该有的"))
     two_ = s.daily.tails[0]
     bell = "不到 1 天" if two_.bell < 0.5 else f"{two_.bell:.0f} 天"
@@ -1144,7 +1120,6 @@ SMALL_HOW = "怎么看：柱子是真实的天数，橙色线是钟形曲线，�
 TABLE_HOW = (
     "怎么看：名字后面四列是夏普和相关性，再往后看它自己。"
     "前四列只用这条策略和旧底仓都有数据的日子；后面几列用它自己的全部日子。偏度是负的，说明亏的一边拖得更长。"
-    "扣 S&P 500 时，用和这条策略同样记账时间的 S&P 500。"
     f"“红线”一列说 t 落在哪里：{SIDE_ZH[1]}、{SIDE_ZH[0]}、{SIDE_ZH[-1]}。点名字打开大图。"
 )
 #: the sections, in the order of the page: the pictures come before the long table
@@ -1209,7 +1184,8 @@ def overview_html(books: Sequence[Book], links: page.Links) -> str:
         + "<summary><h2>每条策略的数</h2></summary>"
         + table_html(books)
         + _how(TABLE_HOW)
-        + f'<p class="shp-says">{esc(table_says(books))}</p></details></section>'
+        + f'<p class="shp-says">{esc(table_says(books))}</p>'
+        + f'<p class="shp-small">{esc(at_close.SAID)}</p></details></section>'
     )
     return out + (
         '<dialog class="shp-dialog" data-shp-dialog aria-label="一条策略的收益分布">'

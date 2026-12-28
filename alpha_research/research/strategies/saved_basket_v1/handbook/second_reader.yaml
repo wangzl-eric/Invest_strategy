@@ -1,44 +1,53 @@
 schema: second_reader/1
 readings:
-- author: base-book
-  read_by: second reader (G307)
+- author: 说明书的作者（Sonnet 5.6，G314）
+  read_by: 复核的人（Opus 5.6）
   'on': '2026-12-28'
   words:
     alpha_research/research/strategies/saved_basket_v1/handbook/2026-12-28_存的篮子说明书_复核.html:
-    - ad8ebe028f
-    - 98db19297d
-    - 042293e89e
+    - 65c37ca940
+    - 13f0908106
+    - 696b00e5cc
   answers:
     E-09:
       question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
         it is not?'
-      quote: 同样比较的账都放到一年 10% 波动，夏普都先扣掉现金利息。
-      answer: 风险、日子、现金利息是一样的，挑法和借钱不一样：篮子是事后从 94 个组合里挑的，60/40 没有挑过。篮子还要借钱，扣掉利息后是 0.78 到 0.80，低于 60/40 的 0.86；卖空的借券费还没算。两边真正对等的话，结论会从打平偏向略差，不过差距仍在一次正常误差以内。
+      quote: 两边的日子、成本、现金利息、波动一样。不一样的有两样：篮子要借钱（第 11 节），篮子是从好多个组合里挑出来的，60/40 没有挑过。
+      answer: 波动、日子、现金利息一样，借钱和挑法不一样，页面都写了。我另算了借款利息：照存的夏普从 0.859 降到 0.766（SHY 也算借）或 0.789，都低于 60/40 的 0.86。还有一样没收：平均卖空本金的
+        0.26 倍，借券费一年若是 0.5%，夏普再少约 0.01。对等以后是略低，不是打平，但差距仍在一次误差 0.20 以内。
     E-10:
       question: Which number would come out like this whatever the market did, because of how it is built or picked?
       quote: 但它是 94 个组合里最好的一个，这些数都要打折扣。
-      answer: 篮子的夏普好看，有一部分是挑法决定的：从 94 个里取最好的，换什么行情都会挑出一个显得不错的。两边波动一样是缩放出来的，不是成绩。016 空得越久被放得越大，也是配钱的办法决定的。
+      answer: 夏普 0.86 有一部分是挑出来的：六条是看着这些年选的，篮子又是 94 个里最好的，换一段随机的行情也会挑出一个好看的。每本账都是 10% 波动，是最后乘了一个倍数，不是本事。016 空仓越久被放得越大，也是配大小的办法造成的，和行情无关。
     E-11:
       question: What is left of the main result without its best year or episode? Give the number.
-      quote: 去掉 2020 年，它是 0.75，60/40 是 0.89，标普是 0.83。
-      answer: 打平这个结论离不开 2020 年：去掉它，照存的篮子是 0.75，比 60/40 的 0.89 低 0.14。就算让 60/40 也去掉它自己最好的两年（2019 和 2020），篮子去掉同样两年是
-        0.68，60/40 是 0.79。
+      quote: 去掉 2020 年，它是 0.73，60/40 是 0.89，标普是 0.82。
+      answer: 我用另写的程序算到同样的数：去掉 2020 年照存的从 0.86 掉到 0.73，比 60/40 低 0.16，也低于标普。再去掉 2017 年只剩 0.60，60/40 是 0.83。所以“打平”靠的是
+        2020 这一年；2022 年以后只有 0.02。
     E-12:
       question: Which choice (period, group, version, line) was made after seeing the result, and does the page
         say so?
-      quote: 六条策略是看着这些年挑的，篮子又是从 94 个组合里挑最好的
-      answer: 最大的两次事后挑选，这一页开头就说了。和 60/40 的混法写明是看数之前定的；两个和标普各放一半的数是后来换了量法补上的，不算看数之前定的。去掉哪一年，是知道哪一年最好以后才选的，只能当解释，不能当检验。
+      quote: 可是挑过这么多个，两个 t 都偏高；而且挑的时候看到的夏普是 0.91，比现在的高 0.05
+      answer: 六条策略和这个篮子都是看过结果才挑的，开头第一句就说了。只买不卖的那一版换法、去掉哪一年、分哪几段，也是知道结果以后才看的；和标普各放一半是后来补的，页面写明了。和 60/40 的两种混法写明是看数之前定的，这一点我只能照页面的话信，没法从数字里验证。
     E-13:
       question: Which sentence explains instead of measuring, and which data would show it?
       quote: 为什么帮得这么少，可能是因为 60/40 的大半早就在篮子里了
-      answer: 这一句是解释，没有量过，页面用了可能是因为。相关 0.51 只说明两边有一部分一起动，说明不了大半已经在里面。要量的话，可以把 086 从篮子里拿掉，再和 60/40 各放一半，看帮的幅度变多少。
+      answer: 这句是解释，没有量过，页面写了“可能”。相关 0.54 的平方约 0.29，所以照存的篮子每月的涨跌只有三成左右能用 60/40 说明，只买不卖约一半；“大半”说的是拿的东西像，不是涨跌大半一样。要量，就把每天的持仓里和
+        60/40 重合的那部分单独算出来，看它带来多少收益。
   again:
   - 'on': '2026-12-28'
     by: 研究主管
-    why: Only the lead's box was added above section 1, in words without a number, and the chart's phone table was
-      drawn with the shared chart of PR 505; no other word or number changed.
+    why: Only the lead's box was added; no number changed.
     words:
       alpha_research/research/strategies/saved_basket_v1/handbook/2026-12-28_存的篮子说明书_复核.html:
-      - ad8ebe028f
-      - 190c514df2
-      - e627bc03bb
+      - 65c37ca940
+      - 022cf57cf4
+      - fafca37e0d
+  - 'on': '2026-12-28'
+    by: 研究主管
+    why: Only the lead's box was reworded; no number changed.
+    words:
+      alpha_research/research/strategies/saved_basket_v1/handbook/2026-12-28_存的篮子说明书_复核.html:
+      - 65c37ca940
+      - 2373125be6
+      - fafca37e0d

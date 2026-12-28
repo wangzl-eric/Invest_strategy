@@ -3804,6 +3804,10 @@ def _run_origin(c: "curves.Cover") -> List[str]:
         + ("（记录里没有，从保存的每日收益读的）" if c.dd_read else "")
         + "。"
     ]
+    if c.kind == "screen":
+        from alpha_research.portfolio.at_close import SAID  # pandas: only here
+
+        out.append(SAID)
     lines = [
         (f"{c.model} {c.model_name}".strip(), c.mult),
         (f"{c.bench_model} {c.bench_name}".strip(), c.bench_mult)

@@ -136,10 +136,6 @@ class BookSpec:
     or a grey colour. ``holds``, ``differs`` and ``extra`` feed :func:`books_table`.
     ``excess=True``: the returns are already excess returns (a long/short or DV01-neutral leg, a
     futures book, which is funded by its margin), so the table's Sharpe subtracts nothing.
-    ``vol_times`` is for a mix of books that close their day at different hours (G278): on one date they share only half
-    a day, so the mix looks calmer than it is. It is the mix's volatility worked out from months over the one its days
-    show; the volatility, the scaling to 10% and the Sharpe use it. ``vol_how`` says in the note how that volatility was
-    worked out, for a page that did it another way (G307: the half day the clocks are apart counted in).
     """
 
     name: str
@@ -152,8 +148,6 @@ class BookSpec:
     differs: str = ""
     extra: Dict[str, str] = field(default_factory=dict)
     excess: bool = False
-    vol_times: float = 1.0
-    vol_how: str = "改按每月的相关算"
 
     def __post_init__(self) -> None:
         bare = _MODEL_ID.sub("", self.name.strip())
@@ -240,21 +234,14 @@ def drawdown(growth):
 TRADING_DAYS = 252
 
 
-def to_volatility(
-    above_cash,
-    target: float = TARGET_VOL,
-    vol_times: Optional[Mapping[str, float]] = None,
-):
+def to_volatility(above_cash, target: float = TARGET_VOL):
     """Daily returns above cash, each column times the one number that brings its volatility to ``target`` a year.
 
     Returns (the scaled returns, the multiple of each column). A column that does not move keeps its own size.
-    ``vol_times``: column -> :attr:`BookSpec.vol_times`, for the columns that need it.
     """
     import numpy as np
 
     vol = above_cash.std(ddof=1) * np.sqrt(TRADING_DAYS)
-    for col, times in (vol_times or {}).items():
-        vol[col] *= times
     k = (target / vol.where(vol > 1e-6)).fillna(1.0)
     return above_cash * k, k
 
@@ -264,7 +251,6 @@ def at_volatility(
     cash=None,
     excess: Iterable[str] = (),
     target: float = TARGET_VOL,
-    vol_times: Optional[Mapping[str, float]] = None,
 ):
     """Every book at ``target`` volatility a year, above cash: (growth of 1, the multiple of each book).
 
@@ -276,23 +262,17 @@ def at_volatility(
     if cash is not None:
         less = cash.pct_change(fill_method=None)
         r = r.apply(lambda s: s if s.name in set(excess) else s - less)
-    scaled, k = to_volatility(r, target, vol_times)
+    scaled, k = to_volatility(r, target)
     return (1 + scaled.fillna(0.0)).cumprod(), k
 
 
-def stats(
-    growth,
-    cash=None,
-    excess: Iterable[str] = (),
-    vol_times: Optional[Mapping[str, float]] = None,
-) -> "Any":
+def stats(growth, cash=None, excess: Iterable[str] = ()) -> "Any":
     """The table under the figure, from DAILY growth already rebased: total return, return a
     year (compound, calendar years), volatility a year (daily standard deviation x sqrt 252),
     max drawdown (daily), Calmar, worst month (daily returns compounded within each calendar
     month; the first month from the start day), Sharpe (daily returns less cash, mean x 252
     over standard deviation x sqrt 252; nothing is subtracted for the columns in ``excess`` or
-    when ``cash`` is None) and t = Sharpe x sqrt(years). ``vol_times``: column ->
-    :attr:`BookSpec.vol_times`. Mirrors the page's JS."""
+    when ``cash`` is None) and t = Sharpe x sqrt(years). Mirrors the page's JS."""
     import numpy as np
     import pandas as pd
 
@@ -305,14 +285,13 @@ def stats(
     rows = {}
     for col in growth.columns:
         g = growth[col]
-        times = (vol_times or {}).get(col, 1.0)
         total = g.iloc[-1] / g.iloc[0] - 1
         cagr = (g.iloc[-1] / g.iloc[0]) ** (1 / years) - 1
         mdd = float(drawdown(g).min())
         row = {
             "total": total,
             "cagr": cagr,
-            "vol": float(r[col].std(ddof=1) * np.sqrt(TRADING_DAYS)) * times,
+            "vol": float(r[col].std(ddof=1) * np.sqrt(TRADING_DAYS)),
             "max_dd": mdd,
             "calmar": cagr / -mdd if mdd < 0 else float("nan"),
             "worst_month": float(months[col].min()),
@@ -321,7 +300,7 @@ def stats(
         if cash is not None and col not in set(excess):
             ex = ex - cash.pct_change(fill_method=None).iloc[1:]
         row["sharpe"] = float(
-            ex.mean() * TRADING_DAYS / (ex.std(ddof=1) * np.sqrt(TRADING_DAYS) * times)
+            ex.mean() * TRADING_DAYS / (ex.std(ddof=1) * np.sqrt(TRADING_DAYS))
         )
         row["sharpe_t"] = row["sharpe"] * np.sqrt(years)
         rows[col] = row
@@ -474,7 +453,6 @@ def payload(
                     "dash": specs[k].dash,
                     "width": specs[k].width,
                 },
-                **({} if specs[k].vol_times == 1 else {"vt": specs[k].vol_times}),
             }
             for k in returns.columns
         ],
@@ -568,19 +546,18 @@ function mean(a){return a.reduce(function(s,v){return s+v;},0)/a.length;}
 function sd(a){var m=mean(a);return Math.sqrt(a.reduce(function(s,v){return s+(v-m)*(v-m);},0)/(a.length-1));}
 /* a funded book that has not earned even cash for over 20 sessions has not started: its numbers begin where it does */
 function born(y,cash,i,basis){var s=0;if(cash&&basis!=='excess')while(i+s+1<y.length&&y[i+s+1]===y[i])s++;return s>20&&i+s+2<y.length?s:0;}
-function atVol(y,cash,i,basis,target,vt){var ex=[],g=[],j,c=cash&&basis!=='excess',s=born(y,cash,i,basis),i0=i+s;
+function atVol(y,cash,i,basis,target){var ex=[],g=[],j,c=cash&&basis!=='excess',s=born(y,cash,i,basis),i0=i+s;
   for(j=i0+1;j<y.length;j++)ex.push(y[j]/y[j-1]-1-(c?cash[j]/cash[j-1]-1:0));
-  var v=sd(ex)*Math.sqrt(252)*(vt||1),k=v>1e-6?target/v:1;for(j=0;j<=i0;j++)g.push(1);
+  var v=sd(ex)*Math.sqrt(252),k=v>1e-6?target/v:1;for(j=0;j<=i0;j++)g.push(1);
   for(j=i0+1;j<y.length;j++)g.push(g[j-1]*(1+k*ex[j-i0-1]));return {y:g,k:k,s:s};}
-function stats(dates,y,cash,i,basis,vt){
-  vt=vt||1;
+function stats(dates,y,cash,i,basis){
   var x=dates.slice(i),g=y.slice(i).map(function(v){return v/y[i];}),n=g.length,yrs=days(x[0],x[n-1])/365.25,ppy=252;
   var r=[],pk=g[0],dd=0,j;for(j=1;j<n;j++){r.push(g[j]/g[j-1]-1);pk=Math.max(pk,g[j]);dd=Math.min(dd,g[j]/pk-1);}
   var cagr=Math.pow(g[n-1],1/yrs)-1,worst=Infinity,prev=g[0];
   for(j=0;j<n;j++){if(j===n-1||x[j+1].slice(0,7)!==x[j].slice(0,7)){worst=Math.min(worst,g[j]/prev-1);prev=g[j];}}
-  var out={total:g[n-1]-1,cagr:cagr,vol:sd(r)*Math.sqrt(ppy)*vt,max_dd:dd,calmar:dd<0?cagr/-dd:NaN,worst_month:worst,ppy:ppy};
+  var out={total:g[n-1]-1,cagr:cagr,vol:sd(r)*Math.sqrt(ppy),max_dd:dd,calmar:dd<0?cagr/-dd:NaN,worst_month:worst,ppy:ppy};
   var ex=r;if(cash&&basis!=='excess'){var c=cash.slice(i);ex=[];for(j=1;j<n;j++)ex.push(r[j-1]-(c[j]/c[j-1]-1));}
-  out.sharpe=mean(ex)*ppy/(sd(ex)*Math.sqrt(ppy)*vt);out.sharpe_t=out.sharpe*Math.sqrt(yrs);
+  out.sharpe=mean(ex)*ppy/(sd(ex)*Math.sqrt(ppy));out.sharpe_t=out.sharpe*Math.sqrt(yrs);
   return out;}
 function rebased(y,i){return y.slice(i).map(function(v){return v==null?null:v/y[i];});}
 function drawdown(g){var pk=-Infinity;return g.map(function(v){pk=Math.max(pk,v);return v/pk-1;});}
@@ -597,7 +574,7 @@ function slope(a,m){var x=mean(a),z=mean(m),c=0,v=0;for(var j=0;j<a.length;j++){
 /* the two betas of a line: as it is drawn against the real index; and both at the target volatility */
 function betas(dates,b,cash,m,i,target,scaled){var s=i+born(b.y,cash,i,b.sharpe),real=months(dates,m,null,s,'excess');
   if(real.length<12)return [NaN,NaN];
-  var up=months(dates,atVol(b.y,cash,i,b.sharpe,target,b.vt).y,null,s,'excess');
+  var up=months(dates,atVol(b.y,cash,i,b.sharpe,target).y,null,s,'excess');
   return [slope(scaled?up:months(dates,b.y,cash,s,b.sharpe),real),slope(up,months(dates,atVol(m,null,s,'excess',target).y,null,s,'excess'))];}
 return {startIndex:startIndex,stats:stats,born:born,atVol:atVol,rebased:rebased,drawdown:drawdown,day:day,months:months,slope:slope,betas:betas};})();
 """
@@ -639,7 +616,7 @@ function shortTable(SH,i){
   /* a column too narrow for one line per book takes the phone's form: one line per number (tall_table) */
   var box=document.getElementById(ID+'_tab').clientWidth,TALL=NARROW||(box>0&&box<(D.tall_table||0));
   var head=['夏普','最大回撤','每年','每年波动','卡玛','最差月份','累计','t'].concat(BH),books=listed(function(b,n){
-    var s0=C.born(b.y,D.cash,i,b.sharpe),q=C.stats(D.dates,SH[n].y,V?null:D.cash,i+s0,V?'excess':b.sharpe,b.vt);
+    var s0=C.born(b.y,D.cash,i,b.sharpe),q=C.stats(D.dates,SH[n].y,V?null:D.cash,i+s0,V?'excess':b.sharpe);
     return {name:'<span class="bc-sw" style="background:'+b.line.color+'"></span>'+b.name+(s0?'（'+D.dates[i+s0+1]+' 才开始，数字从那天算）':''),
       cells:[isFinite(q.sharpe)?q.sharpe.toFixed(2)+(b.sharpe==='raw'?'*':''):'—',pct(q.max_dd),pct(q.cagr),(100*q.vol).toFixed(1)+'%',
         isNaN(q.calmar)?'—':q.calmar.toFixed(2),pct(q.worst_month),pct(q.total),isFinite(q.sharpe_t)?q.sharpe_t.toFixed(1):'—'].concat(betaCells(b,i))};});
@@ -653,7 +630,7 @@ function goesOn(el){if(el&&el.classList)el.classList.toggle('bc-more',el.scrollW
 function draw(s,kept){
   S=s;if(!kept)remember();
   var i=C.startIndex(D.dates,s),ks=pick(i),x=take(D.dates,ks),tr=[];
-  var SH=D.books.map(function(b){return V?C.atVol(b.y,D.cash,i,b.sharpe,D.same_vol.target,b.vt):{y:b.y,k:1};});
+  var SH=D.books.map(function(b){return V?C.atVol(b.y,D.cash,i,b.sharpe,D.same_vol.target):{y:b.y,k:1};});
   D.books.forEach(function(b,n){var gd=C.rebased(SH[n].y,i),ddd=C.drawdown(gd),k0=ks.map(function(k){return k-i;}),g=take(gd,k0),dd=take(ddd,k0),v=seen('b:'+b.key);
     tr.push({x:x,y:g,customdata:dd,name:b.name+(b.ref?'（仅作对照）':''),meta:'b:'+b.key,visible:v,legendgroup:b.key,mode:'lines',line:b.line,yaxis:'y',hovertemplate:b.name+'：%{y:.3f}　回撤 %{customdata:.1%}<extra></extra>'});
     tr.push({x:x,y:dd,name:b.name,meta:'b:'+b.key,visible:v,legendgroup:b.key,showlegend:false,mode:'lines',line:{color:b.line.color,dash:b.line.dash,width:Math.min(b.line.width,2)},yaxis:'y2',hoverinfo:'skip'});});
@@ -677,11 +654,11 @@ function draw(s,kept){
   Plotly.react(ID+'_fig',tr,L,CFG);
   var MU=document.getElementById(ID+'_mult');
   if(MU&&D.same_vol)MU.textContent=V?'每条线都调到一年 '+TV+' 波动，好坏才比得了。倍数：'+listed(function(b,n){return b.name+' ×'+SH[n].k.toFixed(2);}).join('；')+'。'
-    :'现在是原样：每条线冒的险不一样大，线高不等于更好。一年波动：'+listed(function(b){return b.name+' '+(100*D.same_vol.target/C.atVol(b.y,D.cash,i,b.sharpe,D.same_vol.target,b.vt).k).toFixed(1)+'%';}).join('；')+'。';
+    :'现在是原样：每条线冒的险不一样大，线高不等于更好。一年波动：'+listed(function(b){return b.name+' '+(100*D.same_vol.target/C.atVol(b.y,D.cash,i,b.sharpe,D.same_vol.target).k).toFixed(1)+'%';}).join('；')+'。';
   var SY=document.getElementById(ID+'_say');if(SY)SY.textContent=V?SY.getAttribute('data-on'):'现在是原样：每条线冒的险不一样大，线高不等于更好。';
   if(K){var TB=document.getElementById(ID+'_tab');TB.innerHTML=shortTable(SH,i);goesOn(TB);}else{
   var t='<table class="bc-table"><thead><tr><th>账本</th>'+(V&&!ONLY?'<th>放大倍数</th>':'')+'<th>累计</th><th>每年</th><th>每年波动</th><th>最大回撤</th><th>卡玛</th><th>最差月份</th><th>夏普</th><th>t</th>'+BH.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr></thead><tbody>';
-  D.books.forEach(function(b,n){if(!shown(b))return;var s0=C.born(b.y,D.cash,i,b.sharpe),q=C.stats(D.dates,SH[n].y,V?null:D.cash,i+s0,V?'excess':b.sharpe,b.vt);
+  D.books.forEach(function(b,n){if(!shown(b))return;var s0=C.born(b.y,D.cash,i,b.sharpe),q=C.stats(D.dates,SH[n].y,V?null:D.cash,i+s0,V?'excess':b.sharpe);
     t+='<tr><td><span class="bc-sw" style="background:'+b.line.color+'"></span>'+b.name+(s0?'（'+D.dates[i+s0+1]+' 才开始，数字从那天算）':'')+'</td>'+(V&&!ONLY?'<td>×'+SH[n].k.toFixed(2)+'</td>':'')+'<td>'+pct(q.total)+'</td><td>'+pct(q.cagr)+'</td><td>'+(100*q.vol).toFixed(1)+'%</td><td>'+pct(q.max_dd)+'</td><td>'+(isNaN(q.calmar)?'—':q.calmar.toFixed(2))+'</td><td>'+pct(q.worst_month)+'</td><td>'+(isFinite(q.sharpe)?q.sharpe.toFixed(2)+(b.sharpe==='raw'?'*':''):'—')+'</td><td>'+(isFinite(q.sharpe_t)?q.sharpe_t.toFixed(1):'—')+'</td>'+betaCells(b,i).map(function(c){return '<td>'+c+'</td>';}).join('')+'</tr>';});
   document.getElementById(ID+'_tab').innerHTML=t+'</tbody></table>';}
   document.getElementById(ID+'_from').textContent=x[0];
@@ -779,7 +756,7 @@ def book_multiples(data: Mapping[str, Any], start: int = 0) -> Dict[str, float]:
         if data.get("cash") and b.get("sharpe") != "excess":
             c = np.asarray(data["cash"], dtype=float)[start:]
             r = (r - (c[1:] / c[:-1] - 1))[not_started(y) :]
-        vol = float(r.std(ddof=1) * np.sqrt(TRADING_DAYS)) * b.get("vt", 1.0)
+        vol = float(r.std(ddof=1) * np.sqrt(TRADING_DAYS))
         out[b["name"]] = TARGET_VOL / vol if vol > 1e-6 else 1.0
     return out
 
@@ -821,22 +798,12 @@ def method_line(
     books: Sequence[Tuple[str, str]],
     cash_name: str,
     excess_name: str = EXCESS_WORDS,
-    mixed: Sequence[str] = (),
-    mixed_how: str = BookSpec.vol_how,
 ) -> str:
-    """The note under the table: how each number is computed. ``books`` are (name, Sharpe basis) pairs; ``mixed`` names
-    those with a :attr:`BookSpec.vol_times`, ``mixed_how`` is their :attr:`BookSpec.vol_how`.
-    """
-    clocks = (
-        f"；{'、'.join(mixed)}里的几本账每天收在不同的时刻，它的年波动{mixed_how}（折算的倍数取自整段，改了起点就是近似），"
-        "夏普和 t 也用这个波动"
-        if mixed
-        else ""
-    )
+    """The note under the table: how each number is computed. ``books`` are (name, Sharpe basis) pairs."""
     return (
         '<p class="bc-note">按日算：每年 = 年化复合收益（按日历年）；每年波动 = 日收益的标准差 × √252；最大回撤按每日收盘；'
         "卡玛 = 每年收益除以最大回撤；最差月份 = 每个自然月内的日收益连乘（第一个月从起点算）"
-        + _html.escape(sharpe_words(books, cash_name, excess_name) + clocks)
+        + _html.escape(sharpe_words(books, cash_name, excess_name))
         + ("；带 * 的夏普未扣现金" if any(b == "raw" for _, b in books) else "")
         + "。</p>"
     )
@@ -1048,17 +1015,10 @@ def book_chart(
         if same_vol == "not-a-contest"
         else f'data-same-vol="{"open" if opened else "switch" if can else "none"}"'
     )
-    hows = {s.vol_how for s in specs.values() if s.vol_times != 1}
-    if len(hows) > 1:
-        raise ValueError(
-            f"one chart, one way of measuring the volatility: {sorted(hows)}"
-        )
     notes = method_line(
         [(b["name"], b["sharpe"]) for b in data["books"]],
         cash_name,
         excess_name,
-        [b["name"].split("：")[0] for b in data["books"] if "vt" in b],
-        *hows,
     )
     panels, second = ("三块图", "中") if holdings is not None else ("两块图", "下")
     where = f"{panels}和下面的表都从所选起点重算：增长在起点记为 1 元，回撤从起点算起。"

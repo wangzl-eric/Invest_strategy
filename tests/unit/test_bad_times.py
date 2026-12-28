@@ -308,32 +308,3 @@ def test_a_storm_the_book_covers_in_part_is_neither_inside_nor_outside():
     assert list(inside) == list(sessions[4:6])
     assert list(outside) == list(sessions[[3, 6, 7, 8]])
     assert part == [0]  # the last one has no day of the book at all: nothing is cut
-
-
-# ----------------------------------------------------------------------------- the clock of the comparison
-
-
-def test_open_to_open_returns_from_daily_bars():
-    bars = pd.DataFrame(
-        {
-            "open": [10.0, 11.0, 12.0],
-            "close": [10.0, 12.0, 12.0],
-            "tr_index": [100.0, 120.0, 132.0],
-        },
-        _days(3),
-    )
-    # the open on the total-return scale: 100, 110, 132
-    got = bt.open_to_open(bars)
-    assert np.isnan(got.iloc[0])
-    assert list(got.iloc[1:]) == pytest.approx([0.1, 0.2])
-
-
-def test_the_market_is_taken_on_the_books_clock():
-    by_close, by_open = pd.Series([1.0]), pd.Series([2.0])
-    assert bt.same_clock("open", "etf", by_close, by_open) is by_open
-    assert bt.same_clock("open", None, by_close, by_open) is by_open
-    # a futures screen books settle to settle: the end of one day to the end of the next
-    assert bt.same_clock("open", "futures", by_close, by_open) is by_close
-    assert bt.same_clock("close", None, by_close, by_open) is by_close
-    with pytest.raises(ValueError, match="clock"):
-        bt.same_clock("noon", None, by_close, by_open)
