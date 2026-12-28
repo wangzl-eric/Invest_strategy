@@ -59,7 +59,8 @@ built from that list, so the price checks do not see it. 27 rows in 23 funds are
 From the research lead's run of 2026-12-28 on a scratch copy of the lake with the 27 rows put right (the control
 without a change reproduced all 37 tests): 15 tests the same, 22 move, **no verdict, gate, outcome or reason of a
 recorded check changes**. The largest change of a review is the old base book's Sharpe, 0.520 to 0.526; then 0.4754
-to 0.4779 and a conditional test 0.1320 to 0.1335; all others by at most 0.0012. Of today's rules on rebuilt data
+to 0.4779 and a conditional test 0.1320 to 0.1335; all others by at most 0.0012. These Sharpe ratios are above cash and
+after costs (the review of June 2026 alone had no cash rate saved). Of today's rules on rebuilt data
 (20 screens) no check changes. IDEA-017, 051, 067 and 070 start from saved data and were not rebuilt; a first-order
 estimate for them is at most 0.0015.
 
