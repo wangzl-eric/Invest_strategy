@@ -121,10 +121,15 @@ html.rp>rp-band{display:block;margin:0 -%M%px %M%px}
 html.rp body{margin-top:0!important;margin-bottom:0!important;border-radius:36px;padding:20px 24px 32px!important}
 html.rp body>:is(main,.container,.wrap,.page,#zh-front){padding-left:0!important;padding-right:0!important}
 html.rp body table :is(th,td),html.rp body #zh-front :is(th,td){border-color:%HAIR%}
-html.rp body table :is(thead th,tr:first-child:has(>th+th)>th),html.rp body #zh-front th{background-color:%FILL%;color:%INK2%}
+html.rp body table :is(thead th,tr:first-child:has(>th+th)>th),html.rp body #zh-front th{color:%INK2%}
+/* no fill where a head cell has no room at its left (rp-bare, set by the script): the words would sit on its edge */
+html.rp body table:where(:not(.rp-bare)) :is(thead th,tr:first-child:has(>th+th)>th),
+html.rp body #zh-front table:where(:not(.rp-bare)) th{background-color:%FILL%}
 html.rp body #zh-front table.stack tr{border-color:%HAIR%;border-radius:12px}
 html.rp body :is(h1,h2,hr){border-color:%HAIR%}
 html.rp body :is(.note,.box,.toc,.verdict,.concl,.answer,.warn,.kind,.lead,pre){border-radius:12px}
+/* a box with a bar down its left (rp-bar) keeps the bar straight */
+html.rp body .rp-bar{border-top-left-radius:0;border-bottom-left-radius:0}
 html.rp body #zh-front .answer{border-left:0;border-radius:12px;background:%SOFT%;padding:14px 18px}
 html.rp body :is(.how,.means){color:%INK2%}
 html.rp body :is(.how,.means) :is(b,strong){color:%INK%}
@@ -237,6 +242,11 @@ function small(){var w=document.createTreeWalker(document.body,4),n,k=[];
  while((n=w.nextNode())){var e=n.parentElement;
   if(n.textContent.trim()&&!e.closest('svg,math,mjx-container,.MathJax,.katex,sub,sup,rp-band,script,style')&&px(getComputedStyle(e).fontSize)<12.95)k.push(e)}
  k.forEach(function(e){e.style.fontSize='13px'})}
+/* for the two rules of the desk that a style cannot say: which box has a bar down its left, which table no head room */
+function boxes(){document.querySelectorAll('body :is(.note,.box,.toc,.verdict,.concl,.answer,.warn,.kind,.lead,pre)').forEach(function(e){
+ var s=getComputedStyle(e);if(px(s.borderLeftWidth)>1&&!px(s.borderTopWidth))e.classList.add('rp-bar')});
+ document.querySelectorAll('body table').forEach(function(e){var h=e.querySelector('th');
+  if(h&&px(getComputedStyle(h).paddingLeft)<4)e.classList.add('rp-bare')})}
 function room(e){var s=getComputedStyle(e);return /^(block|flow-root|list-item)$/.test(s.display)&&s.columnCount==='auto'?
  e.clientWidth-px(s.paddingLeft)-px(s.paddingRight):0}
 function prose(e){if(!/^(P|UL|OL|DL|BLOCKQUOTE)$/.test(e.nodeName)||!e.offsetHeight||e.querySelector(BUSY))return false;
@@ -259,9 +269,11 @@ function picture(e){var i=e.localName==='img'?e:e.querySelector('img');
  return i&&own(i)&&/^(P|FIGURE|IMG)$/.test(e.nodeName)&&e.querySelectorAll('img').length<2&&!(e.localName==='p'&&e.textContent.trim())?i:null}
 function beside(s){if(!s||s.k.length<2)return;var w=s.i.offsetWidth,d=wrap(s.k.slice(1),'rp-by');d=wrap([s.k[0],d],'rp-side');
  d.style.gridTemplateColumns='minmax(0,'+w+'px) minmax(20em,1fr)'}
-function cols(late){if(innerWidth<%WIDE%)return;var seen=new Set();
+/* D: what a desk's two margins take from the column (0 without one). The two measures below count it back, so a page
+   on the desk lays out its boxes and columns as it did before */
+function cols(late){if(innerWidth<%WIDE%)return;var seen=new Set(),D=2*px(getComputedStyle(document.documentElement).paddingRight);
  document.querySelectorAll('body :is(div,section):not(:has(div,section,'+BUSY+')),body :is(div,section):has(>div[style*="font-weight:600;font-size:16px"])').forEach(function(e){
-  if(e.rpBox||!own(e)||!e.offsetHeight||e.closest('.toc'))return;e.rpBox=1;var s=getComputedStyle(e),w=room(e.parentElement);
+  if(e.rpBox||!own(e)||!e.offsetHeight||e.closest('.toc'))return;e.rpBox=1;var s=getComputedStyle(e),w=room(e.parentElement)+D;
   if(w<900||s.maxWidth==='none'||s.display!=='block'||s.float!=='none'||e.offsetWidth>.8*w)return;
   if(!px(s.borderLeftWidth)&&/, 0\\)$|^transparent$/.test(s.backgroundColor))return;
   if([].some.call(e.childNodes,function(n){return n.nodeType===3&&n.textContent.trim()})){
@@ -270,7 +282,7 @@ function cols(late){if(innerWidth<%WIDE%)return;var seen=new Set();
   e.classList.add('rp-box')});
  document.querySelectorAll('body :is(p,ul,ol,dl,blockquote)').forEach(function(e){
   if(!e.rpCols&&own(e)&&e.offsetHeight&&!e.closest('li,td,th,nav,.toc,.rp-cols,.rp-side'))seen.add(e.parentElement)});
- seen.forEach(function(p){if(room(p)<900)return;var run=[],all=0,shot=null;
+ seen.forEach(function(p){if(room(p)+D<900)return;var run=[],all=0,shot=null;
   function end(){if(run.length)columns(run);run=[];all=0}
   [].slice.call(p.childNodes).forEach(function(n){
    if(n.nodeType===8||(n.nodeType===3&&!n.textContent.trim()))return;
@@ -293,7 +305,7 @@ function names(e){var P=window.Plotly,F=e._fullLayout,a=e.querySelector('.infola
  o=Math.ceil(o*1.2)+8;P.relayout(e,{height:F.height+o,'legend.y':F.legend.y-o/F._size.h}).then(charts)}
 function legends(){document.querySelectorAll('.js-plotly-plot').forEach(names)}
 document.addEventListener('DOMContentLoaded',function(){cols()});
-addEventListener('load',function(){small();cells();wide();cols(1);fit();charts();legends();setTimeout(function(){wide();charts();legends()},1500);
+addEventListener('load',function(){small();boxes();cells();wide();cols(1);fit();charts();legends();setTimeout(function(){wide();charts();legends()},1500);
  var m=window.MathJax;if(m&&m.startup&&m.startup.promise)m.startup.promise.then(fit)});
 document.addEventListener('toggle',function(){wide();cols(1);fit();charts();legends()},true);
 addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function(){wide();cols(1);fit();charts();legends()},200)})})()""".replace(

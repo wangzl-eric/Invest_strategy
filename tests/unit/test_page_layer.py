@@ -425,6 +425,69 @@ def test_small_print_is_lifted_to_13_px_and_charts_and_formulas_are_left_alone(
     subprocess.run([node, str(tmp_path / "probe.js")], check=True)
 
 
+def test_a_box_that_filled_its_column_still_does_when_the_desk_takes_its_margins(
+    tmp_path,
+):
+    """The desk takes 32 px from the column: a box just under the rule's 80% was just over it and stopped short."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("no node here")
+    script = layer._SCRIPT.replace("%WIDE%", "1101")
+    room = script[
+        script.index("function room(e){") : script.index("function prose(e){")
+    ]
+    start = script.index("function cols(late){")
+    cols = script[
+        start : script.index("\n document.querySelectorAll('body :is(p,ul", start)
+    ]
+    probe = """
+    function px(v){return parseFloat(v)||0}
+    %s
+    %s}
+    function own(){return true}
+    function style(o){return Object.assign({display:'block',columnCount:'auto',paddingLeft:'0px',paddingRight:'0px',
+      maxWidth:'none',float:'none',borderLeftWidth:'0px',backgroundColor:'rgba(0, 0, 0, 0)'},o)}
+    var BUSY='table',R={},desk,added,box,innerWidth=1101;
+    var document={documentElement:R,querySelectorAll:function(){return [box]}};
+    function getComputedStyle(e){return e===R?style({paddingRight:desk+'px'}):e.s}
+    function run(pad){desk=pad;added=[];box={offsetWidth:820,offsetHeight:40,childNodes:[],closest:function(){return null},
+      parentElement:{clientWidth:1046-2*pad,s:style({})},classList:{add:function(c){added.push(c)}},
+      s:style({maxWidth:'784px',borderLeftWidth:'4px'})};cols();return added.join()}
+    var got=[run(16),run(0)];box=null;
+    if(got[0]!=='rp-box'||got[1]!=='rp-box'){console.error(got);process.exit(1)}
+    """
+    (tmp_path / "probe.js").write_text(probe % (room, cols), encoding="utf-8")
+    subprocess.run([node, str(tmp_path / "probe.js")], check=True)
+
+
+def test_a_box_with_a_bar_keeps_it_straight_and_a_table_with_no_head_room_gets_no_fill(
+    tmp_path,
+):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("no node here")
+    script = layer._SCRIPT
+    code = script[script.index("function boxes(){") : script.index("function room(e){")]
+    probe = """
+    function px(v){return parseFloat(v)||0}
+    function el(s){var c=[];return {s:s,c:c,classList:{add:function(n){c.push(n)}}}}
+    var bar=el({borderLeftWidth:'4px',borderTopWidth:'0px'}),framed=el({borderLeftWidth:'4px',borderTopWidth:'1px'}),
+        plain=el({borderLeftWidth:'0px',borderTopWidth:'0px'});
+    function table(pad){var t=el({});t.querySelector=function(){return pad===null?null:{s:{paddingLeft:pad}}};return t}
+    var bare=table('0px'),roomy=table('7px'),headless=table(null);
+    var document={querySelectorAll:function(sel){return sel==='body table'?[bare,roomy,headless]:[bar,framed,plain]}};
+    function getComputedStyle(e){return e.s}
+    %s
+    boxes();
+    var got=[bar,framed,plain,bare,roomy,headless].map(function(e){return e.c.join()}).join('|');
+    if(got!=='rp-bar|||rp-bare||'){console.error(got);process.exit(1)}
+    """
+    (tmp_path / "probe.js").write_text(probe % code, encoding="utf-8")
+    subprocess.run([node, str(tmp_path / "probe.js")], check=True)
+    style = style_of(made())
+    assert "table:where(:not(.rp-bare))" in style and ".rp-bar{" in style
+
+
 def test_a_notation_table_saved_before_gets_the_phone_blocks_too():
     out = layer.dressed(made().encode(), "a_回测.html", "backtest").decode()
     assert "html.rp body .notation td:nth-child(2)::before" in out

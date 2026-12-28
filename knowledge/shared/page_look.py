@@ -443,7 +443,7 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:2px}
  .band{grid-template-columns:auto minmax(0,1fr);grid-template-rows:none;column-gap:14px;padding:10px 14px 12px 16px}
  .head{display:contents}
  .way,.pair,.is,.say{grid-column:1/-1}
- .way{grid-row:1}
+ .way{grid-row:1;row-gap:6px}
  .kind{grid-row:2;font-size:28px}
  .sign{grid-column:2;grid-row:2;height:42px}
  .is{grid-row:3;font-size:14px;padding:0}

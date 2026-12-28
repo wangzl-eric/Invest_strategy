@@ -84,7 +84,10 @@ numbers and order do not change and `?raw=1` sends the file as it is. Three sort
 sheet: one that draws a desk of its own (a style of its own names `--desk-ground`), one in `NOT_WIDE`, and one with a dark
 look of its own (a `<style>` names `prefers-color-scheme`; a script that only names it, as the chart library does, is not
 one). The last gets the house text colours only where the browser is light: in the dark, its own colours stand. A page that
-carries a band of its own (the two handbooks) is not touched at all.
+carries a band of its own (the two handbooks) is not touched at all. Two things a style cannot say are left to the script:
+a box with a bar down its left keeps square corners on that side, and a table whose head cells have no room at the left
+gets no fill behind them. The desk takes 16 px of the column on each side, and the script counts them back when it decides
+which boxes fill the column and where long text stands in two columns, so a page lays out as it did without the desk.
 
 **Width on a computer (G294, 2026-12-24).** From 1,101 px of window on, every page fills it, with 24 to 56 px of quiet
 margin at each side: more room means more columns, and a line of running text stays at most 48 characters of its own size
