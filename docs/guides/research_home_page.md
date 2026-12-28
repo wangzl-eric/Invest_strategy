@@ -899,7 +899,12 @@ free to leave for that reason, and the shelf says so.
   growth over the run is the run's own, proven against its saved series). So a volatility is one thing everywhere, the
   days' standard deviation times the square root of 252, and the S&P 500 and 60/40 are read close to close. A book that
   cannot be marked is shown nowhere beside others and its cover says why; `home check` counts them and fails when a
-  screen's book beside others is not the marked series (skipped, with a line saying so, without the ledger). The marked series
+  screen's book beside others is not the marked series (skipped, with a line saying so, without the ledger). The bars a
+  book is marked with must be the run's own: `open x tr_index / close` has to give back the open-to-open return each run
+  saved, fund by fund, or the book is refused (more than 0.05% of a fund's days off by 1 bp, or one day off by 10 bp;
+  measured: real bars give it back exactly; a day that is right and still far goes into `at_close.LISTED` with its
+  reason). A book a study booked again (`basket_faults.yaml`) is never read without the study's days
+  (`corrected.NeedsCorrectedDays`). The marked series
   is cached in `data/at_close_cache` (`RESEARCH_AT_CLOSE_CACHE` moves it). The recorded numbers in a test's report stay
   as recorded, booked from open to open; the pages say so once, in their details (`at_close.SAID`). The second handbook
   (`strategies/saved_basket_v1`) is built from the same marked series.

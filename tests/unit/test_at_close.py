@@ -12,6 +12,7 @@ import pandas as pd
 import pytest
 
 from alpha_research.portfolio import at_close
+from alpha_research.portfolio import corrected as fixed
 from alpha_research.portfolio import held as hd
 from alpha_research.signals import evaluate as ev
 from core.paths import shared_path
@@ -111,6 +112,20 @@ def put(frame_, path: Path) -> None:
     frame_.to_parquet(path)
 
 
+def made_bars(label: pd.DataFrame, intraday) -> dict:
+    """Bars that give ``label`` back as ``open x tr_index / close`` does: each fund pays 1% every 20th day, F1 splits two
+    for one on day 40, and ``intraday`` is what each fund moves from open to close.
+    """
+    paid = np.where(np.arange(len(label)) % 20 == 19, 1.01, 1.0).cumprod()
+    factor = pd.DataFrame(
+        {c: paid for c in label.columns}, label.index
+    )  # distributions, and the split
+    factor.iloc[40:, 1] *= 2.0
+    opens = 100.0 * (1.0 + label).cumprod() / factor
+    closes = opens * (1.0 + intraday)
+    return {"open": opens, "close": closes, "tr_index": closes * factor}
+
+
 def saved_run(
     data: Path,
     signal_id="sig_a",
@@ -118,16 +133,17 @@ def saved_run(
     positions=None,
     bars=True,
     asset="etf",
+    spec="h1",
 ):
     """A time-series screen of four funds that ties up money, booked by the screen's own functions: the bill rate is
-    taken off at 1/360 a session, opens and closes are saved. Gives the folder of its books.
+    taken off at 1/360 a session, opens, closes and total returns are saved. Gives the folder of its books.
     """
     draw = np.random.default_rng(5)
     label = pd.DataFrame(draw.normal(3e-4, 0.01, (len(DAYS), 4)), DAYS, FUNDS)
     if scores is None:
         scores = pd.DataFrame(draw.normal(size=label.shape), DAYS, FUNDS)
     rate = pd.DataFrame({"DTB3": 3.6}, index=DAYS)
-    run = data / "signal_runs" / signal_id / "h1"
+    run = data / "signal_runs" / signal_id / spec
     stages = run / "stages"
     put(rate, stages / "01_data/fred.value.parquet")
     put(scores, stages / "03_scores/scores.parquet")
@@ -164,10 +180,9 @@ def saved_run(
         )
         put(book, folder / f"portfolio_{name}.parquet")
     if bars:
-        opens = pd.DataFrame(100.0, DAYS, FUNDS)
-        closes = opens * (1 + draw.normal(0, 0.006, label.shape))
-        put(opens, stages / "01_data/etf_bars.open.parquet")
-        put(closes, stages / "01_data/etf_bars.close.parquet")
+        made = made_bars(label, draw.normal(0, 0.006, label.shape))
+        for field, frame_ in made.items():
+            put(frame_, stages / f"01_data/etf_bars.{field}.parquet")
     return folder
 
 
@@ -198,15 +213,12 @@ def test_a_saved_screen_is_marked_and_its_growth_is_the_open_booked_one(tmp_path
     assert np.allclose(by, h.net, atol=1e-14)
     assert h.net.index[1:].equals(opened.net.index[:-1])
     # growth over the span: the open-to-open book's, but for the last night
+    opens, closes = (
+        pd.read_parquet(file.parents[1] / f"01_data/etf_bars.{f}.parquet")
+        for f in ("open", "close")
+    )
     a_last = (
-        opened.weights.iloc[-1]
-        * (
-            pd.read_parquet(file.parents[1] / "01_data/etf_bars.close.parquet").loc[
-                opened.net.index[-2]
-            ]
-            / 100
-            - 1
-        )
+        opened.weights.iloc[-1] * (closes / opens - 1).loc[opened.net.index[-2]]
     ).sum() - opened.costs.iloc[-1]
     night = (1 + opened.net.iloc[-1]) / (1 + a_last) - 1
     assert np.isclose(
@@ -229,16 +241,155 @@ def test_a_run_without_opens_or_without_a_bill_rate_is_refused_with_a_reason(tmp
     assert got.daily is None and at_close.WHY["bill"] in got.reason
 
 
+def lake_bars(root: Path, folder: Path, intraday) -> None:
+    """The lake's files of :data:`FUNDS` under ``root``, made from the label of the run in ``folder``."""
+    label = pd.read_parquet(folder.parent / "04_eval/open_to_open.parquet")
+    made = made_bars(label, intraday)
+    for n in FUNDS:
+        bars = pd.DataFrame({f: frame_[n] for f, frame_ in made.items()})
+        put(
+            bars.rename_axis("session_date").reset_index(),
+            root / at_close.BARS.format(n),
+        )
+
+
 def test_a_run_without_its_own_bars_takes_the_lakes_and_says_so(tmp_path):
     folder = saved_run(tmp_path / "data", bars=False)
-    draw = np.random.default_rng(1)
-    for n in FUNDS:
-        bars = pd.DataFrame(
-            {"session_date": DAYS, "open": 50.0, "close": 50 + draw.normal(size=80)}
-        )
-        put(bars, tmp_path / at_close.BARS.format(n))
+    # from open to close F0 moves 0.2% every day, F1 0.4%, F2 0.6%, F3 0.8%
+    move = np.array([0.002, 0.004, 0.006, 0.008])
+    lake_bars(tmp_path, folder, move)
+    file = folder / "portfolio_signal.parquet"
+    got = at_close.mark_file(file)
+    assert got.reason == "" and got.prices == "lake", got.detail
+    opened = hd.at_open(file)
+    w, net, cost = opened.weights, opened.net, opened.costs
+    # the daytime of the session before row d, trade included; then a day is that row's night and the next daytime
+    over_day = w @ pd.Series(move, FUNDS) - cost
+    night = (1 + net) / (1 + over_day) - 1
+    want = (1 + night.iloc[:-1].to_numpy()) * (1 + over_day.iloc[1:].to_numpy()) - 1
+    assert np.allclose(got.daily.iloc[1:], want, rtol=0, atol=1e-14)
+    assert got.daily.index[1:].equals(net.index[:-1])
+    assert np.isclose(got.daily.iloc[0], over_day.iloc[0], rtol=0, atol=1e-14)
+
+
+#: what is wrong with the bars -> the frames as they would then be
+def _swapped(made):
+    out = {k: f.copy() for k, f in made.items()}
+    for f in out.values():
+        f[["F0", "F2"]] = f[["F2", "F0"]].to_numpy()
+    return out
+
+
+def _of_another(made):
+    out = {k: f.copy() for k, f in made.items()}
+    for f in out.values():
+        f["F0"] = f["F3"]
+    return out
+
+
+def _wrong(field, factor):
+    def fault(made):
+        out = {k: f.copy() for k, f in made.items()}
+        out[field].iloc[30, 2] *= factor
+        return out
+
+    return fault
+
+
+FAULTY = {
+    "two funds swapped": _swapped,
+    "bars of another fund": _of_another,
+    "one session late": lambda made: {k: f.shift(1) for k, f in made.items()},
+    "one session early": lambda made: {k: f.shift(-1) for k, f in made.items()},
+    "one open 1% high": _wrong("open", 1.01),
+    "one open times 100": _wrong("open", 100.0),
+    "one close 1% high": _wrong("close", 1.01),
+    "open and close swapped": lambda made: {
+        **made,
+        "open": made["close"],
+        "close": made["open"],
+    },
+    # the total return without the distributions: the split stays in
+    "dividends left out": lambda made: {
+        **made,
+        "tr_index": made["close"]
+        * np.where(
+            (np.arange(len(DAYS))[:, None] >= 40) & (np.arange(4)[None, :] == 1), 2, 1
+        ),
+    },
+}
+
+
+@pytest.mark.parametrize("where", ["run", "lake"])
+@pytest.mark.parametrize("what", sorted(FAULTY))
+def test_bars_that_are_not_the_runs_own_are_refused(tmp_path, what, where):
+    folder = saved_run(tmp_path / "data", bars=where == "run")
+    stages = folder.parent
+    file = folder / "portfolio_signal.parquet"
+    label = pd.read_parquet(stages / "04_eval/open_to_open.parquet")
+    made = made_bars(label, np.random.default_rng(2).normal(0, 0.006, label.shape))
+    for fault in (lambda x: x, FAULTY[what]):
+        bad = fault(made)
+        if where == "run":
+            for field, frame_ in bad.items():
+                put(frame_, stages / f"01_data/etf_bars.{field}.parquet")
+        else:
+            for n in FUNDS:
+                bars = pd.DataFrame({f: frame_[n] for f, frame_ in bad.items()})
+                put(
+                    bars.rename_axis("session_date").reset_index(),
+                    tmp_path / at_close.BARS.format(n),
+                )
+        at_close._MEMO.clear()
+        got = at_close.mark_file(file)
+        if bad is made:  # the right bars are marked
+            assert got.reason == "" and got.prices == where, got.detail
+    assert got.daily is None and at_close.WHY["bars"] in got.reason, got.detail
+    assert f"the {where}'s bars are not the run's" in got.detail
+    held = hd.held(file)
+    assert not held.proof and "bars are not the run's" in held.reason
+
+
+def test_the_two_lines_of_the_bars_check_and_a_listed_day(monkeypatch):
+    days = pd.bdate_range("2000-01-03", periods=4001)
+    label = pd.DataFrame({"A": np.random.default_rng(4).normal(0, 0.01, 4001)}, days)
+    opens = 100.0 * (1.0 + label).cumprod()
+    bars = {"open": opens, "close": opens * 1.01, "tr_index": opens * 1.01}
+    at_close.check_bars(label, bars, "run")
+
+    def off(*rows, by):  # the label itself moved, so that just these days are off
+        out = label.copy()
+        out.iloc[list(rows), 0] += by
+        return out
+
+    # 4000 common days: 2 of them off by 5 bp are 0.05%, not more than the line; 3 are
+    at_close.check_bars(off(10, 20, by=0.0005), bars, "run")
+    with pytest.raises(at_close.CannotMark, match="0.07% of days off"):
+        at_close.check_bars(off(10, 20, 30, by=0.0005), bars, "run")
+    # under 1 bp is not a day off
+    at_close.check_bars(off(*range(10, 60), by=0.00009), bars, "run")
+    # one day, 9 bp and 11 bp
+    at_close.check_bars(off(10, by=0.0009), bars, "run")
+    with pytest.raises(at_close.CannotMark) as refused:
+        at_close.check_bars(off(10, by=0.0011), bars, "run")
+    assert refused.value.kind == "bars" and f"{days[10]:%Y-%m-%d}" in str(refused.value)
+    monkeypatch.setattr(at_close, "LISTED", {("A", f"{days[10]:%Y-%m-%d}"): "a reason"})
+    at_close.check_bars(off(10, by=0.0011), bars, "run")
+    with pytest.raises(at_close.CannotMark):  # a listed day excuses that day only
+        at_close.check_bars(off(10, 11, by=0.0011), bars, "run")
+    # no day to check a fund on is a refusal too
+    nothing = {k: f * np.nan for k, f in bars.items()}
+    with pytest.raises(at_close.CannotMark, match="no day on which to check"):
+        at_close.check_bars(label, nothing, "lake")
+
+
+def test_a_run_without_its_label_is_refused_with_a_reason(tmp_path):
+    folder = saved_run(tmp_path)
+    (folder.parent / "04_eval/open_to_open.parquet").unlink()
     got = at_close.mark_file(folder / "portfolio_signal.parquet")
-    assert got.reason == "" and got.prices == "lake"
+    assert got.daily is None and at_close.WHY["label"] in got.reason
+    held = hd.held(folder / "portfolio_signal.parquet")
+    assert not held.proof and "open_to_open" in held.reason
 
 
 def test_a_screen_of_futures_is_at_the_close_already(tmp_path):
@@ -277,13 +428,15 @@ def test_rule_set_4_books_are_rebuilt_with_their_full_exits(tmp_path):
 
 
 # ----------------------------------------------------------------------------- a book a study booked again
-def corrected_run(data: Path, signal_id="credit_equity_wedge_idea017"):
+def corrected_run(data: Path, signal_id="credit_equity_wedge_idea017", spec="h1"):
     """A run whose best-1 book was saved with a tie broken by name, and the days a study booked again with the tied names
     sharing the place."""
     draw = np.random.default_rng(3)
     scores = pd.DataFrame(draw.integers(0, 2, (len(DAYS), 4)) * 1.0, DAYS, FUNDS)
     name, faulty = ev.long_only_book(scores, "cross_sectional", 4)
-    folder = saved_run(data, signal_id, scores=scores, positions={name: faulty})
+    folder = saved_run(
+        data, signal_id, scores=scores, positions={name: faulty}, spec=spec
+    )
     stages = folder.parent
     record = stages.parent / "signal_eval.json"
     record.write_text(
@@ -323,6 +476,33 @@ def test_a_corrected_book_is_marked_from_the_rule_the_study_used(tmp_path):
     other, days = corrected_run(tmp_path / "other", "another_screen_idea999")
     got = at_close.mark_file(other, corrected=days)
     assert got.daily is None and at_close.NOT_MARKED in got.reason
+
+
+def test_a_book_with_a_known_fault_is_never_handed_out_without_a_word(tmp_path):
+    file, days = corrected_run(tmp_path, spec="6b4613fc0728")  # the run on the list
+    for read in (at_close.mark_file, hd.held):
+        with pytest.raises(fixed.NeedsCorrectedDays, match="booked it again"):
+            read(file)
+    assert at_close.mark_file(file, corrected=days).reason == ""
+    assert hd.held(file, corrected=days).proof
+
+
+def test_the_list_of_faults_names_the_books_that_need_the_study_s_days():
+    runs = Path("data/signal_runs")
+    books = (
+        runs / "dollar_trend_idea051/7c5b5f792e13/stages/05_portfolio",
+        runs / "credit_equity_wedge_idea017/6b4613fc0728/stages/05_portfolio",
+    )
+    for folder, long in zip(books, ("portfolio_long_flat", "portfolio_top_1")):
+        for name in (long, "portfolio_signal"):
+            with pytest.raises(fixed.NeedsCorrectedDays):
+                fixed.require_days(folder / f"{name}.parquet", None)
+        fixed.require_days(folder / "portfolio_equal_weight.parquet", None)
+    # a run made again takes the days' place; another spec of the same screen has no known fault
+    again = books[0].parents[1] / "stages_v2/05_portfolio/portfolio_signal.parquet"
+    fixed.require_days(again, None)
+    other = runs / "dollar_trend_idea051/000000000000/stages/05_portfolio"
+    fixed.require_days(other / "portfolio_signal.parquet", None)
 
 
 # ----------------------------------------------------------------------------- the cache

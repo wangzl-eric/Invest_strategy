@@ -12,16 +12,41 @@ A new correction needs a rule here. Until it has one its books are not marked at
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 import numpy as np
 import pandas as pd
+import yaml
 
 from alpha_research.quant_data import pit
 from alpha_research.signals import evaluate as ev
 from knowledge.shared.guards import tied_books
 
+#: the runs with a known fault, and the books a study booked again for them
+FAULTS = Path(__file__).parents[1] / "research_pack/home/basket_faults.yaml"
 DOLLAR = "data_lake/clean/fred/macro/global/native/series_id=DTWEXBGS/part-000.parquet"
+
+
+class NeedsCorrectedDays(RuntimeError):
+    """A saved book a study booked again was asked for without the study's days: what would come back is the book with
+    the known fault. Not a ``ValueError``, so that no reader of saved files takes it for a book that cannot be read.
+    """
+
+
+def require_days(file: Path, days: Optional[pd.DataFrame]) -> None:
+    """Raise when ``file`` is a book :data:`FAULTS` lists as booked again (``corrected``) and ``days`` is None."""
+    file = Path(file)
+    stages = file.parents[1]
+    if days is not None or stages.name != "stages":  # a re-run takes the days' place
+        return
+    run = f"{stages.parents[1].name}@{stages.parent.name[:12]}"
+    book = file.stem[len("portfolio_") :]
+    for row in yaml.safe_load(FAULTS.read_text(encoding="utf-8")) or []:
+        if str(row.get("run")) == run and book in (row.get("corrected") or {}):
+            raise NeedsCorrectedDays(
+                f"{run}: the {book} book has a known fault and a study booked it again; hand in those days "
+                "(corrected=, home/strengths._corrected_days)"
+            )
 
 
 def _signal_of(file: Path) -> str:

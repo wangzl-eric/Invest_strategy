@@ -306,12 +306,12 @@ class Reader:
                 c.above_cash = True  # signals.evaluate takes the bill rate off every book that is not self-financing
                 file = self.data / c.path
                 saved = self._parquet(file)["net"]
-                days = None
-                if self._booked_again(c, saved) is not saved:
-                    from alpha_research.research_pack.home import strengths
+                self._booked_again(c, saved)  # the cover says what the record has
+                from alpha_research.research_pack.home import strengths
 
-                    days = strengths._corrected_days(file)
-                got = at_close.mark_file(file, corrected=days)
+                got = at_close.mark_file(
+                    file, corrected=strengths._corrected_days(file)
+                )
                 if got.daily is None:
                     c.problem = got.reason
                     return c

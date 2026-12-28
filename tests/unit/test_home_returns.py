@@ -334,10 +334,11 @@ def test_a_screens_days_aside_come_from_its_positions_built_again(
     stages = shelf.data / "signal_runs/sig_906/h1/stages"
     label = pd.read_parquet(stages / "04_eval/open_to_open.parquet")
     draw = np.random.default_rng(3)
-    opens = pd.DataFrame(100.0, label.index, label.columns)
+    opens = 100 * (1 + label).cumprod()  # bars that give the saved label back
     closes = opens * (1 + draw.normal(0, 0.005, label.shape))
     opens.to_parquet(stages / "01_data/etf_bars.open.parquet")
     closes.to_parquet(stages / "01_data/etf_bars.close.parquet")
+    closes.to_parquet(stages / "01_data/etf_bars.tr_index.parquet")
 
     cover = shelf.desk.reader.signal_run(run, "IDEA-906")
     shelf.v.covers["IDEA-906"] = cover

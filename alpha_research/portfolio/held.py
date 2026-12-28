@@ -209,9 +209,12 @@ def held(
     every day it has (but the first one a review saved), or there is no proof. ``corrected``: the days (``net``,
     ``exposure``) a study booked again for a screen with a known fault; the holdings are then those that give them.
 
-    A screen of ETFs is rebuilt and proven open to open (:func:`at_open`) and then marked at each close.
+    A screen of ETFs is rebuilt and proven open to open (:func:`at_open`) and then marked at each close. A book a study
+    booked again, asked for without ``corrected``, raises ``corrected.NeedsCorrectedDays``.
     """
     book = Path(book)
+    if _a_screen(book):
+        fixed.require_days(book, corrected)
     if not _a_screen(book) or _of_futures_screen(book):
         return at_open(book, bill=bill, shown=shown, corrected=corrected)
     opened = at_open(book, bill=bill, corrected=corrected)
