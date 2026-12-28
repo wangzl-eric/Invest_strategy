@@ -62,14 +62,14 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `official/positions/sec_insider/native` | success 2026-12-11 · rows 7,353,719, sessions 2006-01-03 → 2026-09-30 | WARN 2026-12-11 | WARN 2026-12-11 | — |
 | `pysystemtrade/futures_chain/pst/native` | success 2026-12-11 · rows 14,621,626, sessions 1969-12-01 → 2024-03-29 | WARN 2026-12-11 | WARN 2026-12-12 | — |
 | `yfinance/bars/benchmark_etf/1d` | success 2026-12-27 · rows 14,272, sessions 1998-01-20 → 2026-12-24 | FAIL 2026-12-27 | — | benchmark-dividends |
-| `yfinance/bars/etf_us/1d` | success 2026-12-21 · rows 636,840, sessions 1993-01-29 → 2026-12-18 | WARN 2026-12-21 | WARN 2026-12-21 | ETF-KI-2, ETF-KI-3, ETF-KI-6, ETF-KI-7 |
+| `yfinance/bars/etf_us/1d` | success 2026-12-21 · rows 636,840, sessions 1993-01-29 → 2026-12-18 | WARN 2026-12-21 | WARN 2026-12-21 | ETF-KI-2, ETF-KI-3, ETF-KI-6, ETF-KI-7, dividend-gaps |
 | `yfinance/bars/vix_etp/1d` | success 2026-12-12 · rows 20,124, sessions 2011-01-04 → 2026-12-11 | FAIL 2026-12-12 | WARN 2026-12-13 | ETP-KI-1, ETP-KI-2, ETP-KI-3 |
 | `yfinance/corporate_actions/benchmark_etf/1d` | success 2026-12-27 · rows 435 (dividends, capital gains, splits; 2 symbols) | — | — | — |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-12-21 · rows 10,138 (dividends, capital gains, splits; 6 symbols) | — | WARN 2026-12-10 | ETF-KI-4, ETF-KI-5 |
 | `yfinance/corporate_actions/vix_etp/1d` | success 2026-12-12 · rows 30 (dividends, capital gains, splits; 6 symbols) | — | — | — |
 | `yfinance/estimates/earnings_watch/1d` | success 2026-12-22 · rows 3,744, 26 companies, as of 2026-12-22 | WARN 2026-12-22 | WARN 2026-12-22 | EST-KI-1, EST-KI-2 |
 
-## Open known issues (46)
+## Open known issues (47)
 
 - **VOLIDX-KI-1** (`cboe/bars/vol_indices/1d`, issue, since 2026-12-12) — VVIX in 2006: six closes do not fit their neighbours (2006-03-15, 16, 17, 20, 21 and 2006-11-13), and six gaps of 8 to 21 days between March and August.
   - workaround: Use VVIX from 2006-11-14 on.
@@ -172,6 +172,8 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - **ETF-KI-7** (`yfinance/bars/etf_us/1d`, issue, since 2026-12-16) — CPER bad print 2015-02-02: open, high, low and close all 11.90 on zero volume (16.68 the session before; 2015-02-03 opens 17.28, closes 17.34), so a -28.7% day then +45.7%. The same in all five raw yfinance pulls (2026-10-18 to 2026-11-29). COMEX copper's front month went 2.4945, 2.4900, 2.5815 over those three sessions, so the drop is not real. This print was listed in the first ETF-KI-1 (2026-10-18), but that id was reused on 2026-10-24 for a manifest bug and closed with it on 2026-11-07, so it had no open item. Effect, as the engine earns it with the stored weights: recorded base book (run d8cba4eb) -1.1 bp, G137 candidate -4.0 bp, both on 2015-02-02 only.
   - workaround: Treat the session as missing (carry the 2015-01-30 close and use it as that day's open). A weight that reads CPER's trailing volatility or trend carries the print for its window; that channel is not sized here.
   - fix: Re-pull CPER for 2015-02-02 from a second source and replace the row, or add a zero-volume reversal filter to QC preflight; the owner signs off any change to the data.
+- **dividend-gaps** (`yfinance/bars/etf_us/1d`, issue, since 2026-12-28) — Yahoo's dividend list has gaps and doubled rows: by each fund's own calendar 92 places (82 missing, 10 paid twice), of which 27 rows in 23 funds are proven vendor errors (22 missing, 5 too many), 4 are the fund's own doing and 61 are not settled. ret_total is built from this list. With the 27 rows put right no verdict or gate of a recorded check changes; the largest change of a review is Sharpe 0.520 to 0.526.
+  - workaround: The lake is not changed (a correction is the owner's word). verify_etf and the ingest ring on a place that is not in docs/data/known/etf_us_dividend_gaps.csv.
 - **ETP-KI-1** (`yfinance/bars/vix_etp/1d`, issue, since 2026-12-13) — VXZ is excluded from the owner's sign-off of 2026-12-13. It did not trade on 168 sessions of 2018 and on 2019-01-02, so those closes are old prices: the correlation with its index is 0.16 in 2018 and 0.93 to 0.99 a year from 2019. This is the dataset's one FAIL.
   - workaround: research.load refuses VXZ. VIXM tracks the same index from 2011.
 - **ETP-KI-2** (`yfinance/bars/vix_etp/1d`, issue, since 2026-12-12) — UVXY volume is rounded away by Yahoo's split adjustment until 2015-05-19 (eleven-digit split factor; 576 sessions show zero).
@@ -190,6 +192,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - workaround: use eps_norm_* or eps_gaap_* throughout, both are stored
 
 ## Log
+
+### 2026-12-28
+
+- `issue` `yfinance/bars/etf_us/1d` **dividend-gaps** — Yahoo's dividend list has gaps and doubled rows: by each fund's own calendar 92 places (82 missing, 10 paid twice), of which 27 rows in 23 funds are proven vendor errors (22 missing, 5 too many), 4 are the fund's own doing and 61 are not settled. ret_total is built from this list. With the 27 rows put right no verdict or gate of a recorded check changes; the largest change of a review is Sharpe 0.520 to 0.526. ([ref](history/2026-12-28_etf_dividend_gaps.md))
 
 ### 2026-12-27
 
