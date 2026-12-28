@@ -157,3 +157,5 @@ knowledge/studies/2026-12-22_near-miss-review/data/
 
 # G244: values derived from CME settles stay on the owner's Mac
 knowledge/studies/2026-12-22_exploration_currency-carry/data/
+# G304: numbers derived from CME settles, and the owner's page with them, stay on this Mac
+knowledge/studies/2026-12-27_eda_hurried-funds/data/
