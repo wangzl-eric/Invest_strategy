@@ -12,22 +12,33 @@ readings:
     E-09:
       question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
         it is not?'
-      quote: '公布日平均比平常日多赚约 3.5 个基点'
-      answer: '对手是同一只基金自己的平常日，波动都调到一年 8%，所以风险和基金都一样。不公平的地方是成本：公布日要进出，平常日不用，这 3.5 个基点还没扣。扣了以后，普通股票基金小额买卖就盖不住（8.3 对 9.5 个基点）。'
+      quote: 公布日平均比平常日多赚约 3.5 个基点
+      answer: 对手是同一只基金自己的平常日，波动都调到一年 8%，所以风险和基金都一样。不公平的地方是成本：公布日要进出，平常日不用，这 3.5 个基点还没扣。扣了以后，普通股票基金小额买卖就盖不住（8.3 对
+        9.5 个基点）。
     E-10:
       question: Which number would come out like this whatever the market did, because of how it is built or picked?
-      quote: '一部分公布日落在熊市'
-      answer: '9.9% 只说明公布日和熊市重合多少，和公布日赚不赚无关，页面写的是说不清。零利率那一行两边都是 2 个基点，利率不动时本来就会这样。三次看收益的正数不是算法带出来的。'
+      quote: 一部分公布日落在熊市
+      answer: 9.9% 只说明公布日和熊市重合多少，和公布日赚不赚无关，页面写的是说不清。零利率那一行两边都是 2 个基点，利率不动时本来就会这样。三次看收益的正数不是算法带出来的。
     E-11:
       question: What is left of the main result without its best year or episode? Give the number.
-      quote: '0.09 倍，t 值 1.87'
-      answer: '页面没有去掉最好一年的数。最接近的是只看 2015 到 2021 年：0.09 倍，t 1.87，没有到 2。议息日单独看是 0.18 倍，另外两种公布日合起来剩多少，页面没有给，要补就得再看一次收益。'
+      quote: 0.09 倍，t 值 1.87
+      answer: 页面没有去掉最好一年的数。最接近的是只看 2015 到 2021 年：0.09 倍，t 1.87，没有到 2。议息日单独看是 0.18 倍，另外两种公布日合起来剩多少，页面没有给，要补就得再看一次收益。
     E-12:
       question: Which choice (period, group, version, line) was made after seeing the result, and does the page
         say so?
-      quote: '那是看过三次结果才挑出来的做法'
-      answer: '只做议息日是看完三次结果才挑的，页面在建议那一段写明了，决定里也说不做。三次检验本身是先写好再跑的，和账本第 35 到 37 行对得上。'
+      quote: 那是看过三次结果才挑出来的做法
+      answer: 只做议息日是看完三次结果才挑的，页面在建议那一段写明了，决定里也说不做。三次检验本身是先写好再跑的，和账本第 35 到 37 行对得上。
     E-13:
       question: Which sentence explains instead of measuring, and which data would show it?
-      quote: '像是有人提前买保险、事后松手'
-      answer: '这是解释，没有量。VIX 公布日跌 2.2% 是量到的，但议息前一天只升 0.2%，t 0.36，分不清。要看得有公布前后期权的成交和持仓，按买卖方分开。'
+      quote: 像是有人提前买保险、事后松手
+      answer: 这是解释，没有量。VIX 公布日跌 2.2% 是量到的，但议息前一天只升 0.2%，t 0.36，分不清。要看得有公布前后期权的成交和持仓，按买卖方分开。
+  again:
+  - 'on': '2026-12-28'
+    by: 研究主管
+    why: Only two sentences on who dropped the card were reworded for the friends' edition; no number and no conclusion
+      changed.
+    words:
+      knowledge/studies/2026-12-07_eda_idea075_macro_announcement_days/2026-12-07_IDEA-075_宏观公布日报酬_数据探索.html:
+      - dea6ec504e
+      - 68a2efb00d
+      - b44f4db55e
