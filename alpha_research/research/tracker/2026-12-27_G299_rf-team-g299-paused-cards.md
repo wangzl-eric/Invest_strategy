@@ -45,3 +45,13 @@
   `2026-12-24_what_gets_in`: t 3.1 for IDEA-097. The line that says when an English original was last changed now also counts a
   dated pause or drop (`mdhtml.py`, test added; pages of IDEA-058, IDEA-061 and IDEA-075).
 - Status: COMPLETE
+
+### 2026-12-28 — G299: eight sentences of the second reader on four pages, after merging main (text agent)
+- `origin/main` merged in. Then eight sentences corrected against the saved results, nothing run again. IDEA-103: the trend
+  score first turns short after 1 to 12 months, median 6 (not "6 on average"); monthly A missed November 2008 only; two
+  variants are no worse than no insurance in 2008, not one; the one-month vote does nothing for A in 1977-81 (two pages).
+  IDEA-106: the count of five slowdowns says 2021-05 is left out; the sign in downtrend months is inferred, not certain;
+  15 of 20 is any fall, 10 of 20 a fall of 0.5 or more. The same statements in `eda.md`, `study.yaml`, `eda.ipynb`, the
+  builders, the card and `card_reasons_zh.yaml`.
+- Five pages and the IDEA-106 card wait for a second reading.
+- Status: IN PROGRESS
