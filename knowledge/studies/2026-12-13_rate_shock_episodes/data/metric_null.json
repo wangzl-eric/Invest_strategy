@@ -1,0 +1,50 @@
+{
+ "draws": 1000,
+ "line_t": 2.34,
+ "nominal": 0.0168,
+ "crisis_months": 16,
+ "rows": [
+  {
+   "share_out": 0.12,
+   "spell": 25,
+   "metric": "crisis months",
+   "mean_t": -0.11,
+   "pass_share": 0.0
+  },
+  {
+   "share_out": 0.12,
+   "spell": 25,
+   "metric": "sharpe",
+   "mean_t": -0.19,
+   "pass_share": 0.005
+  },
+  {
+   "share_out": 0.3,
+   "spell": 40,
+   "metric": "crisis months",
+   "mean_t": 0.84,
+   "pass_share": 0.02
+  },
+  {
+   "share_out": 0.3,
+   "spell": 40,
+   "metric": "sharpe",
+   "mean_t": -0.2,
+   "pass_share": 0.004
+  },
+  {
+   "share_out": 0.5,
+   "spell": 60,
+   "metric": "crisis months",
+   "mean_t": 1.3,
+   "pass_share": 0.101
+  },
+  {
+   "share_out": 0.5,
+   "spell": 60,
+   "metric": "sharpe",
+   "mean_t": -0.24,
+   "pass_share": 0.003
+  }
+ ]
+}

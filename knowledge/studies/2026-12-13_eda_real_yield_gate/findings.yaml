@@ -1,0 +1,35 @@
+study: 2026-12-13_eda_real_yield_gate
+card: IDEA-092
+findings:
+  - zh: "实际利率跳升时，几组债券一起跌：2012 年以来的 17 次跳升里，不择时底仓（五类资产各担一样多的风险，不看趋势）有 16 次亏钱。"
+    where: "§What the rule is, what it was meant to protect"
+    product: [multi_asset, rates, credit]
+    driver: [rates]
+    who_pays: "同时拿着几组债券的人"
+    when: during_stress
+    evidence: also_2022_2025
+    use: risk_warning
+  - zh: "实际利率跳上去以后才卖债券，2012 到 2021 年 26 次里只有 4 次卖对，平均每次亏掉组合的 0.41%。"
+    where: "§8 Conclusion; look_core_bonds row"
+    product: [rates, credit]
+    driver: [rates]
+    who_pays: "跳升之后才卖的人"
+    when: after_stress
+    evidence: training_only
+    use: risk_warning
+  - zh: "1990 年以前还没有实际利率，看普通 10 年期利率：报警后更容易接着涨很久，90 次里有 18 次离场超过两个月；2012 到 2021 年看实际利率，27 次（把给出想法的三段行情也算在内）里只有 2 次。"
+    where: "§Key evidence"
+    product: [rates]
+    driver: [rates, business_cycle]
+    who_pays: "无"
+    when: during_stress
+    evidence: training_only
+    use: none
+  - zh: "2012 到 2021 年，报警后一个月里债券比现金多赚了组合的 0.34%，平常的一个月是 0.16%；1963 到 2002 年按普通 10 年期利率看正好相反，所以反过来买也不能当规则。"
+    where: "§Other patterns seen (observed, not tested)"
+    product: [rates, credit]
+    driver: [rates]
+    who_pays: "无"
+    when: after_stress
+    evidence: training_only
+    use: none

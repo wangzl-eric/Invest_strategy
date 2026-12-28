@@ -1,0 +1,45 @@
+schema: second_reader/1
+readings:
+- author: rf-team
+  read_by: Claude, second reading agent (G319)
+  'on': '2026-12-28'
+  words:
+    knowledge/studies/2026-12-13_rate_shock_episodes/report/2026-12-13_IDEA-092_实际利率跳升时底仓的亏损_事件研究.html:
+    - 85ea7cb501
+    - b324afd22c
+    - 38dc95032e
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: All four are net of the same costs.
+      answer: 四条曲线同一段日子、同样的成本、调到同一波动，这一点公平。不公平的是年代：这十三年美股一路涨、债券最差，页面自己也说了，不择时底仓的夏普到 2021 年 11 月是 0.53，到 2025 年 3
+        月只剩 0.14，所以不能拿它断定底仓不如 60/40。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: In the 17 jumps of 0.4 points or more since 2012, the book without its trend gate lost in 16, by 3.1%
+        on average.
+      answer: 这个数大半是定义带来的：跳升是事后从最低点量到最高点，组合七成多的钱在债券上，利率涨的时候当然亏。它说明风险压在哪里，不说明能躲开。算得上发现的是亏多少，以及最深的十次下跌全都碰上实际利率上升，而随机挑同样长的日子只有五次。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: March 2020 7.3%
+      answer: 我用保存的数重算：去掉 2020 年 3 月，不择时底仓在剩下 16 次跳升里亏了 15 次，平均亏 2.7%（原来 3.1%）；有趋势规则的那本平均只亏 0.2%（原来 0.6%）。主要结论不靠这一次。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: these five stretches are where the idea comes from, so they cannot also be its test.
+      answer: 五段行情是看过亏损以后挑的，跳升的起止日也是事后才知道，页面两处都说了，还说明这些只能提出想法、不能证明。预警信号用的是整数门槛，页面说没有调过。后来的检验也把其中 2013、2018、2021
+        年三段剔除了。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: The gate is what saved the recorded book in slow shocks.
+      answer: 这句是解释，只有一部分量过：2022 年有趋势规则的那本从 2 月 1 日起 95% 是现金，赚 0.5%，没有规则的亏 13.1%。可是两本能用的资金上限也不同（一倍对一倍半）。要坐实，得让两本用同一上限，只差趋势规则，再比每次慢跌。
+  again:
+  - 'on': '2026-12-28'
+    by: 研究主管
+    why: 'Only the lead''s box was added: a short Chinese summary of the page in words, no number changed.'
+    words:
+      knowledge/studies/2026-12-13_rate_shock_episodes/report/2026-12-13_IDEA-092_实际利率跳升时底仓的亏损_事件研究.html:
+      - 85ea7cb501
+      - 6dc7858d58
+      - ce3aed7511
