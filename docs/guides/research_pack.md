@@ -102,6 +102,10 @@ and report. A formal review is packed by `build` on its pool manifest: the run i
 reproduce the recorded data hashes, effective weights, primary returns, battery, replay and every
 gate before anything is saved. Runs from before the native replay (September 2026) are listed as
 `SKIP … legacy run`: today's pipeline cannot reproduce them, and re-running one is a new trial.
+A spec that was never run (committed before its trial, or replaced before it got one) is listed by
+`--all` as `SKIP … never run`. That needs the absence of every trace: no pack file beside the spec, no
+run or dry-run folder and no ledger row under its id, in a ledger that can be read and is not empty.
+With any trace, or any doubt, the spec is checked and a missing pack fails.
 
 ## Replay and backfill
 

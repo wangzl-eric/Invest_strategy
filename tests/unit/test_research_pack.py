@@ -217,3 +217,95 @@ def test_report_carries_the_fingerprint_and_check_flags_drift(ledger, runs, tmp_
     assert not drift["ok"] and any(
         "report.md fingerprint" in p for p in drift["problems"]
     )
+
+
+def _spec_file(folder, signal_id, **over):
+    path = folder / signal_id / "signal.yaml"
+    path.parent.mkdir()
+    path.write_text(_manifest(signal_id=signal_id, **over).to_yaml())
+    return path
+
+
+def _ledger_row(ledger, manifest):
+    ledger.record(
+        signal_id=manifest.signal_id,
+        family=manifest.family,
+        spec_hash=manifest.spec_hash(),
+        evidence_tier="novel",
+        primary_horizon=manifest.primary_horizon,
+        research_clock=CLOCK,
+        ic_mean=0.01,
+        ic_tstat=1.0,
+        p_value=0.2,
+        bh_adjusted_p=0.2,
+        n_family_specs=1,
+        verdict="FAIL",
+        idea_ids="",
+    )
+
+
+def test_check_all_skips_only_the_spec_that_was_never_run(ledger, runs, tmp_path):
+    """A spec that waits for its trial is named and skipped; a recorded one without its
+    stages stays red, and so does a spec edited after its trial."""
+    from alpha_research.research_pack.__main__ import _targets
+
+    waiting = _spec_file(tmp_path, "waiting")
+    recorded = _spec_file(tmp_path, "recorded")
+    edited = _spec_file(tmp_path, "edited", primary_horizon=5)
+    _ledger_row(ledger, _manifest(signal_id="recorded"))
+    _ledger_row(ledger, _manifest(signal_id="edited"))  # the trial used another version
+
+    todo, skipped = _targets(
+        [waiting, recorded, edited], None, every=True, ledger=ledger
+    )
+    assert todo == [(recorded, None), (edited, None)]
+    assert skipped == [("waiting", "never run: no trial to check")]
+    assert not check_screen(recorded, ledger=ledger)["ok"]
+    assert not check_screen(edited, ledger=ledger)["ok"]
+    # named on the command line, the spec is checked and says what is missing
+    assert _targets([waiting], None, ledger=ledger) == ([(waiting, None)], [])
+    assert "no saved stages" in check_screen(waiting, ledger=ledger)["problems"][0]
+
+
+@pytest.mark.parametrize(
+    "trace",
+    ["report.md", "notebook.ipynb", "failtest.md", "failtest.json"]
+    + ["run folder", "old run folder", "dry-run folder"],
+)
+def test_any_trace_of_a_run_keeps_the_spec_in_the_check(ledger, runs, tmp_path, trace):
+    from alpha_research.research_pack.__main__ import never_run
+
+    _ledger_row(ledger, _manifest(signal_id="another"))
+    spec = _spec_file(tmp_path, "waiting")
+    assert never_run(spec, "screen", ledger=ledger)
+
+    current = run_dir(_manifest(signal_id="waiting"))
+    folders = {
+        "run folder": current,
+        "old run folder": current.parent / "0123abcd",
+        "dry-run folder": runs / "_dry" / "waiting" / current.name,
+    }
+    if trace in folders:
+        folders[trace].mkdir(parents=True)
+    else:
+        (spec.parent / trace).write_text("x")
+    assert not never_run(spec, "screen", ledger=ledger)
+    assert not check_screen(spec, ledger=ledger)["ok"]
+
+
+def test_doubt_keeps_the_spec_in_the_check(ledger, runs, tmp_path):
+    from alpha_research.research_pack.__main__ import never_run
+
+    class Broken:
+        def family_summary(self, family=None):
+            raise RuntimeError("locked")
+
+    spec = _spec_file(tmp_path, "waiting")
+    assert not never_run(spec, "screen", ledger=Broken())
+    assert not never_run(
+        spec, "screen", ledger=ledger
+    )  # an empty ledger proves nothing
+    _ledger_row(ledger, _manifest(signal_id="another"))
+    assert never_run(spec, "screen", ledger=ledger)
+    spec.write_text("not: a spec")
+    assert not never_run(spec, "screen", ledger=ledger)
