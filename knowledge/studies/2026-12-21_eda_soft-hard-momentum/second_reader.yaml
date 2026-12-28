@@ -1,0 +1,33 @@
+schema: second_reader/1
+readings:
+- author: G299 text agent
+  read_by: G299 second reader 3
+  'on': '2026-12-28'
+  words:
+    knowledge/studies/2026-12-21_eda_soft-hard-momentum/2026-12-21_IDEA-106_问卷动能落后减仓_数据探索.html:
+    - 52e0d947b9
+    - d1d99ff72c
+    - 200e6818fe
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: '亮灯之后一个月，股票比不亮灯的月份还多赚 0.09 个百分点'
+      answer: '比的是同一批月份里亮灯和不亮灯两组，同样扣现金利息，没有调风险，也没扣减仓的成本。扣了成本对减仓只会更不利，所以不减的结论不变。'
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: '其中约三分之一是实际数据自己“涨多了会回落”'
+      answer: '问卷减实际数据这个差距里含有实际数据本身的高低，实际数据偏高时之后自然回落。页面量了这部分，扣掉后 t 从 4.85、6.18 降到 2.92、3.3。'
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: '不算 2021-05（那次是疫情后从高位回落），后来真的转差的五次里，亮灯时有四次股价已比高点低 6.6% 到 36.3%。'
+      answer: '去掉新冠后那一次，剩五次转差，四次亮灯时股价已跌 6.6% 到 36.3%。收益差本来在零附近（-0.09 个点），没有靠某一段撑起的好处。问卷领先的 t 去掉最大一段后是多少，页面没给，我也没算。'
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: '它是看到结果以后才被当成主意的，用的又是同一批月份。'
+      answer: '只在上升趋势里减仓和 IDEA-107 的加一条件，都是看过结果后挑的，页面都写了。“经济明显变差”的 0.5 分线也让 15 个月变成 10 个月，页面两个数都给了。'
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: '这是推出来的平均数，没有直接量过，也没有数过有几次反弹。'
+      answer: '趋势向下的 63 个月里亮灯后更高，是从两个平均数推的。我用存下的亮灯状态和 SPY 10 个月均线数过：到 2021 年 11 月，趋势向下的月份亮灯占 46%，向上占 54%，不相等但差得不多，方向仍很可能成立。要直接量就得再看一次收益。'

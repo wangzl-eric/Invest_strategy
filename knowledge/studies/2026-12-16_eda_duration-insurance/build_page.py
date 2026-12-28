@@ -265,6 +265,9 @@ td,th{border:1px solid #ddd;padding:4px 8px;text-align:left}th{background:#f4f4f
 .fix{background:#fffbe6;border-left:4px solid #e0a800;padding:8px 14px}.notation h3{font-size:14px;margin:8px 0 2px}.notation table{font-size:12.5px}"""
     a, b = pp["A"], pp["B"]
     pl, pa, pb = p6["plain"], p6["A"], p6["B"]
+    ga, gb = (
+        [v for k, v in x["groups"].items() if k != "1965-81 secular"] for x in (a, b)
+    )
     body = f"""
 <h1>利率一直涨的时候，跟着趋势减掉国债，能当保险吗？1963 到 2021 年（IDEA-103）</h1>
 <p class='note'>2026-12-16 · 数据只读到 2021 年底 · 计划写在读数据之前</p>
@@ -273,7 +276,7 @@ td,th{border:1px solid #ddd;padding:4px 8px;text-align:left}th{background:#f4f4f
 ① <b>单只十年期上，它确实是保险。</b>趋势说涨，之后也多半涨：和之后 1、3、6 个月收益的一致程度（IC，0 是瞎猜，1 是全对）是 {lk['P7-1']['ic_mean']:.3f}（t 值 3.1）、{lk['P7-2']['ic_mean']:.3f}（t 值 2.7）、{lk['P7-3']['ic_mean']:.3f}（t 值 2.3），2 以上才算看得清（2026-12-24 更正：账本记的是 {lk['P7-1']['t']:.1f}、{lk['P7-2']['t']:.1f}、{lk['P7-3']['t']:.1f}，那次把交易日数当成了行数）。
 1963–2021 一直做多十年期的夏普只有 {sl['L']['sharpe']:.2f}（10% 波动下最大回撤 {pc(sl['L']['max_dd'], 0)}），A、B 是 {sl['A']['sharpe']:.2f} 和 {sl['B']['sharpe']:.2f}，回撤减半。
 9 个熊市组都赔付，但熊市是事后按下跌挑出来的，这几乎是必然的，不算证据。<br>
-② <b>但保费很贵，钱主要来自一段。</b>1965–81 长熊市一组赔了 {pc(a['groups']['1965-81 secular'], 0)}（A）和 {pc(b['groups']['1965-81 secular'], 0)}（B），之后每组只有 {pc(min(v for k, v in a['groups'].items() if k != '1965-81 secular'), 0)} 到 {pc(max(v for k, v in b['groups'].items() if k != '1965-81 secular'), 0)}。
+② <b>但保费很贵，钱主要来自一段。</b>1965–81 长熊市一组赔了 {pc(a['groups']['1965-81 secular'], 0)}（A）和 {pc(b['groups']['1965-81 secular'], 0)}（B），之后每组只有 {pc(min(ga + gb), 0)} 到 {pc(max(ga + gb), 0)}（A 是 {pc(min(ga), 0)} 到 {pc(max(ga), 0)}，B 是 {pc(min(gb), 0)} 到 {pc(max(gb), 0)}）。
 去掉 1965–81 后，赔付只收回保费的 {a['ratio_ex_secular']:.0%}（A、B 都是）。1982–2021 的长牛市里，一直做多夏普 {r['sleeve_1982_2021']['L']['sharpe']:.2f}，A {r['sleeve_1982_2021']['A']['sharpe']:.2f}，B {r['sleeve_1982_2021']['B']['sharpe']:.2f}。<br>
 ③ <b>放进 60/40 的债券一侧，好处几乎看不出。</b>A：回撤 {pc(pa['max_dd'])} 对 {pc(pl['max_dd'])}，卡玛 {pa['calmar']:.3f} 对 {pl['calmar']:.3f}；B：{pc(pb['max_dd'])}，{pb['calmar']:.3f}。
 卡玛几乎一样（都是 0.11 左右），这一点点好处靠的是一段回撤（1968-11 至 1974-10，股债一起跌，A 把它缩小了），而且只有计划定的 12 个月回看达标；1982–2021 年加了保险反而更差。<br>
@@ -289,10 +292,10 @@ td,th{border:1px solid #ddd;padding:4px 8px;text-align:left}th{background:#f4f4f
 {n_pos}</details>
 <h2>2. 熊市先定好，再看收益</h2>
 {t_bears}
-<p><b>直觉：</b>熊市里十年期的月度收益确实有趋势：12 个月方差比 1.60（z 2.36，比 1 大说明涨跌会延续），熊市以外是 1.11（z 0.49）。不过熊市是事后按跌得久、跌得深挑出来的，里面有趋势、离场能少亏，几乎是必然的；所有月份放在一起只有 1.12（z 0.67）。但趋势分平均要 6 个月才第一次翻成做空，熊市月份里只有 44% 在做空；每段熊市见顶后它还要多空一个月，那个月平均亏掉 0.7% 到 5.8%。</p>
+<p><b>直觉：</b>熊市里十年期的月度收益确实有趋势：12 个月方差比 1.60（z 2.36，比 1 大说明涨跌会延续），熊市以外是 1.11（z 0.49）。不过熊市是事后按跌得久、跌得深挑出来的，里面有趋势、离场能少亏，几乎是必然的；所有月份放在一起只有 1.12（z 0.67）。但趋势分要 1 到 12 个月才第一次翻成做空，中位数是 6 个月（平均约 6.6 个月），熊市月份里只有 44% 在做空；每段熊市见顶后它还要多空一个月，那个月亏掉 0.7% 到 5.8%。</p>
 <h2>3. 三次看未来收益的检验</h2>
 {t_looks}
-<p><b>直觉：</b>一致程度 0.10 很弱，但 59 年、707 个月加起来 t 有 3.2。这些数里含 1977–81，那段已经知道是赚钱的。</p>
+<p><b>直觉：</b>一致程度 0.10 很弱，但 59 年、707 个月加起来 t 有 3.1（账本当时记的是 3.2，已更正）。这些数里含 1977–81，那段已经知道是赚钱的。</p>
 <h2>4. 单只十年期：保险本身</h2>
 {c1}
 {t_s}

@@ -102,8 +102,8 @@ From the card, with what the data showed:
 - `qe_expanding` (central-bank buying lifts stocks whatever the data say): state on in 50% of 94 QE months; next-month SPY
   excess 1.19% with the state on against 0.92% off (45 and 47 months, to 2021): the cut cost money in QE months.
 - false alarms 2022-2025 (not measurable as a proxy): the state was on in 26 of 45 months; in 15 of the 20 with a
-  6-month outcome, activity momentum did fall afterwards. In activity terms these were not false alarms; their cost in
-  returns is the holdout's to say.
+  6-month outcome, activity momentum did fall afterwards, by any amount; by the 0.5 or more that the page calls a clear
+  fall, in 10. So in activity terms the answer depends on the line taken; their cost in returns is the holdout's to say.
 - New, from the data (observed, not tested): the state is mostly on in mid-cycle soft patches (2010-07 to 2012-07,
   2015-01 to 2016-06, 2018-06 to 2020-01) in which activity momentum fell little, if at all, six months later.
 
@@ -146,43 +146,81 @@ Reason: the survey lead over activity holds in real time (links who and trace), 
 months where the 10-month trend still says hold (P7-3 t 1.64, p 0.050, BH 0.227; recorded as 1.97 and 0.11), so the narrower test is the gap as a cut inside uptrends, as a new card in the
 same family, not the card's spec as written.
 Concluded: 2026-12-21
-Lead decision: narrow, accepted as a derived card only (lead, 2026-12-21). IDEA-106 stops at the EDA and gets no spec as carded. The derived card, IDEA-107, takes the split section 9 found: surveys below their own average and below activity ($S < 0$ and $G < 0$; 5 of 6 large-fall spells against 7 of 15 soft patches). It was chosen after these looks, counts as a new trial in family macro_regime, can only be judged once on 2022 onward and joined the queue then. IDEA-107 was closed on 2026-12-23 without an EDA plan or a data run: it would be one more switch for the base book, resting on 45 months without a recession.
+Lead decision: close (lead, 2026-12-27). Surveys do turn before the economy, but shares had usually fallen already: of
+the five times the rule came on before a real slowdown (2021-05, a fall from the post-COVID boom, is not counted), the
+US stock fund was already 6.6% to 36.3% below its high in four. Over all months stocks were not paid for the cut (t -0.17). One version is left and is not carried forward: act
+only in an uptrend. It was a check written before the data, became an idea only after its result was seen, and reads the
+same months; the evidence is weak once the tries are counted (t 1.64, p 0.050, 0.227 after counting). The research
+direction (`docs/plans/2026-12-24_research_direction/`) stops new switches for the base book. The idea can come back as
+a new card with data nobody has used.
+
+The version not carried forward, in detail (2026-12-27): the recommendation above names the gap as a cut inside
+uptrends, and section 9 ranks it first. The one derived card accepted on 2026-12-21 was IDEA-107, which took the
+second-ranked split, so the uptrend version was never carded. It was the plan's failure check, written before any
+data and counted as one of the three looks (P7-3: the sign the plan asked for, t 1.64, p 0.050, BH 0.227). Making
+it the idea came after seeing the result, so a later try would be a new card that counts these looks. It names
+nobody who must trade, and the returns not yet read, 2022-01 to 2025-09, are 45 months without a recession.
+
+Earlier decision: narrow, accepted as a derived card only (lead, 2026-12-21). IDEA-106 stops at the EDA and gets no spec as carded. The derived card, IDEA-107, takes the split section 9 found: surveys below their own average and below activity ($S < 0$ and $G < 0$; 5 of 6 large-fall spells against 7 of 15 soft patches). It was chosen after these looks, counts as a new trial in family macro_regime, can only be judged once on 2022 onward and joined the queue then. IDEA-107 was closed on 2026-12-23 without an EDA plan or a data run: it would be one more switch for the base book, resting on 45 months without a recession.
 
 ## 9. Failure review
 
+*Written after the looks: first on 2026-12-21, deepened on 2026-12-27 from saved files only (no new look, no run, no stock
+or credit return after 2021-12-31). The t values are the corrected ones (G238); the first recorded ones stand beside them.*
+
+The idea holds on the economy and fails on prices: surveys do see the turn before jobs and output, but stocks were not
+paid for the cut. The payer was meant to be an investor who holds full risk until jobs and output confirm. Nobody forces
+that investor to wait: surveys are free and public. That is our reading; no saved file tests it.
+
 ### Where it failed
 
-The returns link, at the stock leg: P7-1 slope -0.00047 (t -0.17; recorded -0.26) against the plan's line "slope > 0". Months cut earned
-about 0.09 points more over 21 sessions than months held. Credit (P7-2) has the expected sign but is a third of a
-standard error from zero. The links before it held: the gap leads activity (t 4.85 and 6.18; 2.92 and 3.30 beyond mean
-reversion), in real time.
+The returns link, at the stock leg: P7-1 slope -0.00047 (t -0.17; recorded -0.26) against the plan's line "slope > 0",
+246 month ends, 2001-06 to 2021-11. Months cut earned about 0.09 points more over 21 sessions than months held. Credit
+(P7-2, 167 month ends from 2008) has the expected sign but is a third of a standard error from zero. The links before it
+held: the gap leads activity (t 4.85 and 6.18 at 3 and 6 months; 2.92 and 3.30 with activity's own level held fixed), on
+data as first published, and surveys were out first in 91% of 126 months.
 
 ### Why, in the data
 
-Case by case, the 21 spells of the state that started by 2021 (145 months, of which 17 fall in 2022-23 because the last spell runs to 2023-05; within 2001-06 to 2021-12 the state is on 128 of 247 month ends), read on activity and on prices before onset, no return after
-each onset (that would be a fourth look):
+Case by case, the 21 spells of the state that started by 2021 (145 months, of which 17 fall in 2022-23 because the last
+spell runs to 2023-05; within 2001-06 to 2021-12 the state is on 128 of 247 month ends), read on activity and on prices
+before onset, no return after each onset (that would be a fourth look):
 
-- **6 spells (36 months) came before a large fall in activity momentum** (6-month change of $H$ at or below -0.5):
-  2006-04, 2007-12 to 2008-03, 2008-06 to 2008-08, 2008-10, 2020-03 to 2020-04, 2021-05 to 2023-05 (post-COVID
-  normalisation, $H$ at onset +4.98). These are the cases the card describes.
-- **15 spells (109 months) were soft patches**: activity momentum moved between -0.35 and +1.55 in the next six months.
-  The long ones are 2010-07 to 2012-07 (25 months, -0.03), 2015-01 to 2016-06 (18 months, -0.09) and 2018-06 to 2020-01
-  (20 months, -0.34), all bull markets. 8 of them (71 months) started with surveys above their own average ($S > 0$):
-  the gap opened because activity was even stronger, not because surveys fell.
+| | spells | months | surveys below their own average at the start |
+|---|---|---|---|
+| activity momentum fell clearly within six months (by 0.5 or more) | 6 | 36 | 5 of 6 |
+| it did not | 15 | 109 | 7 of 15 |
+
+- **Most of the time there was nothing to be warned of.** The 6 spells with a large fall are 2006-04, 2007-12 to 2008-03,
+  2008-06 to 2008-08, 2008-10, 2020-03 to 2020-04 and 2021-05 to 2023-05 (post-COVID normalisation, $H$ at onset +4.98).
+  In the other 15, activity momentum moved between -0.35 and +1.55 in the next six months. 83 of the 145 months fall in
+  eight spells between 2010-07 and 2020-01, none followed by a clear fall; the long ones are 2010-07 to 2012-07
+  (25 months, -0.03), 2015-01 to 2016-06 (18 months, -0.09) and 2018-06 to 2020-01 (20 months, -0.34), all bull markets.
+- **In 8 of the 15 spells without a fall, surveys were above their own average** ($S > 0$) when the rule came on: the gap
+  opened because activity was even stronger, not because surveys fell. That is not a warning.
+- **In the real downturns the rule was often late.** The US stock fund was below its high at onset by 0% (2006-04), 6.6%
+  (2007-12), 18.2% (2008-06), 36.3% (2008-10) and 23.8% (2020-03); 2021-05 (0.5%) was a fall from the post-COVID boom,
+  not a downturn. The state was off when stocks peaked in October 2007, on at the peak of 19 February 2020 as the last
+  month of a long soft patch, and off again at the bottom of 23 March (`results/panels.json`, P4). Our reading: only
+  2007-12 and the single month of 2006-04 came early enough in a weakening economy to help.
 - **Not old price news:** the gap's correlation with SPY's past 6-month excess return is -0.01 and past returns are the
-  same in state and no-state months (4.2% and 4.1%). The survey score alone does track past stocks (0.48).
+  same in state and no-state months (4.2% and 4.1%). The survey score alone does track past stocks (0.48): by the time
+  surveys are weak in their own right, shares have often moved.
+- **Central-bank buying:** in those months stocks earned 1.19% in the next month with the state on and 0.92% with it off
+  (45 and 47 months, to 2021). A description, no test.
 - What tells the cases apart, in the data: 5 of the 6 large-fall spells started with surveys below their own average
   ($S$ from -0.24 to -2.08; the sixth, 2021-05, is the post-COVID base effect with $S$ = +2.69 and $H$ = +4.98), against
   7 of the 15 soft patches. The looks cannot be split further without a new look. The one split pre-declared,
   P7-3 (trend still up), is where the cut paid: 0.81 points per 21 sessions between months held and months cut. Since
-  P7-1 over all 246 months is about zero, the 63 months where the trend was already down must go the other way; that is
-  arithmetic on recorded looks, not a measured number.
+  P7-1 over all 246 months is about zero, the 63 months where the trend was already down very likely go the other way (the
+  share of state months is not far apart in the two groups); it is inferred from recorded looks, not measured.
 - `/event-study` needs a saved run; an EDA has none (no backtest is allowed before the spec), so no episode chart.
 
 ### Scope comparison
 
 Choices the hypothesis fixed, the same month ends and the same yardstick (half the 21-session excess-return difference
-between months held and months cut, train to 2021-11; recorded looks only, t as recorded; with the right lag -0.17, +0.33 and +1.64):
+between months held and months cut, train to 2021-11; recorded looks only, t as recorded; with the right lag -0.17, +0.33
+and +1.64):
 
 | choice | alternative | n | slope | t |
 |---|---|---|---|---|
@@ -192,18 +230,36 @@ between months held and months cut, train to 2021-11; recorded looks only, t as 
 | soft set: with Michigan (chosen) | regional surveys only | links 1-3 only: lead t 5.00 / 5.92 at 3 / 6 months against 4.85 / 6.18 | n/a | n/a |
 | action: half (chosen) | none, a hedge | not compared: the comparison with the constant fraction at equal volatility is the spec's test | n/a | n/a |
 
+Two rows sit above the chosen one: credit (t 0.33 on the right lag) and inside uptrends (t 1.64). The third is the
+larger: p 0.050, and BH 0.227 after counting the other looks of the family. It was written into the plan as a check
+against failure, not as the idea. These are averages of single months, not portfolios: no
+portfolio was built, so no comparison at equal volatility is claimed.
+
 ### What to add
 
-1. **The gap as a cut inside uptrends** (rank 1). Mechanism: when the trend still says hold, the price has not taken in
-   the slowdown the surveys report; when the trend is already down, the trend rule has cut and the survey state adds
-   only the rebound risk. Changes: the state acts only in months where SPY's 10-month trend is on; it is compared with
-   the trend rule alone and with the constant fraction at equal volatility. Prior: modest; P7-3 is one look (t 1.64, BH 0.227 with the right error lag) and
-   was the plan's failure test, so it is derived after results. Data: in the lake. A new card in `macro_regime`, linked
-   to IDEA-106.
-2. **Recession-type gaps only** (rank 2). Mechanism: the cut should pay when surveys are weak in absolute terms, not only
-   weaker than strong activity. Changes: the state needs $S_t < 0$ as well as $G_t < 0$; that drops the 8 soft patches
-   that began with $S > 0$ (71 months) and keeps 5 of the 6 large-fall spells. Prior: low to modest; six cases to 2021,
-   too few to tell with confidence; derived after results. Data: in the lake.
-3. **Michigan from its own release** (rank 3). Michigan's own release (day 26) beats payrolls; FRED's posting (day 61)
-   never does. Changes: a second vendor with its own check; the grid's regional-only cell shows the lead without
-   Michigan is as strong (t 5.00 / 5.92), so the gain is likely small. Data: Michigan's release archive, not in the lake.
+1. **The gap as a cut inside uptrends** (ranked first). Mechanism: when the trend still says hold, the price has not taken
+   in the slowdown the surveys report; when the trend is already down, the trend rule has cut and the survey state adds
+   only the rebound risk. Changes: the state acts only in months where SPY's 10-month trend is on; it is compared with the
+   trend rule alone and with the constant fraction at equal volatility. Against it: P7-3 is one look, the plan's failure
+   test, so it is derived after results; it names nobody who must trade; the only unread returns are 2022-01 to 2025-09,
+   45 months without a recession; and 74% of the state's months have the trend up (`results/panels.json`, P8), so it
+   would keep most of the soft patches. It was never carded and is not carried forward (lead, 2026-12-27).
+2. **Recession-type gaps only** (ranked second). The state needs $S_t < 0$ as well as $G_t < 0$. This became IDEA-107,
+   closed on 2026-12-23 without a data run. Correction, 2026-12-27: the 71 months this section named are the full length
+   of the eight spells that began with $S > 0$; month by month the condition drops 36 of the 128 months to 2021 and leaves
+   92.
+3. **Michigan from its own release** (ranked third). Michigan's own release (day 26) beats payrolls; FRED's posting
+   (day 61) never does. A second vendor with its own check; the grid's regional-only cell shows the lead without Michigan
+   is as strong, so the gain is likely small. Michigan's release archive is not in the lake.
+
+A better idea needs somebody who must cut risk when activity turns, for example lenders bound by loan terms, and more than
+three recessions to learn from. Worth keeping: surveys lead activity by three to six months in first-published US data.
+It can serve a description of the economy; it says nothing about returns.
+
+### What the saved files cannot answer
+
+- Which spells cost money and which saved it. Returns after each start were left unread on purpose.
+- Whether the effect inside uptrends comes from a few months or from many. Only the total is saved.
+- Whether anyone really waited for the activity data: there are no flows or positions.
+- Whether 2022 to 2025 were false alarms for stocks. In activity terms it depends on the line: activity momentum was lower six
+  months later in 15 of the 20 state months that can be checked, and lower by 0.5 or more in 10. No return after 2021 was read.

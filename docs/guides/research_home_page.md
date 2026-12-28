@@ -370,7 +370,7 @@ tool cannot see: the check below names it.
 #### The Chinese front of a page (G284, 2026-12-23)
 
 The owner reads Chinese pages. English that a tool wrote or that was committed before stays as the record, under
-`英文原文（<day> 写的，原样放在这里）`, or, when the file holds a dated correction from after that day (G291),
+`英文原文（<day> 写的，原样放在这里）`, or, when the file holds a dated correction, or a dated line that paused or dropped the card, from after that day (G291, G299),
 `英文原文（<day> 写的，后来加过带日期的更正，最近一次 <day>）`. The first `<day>` is the day in the page's name (else its
 folder's), and never later than the day git first had the Markdown (G302, 2026-12-27): a page named for the day it was
 renamed does not say the text was written then. Pages already on file change only when they are written again.

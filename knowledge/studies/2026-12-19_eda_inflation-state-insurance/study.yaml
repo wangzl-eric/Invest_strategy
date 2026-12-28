@@ -23,5 +23,5 @@ inputs:
     note: "sandbox only until the owner signs off (DX152 does not cover these 8 series); monthly averages, share prices without dividends"
 report: 2026-12-19_IDEA-104_通胀状态买保险_数据探索.html
 ideas: [IDEA-104]
-verdict: "narrow: on CA, AU, FR, SE the 12-month vote predicts bonds in the positive-correlation state only weakly (P7-1 t 1.03; P7-2 t -0.87); no spec"
-next_step: "none here: lead decision 2026-12-19 is narrow, no spec and no further trial; the rising-rate or inflation state is an untested lead on IDEA-104, pointed to from IDEA-099"
+verdict: "close (lead, 2026-12-27): on CA, AU, FR, SE the 12-month vote predicts bonds in the positive-correlation state only weakly (P7-1 t 1.03; P7-2 t -0.87); on US and DE, where the idea was found, it shows only before 1982 (split chosen after the results), on the UK in neither era; no spec"
+next_step: "none: IDEA-104 closed (lead, 2026-12-27). The rising-rate or inflation state is recorded on the card as untested and would need a new card; IDEA-099, which pointed to it, is closed too."

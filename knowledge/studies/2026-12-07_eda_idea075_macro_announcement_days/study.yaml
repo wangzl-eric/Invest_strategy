@@ -22,4 +22,4 @@ inputs:
 report: eda.md
 ideas: [IDEA-075]
 verdict: "Inconclusive by the plan's rule (pressure link +0.02 of its +0.03 line), but the trace holds (VIX falls over every kind, FOMC t -3.6) and the three training looks are positive: P7-1 t 2.36, P7-2 FOMC t 2.86, P7-3 2015-2021 t 1.87. The EDA recommended a spec; the lead closed it, confirmed 2026-12-23: the gain per release day does not cover the cost of trading every one."
-next_step: "None: closed, confirmed 2026-12-23 (lead). Only Fed decision days on the years from 2022 are left to ask, and that needs the owner's word."
+next_step: "None: closed, confirmed 2026-12-23 (lead). The owner dropped the card for good on 2026-12-27 (DX205), Fed decision days included: nothing is left to test; the exploration is kept (DX179)."

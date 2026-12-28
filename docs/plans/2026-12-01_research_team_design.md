@@ -301,3 +301,13 @@ proposal, and the share report.
 - **DX94.** Every researcher runs on Opus 5.5 at high effort for all work, finalization included (a trial, a
   formal review, a final report or close memo). DX91's max tier is gone; a researcher runs at max only on the
   owner's word. Amends DX91 and DX77. The owner, word for word: "把研究员effort降到high".
+
+## 17. Decisions of 2026-12-27 and 2026-12-28 on sessions, models and effort (DX209, DX215, DX220)
+
+- **DX209.** A researcher whose work is finished is archived; a new task gets a new session.
+- **DX215.** Model and effort are chosen by the kind of job and named for every helper, never inherited: a script where no
+  judgement is needed; Sonnet at medium for searches, repairs of named sentences and page text from a finished table;
+  Sonnet at high for programs, pages and a words-only second reading; Opus at high for an independent check of numbers,
+  economic reading and research design.
+- **DX220.** Only the lead session runs at max effort; every researcher session runs at high. Replaces the max settings
+  given to single researchers since DX94. The owner, word for word, by voice: "只有你放到最高，然后其他的可以放高".

@@ -46,6 +46,10 @@ def main() -> None:
     ev = {c["check"]: c for c in json.loads((HERE / "eda_results.json").read_text())}
     hl = ev["hedge_lost_in_bears"]["numbers"]
     sl, s82, pp = r["sleeve"], r["sleeve_1982_2021"], r["premium_payout"]
+    later = {
+        o: [v for k, v in pp[o]["groups"].items() if k != "1965-81 secular"]
+        for o in "AB"
+    }
     px, px82, w = r["proxy_6040"], r["proxy_6040_1982_2021"], r["proxy_windows"]
     nb, g = r["neighbourhood"], r["grid"]
     lu = nb["luck"]
@@ -216,7 +220,7 @@ By independent group (payout, summed over the group's bears):
 
 **Reading.**
 - Both overlays paid out in all 9 groups.
-- The 1965-81 regime alone paid {pc(pp['A']['groups']['1965-81 secular'], 0)} (A) and {pc(pp['B']['groups']['1965-81 secular'], 0)} (B), against {pc(min(v for k, v in pp['A']['groups'].items() if k != '1965-81 secular'), 0)} to {pc(max(v for k, v in pp['B']['groups'].items() if k != '1965-81 secular'), 0)} per group after it.
+- The 1965-81 regime alone paid {pc(pp['A']['groups']['1965-81 secular'], 0)} (A) and {pc(pp['B']['groups']['1965-81 secular'], 0)} (B), against {pc(min(later['A']), 0)} to {pc(max(later['A']), 0)} (A) and {pc(min(later['B']), 0)} to {pc(max(later['B']), 0)} (B) per group after it.
 - Outside 1965-81, A and B won back {pp['A']['ratio_ex_secular']:.0%} and {pp['B']['ratio_ex_secular']:.0%} of their premium, so outside the secular regime the insurance cost a net {-net['A'] * 100:.1f}% (A) and {-net['B'] * 100:.1f}% (B) a year at 10% volatility ({yrs_ex:.0f} years).
 - The split-vote variants cost less (ratio ex-secular {pp['A0']['ratio_ex_secular']} and {pp['B0']['ratio_ex_secular']}) but paid out in only {pp['A0']['groups_positive']} of 9 groups.
 
@@ -299,14 +303,14 @@ Lead decision: parked as the baseline for G160, not spec (lead, 2026-12-16, DX54
 
 - **Condition 1 (the 60/40 proxy).** It passes by a Calmar margin of {pa['calmar'] - pl['calmar']:.3f} (A) and {pb['calmar'] - pl['calmar']:.3f} (B), from one drawdown (1968-11..1974-10), and only at the 12-month lookback.
 - **Over 1982-2021** the overlay is worse on every 60/40 measure.
-- **The sleeve-level links hold:** looks t 3.2 / 2.7 / 2.1. VR12 over all months is 1.12 (z 0.67); the 1.60 inside bears and the payouts in all 9 groups follow from picking the bears by their falls.
+- **The sleeve-level links hold:** looks t 3.1 / 2.7 / 2.3 (corrected, G238; recorded 3.2 / 2.7 / 2.1). VR12 over all months is 1.12 (z 0.67); the 1.60 inside bears and the payouts in all 9 groups follow from picking the bears by their falls.
 
 ### Why, in the data
 
 **It worked where the book's loss came from bonds:**
 - 1977-81: plain {pc(w['1977-81']['plain'])}, A {pc(w['1977-81']['A'])}, B {pc(w['1977-81']['B'])}. Not independent evidence (disclosed).
 - 1973-74: plain {pc(w['1973-74']['plain'])}, A {pc(w['1973-74']['A'])}, B {pc(w['1973-74']['B'])}.
-- Each bear group after 1981 (sleeve payouts of +4% to +43%).
+- Each bear group after 1981 (sleeve payouts of +4% to +27% for A, +2% to +43% for B).
 
 **It cost where the book's loss came from stocks and bonds were the hedge:**
 - 2008: {pc(w['2008']['A'])} against {pc(w['2008']['plain'])}, with the score flat in 7 of 18 months from 2007-10.

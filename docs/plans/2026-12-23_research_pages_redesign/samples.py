@@ -255,7 +255,7 @@ def explore_page(dark: bool = False) -> str:
         f'<main class="col"><h1>长期国债跌几年的时候，按趋势离场像不像一份保险</h1>{lead_box(t)}<p class="answer">{_sentence(EDA)}</p>'
         f'<div class="first"><div><ul class="nums">{li}</ul><p class="how">十年期国债，1963 到 2021 年，训练期。数据来自 FRED，2026-12-16 算的。</p></div>'
         f'<figure><figcaption>图 1　13 段熊市里保险都有赔付，大头在 1981 年以前</figcaption>{bears_chart(dark)}'
-        + read("一行是一段债券熊市，点越靠右，赔付越多。这张图画的就是表 1 里“A 的赔付”那一列。", "保费很贵，钱主要来自一段。1965–81 长熊市一组赔了 +246%（A）和 +414%（B），之后每组只有 +4% 到 +43%。")
+        + read("一行是一段债券熊市，点越靠右，赔付越多。这张图画的就是表 1 里“A 的赔付”那一列。", "保费很贵，钱主要来自一段。1965–81 长熊市一组赔了 +246%（A）和 +414%（B），之后每组只有 +2% 到 +43%。")
         + "</figure></div>"
         f'<details class="fold"><summary>这些数字从哪来、什么时候算的</summary>{table(t, "表 9 · 每个数字从哪来")}</details>'
         + toc([("s1", "1. 熊市先定好，再看收益"), ("s2", "2. 三次计数查看")])

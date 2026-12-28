@@ -111,8 +111,10 @@ def main() -> None:
         for r, v in c.items()
         if r.endswith("filter")
     ]
-    best = max(filt, key=lambda t: t[2]["calmar"])
-    best_cn = best[0].replace("x", " 倍 · ")
+    best_l, best_h = (
+        max((x for x in filt if x[1] == r), key=lambda t: t[2]["calmar"])
+        for r in ("logistic_filter", "hgb_filter")
+    )
 
     def rng_k(xs, k):
         return min(x[2][k] for x in xs), max(x[2][k] for x in xs)
@@ -262,8 +264,9 @@ def main() -> None:
             [cell_row(k) for k in Cc["cells"]],
             f"表 7 · 换 9 种设定，卡玛是多少（扣成本）。对比：每日保险 {m110['calmar']:.3f}；"
             f"什么都不做 {pl['calmar']:.3f}",
-            f"18 个版本里，2000–09 年最深跌都在 {pc(f00[0])} 到 {pc(f00[1])}，2008 年都在 {pc(f08[0])} 到 {pc(f08[1])}，没有一个比每日保险好很多。随机对照（2026-12-20 起不再用，只留作记录）：把模型“拿 / 不拿”的顺序整体挪一个随机位置，{N_ROT} 次。9 种设定里最好的那个，随机也能到：95% 分位 {luck['q95']:.3f}，"
-            f"中位数 {luck['median']:.3f}；真实最好的 {best[2]['calmar']:.3f}（{best_cn} 天，{RULE_CN[best[1]]}）。",
+            f"18 个版本里，2000–09 年最深跌都在 {pc(f00[0])} 到 {pc(f00[1])}，2008 年都在 {pc(f08[0])} 到 {pc(f08[1])}，没有一个比每日保险好很多。随机对照（2026-12-20 起不再用，只留作记录）：把逻辑回归“拿 / 不拿”的顺序整体挪一个随机位置，{N_ROT} 次，每次记 9 种设定里最好的那个：95% 分位 {luck['q95']:.3f}，"
+            f"中位数 {luck['median']:.3f}。逻辑回归真实最好的是 {best_l[2]['calmar']:.3f}（{best_l[0].replace('x', ' 倍 · ')} 天），随机也能到。"
+            f"树模型最好的 {best_h[2]['calmar']:.3f}（{best_h[0].replace('x', ' 倍 · ')} 天）略高于 {luck['q95']:.3f}，但树模型没有单独做这个对照。",
         ),
         [0, 1, 2, 3, 4, 5],
     )
@@ -397,7 +400,7 @@ td,th{border:1px solid #ddd;padding:4px 7px;text-align:left}th{background:#f4f4f
 </details>
 <h2>4. 换 9 种设定，结论不变</h2>
 {t_nb}
-<p>猜对的本事每种设定都在 0.54 到 0.60，拿得越久越高；但放回组合以后，每种都和随机的差不多。</p>
+<p>猜对的本事每种设定都在 0.54 到 0.60，拿得越久越高；但放回组合以后，每种都和随机的差不多（随机对照只做了逻辑回归）。</p>
 <h2>5. 放回组合以后，三段时间各怎么样</h2>
 {t_st}
 {t_case}

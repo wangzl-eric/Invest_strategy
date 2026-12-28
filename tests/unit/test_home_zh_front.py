@@ -674,5 +674,9 @@ def test_a_report_corrected_later_does_not_say_that_nothing_changed():
     assert mdhtml.later_note(text, "2026-12-10") == "2026-12-23"
     assert mdhtml.later_note(text, "2026-12-23") == ""
     assert mdhtml.later_note("# A\n\nMeasured 2026-12-24.\n", "2026-12-10") == ""
+    paused = text + "\nPaused (lead, 2026-12-27): it waits.\n"
+    assert mdhtml.later_note(paused, "2026-12-10") == "2026-12-27"
+    dropped = text + "\nThe owner dropped the card for good on 2026-12-27.\n"
+    assert mdhtml.later_note(dropped, "2026-12-10") == "2026-12-27"
     assert "更正，最近一次 2026-12-23" in mdhtml._original(True, "2026-12-10", text)
     assert "更正" not in mdhtml._original(True, "2026-12-10", "# A\n")
