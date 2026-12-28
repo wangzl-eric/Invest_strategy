@@ -27,6 +27,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from alpha_research.research_pack.home import (
     basket,
     browser,
+    closeup,
     findings_view,
     lab,
     layer,
@@ -106,6 +107,7 @@ class App:
         self.home, self.data, self.reports, self.css = home, data, reports, CSS
         self.basket = basket.Desk(home, data)
         self.returns = shapes.Returns(self.basket)  # 收益分布 (G306)
+        self.closeup = closeup.Closeup(self.basket, self.returns)  # 细看 (G309)
         self._said: Dict[
             tuple, str
         ] = {}  # a page's own short answer, until main or the file moves
@@ -203,6 +205,10 @@ class App:
             v = self.home.view()
             query = urlsplit(raw).query
             return self._html(self.returns.page(v, self.links("", v), query))
+        if path in ("/closeup", "/closeup/"):  # one strategy on the bad days (G309)
+            v = self.home.view()
+            query = urlsplit(raw).query
+            return self._html(self.closeup.page(v, self.links("", v), query))
         if topic:
             v = self.home.view()
             th = self.home.thread(v, topic[1], bool(topic[2]))
@@ -210,6 +216,10 @@ class App:
                 links = self.links("", v)
                 folded = page._safe(
                     "收益分布", lambda: self.returns.card_block(v, th["row"].id, links)
+                )
+                folded += page._safe(
+                    "细看链接",
+                    lambda: closeup.link_for([th["row"].id], links.base),
                 )
                 return self._html(
                     page.topic(v, th, links, family=bool(topic[2]), extra=folded)
