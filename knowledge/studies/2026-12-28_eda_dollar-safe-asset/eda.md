@@ -1,6 +1,6 @@
 # EDA — IDEA-119 the dollar as the safe part when shares and Treasuries move together
 
-*2026-12-28 · goal G316 · **检验没有运行。** 研究主管在打开封存数据以前叫停了这张卡 · 计划：[eda_plan.md](eda_plan.md) · 数月份：[months.json](months.json)（count_months.py） · 叫停以后重看用过的年份：[seen_years.json](seen_years.json)（seen_years.py） · 笔记本：[eda.ipynb](eda.ipynb)*
+*2026-12-28 · **检验没有运行。** 封存的数据打开以前就停了 · 计划：[eda_plan.md](eda_plan.md) · 数月份：[months.json](months.json)（count_months.py） · 叫停以后重看用过的年份：[seen_years.json](seen_years.json)（seen_years.py） · 笔记本：[eda.ipynb](eda.ipynb)*
 
 **结论：关掉一种做法，就是月底看一次信号、定下来拿一个月。** 2006 年 2 月以来，股票和国债（用基金 IEF）有 36 个月一起跌，美元在其中 28 个月是涨的。可是月底看一次信号，看不出下个月会不会一起跌，所以没有办法这样照着换。一个月里每天更新的信号没有试过，这里不说它行还是不行。封存的美元价格没有打开，换来换去的做法也没有算。
 
@@ -20,17 +20,17 @@
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|
 | `enough_months` | trace | there are enough joint falls to ask | fewer than 20 | holds — 20 if the coupon runs by days: 1998-07 is a fall by convention only | joint_falls 21 |
-| `money_goes_where_rates_rise` | who | in joint falls US rates rise more than abroad | in fewer than half of the joint falls | undecided — not run: the lead stopped the card before the reserved years were opened |  |
+| `money_goes_where_rates_rise` | who | in joint falls US rates rise more than abroad | in fewer than half of the joint falls | undecided — not run: the card was stopped before the reserved years were opened |  |
 | `state_marks_the_months` | pressure | joint falls are more frequent when the state is on (1993-06 to 2005-12) | not more frequent | holds — in this stretch only; see state_warns_in_the_seen_years | share_on 0.193, share_off 0.074 |
-| `dollar_rises_in_joint_falls` (P7) | returns | the long dollar future earns when both fall | section 5, lines A to C | undecided — not run: the lead stopped the card before the reserved years were opened |  |
-| `switch_beats_60_40` (P7) | returns | dollars in place of Treasuries while the state is on beats 60/40 | section 5, lines D to F | undecided — not run: the lead stopped the card before the reserved years were opened |  |
-| `switch_beats_cash` (P7) | returns | the dollar, and not only leaving Treasuries, makes the difference | section 5, line D | undecided — not run: the lead stopped the card before the reserved years were opened |  |
-| `switch_beats_always_dollar` (P7) | returns | the switch beats the same mix with dollars held all the time | section 5, lines D to F | undecided — not run: the lead stopped the card before the reserved years were opened |  |
+| `dollar_rises_in_joint_falls` (P7) | returns | the long dollar future earns when both fall | section 5, lines A to C | undecided — not run: the card was stopped before the reserved years were opened |  |
+| `switch_beats_60_40` (P7) | returns | dollars in place of Treasuries while the state is on beats 60/40 | section 5, lines D to F | undecided — not run: the card was stopped before the reserved years were opened |  |
+| `switch_beats_cash` (P7) | returns | the dollar, and not only leaving Treasuries, makes the difference | section 5, line D | undecided — not run: the card was stopped before the reserved years were opened |  |
+| `switch_beats_always_dollar` (P7) | returns | the switch beats the same mix with dollars held all the time | section 5, lines D to F | undecided — not run: the card was stopped before the reserved years were opened |  |
 | `state_comes_late` | failure:stock_bond_corr_positive | the 63-day window turns after the damage | shown, decides nothing | holds — seen years, 2006-02 to 2025-09 | joint_falls 35, state_off 24 |
-| `others_raise_faster` | failure:other_central_banks | the dollar falls when others raise rates more than the US | shown, decides nothing | undecided — not run: the lead stopped the card before the reserved years were opened |  |
-| `inflation_left_to_run` | failure:high_inflation | a central bank that lets inflation run weakens the dollar as well | cannot be read in these years | undecided — cannot be read in 1993 to 2005; not run: the lead stopped the card before the reserved years were opened |  |
-| `share_crash` | failure:equity_bear | in a deep fall of shares Treasuries protect again and the switch has sold them | cannot be read in these years | undecided — cannot be read: the state was almost always off from 2000-09 to 2002-10; not run: the lead stopped the card before the reserved years were opened |  |
-| `all_three_fall` | failure:trust_in_the_us | trust in the US itself is lost: all three fall | shown, decides nothing | undecided — seen years only; not run: the lead stopped the card before the reserved years were opened | seen_years_dollar_lost_over_1pct 1, months 2022-12 |
+| `others_raise_faster` | failure:other_central_banks | the dollar falls when others raise rates more than the US | shown, decides nothing | undecided — not run: the card was stopped before the reserved years were opened |  |
+| `inflation_left_to_run` | failure:high_inflation | a central bank that lets inflation run weakens the dollar as well | cannot be read in these years | undecided — cannot be read in 1993 to 2005; not run: the card was stopped before the reserved years were opened |  |
+| `share_crash` | failure:equity_bear | in a deep fall of shares Treasuries protect again and the switch has sold them | cannot be read in these years | undecided — cannot be read: the state was almost always off from 2000-09 to 2002-10; not run: the card was stopped before the reserved years were opened |  |
+| `all_three_fall` | failure:trust_in_the_us | trust in the US itself is lost: all three fall | shown, decides nothing | undecided — seen years only; not run: the card was stopped before the reserved years were opened | seen_years_dollar_lost_over_1pct 1, months 2022-12 |
 
 *Post hoc (added after the plan; not primary evidence):*
 
@@ -125,7 +125,7 @@ Lead decision: close (lead, 2026-12-28), before the reserved years were opened. 
 
 ### What to add
 
-1. **每天收盘更新一次状态，用快和慢两种信号，看很多种资产。** 这是负责人 2026-12-28 指的方向。猜想的机制（没有量过）：市场怕的从“经济变差”变成“利率往上走”，股票和国债才会一起跌。设想是，这个转变会先在每天的价格里留下痕迹，利率、美元、商品、股票都有份。快信号看最近几天，早一点发现；慢信号看几个月，少一点误报。跌得比一周还久的，就有机会在半路上认出来。
+1. **每天收盘更新一次状态，用快和慢两种信号，看很多种资产。** 这是下一步的方向，2026-12-28 定的。猜想的机制（没有量过）：市场怕的从“经济变差”变成“利率往上走”，股票和国债才会一起跌。设想是，这个转变会先在每天的价格里留下痕迹，利率、美元、商品、股票都有份。快信号看最近几天，早一点发现；慢信号看几个月，少一点误报。跌得比一周还久的，就有机会在半路上认出来。
    付钱的还是按章程死拿国债的基金，它们守的是比例，不管状态变没变。这个做法没有试过，不知道行不行。要另开一张新卡，先交计划再看数，并且在至少两段分开的年份里都管用才算数。
    一个月看一次的预警没有候选：九种在 2006 年以后的两段里都没有做到。
 2. **封存的美元期货留着。** 这张卡没有看过 1993 到 2005 年的任何美元价格，留给用得上它的设计，比如上面这个做法最后的一次验证。

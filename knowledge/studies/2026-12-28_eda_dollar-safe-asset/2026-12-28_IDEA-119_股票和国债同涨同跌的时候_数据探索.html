@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="21a9e6ec384c6f2e92e7913b9af831f6af7e3a6db1ae5e2ec4e498d1de3b3ae1">
+<meta name="source-sha256" content="280d6b2ad58c8661a7e211debfdf18cccf8d015a6ac1e85cc5daa0afea0b6dfa">
 <meta name="source-file" content="eda.md">
 <title>EDA — IDEA-119 the dollar as the safe part when shares and Treasuries move together</title>
 <style>
@@ -33,7 +33,7 @@ img{max-width:100%;height:auto}
 <main>
 <div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-28_eda_dollar-safe-asset/eda.md">knowledge/studies/2026-12-28_eda_dollar-safe-asset/eda.md</a> 转成的网页。转的时候只变了格式，数字和句子照抄，图已嵌进来。</div>
 <h1 id="eda--idea-119-the-dollar-as-the-safe-part-when-shares-and-treasuries-move-together">EDA — IDEA-119 the dollar as the safe part when shares and Treasuries move together</h1>
-<p><em>2026-12-28 · goal G316 · <strong>检验没有运行。</strong> 研究主管在打开封存数据以前叫停了这张卡 · 计划：<a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-28_eda_dollar-safe-asset/eda_plan.md">eda_plan.md</a> · 数月份：<a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-28_eda_dollar-safe-asset/months.json">months.json</a>（count_months.py） · 叫停以后重看用过的年份：<a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-28_eda_dollar-safe-asset/seen_years.json">seen_years.json</a>（seen_years.py） · 笔记本：<a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-28_eda_dollar-safe-asset/eda.ipynb">eda.ipynb</a></em></p>
+<p><em>2026-12-28 · <strong>检验没有运行。</strong> 封存的数据打开以前就停了 · 计划：<a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-28_eda_dollar-safe-asset/eda_plan.md">eda_plan.md</a> · 数月份：<a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-28_eda_dollar-safe-asset/months.json">months.json</a>（count_months.py） · 叫停以后重看用过的年份：<a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-28_eda_dollar-safe-asset/seen_years.json">seen_years.json</a>（seen_years.py） · 笔记本：<a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-28_eda_dollar-safe-asset/eda.ipynb">eda.ipynb</a></em></p>
 <p><strong>结论：关掉一种做法，就是月底看一次信号、定下来拿一个月。</strong> 2006 年 2 月以来，股票和国债（用基金 IEF）有 36 个月一起跌，美元在其中 28 个月是涨的。可是月底看一次信号，看不出下个月会不会一起跌，所以没有办法这样照着换。一个月里每天更新的信号没有试过，这里不说它行还是不行。封存的美元价格没有打开，换来换去的做法也没有算。</p>
 <p>下面说的“同跌”，是一个月里股票（SPY，算股息）和十年期国债（算利息）都亏钱。“信号”是最近 63 个交易日里两样的日收益相关系数大于零，前一天晚上就能知道。</p>
 <p><strong>看了哪些年。</strong> 1993 到 2005 年只用了股票和国债，没有打开任何美元价格，这段美元期货继续封存。2006 年 2 月到 2025 年 9 月是想法的来源，早就看过，不能再当证据。</p>
@@ -68,7 +68,7 @@ img{max-width:100%;height:auto}
   <td>who</td>
   <td>in joint falls US rates rise more than abroad</td>
   <td>in fewer than half of the joint falls</td>
-  <td>undecided — not run: the lead stopped the card before the reserved years were opened</td>
+  <td>undecided — not run: the card was stopped before the reserved years were opened</td>
   <td></td>
 </tr>
 <tr>
@@ -84,7 +84,7 @@ img{max-width:100%;height:auto}
   <td>returns</td>
   <td>the long dollar future earns when both fall</td>
   <td>section 5, lines A to C</td>
-  <td>undecided — not run: the lead stopped the card before the reserved years were opened</td>
+  <td>undecided — not run: the card was stopped before the reserved years were opened</td>
   <td></td>
 </tr>
 <tr>
@@ -92,7 +92,7 @@ img{max-width:100%;height:auto}
   <td>returns</td>
   <td>dollars in place of Treasuries while the state is on beats 60/40</td>
   <td>section 5, lines D to F</td>
-  <td>undecided — not run: the lead stopped the card before the reserved years were opened</td>
+  <td>undecided — not run: the card was stopped before the reserved years were opened</td>
   <td></td>
 </tr>
 <tr>
@@ -100,7 +100,7 @@ img{max-width:100%;height:auto}
   <td>returns</td>
   <td>the dollar, and not only leaving Treasuries, makes the difference</td>
   <td>section 5, line D</td>
-  <td>undecided — not run: the lead stopped the card before the reserved years were opened</td>
+  <td>undecided — not run: the card was stopped before the reserved years were opened</td>
   <td></td>
 </tr>
 <tr>
@@ -108,7 +108,7 @@ img{max-width:100%;height:auto}
   <td>returns</td>
   <td>the switch beats the same mix with dollars held all the time</td>
   <td>section 5, lines D to F</td>
-  <td>undecided — not run: the lead stopped the card before the reserved years were opened</td>
+  <td>undecided — not run: the card was stopped before the reserved years were opened</td>
   <td></td>
 </tr>
 <tr>
@@ -124,7 +124,7 @@ img{max-width:100%;height:auto}
   <td>failure:other_central_banks</td>
   <td>the dollar falls when others raise rates more than the US</td>
   <td>shown, decides nothing</td>
-  <td>undecided — not run: the lead stopped the card before the reserved years were opened</td>
+  <td>undecided — not run: the card was stopped before the reserved years were opened</td>
   <td></td>
 </tr>
 <tr>
@@ -132,7 +132,7 @@ img{max-width:100%;height:auto}
   <td>failure:high_inflation</td>
   <td>a central bank that lets inflation run weakens the dollar as well</td>
   <td>cannot be read in these years</td>
-  <td>undecided — cannot be read in 1993 to 2005; not run: the lead stopped the card before the reserved years were opened</td>
+  <td>undecided — cannot be read in 1993 to 2005; not run: the card was stopped before the reserved years were opened</td>
   <td></td>
 </tr>
 <tr>
@@ -140,7 +140,7 @@ img{max-width:100%;height:auto}
   <td>failure:equity_bear</td>
   <td>in a deep fall of shares Treasuries protect again and the switch has sold them</td>
   <td>cannot be read in these years</td>
-  <td>undecided — cannot be read: the state was almost always off from 2000-09 to 2002-10; not run: the lead stopped the card before the reserved years were opened</td>
+  <td>undecided — cannot be read: the state was almost always off from 2000-09 to 2002-10; not run: the card was stopped before the reserved years were opened</td>
   <td></td>
 </tr>
 <tr>
@@ -148,7 +148,7 @@ img{max-width:100%;height:auto}
   <td>failure:trust_in_the_us</td>
   <td>trust in the US itself is lost: all three fall</td>
   <td>shown, decides nothing</td>
-  <td>undecided — seen years only; not run: the lead stopped the card before the reserved years were opened</td>
+  <td>undecided — seen years only; not run: the card was stopped before the reserved years were opened</td>
   <td>seen_years_dollar_lost_over_1pct 1, months 2022-12</td>
 </tr>
 </tbody>
@@ -310,7 +310,7 @@ Lead decision: close (lead, 2026-12-28), before the reserved years were opened. 
 <p>多出来的全部来自 2022 年以后。一直拿着就是多一种资产。这里只看了夏普，没有算回撤，跌得深的时候有没有帮上忙说不了。</p>
 <h3 id="what-to-add">What to add</h3>
 <ol>
-<li><strong>每天收盘更新一次状态，用快和慢两种信号，看很多种资产。</strong> 这是负责人 2026-12-28 指的方向。猜想的机制（没有量过）：市场怕的从“经济变差”变成“利率往上走”，股票和国债才会一起跌。设想是，这个转变会先在每天的价格里留下痕迹，利率、美元、商品、股票都有份。快信号看最近几天，早一点发现；慢信号看几个月，少一点误报。跌得比一周还久的，就有机会在半路上认出来。
+<li><strong>每天收盘更新一次状态，用快和慢两种信号，看很多种资产。</strong> 这是下一步的方向，2026-12-28 定的。猜想的机制（没有量过）：市场怕的从“经济变差”变成“利率往上走”，股票和国债才会一起跌。设想是，这个转变会先在每天的价格里留下痕迹，利率、美元、商品、股票都有份。快信号看最近几天，早一点发现；慢信号看几个月，少一点误报。跌得比一周还久的，就有机会在半路上认出来。
 付钱的还是按章程死拿国债的基金，它们守的是比例，不管状态变没变。这个做法没有试过，不知道行不行。要另开一张新卡，先交计划再看数，并且在至少两段分开的年份里都管用才算数。
 一个月看一次的预警没有候选：九种在 2006 年以后的两段里都没有做到。</li>
 <li><strong>封存的美元期货留着。</strong> 这张卡没有看过 1993 到 2005 年的任何美元价格，留给用得上它的设计，比如上面这个做法最后的一次验证。</li>

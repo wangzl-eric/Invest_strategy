@@ -13,7 +13,7 @@ from knowledge.shared.eda.checks import Outcome, eda_check
 
 HERE = Path(__file__).resolve().parent
 CARD = "63-day correlation above zero (the card)"
-NOT_RUN = "not run: the lead stopped the card before the reserved years were opened"
+NOT_RUN = "not run: the card was stopped before the reserved years were opened"
 
 
 def build_context(clock=None):
