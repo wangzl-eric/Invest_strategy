@@ -59,3 +59,13 @@
   and the count of 21 stay; the plan now says that stage 2 shows each joint-fall line also with the month in. No other month flips.
 - Files: `eda_plan.md`, `eda.md` and `test_first_rows.py` in `knowledge/studies/2026-12-28_eda_four-commodity-premia/`
 - Status: IN PROGRESS (stage 2 waits for the owner's yes for hedgers and the lead's written release)
+
+### 2026-12-28 — G315: the commodity line is paused (researcher session new-strategies)
+- The owner paused IDEA-118 and IDEA-117 to save usage, passed on by the lead. No verdict on the idea; the cards keep their state.
+- Ready: the plan and stage 1 of IDEA-118, three parts left (trend, curve, hedgers); IDEA-117's look at positions. No return read.
+- First when it is taken up again: the owner's yes on setting the producers' positions against later prices, then stage 2 once.
+  An unfinished stage 2 program is on the local branch `claude/rf-team-g315-stage2-program` (a0c78078), not pushed.
+- Order of plan and results: the plan was committed at 13:12 (04f83479), the first results of stage 1 at 13:47 (8fb17146). The EDA
+  check still says HOLD, because the plan and the empty results file came in one commit; left as it is on the lead's word.
+- Files: `knowledge/reports/IDEAS.md`, `alpha_research/research/card_reasons_zh.yaml`, `study.yaml` of both studies
+- Status: BLOCKED (paused by the owner)

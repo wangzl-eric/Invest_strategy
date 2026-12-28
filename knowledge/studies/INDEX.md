@@ -121,7 +121,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Trend, curve, hedgers and skew in commodity futures at equal risk: which still pays when the other three are held, and does the book earn in the months when shares and Treasuries both fall?
 - **Verdict**: Stage 1 without returns: three parts left, trend, curve and hedgers, highest rank correlation 0.35. Weekly skew does not stand in for daily skew, so skew is out. The old commercials follow the producers in 13 of 19 markets (line 12), not in crude oil or gas; after 2010 their order hardly moves (80% a fixed list). 21 joint falls in the deciding window (line 20), 22 of the 77 down months of 60/40. No return read.
-- **Next step**: the owner's yes or no for hedgers' positions against later prices decides whether the book of three parts goes on or the card stops, then stage 2 on the lead's written release
+- **Next step**: paused by the owner on 2026-12-28 to save usage; when taken up again: the owner's yes or no for hedgers' positions against later prices decides whether the book of three parts goes on or the card stops, then stage 2 on the lead's written release
 
 | Input | From | Check |
 |---|---|---|
@@ -138,7 +138,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: When funds change a commodity position in a hurry, do producers take the other side, is the hurry over when we would hold, do the data suffice, and could the published payment cover a round trip? No later return is read.
 - **Verdict**: Worth a return, as a recommendation to ask: producers take 59% of what hurried funds trade (energy and metals about 41%, grains 85%), the hurry is over after a week, price explains less than half of it and the cost is not ruled out. The part with a published payment comes 5.8 times a year. In 12 joint falls of SPY and IEF funds took no clear side. No later return was read.
-- **Next step**: the lead decides whether it enters the 2010 to 2021 part of the joint question (IDEA-118); setting positions against later prices needs the owner's own word
+- **Next step**: paused by the owner on 2026-12-28 to save usage; when taken up again: the lead decides whether it enters the 2010 to 2021 part of the joint question (IDEA-118); setting positions against later prices needs the owner's own word
 
 | Input | From | Check |
 |---|---|---|

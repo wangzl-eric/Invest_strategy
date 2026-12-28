@@ -5048,6 +5048,8 @@ Not found: any result after cost, for days 5 to 10 after 2014, for 2021 onward, 
 
 **Data and live source.** Trader reports by class from 2006-06-13, signed off WARN, live. Release days of 822 reports (2010 to 2025-09) from the CFTC's pages: 76 were not public before the Monday session after, one is unknown. CME futures from 2010-06-07, one vendor, signed off; exploration stops at 2021-12-31, and 2022 onward stays closed for this card and for IDEA-105. **Live: missing** for the futures prices.
 
+**Paused on 2026-12-28 (goal G315).** The owner paused the commodity line to save usage; it is no verdict on the idea. Ready: the plan and the look at positions without returns. When it is taken up again: first the owner's yes on setting positions against later prices, then this pair as one line of IDEA-118's second window, if that card gets there.
+
 **To test later.** Only on the owner's word: the pair as described in section 8 of the plan, as a line of its own in the second window of [IDEA-118](#idea-118) (2010-06 to 2021-12), all four classes. No separate look.
 
 <a id="idea-118"></a>
@@ -5084,5 +5086,7 @@ Not found: any result after cost, for days 5 to 10 after 2014, for 2021 onward, 
 | Economic rationale | **4/5** | Two of the four have a named payer who must trade; trend is well documented; the skew payer was not found. |
 | Durability | **3/5** | Hedging is structural. Trend and curve together earned nothing on average after 2010. |
 | Testability | **4/5** | Prices, curve and positions since 1993 are in the lake; joint falls are few. |
+
+**Paused on 2026-12-28 (goal G315).** The owner paused the commodity line to save usage; it is no verdict on the idea. Ready: the plan and stage 1, with three parts left (trend, curve, hedgers); no return was read. When it is taken up again: first the owner's yes on setting the producers' positions against later prices, then stage 2 once, on the lead's written release.
 
 **To test later.** Only what the plan describes, and only after the two releases on the triage line.
