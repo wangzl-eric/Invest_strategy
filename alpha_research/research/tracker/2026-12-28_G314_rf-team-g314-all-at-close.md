@@ -61,7 +61,9 @@
   (`at_close.check_bars`, on `open x tr_index / close`; on raw opens a dividend or a split would look like a fault).
   Real bars give it back exactly; every planted fault is refused (swapped, a session off, another fund's, one wrong
   open or close, dividends left out). A run without that record is refused by name. No day is excused so far.
-  Not seen by this check: a fault that changes open and close by the same factor, which leaves the marking unchanged.
+  Not seen by this check: the record holds opens, so a close that the data source itself has wrong, with its
+  total-return index built from it, passes (it moves return between two neighbouring days, not their total). A fault
+  that changes open and close by the same factor passes too and leaves the marking unchanged.
 - `held.held` and `mark_file` raise when a book a study booked again is read without the study's days; the card covers
   now hand them in for both books of such a run.
 - `/closeup` (from main) reads the S&P 500 and 60/40 close to close; its equal-share line puts each fund's night and day

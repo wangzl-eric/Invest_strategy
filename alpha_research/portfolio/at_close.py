@@ -31,7 +31,8 @@ the series ends one session before the open-to-open one did, and what is left of
 was made from (``04_eval/open_to_open.parquet``). The bars a book is marked with have to give it back
 (:func:`check_bars`: ``open x tr_index / close``, the open on the total-return scale, as ``signals.evaluate`` takes it),
 whether the run saved them or they come from the lake. Growth over the span cannot see wrong bars: it is the same
-whatever the move from open to close is.
+whatever the move from open to close is. The check holds the opens: a close that the source itself has wrong, with its
+total-return index built from it, passes.
 
 **A price that is missing is a refusal, never a zero.** A name that did not trade yet is the one exception, as the run
 booked it: its stake is money that stood still (:attr:`~alpha_research.portfolio.held.Held.unpriced` names it).
