@@ -75,6 +75,8 @@
   rows are separate. IDEA-105's page, the page on all strategies and IDEA-117's findings were read by a second reader (Sonnet).
 - The two old pages keep their correction: it repairs a wrong statement (60/40 lost money, not "shares and bonds both fell"). The
   reader found one fault in it, now repaired: the 22 of 77 months come from other series than the page's futures, and the page says so.
+- IDEA-105's page left the guards' list of known older places (`known/conclude.yaml`), because it has now been read. Two mentions of who
+  decides were taken out of the page on all strategies; the friends' edition, built here and not uploaded, shows 0 hits.
 - Left for the lead, not changed: older phrases on IDEA-105's page that can still be read as "both fell"; what the page on all
   strategies does not say about 1998; the reader's doubts on the wording of IDEA-117's findings (`second_reader.yaml`).
 - Status: BLOCKED (the commodity line stays paused)

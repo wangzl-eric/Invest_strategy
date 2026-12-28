@@ -213,22 +213,33 @@ readings:
     E-09:
       question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
         it is not?'
-      quote: '比一直拿商品每月多 1.09%'
-      answer: '比较的两边调到同样波动、按月算，但这一段没有写；也没有写和股债敏感度一样的替身比时看不到额外保护，单看这句容易读成它能在坏月份护住组合。'
+      quote: 比一直拿商品每月多 1.09%
+      answer: 比较的两边调到同样波动、按月算，但这一段没有写；也没有写和股债敏感度一样的替身比时看不到额外保护，单看这句容易读成它能在坏月份护住组合。
     E-10:
       question: Which number would come out like this whatever the market did, because of how it is built or picked?
-      quote: '连同没画的 3 本，是 20 本里 16 本'
-      answer: '这些账只能做多、拿的多是股票和债券基金，相关高很大程度是拿法决定的，不是行情给的；0.6 这条线换高或换低，本数也会跟着变。'
+      quote: 连同没画的 3 本，是 20 本里 16 本
+      answer: 这些账只能做多、拿的多是股票和债券基金，相关高很大程度是拿法决定的，不是行情给的；0.6 这条线换高或换低，本数也会跟着变。
     E-11:
       question: What is left of the main result without its best year or episode? Give the number.
-      quote: '去掉 2008 年就不那么确定'
-      answer: '这里没有给数。研究里存的数是去掉 2008 年后每月 0.95%，t 1.6；更要紧的是去掉 1998 年只剩 0.59%，这一段只提 2008，读者会以为最依赖的是 2008。'
+      quote: 去掉 2008 年就不那么确定
+      answer: 这里没有给数。研究里存的数是去掉 2008 年后每月 0.95%，t 1.6；更要紧的是去掉 1998 年只剩 0.59%，这一段只提 2008，读者会以为最依赖的是 2008。
     E-12:
       question: Which choice (period, group, version, line) was made after seeing the result, and does the page
         say so?
-      quote: '分类是看到结果以后做的，是线索，不是证明。'
-      answer: '事后定的是收入来源的分法，开头就说了。IDEA-105 那一段改了说法并标了日期，1.09% 原来是超出数据签字范围用每天价格算的，后来改用按月重读的数，这一段没有说。'
+      quote: 分类是看到结果以后做的，是线索，不是证明。
+      answer: 事后定的是收入来源的分法，开头就说了。IDEA-105 那一段改了说法并标了日期，1.09% 原来是超出数据签字范围用每天价格算的，后来改用按月重读的数，这一段没有说。
     E-13:
       question: Which sentence explains instead of measuring, and which data would show it?
-      quote: '要锁价格的生产商。道理清楚。'
-      answer: '“道理清楚”是判断，页面没有量生产商付了钱。要拿生产商持仓的变化对后面的收益，还要看付钱是否集中在他们净卖得多的品种上。'
+      quote: 要锁价格的生产商。道理清楚。
+      answer: “道理清楚”是判断，页面没有量生产商付了钱。要拿生产商持仓的变化对后面的收益，还要看付钱是否集中在他们净卖得多的品种上。
+  again:
+  - 'on': '2026-12-28'
+    by: G315 second reader
+    why: 'Two phrases no longer name who decides: the stop rule for the country bonds now says it was fixed in advance,
+      and using the older exchange rates now says consent is needed first. The rule itself and the need to ask are
+      unchanged, and no number changed.'
+    words:
+      knowledge/studies/2026-12-24_what_gets_in/2026-12-24_全部策略_哪类更容易进_复核.html:
+      - d577942a79
+      - 10d6a9e818
+      - 3aa5bb6f3b
