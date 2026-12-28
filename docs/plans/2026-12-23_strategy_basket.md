@@ -63,7 +63,7 @@
 | `alpha_research/portfolio/basket.py` | 全部计算，纯函数，不读文件 |
 | `alpha_research/research_pack/home/basket.py` | 货架、页面、存下的篮子 |
 | `home/server.py`、`home/page.py` | 各加几行；`page.py` 等 G277 合并后再动 |
-| `knowledge/shared/book_chart.py` | 共用的净值图加三个参数：`vol_times`（给混着记账时间的篮子用）、`same_vol="only"`（交进来的线已经是 10% 波动，不再给“原样”按钮）、`excess_name`（为什么不扣现金，用本页自己的话）。别的页面数字不变；说明为什么不扣现金的那一句，多了“或者存之前已经减掉现金” |
+| `knowledge/shared/book_chart.py` | 共用的净值图加三个参数：`vol_times`（给混着记账时间的篮子用；G314 起每条账都按收盘记，这个参数已去掉）、`same_vol="only"`（交进来的线已经是 10% 波动，不再给“原样”按钮）、`excess_name`（为什么不扣现金，用本页自己的话）。别的页面数字不变；说明为什么不扣现金的那一句，多了“或者存之前已经减掉现金” |
 
 任务书里两个现成的相关函数不直接用：`correlation_with_existing`（实际在 `backtests/stats/decay_analysis.py`）数据少时会悄悄改用各自不同的年份；`correlation_payload` 的名字写死成底仓的各块。公式一样，测试里拿第一个对一遍。
 
