@@ -7,7 +7,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [EDA: the dollar as the safe part when shares and Treasuries move together](2026-12-28_eda_dollar-safe-asset/) | 2026-12-28 | complete | 2025-09-30 | [eda.md](2026-12-28_eda_dollar-safe-asset/eda.md) | [IDEA-119](../reports/IDEAS.md#idea-119) |
-| [EDA: a market state read at every close, from many assets](2026-12-28_eda_market-state/) | 2026-12-28 | active | 2025-09-30 | [eda_plan.md](2026-12-28_eda_market-state/eda_plan.md) | [IDEA-120](../reports/IDEAS.md#idea-120) |
+| [EDA: a market state read at every close, from many assets](2026-12-28_eda_market-state/) | 2026-12-28 | active | 2025-09-30 | [eda.md](2026-12-28_eda_market-state/eda.md) | [IDEA-120](../reports/IDEAS.md#idea-120) |
 | [G311: every recorded backtest once more with today's method](2026-12-27_rerun_all/) | 2026-12-27 | complete | 2026-06-11 (override) | [2026-12-28_全部策略_按现在的方法重跑_复核.html](2026-12-27_rerun_all/2026-12-28_全部策略_按现在的方法重跑_复核.html) | — |
 | [EDA: IDEA-098, bonds of different countries against each other, carry alone, no net duration](2026-12-24_eda_country-bond-carry/) | 2026-12-24 | complete | 2025-09-30 | [2026-12-24_IDEA-098_各国国债互比_数据探索.html](2026-12-24_eda_country-bond-carry/2026-12-24_IDEA-098_各国国债互比_数据探索.html) | [IDEA-098](../reports/IDEAS.md#idea-098) |
 | [EDA: foreign instead of US shares after a dollar fall](2026-12-24_eda_dollar-fall-foreign-stocks/) | 2026-12-24 | complete | 2021-12-31 | [2026-12-24_IDEA-116_美元跌后买外国股票_数据探索.html](2026-12-24_eda_dollar-fall-foreign-stocks/2026-12-24_IDEA-116_美元跌后买外国股票_数据探索.html) | [IDEA-116](../reports/IDEAS.md#idea-116) |
@@ -135,8 +135,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-28_eda_market-state` · active · data to 2025-09-30
 
 - **Question**: Do a fast and a slow trend, read at every close and averaged over several assets, take 60/40 out of its falls in time, and better than holding the same smaller amount all the time?
-- **Verdict**: —
-- **Next step**: programs of looks 1 and 2 are written and agree on made-up prices; the looks wait for a written release
+- **Verdict**: Look 1 is a no by line 6 of the plan: 60/40 with each leg cut on its own daily trend beats its fixed mix (Sharpe above cash 0.816 against 0.699, 2006-08 to 2021-12), but without the fall that begins on 2008-08-28 it is below a mix that only holds less on noisy days (0.855 against 0.870). The pressure link is refuted too. The many-asset version misses the same line and is a hint only. Not shown is not the same as shown to be useless: the gap is small against luck.
+- **Next step**: recommendation close; the lead decides. Look 3 (1994 to 2006) was not run
 
 | Input | From | Check |
 |---|---|---|

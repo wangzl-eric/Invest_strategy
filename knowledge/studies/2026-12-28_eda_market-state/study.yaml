@@ -21,7 +21,7 @@ inputs:
     read_to: 2021-12-31
     frequency: [daily]
     check: signed-off
-report: eda_plan.md
+report: eda.md
 ideas: [IDEA-120]
-verdict: ""
-next_step: "programs of looks 1 and 2 are written and agree on made-up prices; the looks wait for a written release"
+verdict: "Look 1 is a no by line 6 of the plan: 60/40 with each leg cut on its own daily trend beats its fixed mix (Sharpe above cash 0.816 against 0.699, 2006-08 to 2021-12), but without the fall that begins on 2008-08-28 it is below a mix that only holds less on noisy days (0.855 against 0.870). The pressure link is refuted too. The many-asset version misses the same line and is a hint only. Not shown is not the same as shown to be useless: the gap is small against luck."
+next_step: "recommendation close; the lead decides. Look 3 (1994 to 2006) was not run"

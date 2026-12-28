@@ -1,7 +1,7 @@
 """IDEA-120 EDA: one row per implication of eda_plan.md section 2 (goal G317, 2026-12-28).
 
-Only the row without returns has a result so far; it is read from ``table.json`` (market_state.py --table). The two trace
-rows were known when the plan was written. The others wait for the release of the looks. Nothing here opens a price.
+Read from ``table.json`` (part 3, no returns) and ``looks.json`` (looks 1 and 2, recorded 2026-12-28 on the released
+commit). The two trace rows were known when the plan was written. Nothing here opens a price.
 """
 
 from __future__ import annotations
@@ -12,12 +12,13 @@ from pathlib import Path
 from knowledge.shared.eda.checks import Outcome, eda_check
 
 HERE = Path(__file__).resolve().parent
-WAITS = "not run: waits for the written release of the looks"
 KNOWN = "known when the plan was written, not an open check"
 
 
 def build_context(clock=None):
-    return json.loads((HERE / "table.json").read_text())
+    ctx = json.loads((HERE / "table.json").read_text())
+    ctx["looks"] = json.loads((HERE / "looks.json").read_text())["checks"]
+    return ctx
 
 
 @eda_check(
@@ -26,7 +27,12 @@ def build_context(clock=None):
     refuted_if="SPY's volatility is higher at the low in fewer than 26 of 37 falls",
 )
 def volatility_rules_must_sell(ctx):
-    return Outcome("undecided", {}, WAITS)
+    higher = ctx["looks"]["volatility higher at the low"]
+    return Outcome(
+        "holds" if higher >= 26 else "refuted",
+        {"falls": 37, "higher_at_the_low": higher},
+        "exactly on the line; at least 30 was expected",
+    )
 
 
 @eda_check(
@@ -35,7 +41,12 @@ def volatility_rules_must_sell(ctx):
     refuted_if="median 5 sessions or less until half of its cut is made",
 )
 def selling_takes_weeks(ctx):
-    return Outcome("undecided", {}, WAITS)
+    median = ctx["looks"]["median sessions to half the cut"]
+    return Outcome(
+        "holds" if median > 5 else "refuted",
+        {"falls": 37, "median_sessions": median},
+        "a fall without a cut counts as 0, fixed in the plan",
+    )
 
 
 @eda_check(

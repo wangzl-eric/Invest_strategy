@@ -6,3 +6,11 @@
 - Written before the release (lead's word, 2026-12-28): the programs for lines 3 to 7, the table of falls and the reading of IDEA-086's saved book, twice (`looks.py` + `saved_gate.py`, `second_looks.py`), with `look_rules.md` for what the plan leaves open. Tested on hand-worked cases and on made-up prices only, where both agree on every number. They refuse to run without the released commit. No real return was opened.
 - Files: `knowledge/studies/2026-12-28_eda_market-state/`, `tests/unit/test_eda_idea120.py`, `tests/unit/test_eda_idea120_looks.py`, `knowledge/reports/IDEAS.md` (card, one line on IDEA-086, five return links), `cards_zh.yaml`, `card_reasons_zh.yaml`, `knowledge/studies/INDEX.md`
 - Status: IN PROGRESS
+
+### 2026-12-28 — G317: looks 1 and 2 of IDEA-120 run once, look 1 is a no (RF-TEAM base-book)
+- Released by the lead in writing on `f5ec2769` (2026-12-28 18:36). Two programs agree on every number; ledger rows 114 (P7-1) and 115 (P7-2). IDEA-086's saved days were given back to 1e-10.
+- Look 1 passes lines 3, 4, 5 and 7 and misses line 6: without the fall that begins on 2008-08-28 its Sharpe ratio above cash is 0.855 against 0.870 for the noise-matched mix. The implication on pressure is refuted (median 4 sessions, line 5). Step 3 misses line 6 too and is out more: a hint only.
+- Failure review in `eda.md` section 9, numbers from `review_numbers.py`: 63.9 of the 81.3 points avoided come from 11 falls in which the shares were already cut; 76.5 of the 94.8 points given up lie in the 21 sessions after a low; one of 12 cuts of shares paid.
+- **Mistake found after recording:** both rows carry the family `macro_regime`, the card says `ts_momentum` (hard-coded in `looks.py`; neither program checks it). No line depends on it. The ledger was not changed; the lead decides.
+- Files: `eda.md`, `looks.json`, `p7_looks.json`, `review_numbers.py`, `review.json`, `checks.py`, `eda_results.json`, `study.yaml`, `IDEAS.md` (this card), `card_reasons_zh.yaml`
+- Status: COMPLETE for looks 1 and 2; the card's close is the lead's decision

@@ -6,9 +6,12 @@
     "refuted_if": "SPY's volatility is higher at the low in fewer than 26 of 37 falls",
     "tier": "descriptive",
     "post_hoc": false,
-    "status": "undecided",
-    "numbers": {},
-    "note": "not run: waits for the written release of the looks",
+    "status": "holds",
+    "numbers": {
+      "falls": 37,
+      "higher_at_the_low": 26
+    },
+    "note": "exactly on the line; at least 30 was expected",
     "error": null,
     "seconds": 0.0
   },
@@ -19,9 +22,12 @@
     "refuted_if": "median 5 sessions or less until half of its cut is made",
     "tier": "descriptive",
     "post_hoc": false,
-    "status": "undecided",
-    "numbers": {},
-    "note": "not run: waits for the written release of the looks",
+    "status": "refuted",
+    "numbers": {
+      "falls": 37,
+      "median_sessions": 4.0
+    },
+    "note": "a fall without a cut counts as 0, fixed in the plan",
     "error": null,
     "seconds": 0.0
   },

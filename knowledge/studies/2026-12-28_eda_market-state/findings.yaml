@@ -1,0 +1,27 @@
+study: 2026-12-28_eda_market-state
+card: IDEA-120
+findings:
+  - zh: "给 60/40 装趋势开关，好处不是在下跌途中跑掉，而是上一次离场后还没回来：2006 年 8 月到 2021 年 12 月躲开 81.3 点，63.9 点来自高点时就已经在外面的 11 次下跌。"
+    where: "§9 Why, in the data"
+    product: [equity]
+    driver: [flows]
+    who_pays: "没有查出来；按波动定仓位的人卖得比趋势快，卖一半的中位数是 4 天"
+    when: during_stress
+    evidence: training_only
+    use: none
+  - zh: "代价几乎都在低点后的反弹里：其他日子少赚 94.8 点，76.5 点落在低点后的 21 个交易日。12 次减股票，算上反弹只有 2008 年 6 月到 2009 年 6 月那一次是赚的。"
+    where: "§9 Why, in the data"
+    product: [equity]
+    driver: [flows]
+    who_pays: "拿着开关的人自己：回来得太晚"
+    when: after_stress
+    evidence: training_only
+    use: none
+  - zh: "不看方向、只在波动大的日子少拿一点，能拿到一部分同样的好处：去掉 2008 年 8 月开始的那次下跌，它的夏普 0.870，趋势开关 0.855，都扣掉了现金利息。"
+    where: "§4 两次检验的结果"
+    product: [equity, rates]
+    driver: [flows]
+    who_pays: "没有人付钱，这是一把尺子；平均仓位事后才知道"
+    when: always
+    evidence: training_only
+    use: none

@@ -1,0 +1,1556 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="source-sha256" content="4ba83776c268fa9282fc6275ee175d5a4c40a1c09c39b4fe74ada6798394cef7">
+<meta name="source-file" content="eda.md">
+<title>EDA — IDEA-120 每天收盘看一次市场状态，用多种资产</title>
+<style>
+:root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;background:#fff;
+color:var(--ink);line-height:1.6;font-size:16px}
+main{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+.note{background:var(--wash);border:1px solid var(--line);border-radius:6px;padding:10px 14px;font-size:14px;
+color:var(--ink2);margin-bottom:24px}
+h1{font-size:28px;line-height:1.25;margin:0 0 12px}
+h2{font-size:22px;margin:32px 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+h3{font-size:18px;margin:24px 0 8px}h4{font-size:16px}
+a{color:var(--blue)}
+table{border-collapse:collapse;display:block;overflow-x:auto;margin:12px 0}
+th,td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top;font-size:14px}
+th{background:var(--wash)}
+code{background:var(--wash);padding:1px 4px;border-radius:3px;font-size:.92em}
+pre{background:var(--wash);padding:12px;overflow-x:auto;border-radius:6px}pre code{background:none;padding:0}
+blockquote{border-left:3px solid var(--line);margin:12px 0;padding:2px 14px;color:var(--ink2)}
+img{max-width:100%;height:auto}
+.missing{color:#b42318}
+@media (min-width:1101px){html body{box-sizing:border-box;width:auto!important;max-width:none!important;margin-left:0!important;margin-right:0!important;padding-left:max(clamp(24px,2.5vw,56px),calc(50% - 880px))!important;padding-right:max(clamp(24px,2.5vw,56px),calc(50% - 880px))!important}html body :is(main,.container,.wrap,.page,#zh-front,details,details.original>summary){width:auto;max-width:none!important;margin-left:0!important;margin-right:0!important}html body>:is(main,.container,.wrap,.page,#zh-front){padding-left:0!important;padding-right:0!important}html body :is(p,ul,ol,dl,blockquote,figcaption):not(:has(div,section,table,img,svg:not(mjx-container svg),canvas,figure,video,iframe,pre,details,input,select,button,script)){max-width:48em}html body li:not(:has(div,section,table,img,svg:not(mjx-container svg),canvas,figure,iframe,pre)){max-width:48em}html body p[style*='max-width']{max-width:48em!important}html body :is(div:not(:empty,.toc,.js-plotly-plot *,.plotly-graph-div,mjx-container *):not(:has(div,section,table,img,svg:not(mjx-container svg),canvas,figure,video,iframe,pre,details,input,select,button,script)),:is(div,section):has(>div[style*="font-weight:600;font-size:16px"]):not(:has(table,img,svg,canvas))){max-width:calc(48em + 40px)}html body .toc{max-width:none}html body .toc:not(ol,ul)>:is(ol,ul){max-width:none;columns:20em}}</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["$$","$$"]]},svg:{fontCache:"global"}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+</head>
+<body>
+<main>
+<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-28_eda_market-state/eda.md">knowledge/studies/2026-12-28_eda_market-state/eda.md</a> 转成的网页。转的时候只变了格式，数字和句子照抄，图已嵌进来。</div>
+<h1 id="eda--idea-120-每天收盘看一次市场状态用多种资产">EDA — IDEA-120 每天收盘看一次市场状态，用多种资产</h1>
+<p><strong>结论：</strong> 第 1 眼不达标，这张卡建议关闭，多种资产那部分一起停。</p>
+<ul>
+<li>每天看自己的趋势，躲开的跌幅是一直少拿同样多的 2.7 倍，夏普也高（0.816 对 0.699，都扣掉了现金利息）。</li>
+<li>可是去掉 2008 年 8 月开始的那一次大跌，它就输给一个不看方向、只在波动大的日子少拿一点的组合（0.855 对 0.870）。</li>
+<li>“卖压要好几周才卖完”这个理由也不成立：卖出一半的中位数是 4 天，线是 5 天。</li>
+<li>12 次减股票，算上之后的反弹，只有 2008 到 2009 年那一次是赚的，其余 11 次都亏。</li>
+</ul>
+<p><strong>第二次检验的结果怎么用，看收益之前写下（2026-12-28）：</strong> 多资产版平均拿出 19.4% 的钱，自己趋势版 13.2%，按写在前面的规则它已经不能替换第二步。所以第二眼不管多好看，都只写成“一条线索”，不升级、不换规格、不进 spec；要接着做就是新卡、新计划。计划不改，两次检验照计划一起跑一次。</p>
+<p>计划：<a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-28_eda_market-state/eda_plan.md">eda_plan.md</a> · 用到的下跌：<a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-28_eda_market-state/falls.csv">falls.csv</a> · 数据检查：<a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-28_eda_market-state/audit.json">audit.json</a> · 表的原始数：<a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-28_eda_market-state/table.json">table.json</a></p>
+<h2 id="1-数据p1">1. 数据（P1）</h2>
+<p>SPY、IEF、HYG、GSG、GLD 从各自第一天到 2021-12-31 没有缺一个交易日，开盘价没有零或负数，收盘价最多连续两天没动。单日涨跌超过自己波动 8 倍的只有两天：SPY 2007-02-27，HYG 2008-09-15，都是真实的大跌日。2015-06-30 的股票快状态另外照公式算了一遍，两边都是 −0.845347。</p>
+<h2 id="2-开关多久变坏一次2006-08-到-2021-123883-个交易日不含收益">2. 开关多久变坏一次（2006-08 到 2021-12，3,883 个交易日，不含收益）</h2>
+<p>怎么看：每年变坏超过两次就算太吵，要停。八个开关最多的是 1.23 次，都没有超过。</p>
+<table>
+<thead>
+<tr>
+  <th>开关</th>
+  <th style="text-align:right">每年变坏几次</th>
+  <th style="text-align:right">变坏的天数占比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>自己趋势，股票，快</td>
+  <td style="text-align:right">0.91</td>
+  <td style="text-align:right">10.3%</td>
+</tr>
+<tr>
+  <td>自己趋势，股票，慢</td>
+  <td style="text-align:right">0.45</td>
+  <td style="text-align:right">14.0%</td>
+</tr>
+<tr>
+  <td>自己趋势，国债，快</td>
+  <td style="text-align:right">0.65</td>
+  <td style="text-align:right">10.4%</td>
+</tr>
+<tr>
+  <td>自己趋势，国债，慢</td>
+  <td style="text-align:right">0.39</td>
+  <td style="text-align:right">19.0%</td>
+</tr>
+<tr>
+  <td>多种资产，股票，快</td>
+  <td style="text-align:right">1.23</td>
+  <td style="text-align:right">17.8%</td>
+</tr>
+<tr>
+  <td>多种资产，股票，慢</td>
+  <td style="text-align:right">0.65</td>
+  <td style="text-align:right">24.0%</td>
+</tr>
+<tr>
+  <td>多种资产，国债，快</td>
+  <td style="text-align:right">0.84</td>
+  <td style="text-align:right">11.1%</td>
+</tr>
+<tr>
+  <td>多种资产，国债，慢</td>
+  <td style="text-align:right">0.58</td>
+  <td style="text-align:right">23.0%</td>
+</tr>
+</tbody>
+</table>
+<p>计划里写的是没有趋势时每年 0.5 到 1.5 次。两个慢开关（0.45 和 0.39）比这还少。</p>
+<table>
+<thead>
+<tr>
+  <th>做法</th>
+  <th style="text-align:right">平均离场的钱</th>
+  <th style="text-align:right">SPY 每年交易</th>
+  <th style="text-align:right">IEF 每年交易</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>自己趋势，每天看</td>
+  <td style="text-align:right">13.2%</td>
+  <td style="text-align:right">13.8 次</td>
+  <td style="text-align:right">13.2 次</td>
+</tr>
+<tr>
+  <td>自己趋势，月底看</td>
+  <td style="text-align:right">13.0%</td>
+  <td style="text-align:right">11.7 次</td>
+  <td style="text-align:right">11.5 次</td>
+</tr>
+<tr>
+  <td>多种资产，每天看</td>
+  <td style="text-align:right">19.4%</td>
+  <td style="text-align:right">13.8 次</td>
+  <td style="text-align:right">13.5 次</td>
+</tr>
+</tbody>
+</table>
+<p>两种状态有 1,182 天不一样（股票 718 天，国债 502 天）。交易次数里约 12 次是每个月底固定的调整。</p>
+<h2 id="3-两个程序">3. 两个程序</h2>
+<p>第二个程序的作者只看过计划。八个开关、十种做法的每日收益、四种主要做法每天的仓位和每一笔交易都一致，最大的差别小于 <span class="math">\(10^{-14}\)</span>。比较时只打印差别，没有打印收益。</p>
+<h3 id="看收益之前写好的程序">看收益之前写好的程序</h3>
+<p>算五条线、每次下跌的表和 IDEA-086 旧曲线的程序，在看收益之前就写好了：第一套 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-28_eda_market-state/looks.py">looks.py</a> 和 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-28_eda_market-state/saved_gate.py">saved_gate.py</a>，第二套 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-28_eda_market-state/second_looks.py">second_looks.py</a>。计划没有写死的读法，两套都照 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-28_eda_market-state/look_rules.md">look_rules.md</a>。</p>
+<p>每条线都有手算的例子，有会过的，也有不会过的。两套在四组编出来的价格上（<a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-28_eda_market-state/made_up.py">made_up.py</a>，不是真的行情），每个数都一致。放行的提交号是 <code>f5ec2769</code>；没有它，两套程序都拒绝运行。</p>
+<h2 id="4-两次检验的结果2006-08-到-2021-122026-12-28-跑了一次">4. 两次检验的结果（2006-08 到 2021-12，2026-12-28 跑了一次）</h2>
+<p>两套程序在真的价格上每个数都一致，IDEA-086 的旧曲线重算也对到 <span class="math">\(10^{-10}\)</span>。账本编号 114（第 1 眼）和 115（第 2 眼）。</p>
+<p>怎么看：五条全部达标，这一眼才算达标。</p>
+<table>
+<thead>
+<tr>
+  <th>线</th>
+  <th>第 1 眼：自己趋势</th>
+  <th>判定</th>
+  <th>第 2 眼：多种资产</th>
+  <th>判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>3 躲开的点数多过两个对照</td>
+  <td>81.3，对照 30.3 和 48.6</td>
+  <td>达标</td>
+  <td>118.0，对照 53.0 和 81.5</td>
+  <td>达标</td>
+</tr>
+<tr>
+  <td>4 夏普高过固定减仓，不低于噪声对齐和月底看</td>
+  <td>0.816，对照 0.699、0.747、0.813</td>
+  <td>达标</td>
+  <td>0.888，对照 0.721、0.807、0.813</td>
+  <td>达标</td>
+</tr>
+<tr>
+  <td>5 最深回撤不比固定减仓深</td>
+  <td>−18.5%，对照 −23.3%</td>
+  <td>达标</td>
+  <td>−18.3%，对照 −23.2%</td>
+  <td>达标</td>
+</tr>
+<tr>
+  <td>6 去掉最好的一次（2008-08-28 开始），3 和 4 还成立</td>
+  <td>点数 66.2，对照 27.9 和 44.1；夏普 0.855，对照 0.828、0.870、0.846</td>
+  <td><strong>不达标</strong></td>
+  <td>点数 99.2，对照 48.9 和 74.3；夏普 0.897，对照 0.851、0.926、0.846</td>
+  <td><strong>不达标</strong></td>
+</tr>
+<tr>
+  <td>7 换两组快慢，夏普差的方向不变</td>
+  <td>+0.152 和 +0.167</td>
+  <td>达标</td>
+  <td>+0.263 和 +0.105</td>
+  <td>达标</td>
+</tr>
+</tbody>
+</table>
+<p>差距小的地方要说清：第 6 条只差 0.016，靠运气就能差 0.11。所以这是“没有显示出来”，不是“证明了没用”。线是看收益之前写死的，照它判。</p>
+<p>第 2 眼的第 6 条也不达标，也不能替换第 1 眼：平均离场更多（19.4% 对 13.2%）。<strong>它只是一条线索。</strong> 两眼每天的差的 t 值是 1.01 和 1.04。</p>
+<p><strong>所有组合都调到 10% 波动；夏普都先扣掉现金利息；成本已扣。</strong> 躲开的点数和其他日子的点数，都是和 60/40 一直拿着比，用没有调波动的原始仓位。</p>
+<table>
+<thead>
+<tr>
+  <th>组合</th>
+  <th style="text-align:right">夏普</th>
+  <th style="text-align:right">最深回撤</th>
+  <th style="text-align:right">最差的月份</th>
+  <th style="text-align:right">对真实标普的贝塔</th>
+  <th style="text-align:right">对 10% 波动标普的贝塔</th>
+  <th style="text-align:right">下跌里躲开</th>
+  <th style="text-align:right">其他日子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>60/40 一直拿着（最简单的对照）</td>
+  <td style="text-align:right">0.690</td>
+  <td style="text-align:right">−23.3%</td>
+  <td style="text-align:right">−7.5%</td>
+  <td style="text-align:right">0.46</td>
+  <td style="text-align:right">0.91</td>
+  <td style="text-align:right">0.0</td>
+  <td style="text-align:right">0.0</td>
+</tr>
+<tr>
+  <td><strong>自己趋势，每天看（第 1 眼）</strong></td>
+  <td style="text-align:right">0.816</td>
+  <td style="text-align:right">−18.5%</td>
+  <td style="text-align:right">−11.3%</td>
+  <td style="text-align:right">0.31</td>
+  <td style="text-align:right">0.63</td>
+  <td style="text-align:right">81.3</td>
+  <td style="text-align:right">−94.8</td>
+</tr>
+<tr>
+  <td>固定减仓：一直少拿同样多</td>
+  <td style="text-align:right">0.699</td>
+  <td style="text-align:right">−23.3%</td>
+  <td style="text-align:right">−7.6%</td>
+  <td style="text-align:right">0.46</td>
+  <td style="text-align:right">0.91</td>
+  <td style="text-align:right">30.3</td>
+  <td style="text-align:right">−43.9</td>
+</tr>
+<tr>
+  <td>噪声对齐：波动大的日子少拿</td>
+  <td style="text-align:right">0.747</td>
+  <td style="text-align:right">−22.3%</td>
+  <td style="text-align:right">−7.1%</td>
+  <td style="text-align:right">0.45</td>
+  <td style="text-align:right">0.90</td>
+  <td style="text-align:right">48.6</td>
+  <td style="text-align:right">−64.2</td>
+</tr>
+<tr>
+  <td>自己趋势，月底看</td>
+  <td style="text-align:right">0.813</td>
+  <td style="text-align:right">−18.4%</td>
+  <td style="text-align:right">−6.6%</td>
+  <td style="text-align:right">0.35</td>
+  <td style="text-align:right">0.70</td>
+  <td style="text-align:right">64.0</td>
+  <td style="text-align:right">−70.9</td>
+</tr>
+<tr>
+  <td>多种资产，每天看（第 2 眼）</td>
+  <td style="text-align:right">0.888</td>
+  <td style="text-align:right">−18.3%</td>
+  <td style="text-align:right">−7.1%</td>
+  <td style="text-align:right">0.26</td>
+  <td style="text-align:right">0.52</td>
+  <td style="text-align:right">118.0</td>
+  <td style="text-align:right">−133.2</td>
+</tr>
+<tr>
+  <td>固定减仓，对着多种资产</td>
+  <td style="text-align:right">0.721</td>
+  <td style="text-align:right">−23.2%</td>
+  <td style="text-align:right">−7.6%</td>
+  <td style="text-align:right">0.45</td>
+  <td style="text-align:right">0.91</td>
+  <td style="text-align:right">53.0</td>
+  <td style="text-align:right">−75.0</td>
+</tr>
+<tr>
+  <td>噪声对齐，对着多种资产</td>
+  <td style="text-align:right">0.807</td>
+  <td style="text-align:right">−21.5%</td>
+  <td style="text-align:right">−6.7%</td>
+  <td style="text-align:right">0.44</td>
+  <td style="text-align:right">0.87</td>
+  <td style="text-align:right">81.5</td>
+  <td style="text-align:right">−106.3</td>
+</tr>
+<tr>
+  <td>自己趋势，股票换成国债（只看不判）</td>
+  <td style="text-align:right">0.858</td>
+  <td style="text-align:right">−17.8%</td>
+  <td style="text-align:right">−12.5%</td>
+  <td style="text-align:right">0.26</td>
+  <td style="text-align:right">0.53</td>
+  <td style="text-align:right">87.3</td>
+  <td style="text-align:right">−90.4</td>
+</tr>
+<tr>
+  <td>多种资产，股票换成国债（只看不判）</td>
+  <td style="text-align:right">0.952</td>
+  <td style="text-align:right">−18.7%</td>
+  <td style="text-align:right">−6.5%</td>
+  <td style="text-align:right">0.19</td>
+  <td style="text-align:right">0.37</td>
+  <td style="text-align:right">127.1</td>
+  <td style="text-align:right">−124.1</td>
+</tr>
+</tbody>
+</table>
+<p>第 1 眼最差的月份比 60/40 还差（−11.3% 对 −7.5%）：2020 年 2 月 20 日到 3 月 12 日只用十几天就跌了 18.5%。成本加到三倍，第 1 眼的夏普是 0.807，成本不是问题。</p>
+<h2 id="5-37-次下跌一次一行">5. 37 次下跌，一次一行</h2>
+<p>怎么看：前五列数是各组合在这次下跌里的点数，越接近零越好。“还剩”是卖出时，这次下跌还有多少没跌完。</p>
+<table>
+<thead>
+<tr>
+  <th>高点</th>
+  <th>低点</th>
+  <th style="text-align:right">天数</th>
+  <th style="text-align:right">60/40</th>
+  <th style="text-align:right">第 1 眼</th>
+  <th style="text-align:right">固定减仓</th>
+  <th style="text-align:right">噪声对齐</th>
+  <th style="text-align:right">第 2 眼</th>
+  <th>第 1 眼卖股票</th>
+  <th>第 2 眼卖股票</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>2007-07-19</td>
+  <td>2007-08-15</td>
+  <td style="text-align:right">19</td>
+  <td style="text-align:right">−7.1</td>
+  <td style="text-align:right">−7.8</td>
+  <td style="text-align:right">−6.2</td>
+  <td style="text-align:right">−5.2</td>
+  <td style="text-align:right">−7.9</td>
+  <td>没卖</td>
+  <td>没卖</td>
+</tr>
+<tr>
+  <td>2007-10-09</td>
+  <td>2007-11-21</td>
+  <td style="text-align:right">31</td>
+  <td style="text-align:right">−5.2</td>
+  <td style="text-align:right">−5.2</td>
+  <td style="text-align:right">−4.6</td>
+  <td style="text-align:right">−3.7</td>
+  <td style="text-align:right">−5.2</td>
+  <td>没卖</td>
+  <td>没卖</td>
+</tr>
+<tr>
+  <td>2007-12-10</td>
+  <td>2008-01-22</td>
+  <td style="text-align:right">28</td>
+  <td style="text-align:right">−7.5</td>
+  <td style="text-align:right">−4.4</td>
+  <td style="text-align:right">−6.6</td>
+  <td style="text-align:right">−5.5</td>
+  <td style="text-align:right">−5.5</td>
+  <td>01-09，还剩 39%</td>
+  <td>01-18，还剩 18%</td>
+</tr>
+<tr>
+  <td>2008-02-01</td>
+  <td>2008-03-10</td>
+  <td style="text-align:right">25</td>
+  <td style="text-align:right">−4.9</td>
+  <td style="text-align:right">−1.5</td>
+  <td style="text-align:right">−4.3</td>
+  <td style="text-align:right">−3.6</td>
+  <td style="text-align:right">−3.4</td>
+  <td>已经在外面</td>
+  <td>已经在外面</td>
+</tr>
+<tr>
+  <td>2008-05-19</td>
+  <td>2008-07-15</td>
+  <td style="text-align:right">39</td>
+  <td style="text-align:right">−9.2</td>
+  <td style="text-align:right">−4.7</td>
+  <td style="text-align:right">−8.0</td>
+  <td style="text-align:right">−8.8</td>
+  <td style="text-align:right">−9.6</td>
+  <td>06-12，还剩 50%，抓到</td>
+  <td>没卖</td>
+</tr>
+<tr>
+  <td>2008-08-28</td>
+  <td>2008-10-10</td>
+  <td style="text-align:right">30</td>
+  <td style="text-align:right">−19.1</td>
+  <td style="text-align:right">−4.1</td>
+  <td style="text-align:right">−16.7</td>
+  <td style="text-align:right">−14.6</td>
+  <td style="text-align:right">−0.3</td>
+  <td>已经在外面</td>
+  <td>已经在外面</td>
+</tr>
+<tr>
+  <td>2008-11-04</td>
+  <td>2008-11-12</td>
+  <td style="text-align:right">6</td>
+  <td style="text-align:right">−4.4</td>
+  <td style="text-align:right">0.2</td>
+  <td style="text-align:right">−3.9</td>
+  <td style="text-align:right">−3.3</td>
+  <td style="text-align:right">0.2</td>
+  <td>已经在外面</td>
+  <td>已经在外面</td>
+</tr>
+<tr>
+  <td>2009-01-06</td>
+  <td>2009-01-20</td>
+  <td style="text-align:right">9</td>
+  <td style="text-align:right">−3.6</td>
+  <td style="text-align:right">−1.7</td>
+  <td style="text-align:right">−3.1</td>
+  <td style="text-align:right">−2.7</td>
+  <td style="text-align:right">−1.7</td>
+  <td>已经在外面</td>
+  <td>已经在外面</td>
+</tr>
+<tr>
+  <td>2009-01-28</td>
+  <td>2009-03-09</td>
+  <td style="text-align:right">27</td>
+  <td style="text-align:right">−6.2</td>
+  <td style="text-align:right">−2.5</td>
+  <td style="text-align:right">−5.4</td>
+  <td style="text-align:right">−4.6</td>
+  <td style="text-align:right">−2.0</td>
+  <td>已经在外面</td>
+  <td>已经在外面</td>
+</tr>
+<tr>
+  <td>2009-05-08</td>
+  <td>2009-05-27</td>
+  <td style="text-align:right">12</td>
+  <td style="text-align:right">−1.3</td>
+  <td style="text-align:right">−0.9</td>
+  <td style="text-align:right">−1.1</td>
+  <td style="text-align:right">−1.2</td>
+  <td style="text-align:right">−0.9</td>
+  <td>已经在外面</td>
+  <td>已经在外面</td>
+</tr>
+<tr>
+  <td>2009-06-02</td>
+  <td>2009-06-22</td>
+  <td style="text-align:right">14</td>
+  <td style="text-align:right">−1.3</td>
+  <td style="text-align:right">−1.3</td>
+  <td style="text-align:right">−1.2</td>
+  <td style="text-align:right">−1.3</td>
+  <td style="text-align:right">−1.3</td>
+  <td>没卖</td>
+  <td>没卖</td>
+</tr>
+<tr>
+  <td>2009-10-19</td>
+  <td>2009-10-30</td>
+  <td style="text-align:right">9</td>
+  <td style="text-align:right">−1.4</td>
+  <td style="text-align:right">−1.4</td>
+  <td style="text-align:right">−1.2</td>
+  <td style="text-align:right">−1.4</td>
+  <td style="text-align:right">−1.4</td>
+  <td>没卖</td>
+  <td>没卖</td>
+</tr>
+<tr>
+  <td>2010-01-19</td>
+  <td>2010-02-08</td>
+  <td style="text-align:right">14</td>
+  <td style="text-align:right">−2.9</td>
+  <td style="text-align:right">−2.9</td>
+  <td style="text-align:right">−2.6</td>
+  <td style="text-align:right">−2.9</td>
+  <td style="text-align:right">−2.9</td>
+  <td>没卖</td>
+  <td>没卖</td>
+</tr>
+<tr>
+  <td>2010-04-23</td>
+  <td>2010-06-07</td>
+  <td style="text-align:right">30</td>
+  <td style="text-align:right">−6.3</td>
+  <td style="text-align:right">−6.3</td>
+  <td style="text-align:right">−5.6</td>
+  <td style="text-align:right">−5.6</td>
+  <td style="text-align:right">−6.1</td>
+  <td>没卖</td>
+  <td>05-21，还剩 5%</td>
+</tr>
+<tr>
+  <td>2010-06-17</td>
+  <td>2010-07-02</td>
+  <td style="text-align:right">11</td>
+  <td style="text-align:right">−4.6</td>
+  <td style="text-align:right">−4.6</td>
+  <td style="text-align:right">−4.1</td>
+  <td style="text-align:right">−3.5</td>
+  <td style="text-align:right">−4.6</td>
+  <td>没卖</td>
+  <td>没卖</td>
+</tr>
+<tr>
+  <td>2010-08-09</td>
+  <td>2010-08-30</td>
+  <td style="text-align:right">15</td>
+  <td style="text-align:right">−3.4</td>
+  <td style="text-align:right">−3.4</td>
+  <td style="text-align:right">−3.0</td>
+  <td style="text-align:right">−2.4</td>
+  <td style="text-align:right">−3.4</td>
+  <td>没卖</td>
+  <td>没卖</td>
+</tr>
+<tr>
+  <td>2011-07-22</td>
+  <td>2011-08-08</td>
+  <td style="text-align:right">11</td>
+  <td style="text-align:right">−11.9</td>
+  <td style="text-align:right">−8.8</td>
+  <td style="text-align:right">−10.5</td>
+  <td style="text-align:right">−8.8</td>
+  <td style="text-align:right">−8.8</td>
+  <td>08-05，还剩 46%</td>
+  <td>08-05，还剩 46%</td>
+</tr>
+<tr>
+  <td>2011-09-16</td>
+  <td>2011-10-03</td>
+  <td style="text-align:right">11</td>
+  <td style="text-align:right">−5.1</td>
+  <td style="text-align:right">0.8</td>
+  <td style="text-align:right">−4.5</td>
+  <td style="text-align:right">−3.8</td>
+  <td style="text-align:right">0.8</td>
+  <td>已经在外面</td>
+  <td>已经在外面</td>
+</tr>
+<tr>
+  <td>2011-11-08</td>
+  <td>2011-11-25</td>
+  <td style="text-align:right">12</td>
+  <td style="text-align:right">−4.8</td>
+  <td style="text-align:right">−4.8</td>
+  <td style="text-align:right">−4.2</td>
+  <td style="text-align:right">−3.6</td>
+  <td style="text-align:right">−4.8</td>
+  <td>没卖</td>
+  <td>11-25，还剩 2%</td>
+</tr>
+<tr>
+  <td>2012-05-01</td>
+  <td>2012-06-04</td>
+  <td style="text-align:right">23</td>
+  <td style="text-align:right">−3.5</td>
+  <td style="text-align:right">−2.9</td>
+  <td style="text-align:right">−3.1</td>
+  <td style="text-align:right">−3.5</td>
+  <td style="text-align:right">−2.3</td>
+  <td>05-18，还剩 18%</td>
+  <td>05-17，还剩 32%</td>
+</tr>
+<tr>
+  <td>2012-10-04</td>
+  <td>2012-11-15</td>
+  <td style="text-align:right">28</td>
+  <td style="text-align:right">−4.8</td>
+  <td style="text-align:right">−4.8</td>
+  <td style="text-align:right">−4.2</td>
+  <td style="text-align:right">−4.5</td>
+  <td style="text-align:right">−4.8</td>
+  <td>没卖</td>
+  <td>没卖</td>
+</tr>
+<tr>
+  <td>2013-05-21</td>
+  <td>2013-06-24</td>
+  <td style="text-align:right">23</td>
+  <td style="text-align:right">−8.1</td>
+  <td style="text-align:right">−6.2</td>
+  <td style="text-align:right">−7.0</td>
+  <td style="text-align:right">−7.0</td>
+  <td style="text-align:right">−5.6</td>
+  <td>没卖</td>
+  <td>没卖</td>
+</tr>
+<tr>
+  <td>2014-08-29</td>
+  <td>2014-10-16</td>
+  <td style="text-align:right">33</td>
+  <td style="text-align:right">−5.1</td>
+  <td style="text-align:right">−5.9</td>
+  <td style="text-align:right">−4.5</td>
+  <td style="text-align:right">−4.6</td>
+  <td style="text-align:right">−1.3</td>
+  <td>10-16，卖得比低点还低</td>
+  <td>已经在外面</td>
+</tr>
+<tr>
+  <td>2015-04-24</td>
+  <td>2015-08-25</td>
+  <td style="text-align:right">85</td>
+  <td style="text-align:right">−10.7</td>
+  <td style="text-align:right">−10.6</td>
+  <td style="text-align:right">−9.3</td>
+  <td style="text-align:right">−9.6</td>
+  <td style="text-align:right">−1.2</td>
+  <td>08-24，还剩 8%</td>
+  <td>已经在外面</td>
+</tr>
+<tr>
+  <td>2015-12-01</td>
+  <td>2016-01-20</td>
+  <td style="text-align:right">33</td>
+  <td style="text-align:right">−7.4</td>
+  <td style="text-align:right">−5.1</td>
+  <td style="text-align:right">−6.5</td>
+  <td style="text-align:right">−5.5</td>
+  <td style="text-align:right">0.0</td>
+  <td>01-08，还剩 34%</td>
+  <td>已经在外面</td>
+</tr>
+<tr>
+  <td>2018-01-26</td>
+  <td>2018-02-08</td>
+  <td style="text-align:right">9</td>
+  <td style="text-align:right">−10.2</td>
+  <td style="text-align:right">−9.4</td>
+  <td style="text-align:right">−8.9</td>
+  <td style="text-align:right">−7.7</td>
+  <td style="text-align:right">−9.8</td>
+  <td>没卖</td>
+  <td>没卖</td>
+</tr>
+<tr>
+  <td>2018-03-12</td>
+  <td>2018-03-23</td>
+  <td style="text-align:right">9</td>
+  <td style="text-align:right">−6.2</td>
+  <td style="text-align:right">−6.4</td>
+  <td style="text-align:right">−5.4</td>
+  <td style="text-align:right">−4.6</td>
+  <td style="text-align:right">−6.4</td>
+  <td>没卖</td>
+  <td>没卖</td>
+</tr>
+<tr>
+  <td>2018-08-29</td>
+  <td>2018-10-29</td>
+  <td style="text-align:right">42</td>
+  <td style="text-align:right">−8.5</td>
+  <td style="text-align:right">−6.4</td>
+  <td style="text-align:right">−7.4</td>
+  <td style="text-align:right">−7.5</td>
+  <td style="text-align:right">−6.1</td>
+  <td>10-11，还剩 41%</td>
+  <td>10-12，还剩 40%</td>
+</tr>
+<tr>
+  <td>2018-11-07</td>
+  <td>2018-11-23</td>
+  <td style="text-align:right">11</td>
+  <td style="text-align:right">−4.2</td>
+  <td style="text-align:right">−2.1</td>
+  <td style="text-align:right">−3.7</td>
+  <td style="text-align:right">−3.1</td>
+  <td style="text-align:right">−1.8</td>
+  <td>已经在外面</td>
+  <td>已经在外面</td>
+</tr>
+<tr>
+  <td>2018-12-03</td>
+  <td>2018-12-24</td>
+  <td style="text-align:right">14</td>
+  <td style="text-align:right">−10.6</td>
+  <td style="text-align:right">−6.9</td>
+  <td style="text-align:right">−9.2</td>
+  <td style="text-align:right">−7.7</td>
+  <td style="text-align:right">0.9</td>
+  <td>已经在外面</td>
+  <td>已经在外面</td>
+</tr>
+<tr>
+  <td>2020-02-19</td>
+  <td>2020-02-27</td>
+  <td style="text-align:right">6</td>
+  <td style="text-align:right">−10.1</td>
+  <td style="text-align:right">−10.1</td>
+  <td style="text-align:right">−8.9</td>
+  <td style="text-align:right">−8.3</td>
+  <td style="text-align:right">−7.7</td>
+  <td>没卖</td>
+  <td>02-26，还剩 42%</td>
+</tr>
+<tr>
+  <td>2020-03-04</td>
+  <td>2020-03-12</td>
+  <td style="text-align:right">6</td>
+  <td style="text-align:right">−18.2</td>
+  <td style="text-align:right">−9.0</td>
+  <td style="text-align:right">−15.9</td>
+  <td style="text-align:right">−13.7</td>
+  <td style="text-align:right">0.0</td>
+  <td>已经在外面</td>
+  <td>已经在外面</td>
+</tr>
+<tr>
+  <td>2020-03-13</td>
+  <td>2020-03-23</td>
+  <td style="text-align:right">6</td>
+  <td style="text-align:right">−12.4</td>
+  <td style="text-align:right">1.6</td>
+  <td style="text-align:right">−10.6</td>
+  <td style="text-align:right">−8.9</td>
+  <td style="text-align:right">1.5</td>
+  <td>已经在外面</td>
+  <td>已经在外面</td>
+</tr>
+<tr>
+  <td>2020-09-02</td>
+  <td>2020-09-23</td>
+  <td style="text-align:right">14</td>
+  <td style="text-align:right">−3.2</td>
+  <td style="text-align:right">−3.2</td>
+  <td style="text-align:right">−2.8</td>
+  <td style="text-align:right">−2.7</td>
+  <td style="text-align:right">−3.2</td>
+  <td>没卖</td>
+  <td>没卖</td>
+</tr>
+<tr>
+  <td>2020-10-12</td>
+  <td>2020-10-30</td>
+  <td style="text-align:right">14</td>
+  <td style="text-align:right">−2.7</td>
+  <td style="text-align:right">−2.7</td>
+  <td style="text-align:right">−2.4</td>
+  <td style="text-align:right">−2.5</td>
+  <td style="text-align:right">−2.7</td>
+  <td>没卖</td>
+  <td>没卖</td>
+</tr>
+<tr>
+  <td>2021-02-12</td>
+  <td>2021-03-04</td>
+  <td style="text-align:right">13</td>
+  <td style="text-align:right">−1.9</td>
+  <td style="text-align:right">−1.3</td>
+  <td style="text-align:right">−1.6</td>
+  <td style="text-align:right">−1.8</td>
+  <td style="text-align:right">−1.3</td>
+  <td>没卖</td>
+  <td>没卖</td>
+</tr>
+<tr>
+  <td>2021-09-02</td>
+  <td>2021-09-30</td>
+  <td style="text-align:right">19</td>
+  <td style="text-align:right">−4.2</td>
+  <td style="text-align:right">−4.2</td>
+  <td style="text-align:right">−3.6</td>
+  <td style="text-align:right">−4.0</td>
+  <td style="text-align:right">−3.7</td>
+  <td>没卖</td>
+  <td>没卖</td>
+</tr>
+</tbody>
+</table>
+<h3 id="idea-086-的旧曲线同样的-37-次">IDEA-086 的旧曲线，同样的 37 次</h3>
+<p>存下的那条线和“一直拿它的平均仓位”比。一共躲开 60.7 点，去掉 2008 年开始的四次还有 36.8 点。好处不是几乎只来自 2008 年那四次（39%），但七成（42.7 点）来自同一次离场：2007 年 11 月到 2009 年 7 月。同波动的夏普几乎一样：0.919 对 0.913。</p>
+<table>
+<thead>
+<tr>
+  <th>高点</th>
+  <th style="text-align:right">086</th>
+  <th style="text-align:right">固定减仓</th>
+  <th style="text-align:right">躲开</th>
+  <th>股票低于一半，从</th>
+  <th>回来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>2007-07-19</td>
+  <td style="text-align:right">−1.1</td>
+  <td style="text-align:right">−1.9</td>
+  <td style="text-align:right">0.7</td>
+  <td>2007-07-02</td>
+  <td>2007-10-01</td>
+</tr>
+<tr>
+  <td>2007-10-09</td>
+  <td style="text-align:right">−0.8</td>
+  <td style="text-align:right">−0.9</td>
+  <td style="text-align:right">0.1</td>
+  <td>2007-11-01</td>
+  <td>2009-08-03</td>
+</tr>
+<tr>
+  <td>2007-12-10</td>
+  <td style="text-align:right">1.9</td>
+  <td style="text-align:right">−2.2</td>
+  <td style="text-align:right">4.2</td>
+  <td>2007-11-01</td>
+  <td>2009-08-03</td>
+</tr>
+<tr>
+  <td>2008-02-01</td>
+  <td style="text-align:right">0.8</td>
+  <td style="text-align:right">−1.9</td>
+  <td style="text-align:right">2.8</td>
+  <td>2007-11-01</td>
+  <td>2009-08-03</td>
+</tr>
+<tr>
+  <td>2008-05-19</td>
+  <td style="text-align:right">−0.1</td>
+  <td style="text-align:right">−4.6</td>
+  <td style="text-align:right">4.5</td>
+  <td>2007-11-01</td>
+  <td>2009-08-03</td>
+</tr>
+<tr>
+  <td>2008-08-28</td>
+  <td style="text-align:right">−0.2</td>
+  <td style="text-align:right">−11.8</td>
+  <td style="text-align:right">11.6</td>
+  <td>2007-11-01</td>
+  <td>2009-08-03</td>
+</tr>
+<tr>
+  <td>2008-11-04</td>
+  <td style="text-align:right">0.5</td>
+  <td style="text-align:right">−4.5</td>
+  <td style="text-align:right">5.0</td>
+  <td>2007-11-01</td>
+  <td>2009-08-03</td>
+</tr>
+<tr>
+  <td>2009-01-06</td>
+  <td style="text-align:right">0.3</td>
+  <td style="text-align:right">−4.3</td>
+  <td style="text-align:right">4.7</td>
+  <td>2007-11-01</td>
+  <td>2009-08-03</td>
+</tr>
+<tr>
+  <td>2009-01-28</td>
+  <td style="text-align:right">−0.3</td>
+  <td style="text-align:right">−8.0</td>
+  <td style="text-align:right">7.7</td>
+  <td>2007-11-01</td>
+  <td>2009-08-03</td>
+</tr>
+<tr>
+  <td>2009-05-08</td>
+  <td style="text-align:right">−1.2</td>
+  <td style="text-align:right">−2.2</td>
+  <td style="text-align:right">1.0</td>
+  <td>2007-11-01</td>
+  <td>2009-08-03</td>
+</tr>
+<tr>
+  <td>2009-06-02</td>
+  <td style="text-align:right">−0.7</td>
+  <td style="text-align:right">−1.9</td>
+  <td style="text-align:right">1.2</td>
+  <td>2007-11-01</td>
+  <td>2009-08-03</td>
+</tr>
+<tr>
+  <td>2009-10-19</td>
+  <td style="text-align:right">−2.3</td>
+  <td style="text-align:right">−1.8</td>
+  <td style="text-align:right">−0.5</td>
+  <td>—</td>
+  <td>—</td>
+</tr>
+<tr>
+  <td>2010-01-19</td>
+  <td style="text-align:right">−2.7</td>
+  <td style="text-align:right">−2.1</td>
+  <td style="text-align:right">−0.7</td>
+  <td>2010-02-01</td>
+  <td>2010-04-01</td>
+</tr>
+<tr>
+  <td>2010-04-23</td>
+  <td style="text-align:right">−3.0</td>
+  <td style="text-align:right">−2.2</td>
+  <td style="text-align:right">−0.8</td>
+  <td>2010-06-01</td>
+  <td>2010-10-01</td>
+</tr>
+<tr>
+  <td>2010-06-17</td>
+  <td style="text-align:right">0.7</td>
+  <td style="text-align:right">−2.0</td>
+  <td style="text-align:right">2.8</td>
+  <td>2010-06-01</td>
+  <td>2010-10-01</td>
+</tr>
+<tr>
+  <td>2010-08-09</td>
+  <td style="text-align:right">0.1</td>
+  <td style="text-align:right">−1.4</td>
+  <td style="text-align:right">1.5</td>
+  <td>2010-06-01</td>
+  <td>2010-10-01</td>
+</tr>
+<tr>
+  <td>2011-07-22</td>
+  <td style="text-align:right">−1.2</td>
+  <td style="text-align:right">−3.9</td>
+  <td style="text-align:right">2.7</td>
+  <td>2011-07-01</td>
+  <td>2012-02-01</td>
+</tr>
+<tr>
+  <td>2011-09-16</td>
+  <td style="text-align:right">0.8</td>
+  <td style="text-align:right">−2.3</td>
+  <td style="text-align:right">3.1</td>
+  <td>2011-07-01</td>
+  <td>2012-02-01</td>
+</tr>
+<tr>
+  <td>2011-11-08</td>
+  <td style="text-align:right">−1.2</td>
+  <td style="text-align:right">−2.6</td>
+  <td style="text-align:right">1.4</td>
+  <td>2011-07-01</td>
+  <td>2012-02-01</td>
+</tr>
+<tr>
+  <td>2012-05-01</td>
+  <td style="text-align:right">−2.0</td>
+  <td style="text-align:right">−1.6</td>
+  <td style="text-align:right">−0.3</td>
+  <td>2012-06-01</td>
+  <td>2012-08-01</td>
+</tr>
+<tr>
+  <td>2012-10-04</td>
+  <td style="text-align:right">−2.1</td>
+  <td style="text-align:right">−1.9</td>
+  <td style="text-align:right">−0.1</td>
+  <td>2012-11-01</td>
+  <td>2013-02-01</td>
+</tr>
+<tr>
+  <td>2013-05-21</td>
+  <td style="text-align:right">−4.9</td>
+  <td style="text-align:right">−3.8</td>
+  <td style="text-align:right">−1.1</td>
+  <td>—</td>
+  <td>—</td>
+</tr>
+<tr>
+  <td>2014-08-29</td>
+  <td style="text-align:right">−2.0</td>
+  <td style="text-align:right">−1.5</td>
+  <td style="text-align:right">−0.5</td>
+  <td>—</td>
+  <td>—</td>
+</tr>
+<tr>
+  <td>2015-04-24</td>
+  <td style="text-align:right">−3.7</td>
+  <td style="text-align:right">−3.8</td>
+  <td style="text-align:right">0.1</td>
+  <td>2015-04-01</td>
+  <td>2015-05-01</td>
+</tr>
+<tr>
+  <td>2015-12-01</td>
+  <td style="text-align:right">−2.1</td>
+  <td style="text-align:right">−3.1</td>
+  <td style="text-align:right">1.0</td>
+  <td>2016-01-04</td>
+  <td>2016-04-01</td>
+</tr>
+<tr>
+  <td>2018-01-26</td>
+  <td style="text-align:right">−6.2</td>
+  <td style="text-align:right">−3.8</td>
+  <td style="text-align:right">−2.4</td>
+  <td>—</td>
+  <td>—</td>
+</tr>
+<tr>
+  <td>2018-03-12</td>
+  <td style="text-align:right">−1.6</td>
+  <td style="text-align:right">−2.1</td>
+  <td style="text-align:right">0.4</td>
+  <td>2018-03-01</td>
+  <td>2018-08-01</td>
+</tr>
+<tr>
+  <td>2018-08-29</td>
+  <td style="text-align:right">−5.0</td>
+  <td style="text-align:right">−3.2</td>
+  <td style="text-align:right">−1.8</td>
+  <td>—</td>
+  <td>—</td>
+</tr>
+<tr>
+  <td>2018-11-07</td>
+  <td style="text-align:right">0.6</td>
+  <td style="text-align:right">−1.5</td>
+  <td style="text-align:right">2.1</td>
+  <td>2018-11-01</td>
+  <td>2019-03-01</td>
+</tr>
+<tr>
+  <td>2018-12-03</td>
+  <td style="text-align:right">0.8</td>
+  <td style="text-align:right">−4.5</td>
+  <td style="text-align:right">5.4</td>
+  <td>2018-11-01</td>
+  <td>2019-03-01</td>
+</tr>
+<tr>
+  <td>2020-02-19</td>
+  <td style="text-align:right">−4.4</td>
+  <td style="text-align:right">−3.1</td>
+  <td style="text-align:right">−1.3</td>
+  <td>—</td>
+  <td>—</td>
+</tr>
+<tr>
+  <td>2020-03-04</td>
+  <td style="text-align:right">−2.0</td>
+  <td style="text-align:right">−7.1</td>
+  <td style="text-align:right">5.1</td>
+  <td>2020-03-02</td>
+  <td>2020-08-03</td>
+</tr>
+<tr>
+  <td>2020-03-13</td>
+  <td style="text-align:right">−0.5</td>
+  <td style="text-align:right">−4.4</td>
+  <td style="text-align:right">3.9</td>
+  <td>2020-03-02</td>
+  <td>2020-08-03</td>
+</tr>
+<tr>
+  <td>2020-09-02</td>
+  <td style="text-align:right">−5.1</td>
+  <td style="text-align:right">−3.1</td>
+  <td style="text-align:right">−2.0</td>
+  <td>—</td>
+  <td>—</td>
+</tr>
+<tr>
+  <td>2020-10-12</td>
+  <td style="text-align:right">−1.8</td>
+  <td style="text-align:right">−2.8</td>
+  <td style="text-align:right">1.0</td>
+  <td>2020-10-01</td>
+  <td>2020-12-01</td>
+</tr>
+<tr>
+  <td>2021-02-12</td>
+  <td style="text-align:right">−2.8</td>
+  <td style="text-align:right">−2.4</td>
+  <td style="text-align:right">−0.5</td>
+  <td>—</td>
+  <td>—</td>
+</tr>
+<tr>
+  <td>2021-09-02</td>
+  <td style="text-align:right">−3.4</td>
+  <td style="text-align:right">−2.3</td>
+  <td style="text-align:right">−1.1</td>
+  <td>—</td>
+  <td>—</td>
+</tr>
+</tbody>
+</table>
+<h3 id="每年变坏的天数p4和两种状态像不像p8">每年变坏的天数（P4）和两种状态像不像（P8）</h3>
+<table>
+<thead>
+<tr>
+  <th>年</th>
+  <th style="text-align:right">股票快</th>
+  <th style="text-align:right">股票慢</th>
+  <th style="text-align:right">国债快</th>
+  <th style="text-align:right">国债慢</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>2006</td>
+  <td style="text-align:right">0%</td>
+  <td style="text-align:right">0%</td>
+  <td style="text-align:right">0%</td>
+  <td style="text-align:right">13%</td>
+</tr>
+<tr>
+  <td>2007</td>
+  <td style="text-align:right">11%</td>
+  <td style="text-align:right">0%</td>
+  <td style="text-align:right">15%</td>
+  <td style="text-align:right">25%</td>
+</tr>
+<tr>
+  <td>2008</td>
+  <td style="text-align:right">42%</td>
+  <td style="text-align:right">91%</td>
+  <td style="text-align:right">0%</td>
+  <td style="text-align:right">0%</td>
+</tr>
+<tr>
+  <td>2009</td>
+  <td style="text-align:right">5%</td>
+  <td style="text-align:right">40%</td>
+  <td style="text-align:right">11%</td>
+  <td style="text-align:right">0%</td>
+</tr>
+<tr>
+  <td>2010</td>
+  <td style="text-align:right">0%</td>
+  <td style="text-align:right">0%</td>
+  <td style="text-align:right">7%</td>
+  <td style="text-align:right">0%</td>
+</tr>
+<tr>
+  <td>2011</td>
+  <td style="text-align:right">18%</td>
+  <td style="text-align:right">21%</td>
+  <td style="text-align:right">14%</td>
+  <td style="text-align:right">0%</td>
+</tr>
+<tr>
+  <td>2012</td>
+  <td style="text-align:right">8%</td>
+  <td style="text-align:right">0%</td>
+  <td style="text-align:right">6%</td>
+  <td style="text-align:right">0%</td>
+</tr>
+<tr>
+  <td>2013</td>
+  <td style="text-align:right">0%</td>
+  <td style="text-align:right">0%</td>
+  <td style="text-align:right">31%</td>
+  <td style="text-align:right">56%</td>
+</tr>
+<tr>
+  <td>2014</td>
+  <td style="text-align:right">3%</td>
+  <td style="text-align:right">0%</td>
+  <td style="text-align:right">0%</td>
+  <td style="text-align:right">7%</td>
+</tr>
+<tr>
+  <td>2015</td>
+  <td style="text-align:right">13%</td>
+  <td style="text-align:right">19%</td>
+  <td style="text-align:right">0%</td>
+  <td style="text-align:right">0%</td>
+</tr>
+<tr>
+  <td>2016</td>
+  <td style="text-align:right">10%</td>
+  <td style="text-align:right">19%</td>
+  <td style="text-align:right">14%</td>
+  <td style="text-align:right">14%</td>
+</tr>
+<tr>
+  <td>2017</td>
+  <td style="text-align:right">0%</td>
+  <td style="text-align:right">0%</td>
+  <td style="text-align:right">4%</td>
+  <td style="text-align:right">28%</td>
+</tr>
+<tr>
+  <td>2018</td>
+  <td style="text-align:right">18%</td>
+  <td style="text-align:right">3%</td>
+  <td style="text-align:right">28%</td>
+  <td style="text-align:right">91%</td>
+</tr>
+<tr>
+  <td>2019</td>
+  <td style="text-align:right">14%</td>
+  <td style="text-align:right">9%</td>
+  <td style="text-align:right">0%</td>
+  <td style="text-align:right">0%</td>
+</tr>
+<tr>
+  <td>2020</td>
+  <td style="text-align:right">17%</td>
+  <td style="text-align:right">13%</td>
+  <td style="text-align:right">0%</td>
+  <td style="text-align:right">0%</td>
+</tr>
+<tr>
+  <td>2021</td>
+  <td style="text-align:right">0%</td>
+  <td style="text-align:right">0%</td>
+  <td style="text-align:right">32%</td>
+  <td style="text-align:right">68%</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+  <th>环境</th>
+  <th>是不是</th>
+  <th style="text-align:right">股票快</th>
+  <th style="text-align:right">股票慢</th>
+  <th style="text-align:right">国债快</th>
+  <th style="text-align:right">国债慢</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>熊市里的反弹</td>
+  <td>是</td>
+  <td style="text-align:right">8%</td>
+  <td style="text-align:right">70%</td>
+  <td style="text-align:right">4%</td>
+  <td style="text-align:right">0%</td>
+</tr>
+<tr>
+  <td>熊市里的反弹</td>
+  <td>否</td>
+  <td style="text-align:right">10%</td>
+  <td style="text-align:right">12%</td>
+  <td style="text-align:right">11%</td>
+  <td style="text-align:right">20%</td>
+</tr>
+<tr>
+  <td>高通胀</td>
+  <td>是</td>
+  <td style="text-align:right">25%</td>
+  <td style="text-align:right">48%</td>
+  <td style="text-align:right">0%</td>
+  <td style="text-align:right">23%</td>
+</tr>
+<tr>
+  <td>高通胀</td>
+  <td>否</td>
+  <td style="text-align:right">9%</td>
+  <td style="text-align:right">10%</td>
+  <td style="text-align:right">12%</td>
+  <td style="text-align:right">19%</td>
+</tr>
+<tr>
+  <td>股债同向</td>
+  <td>是</td>
+  <td style="text-align:right">0%</td>
+  <td style="text-align:right">0%</td>
+  <td style="text-align:right">30%</td>
+  <td style="text-align:right">58%</td>
+</tr>
+<tr>
+  <td>股债同向</td>
+  <td>否</td>
+  <td style="text-align:right">12%</td>
+  <td style="text-align:right">16%</td>
+  <td style="text-align:right">8%</td>
+  <td style="text-align:right">14%</td>
+</tr>
+</tbody>
+</table>
+<p>和 IDEA-086 的开关比：第 1 眼有 76% 的日子和它站在同一边（17% 都减，58% 都不减），第 2 眼 75%。它们大半是同一件事。</p>
+<h2 id="6-implications-results">6. Implications: results</h2>
+<!-- eda-checks:start -->
+
+<blockquote>
+<p><strong>Chain links refuted:</strong> selling_takes_weeks (pressure).</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+  <th>check</th>
+  <th>link</th>
+  <th>implication</th>
+  <th>refuted if</th>
+  <th>result</th>
+  <th>key numbers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>volatility_rules_must_sell</code></td>
+  <td>who</td>
+  <td>in a fall, a rule that holds 10% divided by volatility has to sell shares</td>
+  <td>SPY's volatility is higher at the low in fewer than 26 of 37 falls</td>
+  <td>holds — exactly on the line; at least 30 was expected</td>
+  <td>falls 37, higher_at_the_low 26</td>
+</tr>
+<tr>
+  <td><code>selling_takes_weeks</code></td>
+  <td>pressure</td>
+  <td>that rule sells in steps</td>
+  <td>median 5 sessions or less until half of its cut is made</td>
+  <td><strong>refuted</strong> — a fall without a cut counts as 0, fixed in the plan</td>
+  <td>falls 37, median_sessions 4</td>
+</tr>
+<tr>
+  <td><code>share_witnesses_lose_together</code></td>
+  <td>trace</td>
+  <td>SPY, HYG and GSG fall together in falls of 60/40</td>
+  <td>all three together in half of the 37 falls or fewer</td>
+  <td>holds — known when the plan was written, not an open check</td>
+  <td>falls 37, all_three_fell 29</td>
+</tr>
+<tr>
+  <td><code>treasury_witnesses_agree</code></td>
+  <td>trace</td>
+  <td>in falls of IEF gold falls and commodities rise</td>
+  <td>either in half of the 42 falls or fewer</td>
+  <td>holds — known when the plan was written, not an open check; gold is little more than a coin</td>
+  <td>falls 42, gold_fell 25, commodities_rose 33</td>
+</tr>
+<tr>
+  <td><code>sideways</code></td>
+  <td>failure:sideways</td>
+  <td>without a trend each switch turns bad about once a year</td>
+  <td>a switch turns bad more than twice a year</td>
+  <td>holds — eight switches, 2006-08 to 2021-12; 0.5 to 1.5 was expected</td>
+  <td>fewest_a_year 0.39, most_a_year 1.23</td>
+</tr>
+</tbody>
+</table>
+<!-- eda-checks:end -->
+
+<h3 id="只看不判的三条">只看不判的三条</h3>
+<ul>
+<li><strong>短的下跌：</strong> 8 次 6 到 10 天的下跌里，第 1 眼比固定减仓多躲开 21.8 点，低点后 21 天还回去 8.7 点。预期是“几乎躲不开”，实际上好处多半来自 2020 年 3 月，那时它已经在外面了。</li>
+<li><strong>商品上涨的 8 次：</strong> 第 1 眼躲开 11.7 点，第 2 眼只有 4.3 点。和预期一样，商品把信号冲淡了。</li>
+<li><strong>黄金上涨的 17 次国债下跌：</strong> 加了黄金和商品，慢的一次变晚，快的三次变晚，没有一次更早。</li>
+</ul>
+<h2 id="7-predictive-looks">7. Predictive looks</h2>
+<p>Predictive looks: 2</p>
+<p>P7-1（账本 114）和 P7-2（账本 115），2026-12-28。第三次检验（1994 到 2006 年）没有放行，没有跑。</p>
+<p><strong>一处记错：</strong> 两行的家族写成了 <code>macro_regime</code>，卡片写的是 <code>ts_momentum</code>。是写程序时的错，两套程序都不检查这个字。它不影响判定。按 <code>ts_momentum</code> 算，校正后的 p 值是 0.29 和 0.28，记下的是 0.43 和 0.37。账本没有改，等负责人决定。</p>
+<h2 id="8-conclusion">8. Conclusion</h2>
+<p>Recommendation: close
+Reason: Look 1 misses line 6. Without the fall that begins on 2008-08-28 its Sharpe ratio above cash (0.855) is below that of a mix that only holds less on noisy days (0.870), so without that one fall it is no longer better than a mix that knows no direction. The implication on pressure is refuted too: the median to half of the cut is 4 sessions, against a line of 5. Either stops the card by the plan. Step 3 misses the same line and is out more, so it stays a hint. The gap on line 6 is small against luck (0.016 against about 0.11): not shown is not the same as shown to be useless. 1994 to 2006 was not opened.
+Concluded: 2026-12-28</p>
+<h2 id="9-failure-review">9. Failure review</h2>
+<p>想法：跌了以后，有人必须卖，要卖好几周，所以跌势会接着走；每天看、快慢一起看，就能在途中离场。</p>
+<h3 id="where-it-failed">Where it failed</h3>
+<ul>
+<li><strong>决定结果的是收益这一环，第 6 条线。</strong> 最好的一次下跌从 2008 年 8 月 28 日开始。去掉它，第 1 眼的夏普 0.855，噪声对齐的组合 0.870。2020 年 3 月 13 日开始的那次几乎一样重要（比固定减仓多 12.2 点，最好的一次是 12.6 点）。</li>
+<li><strong>压力这一环也断了。</strong> 按波动定仓位的人，卖出一半的中位数是 4 天，线是 5 天。37 次里有 11 次波动没有升高，按计划算作 0 天，把中位数拉低了；只算真的减了仓的下跌会长一些，没有另算。</li>
+<li><strong>谁在卖这一环刚好踩线：</strong> 37 次里 26 次波动在低点更高，少一次就不成立，原来预期至少 30 次。</li>
+</ul>
+<h3 id="why-in-the-data">Why, in the data</h3>
+<ul>
+<li><strong>它不是在下跌途中离场，而是上一次离场以后还没回来。</strong> 躲开的 81.3 点里，63.9 点来自 11 次高点时就已经在外面的下跌。真正在途中卖出的有 8 次，只躲开 15.1 点。合乎“抓到”定义的只有一次：2008 年 6 月 12 日，刚好还剩一半。</li>
+<li><strong>错过的有 18 次，股票从头到尾没减，一共跌了 88.4 点，只少亏 2.3 点。</strong> 最大的几次：2018 年 1 月（9 天，10.2 点）、2020 年 2 月（6 天，10.1 点）、2013 年 5 月（23 天，8.1 点）、2007 年 7 月（19 天，7.1 点）、2010 年 4 月（30 天，6.3 点）。</li>
+<li><strong>还有 7 次卖得太晚：</strong> 2015 年 4 月那次在低点前一天才卖，2014 年 10 月那次在低点当天，卖的价钱比最后的低点还低。2011 年 8 月 5 日卖，离低点一个交易日。</li>
+<li><strong>代价几乎都在低点后的 21 天里。</strong> 其他日子一共少赚 94.8 点，76.5 点在这段反弹里，另外 18.3 点分散在十五年里。最大的三笔是 2020 年（23.2 点）、2008 到 2009 年（19.7 点）、2011 年（12.6 点）。</li>
+<li><strong>十二次减股票，只有一次是赚的：</strong></li>
+</ul>
+<table>
+<thead>
+<tr>
+  <th>从</th>
+  <th>到</th>
+  <th style="text-align:right">下跌里躲开</th>
+  <th style="text-align:right">其他日子</th>
+  <th style="text-align:right">合计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>2007-02-28</td>
+  <td>2007-04-05</td>
+  <td style="text-align:right">0.0</td>
+  <td style="text-align:right">−1.2</td>
+  <td style="text-align:right">−1.2</td>
+</tr>
+<tr>
+  <td>2008-01-09</td>
+  <td>2008-05-15</td>
+  <td style="text-align:right">6.5</td>
+  <td style="text-align:right">−7.9</td>
+  <td style="text-align:right">−1.4</td>
+</tr>
+<tr>
+  <td>2008-06-12</td>
+  <td>2009-06-01</td>
+  <td style="text-align:right">30.0</td>
+  <td style="text-align:right">−19.7</td>
+  <td style="text-align:right">10.3</td>
+</tr>
+<tr>
+  <td>2011-08-05</td>
+  <td>2011-10-24</td>
+  <td style="text-align:right">9.0</td>
+  <td style="text-align:right">−12.6</td>
+  <td style="text-align:right">−3.6</td>
+</tr>
+<tr>
+  <td>2012-05-18</td>
+  <td>2012-06-15</td>
+  <td style="text-align:right">0.6</td>
+  <td style="text-align:right">−1.3</td>
+  <td style="text-align:right">−0.7</td>
+</tr>
+<tr>
+  <td>2014-10-16</td>
+  <td>2014-10-24</td>
+  <td style="text-align:right">−0.7</td>
+  <td style="text-align:right">−2.3</td>
+  <td style="text-align:right">−3.0</td>
+</tr>
+<tr>
+  <td>2015-08-24</td>
+  <td>2015-10-28</td>
+  <td style="text-align:right">0.1</td>
+  <td style="text-align:right">−7.5</td>
+  <td style="text-align:right">−7.4</td>
+</tr>
+<tr>
+  <td>2016-01-08</td>
+  <td>2016-03-17</td>
+  <td style="text-align:right">2.3</td>
+  <td style="text-align:right">−4.7</td>
+  <td style="text-align:right">−2.3</td>
+</tr>
+<tr>
+  <td>2018-10-11</td>
+  <td>2018-12-03</td>
+  <td style="text-align:right">3.6</td>
+  <td style="text-align:right">−4.5</td>
+  <td style="text-align:right">−0.9</td>
+</tr>
+<tr>
+  <td>2018-12-20</td>
+  <td>2019-02-04</td>
+  <td style="text-align:right">3.8</td>
+  <td style="text-align:right">−8.7</td>
+  <td style="text-align:right">−4.8</td>
+</tr>
+<tr>
+  <td>2019-08-06</td>
+  <td>2019-09-05</td>
+  <td style="text-align:right">0.0</td>
+  <td style="text-align:right">−1.3</td>
+  <td style="text-align:right">−1.3</td>
+</tr>
+<tr>
+  <td>2020-02-28</td>
+  <td>2020-04-29</td>
+  <td style="text-align:right">23.1</td>
+  <td style="text-align:right">−23.2</td>
+  <td style="text-align:right">−0.1</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>为什么夏普还是高：</strong> 和固定减仓比，十五年多出来的点数是 0.1，等于没有多赚。它只是在最乱的日子少拿，波动小了，调到 10% 波动后就好看。这件事不需要知道方向，噪声对齐的组合也做得到一部分。</li>
+<li><strong>国债那一半没有用：</strong> 十次减国债，单独减国债的日子合计 +2.4 点，和零分不开。</li>
+<li><strong>成功和失败怎么分：</strong> 赚的那一次在外面待了 244 个交易日，下跌一段接一段。亏的 11 次只有 7 到 89 天。成功的一边只有一次，分不出规律。</li>
+</ul>
+<p>这次没有画下跌期间的图：这些组合没有存成正式的回测，看图的工具读不了，也不手画。上面的数由 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-28_eda_market-state/review_numbers.py">review_numbers.py</a> 算出，点数和两次检验对得上。</p>
+<h3 id="scope-comparison">Scope comparison</h3>
+<p>想法事先定死的选择：每天看还是月底看、只看自己还是看多种资产、卖出的钱放哪里。同样的 37 次下跌、同样的成本：</p>
+<table>
+<thead>
+<tr>
+  <th>选择</th>
+  <th style="text-align:right">躲开</th>
+  <th style="text-align:right">其他日子</th>
+  <th style="text-align:right">合计</th>
+  <th style="text-align:right">夏普</th>
+  <th style="text-align:right">最深回撤</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>自己趋势，每天看（第 1 眼）</strong></td>
+  <td style="text-align:right">81.3</td>
+  <td style="text-align:right">−94.8</td>
+  <td style="text-align:right">−13.5</td>
+  <td style="text-align:right">0.816</td>
+  <td style="text-align:right">−18.5%</td>
+</tr>
+<tr>
+  <td>自己趋势，月底看</td>
+  <td style="text-align:right">64.0</td>
+  <td style="text-align:right">−70.9</td>
+  <td style="text-align:right">−6.9</td>
+  <td style="text-align:right">0.813</td>
+  <td style="text-align:right">−18.4%</td>
+</tr>
+<tr>
+  <td>多种资产，每天看（第 2 眼）</td>
+  <td style="text-align:right">118.0</td>
+  <td style="text-align:right">−133.2</td>
+  <td style="text-align:right">−15.3</td>
+  <td style="text-align:right">0.888</td>
+  <td style="text-align:right">−18.3%</td>
+</tr>
+<tr>
+  <td>自己趋势，股票换成国债（只看不判）</td>
+  <td style="text-align:right">87.3</td>
+  <td style="text-align:right">−90.4</td>
+  <td style="text-align:right">−3.1</td>
+  <td style="text-align:right">0.858</td>
+  <td style="text-align:right">−17.8%</td>
+</tr>
+<tr>
+  <td>多种资产，股票换成国债（只看不判）</td>
+  <td style="text-align:right">127.1</td>
+  <td style="text-align:right">−124.1</td>
+  <td style="text-align:right">3.0</td>
+  <td style="text-align:right">0.952</td>
+  <td style="text-align:right">−18.7%</td>
+</tr>
+<tr>
+  <td>固定减仓：一直少拿同样多</td>
+  <td style="text-align:right">30.3</td>
+  <td style="text-align:right">−43.9</td>
+  <td style="text-align:right">−13.6</td>
+  <td style="text-align:right">0.699</td>
+  <td style="text-align:right">−23.3%</td>
+</tr>
+<tr>
+  <td>噪声对齐：波动大的日子少拿</td>
+  <td style="text-align:right">48.6</td>
+  <td style="text-align:right">−64.2</td>
+  <td style="text-align:right">−15.7</td>
+  <td style="text-align:right">0.747</td>
+  <td style="text-align:right">−22.3%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>每天看比月底看多躲开 17.3 点，也多付了 23.9 点。</strong> 夏普几乎一样（0.816 对 0.813）。看得更勤，没有换来更好的结果。</li>
+<li><strong>换成国债的两行夏普最高，可是不能当成发现：</strong> 那十五年国债大多在涨，多拿国债本来就好看，这是计划里写明只看不判的理由。</li>
+</ul>
+<p>这不是排名，也没有挑最好的一行。</p>
+<h3 id="what-to-add">What to add</h3>
+<ol>
+<li><strong>先问什么时候回来，再问什么时候走。</strong> 代价的八成在低点后的 21 天。机制：也许被迫卖的人几天就卖完，卖完以后没有人再压价，所以反弹来得快；这只是猜想，没有查过。想法：离场照旧，回来不等趋势转好，而是看波动开始回落。付钱的是卖在最低点附近的人。要的数据：已经有的股票日线。
+<strong>危险：</strong> 这是看过结果才想到的，2006 到 2021 年不能再用来证明它，2008 年 10 月和 2020 年 3 月会决定一切。这张卡还没读过的只有 1994 到 2006 年（国债那一半 IDEA-103 读过）和 2025 年 9 月以后。</li>
+<li><strong>波动大就少拿，不猜方向。</strong> 噪声对齐的组合夏普 0.747，60/40 是 0.690；它的平均仓位事后才知道，不能直接买。类似的 IDEA-087 在看收益之前就关了，IDEA-048 那类开关的检验不达标，所以没有新理由就不另开。</li>
+<li><strong>多种资产只留作线索。</strong> 它躲开得更多（118.0 点），付出的也更多（133.2 点），同样在第 6 条输给自己的噪声对齐组合（0.897 对 0.926）。高收益债、商品和黄金没有更早的年份，只有 2025 年 9 月以后的日子能检验。</li>
+</ol>
+<p>以后的新卡要连到这张卡，把这两次检验算进次数。</p>
+
+</main>
+</body>
+</html>
