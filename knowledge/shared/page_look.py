@@ -25,6 +25,10 @@ MOST = 1760  # px: the main column of a report grows to this, then stands in the
 SIDE = "clamp(24px,2.5vw,56px)"  # the quiet margin at each side
 GUTTER = f"max({SIDE},calc(50% - {MOST // 2}px))"  # a report's margin at each side
 LINE = "48em"  # a line of running text: 48 Chinese characters of its own size
+# a served report is a sheet on a desk (home/layer.py), with this much desk beside it on a computer; the words of its
+# band start where the words on the sheet start
+DESK_MARGIN = 16  # px
+BAND_GUTTER = f"max(calc({SIDE} + {DESK_MARGIN}px),calc(50% - {MOST // 2}px))"
 #: what the page builders so far wrap a page in; each fills the body, and the body alone keeps the margin
 COLUMNS = (
     "main",
@@ -448,6 +452,13 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 }
 @media print{.edge{position:absolute}}
 """
+#: the band over such a sheet (``band(sheet=True)``), on top of the style above, which stays as it is: the builders of the
+#: handbooks write that one into their saved pages
+_SHEET_CSS = (
+    ".band{padding:10px 32px 11px 40px}"
+    f"@media (min-width:{WIDE_FROM}px){{.band{{padding-left:{BAND_GUTTER};padding-right:{BAND_GUTTER}}}}}"
+    "@media (max-width:760px){.band{padding:10px 14px 12px 16px}.way{row-gap:6px}}"
+)
 
 
 def _door(kind: str, name: str, href: str) -> str:
@@ -470,13 +481,15 @@ def band(
     doors: Sequence[Tuple[str, str, str]] = (),
     note: str = "",
     find: str = "",
+    sheet: bool = False,
 ) -> str:
     """The band, as HTML for the top of the body.
 
     ``name`` and ``about`` are the kind's words; ``card`` and ``card_label`` make the way to the card's thread; ``doors``
     are the card's other pages as (kind key, kind name, address); ``note`` is one more line of trusted HTML; ``find`` is
-    the address of the server's search for a card, '' for a page no server answers (G272). It sits in a shadow root: no
-    rule of the page reaches it and none of its own leaks out.
+    the address of the server's search for a card, '' for a page no server answers (G272); ``sheet`` spaces the band for
+    the sheet under it (look B over a saved page). It sits in a shadow root: no rule of the page reaches it and none of its
+    own leaks out.
     """
     look = LOOKS[kind]
     way = '<a href="/">研究主页</a>'
@@ -500,7 +513,7 @@ def band(
         else ""
     )
     return (
-        f'<rp-band data-kind="{kind}"><template shadowrootmode="open"><style>{_CSS % {"font": FONT, "from": WIDE_FROM, "gutter": GUTTER}}'
+        f'<rp-band data-kind="{kind}"><template shadowrootmode="open"><style>{_CSS % {"font": FONT, "from": WIDE_FROM, "gutter": GUTTER}}{_SHEET_CSS if sheet else ""}'
         f".band{{background:{look.ground};color:{look.words}}}.edge{{background:{edge}}}</style>"
         f'<div class="edge" aria-hidden="true"></div><header class="band">{picture}'
         f'<div class="head"><nav class="way" aria-label="回去的路">{way}</nav>'
