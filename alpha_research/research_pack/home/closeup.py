@@ -26,6 +26,7 @@ import pandas as pd
 import yaml
 
 from alpha_research.backtests.stats.spanning import spanning_alpha
+from alpha_research.portfolio import at_close
 from alpha_research.portfolio import bad_times as bt
 from alpha_research.portfolio import basket as bk
 from alpha_research.portfolio import basket_periods as bp
@@ -239,17 +240,10 @@ def compare(
 
 
 # ----------------------------------------------------------------------------- reading
-def fund(reader: curves.Reader, ticker: str, by_open: bool) -> Optional[pd.Series]:
-    """A fund's daily return above cash, from one close to the next or from one open to the next (a screen's clock)."""
+def fund(reader: curves.Reader, ticker: str) -> Optional[pd.Series]:
+    """A fund's daily return above cash, from one close to the next."""
     try:
-        if by_open:
-            path = basket.SPY.replace("symbol=SPY", f"symbol={ticker}")
-            d = reader._parquet(reader.data.parent / path)
-            r = bt.open_to_open(
-                d.set_index(pd.to_datetime(d["session_date"])).sort_index()
-            )
-        else:
-            r = basket.total_return(reader, ticker)
+        r = basket.total_return(reader, ticker)
         if r is None:
             return None
         bills = reader.bills(r.index)
@@ -258,9 +252,9 @@ def fund(reader: curves.Reader, ticker: str, by_open: bool) -> Optional[pd.Serie
     return None if bills is None else (r - bills).dropna()
 
 
-def sixty_forty(reader: curves.Reader, by_open: bool) -> Optional[pd.Series]:
+def sixty_forty(reader: curves.Reader) -> Optional[pd.Series]:
     """:data:`MIXED` set back every day, on the days both funds have."""
-    parts = {t: fund(reader, t, by_open) for t in MIXED}
+    parts = {t: fund(reader, t) for t in MIXED}
     if any(p is None for p in parts.values()):
         return None
     both = pd.concat(parts, axis=1).dropna()
@@ -270,10 +264,21 @@ def sixty_forty(reader: curves.Reader, by_open: bool) -> Optional[pd.Series]:
 def equal_shares(held: Optional[hd.Held]) -> Optional[pd.Series]:
     """Everything the recorded screen may hold that has a price that day, in equal shares set back every day, above cash,
     no cost (G308's plan, line 4): from the returns by holding that the holdings' loader gives (``held.held``), so it is
-    marked at the same hour as the strategy. None without proven holdings."""
+    marked at the close like the strategy. None without proven holdings.
+
+    A book marked at the close (G314) has a night and a day column for each fund: each fund's two are put together first
+    (the night's move is the saved one over 1 + the daytime of the row before, then compounded with the day's), and the
+    funds are averaged after that.
+    """
     if held is None or not held.proof:
         return None
-    return held.returns.mean(axis=1).dropna()
+    r = held.returns
+    if isinstance(r.columns, pd.MultiIndex):
+        night, day = r.xs("night", axis=1, level=1), r.xs("day", axis=1, level=1)
+        night = night / (1.0 + day.shift(1).fillna(0.0))
+        whole = (1.0 + night.fillna(0.0)) * (1.0 + day.fillna(0.0)) - 1.0
+        r = whole.where(night.notna() | day.notna())
+    return r.mean(axis=1).dropna()
 
 
 @dataclass(frozen=True)
@@ -287,10 +292,9 @@ class Case:
     #: name -> at 10% over the strategy's days: the strategy first
     lines: Dict[str, pd.Series]
     simple: str  # the name of the column of its simple portfolio
-    market: Optional[pd.Series]  # S&P 500 above cash on the book's clock, as it is
+    market: Optional[pd.Series]  # S&P 500 above cash, as it is
     old: Optional[basket.Item]
     held: Optional[hd.Held]
-    by_open: bool
     missing: Tuple[str, ...]  # the lines the lake could not give
 
 
@@ -302,12 +306,9 @@ def case(
     held: Optional[hd.Held],
 ) -> Case:
     daily = item.daily.loc[: bk.END].dropna()
-    # Until every saved series is marked at the close (DX218, goal G314), a screen's day runs from open to open, and
-    # what stands beside its book is read the same way. This line and the open branch of :func:`fund` go with G314.
-    by_open = basket._by_open(item)
     sized, k = at_ten(daily)
-    market = fund(reader, "SPY", by_open)
-    mixed = sixty_forty(reader, by_open)
+    market = fund(reader, "SPY")
+    mixed = sixty_forty(reader)
     if entry.simple == "sixty_forty":
         simple_name, simple = "60/40（它的简单组合）", mixed
     else:
@@ -338,7 +339,6 @@ def case(
         market,
         old,
         held,
-        by_open,
         tuple(missing),
     )
 
@@ -1023,7 +1023,7 @@ def _elsewhere(c: Case, book: Optional[shapes.Book]) -> str:
     ):
         said += (
             f"收益分布页上它跟标普的相关性是 {shapes.two(book.spx)}：那一页用另一条标普序列、只用和旧底仓都有的日子；"
-            "这一页用行情库里的标普，按它记账的时间算。"
+            "这一页用行情库里的标普，从一天收盘算到下一天收盘。"
         )
     return said
 
@@ -1116,6 +1116,7 @@ def body_of(
     notes = (
         f'<p class="cl-note">{esc(_window(c) + _elsewhere(c, book))}</p>'
         f'<p class="cl-note">{LEFT_OUT}</p>'
+        f'<p class="cl-note">{esc(at_close.SAID)}</p>'
     )
     if d is None:
         return (
