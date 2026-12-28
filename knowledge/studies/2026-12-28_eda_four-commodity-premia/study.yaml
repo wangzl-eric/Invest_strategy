@@ -7,7 +7,7 @@ kind: eda
 card: IDEA-118
 data_cutoff: 2025-09-30
 inputs:
-  - name: "pysystemtrade adjusted and multiple prices, 19 commodity roots: month-end and week-end rows only (planned, not read yet)"
+  - name: "pysystemtrade adjusted and multiple prices, 19 commodity roots: month-end and week-end rows only, for scores, volatilities and coverage; no return of a part or book"
     dataset: pysystemtrade/futures_chain/pst/native
     series: [CRUDE_W, BRENT_W, GAS_US, HEATOIL, GASOILINE, GOLD, SILVER, COPPER, PLAT, PALLAD, CORN, SOYBEAN, WHEAT, SOYMEAL, SOYOIL, RICE, LIVECOW, LEANHOG, FEEDCOW]
     read_from: 1993-01-01
@@ -15,7 +15,7 @@ inputs:
     frequency: monthly
     check: signed-off
     note: weekly rows only for the skew score
-  - name: "CFTC Commitments of Traders, old report (commercials) and report by trader class (producers), futures only, weekly; 2006-06 to 2021-12 read for the stand-in row, the earlier years only as names, codes and counting days"
+  - name: "CFTC Commitments of Traders, old report (commercials) and report by trader class (producers), futures only, weekly; the old report from 1993, the report by trader class from 2006-06"
     dataset: official/positions/cftc_cot/native
     series: ["067651", "023651", "022651", "111652", "111659", "088691", "084691", "085692", "076651", "075651", "002601", "002602", "005601", "005602", "001601", "001602", "026603", "007601", "039601", "057642", "054641", "054642", "061641"]
     read_from: 1993-01-01
@@ -52,5 +52,5 @@ inputs:
     check: signed-off
 report: eda.md
 ideas: [IDEA-118]
-verdict: "Two rows without returns: weekly skew does not stand in for daily skew, so skew leaves the book; the old commercials follow the producers in 13 of 19 markets (line 12), not in crude oil or gas. 21 joint falls in 1995-02 to 2010-05, 22 of the 77 down months of 60/40. No return read."
-next_step: "the owner's yes or no for hedgers' positions against later prices decides whether the book of three parts goes on or the card stops; the rest of stage 1 on the lead's word"
+verdict: "Stage 1 without returns: three parts left, trend, curve and hedgers, highest rank correlation 0.35. Weekly skew does not stand in for daily skew, so skew is out. The old commercials follow the producers in 13 of 19 markets (line 12), not in crude oil or gas; after 2010 their order hardly moves (80% a fixed list). 21 joint falls in the deciding window (line 20), 22 of the 77 down months of 60/40. No return read."
+next_step: "the owner's yes or no for hedgers' positions against later prices decides whether the book of three parts goes on or the card stops, then stage 2 on the lead's written release"

@@ -120,13 +120,13 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-28_eda_four-commodity-premia` · active · data to 2025-09-30
 
 - **Question**: Trend, curve, hedgers and skew in commodity futures at equal risk: which still pays when the other three are held, and does the book earn in the months when shares and Treasuries both fall?
-- **Verdict**: Two rows without returns: weekly skew does not stand in for daily skew, so skew leaves the book; the old commercials follow the producers in 13 of 19 markets (line 12), not in crude oil or gas. 21 joint falls in 1995-02 to 2010-05, 22 of the 77 down months of 60/40. No return read.
-- **Next step**: the owner's yes or no for hedgers' positions against later prices decides whether the book of three parts goes on or the card stops; the rest of stage 1 on the lead's word
+- **Verdict**: Stage 1 without returns: three parts left, trend, curve and hedgers, highest rank correlation 0.35. Weekly skew does not stand in for daily skew, so skew is out. The old commercials follow the producers in 13 of 19 markets (line 12), not in crude oil or gas; after 2010 their order hardly moves (80% a fixed list). 21 joint falls in the deciding window (line 20), 22 of the 77 down months of 60/40. No return read.
+- **Next step**: the owner's yes or no for hedgers' positions against later prices decides whether the book of three parts goes on or the card stops, then stage 2 on the lead's written release
 
 | Input | From | Check |
 |---|---|---|
-| pysystemtrade adjusted and multiple prices, 19 commodity roots: month-end and week-end rows only (planned, not read yet) | lake `pysystemtrade/futures_chain/pst/native` | signed-off — weekly rows only for the skew score |
-| CFTC Commitments of Traders, old report (commercials) and report by trader class (producers), futures only, weekly; 2006-06 to 2021-12 read for the stand-in row, the earlier years only as names, codes and counting days | lake `official/positions/cftc_cot/native` | signed-off |
+| pysystemtrade adjusted and multiple prices, 19 commodity roots: month-end and week-end rows only, for scores, volatilities and coverage; no return of a part or book | lake `pysystemtrade/futures_chain/pst/native` | signed-off — weekly rows only for the skew score |
+| CFTC Commitments of Traders, old report (commercials) and report by trader class (producers), futures only, weekly; the old report from 1993, the report by trader class from 2006-06 | lake `official/positions/cftc_cot/native` | signed-off |
 | 10-year Treasury yield by observation day, for the par bond that marks joint falls | lake `fred/macro/global/native` | signed-off |
 | SPY and IEF total return: SPY marks joint falls, IEF only checks the par bond | lake `yfinance/bars/etf_us/1d` | signed-off |
 | CME daily futures chain, 8 roots: read for daily against weekly skew; the second test only on its own release | lake `databento/futures_chain/cme/1d` | signed-off |

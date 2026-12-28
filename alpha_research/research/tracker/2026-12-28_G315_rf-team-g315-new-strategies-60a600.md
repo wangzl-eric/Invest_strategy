@@ -37,3 +37,18 @@
   `knowledge/studies/2026-12-24_what_gets_in/`, `docs/plans/2026-12-20_g182_independent_check.md`, `knowledge/reports/IDEAS.md`,
   `alpha_research/research/card_reasons_zh.yaml`, `.gitignore`
 - Status: IN PROGRESS (stopped as the brief says; returns only on the lead's written release and the owner's yes for hedgers)
+
+### 2026-12-28 — G315: stage 1 of IDEA-118, without returns (researcher session new-strategies)
+- On the lead's third message the plan was changed before stage 1 ran (857b8665): P7-3 is the test in the second window, "better than
+  trend plus curve" is read in the run of P7-1, and an owner "no" to hedgers' positions against later prices goes by a rule. The
+  "before" half of IDEA-117's joint-fall question is dropped, not postponed.
+- Program and known answers pushed before the run (319d03a2). Three parts are left: trend, curve, hedgers. All have scores in every
+  month of the deciding window, for at least 16 markets. Highest rank correlation 0.35 (trend and curve; two pairs above 0.7 would
+  stop the card). Commercials are net short in 75% of market-months. 21 joint falls, line 20.
+- No part is a fixed list in the deciding window (hedgers 47%, line 50%). After 2010 the hedgers' order is 80% each market's own
+  average place, so stage 3 has to show that part against its own average positions.
+- Whole contracts: shown, decides nothing; its numbers come from CME settles and stay on the owner's Mac.
+- A second program written apart agrees on every score of the deciding window and to three digits on the rest.
+- Files: `knowledge/studies/2026-12-28_eda_four-commodity-premia/`, `knowledge/studies/2026-12-27_eda_hurried-funds/`,
+  `knowledge/reports/IDEAS.md`, `alpha_research/research/card_reasons_zh.yaml`
+- Status: IN PROGRESS (stage 2 waits for the owner's yes for hedgers and the lead's written release)

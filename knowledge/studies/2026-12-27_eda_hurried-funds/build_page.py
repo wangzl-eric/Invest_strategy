@@ -203,8 +203,8 @@ def main():
             ("成本低于报酬的一半吗", "能叫停", "can_pay_cost", f"平均 {pct(cost['mean'], 2)}，能源 {pct(cost['energy'], 2)}，金属 {pct(cost['metals'], 2)}，谷物 {pct(cost['grains'], 2)}"),
             ("数据够不够全", "条件", "data_suffice", "四类每年都够"),
             ("同一周价格跟着基金走吗", "只写明", "price_moves_with_funds", f"{pct(moved)} 的时候是"),
-            ("第 3、4 周基金还在加吗", "只写明", "funds_keep_adding", f"{pct(r['funds_keep_adding']['numbers']['same way'])}，和扔硬币一样，说明停了"),
-            ("第 1 周基金就往回做了吗", "只写明", "funds_do_not_undo_in_week_1", "没有"),
+            ("第 3、4 周基金不再加了吗", "只写明", "funds_keep_adding", f"{pct(r['funds_keep_adding']['numbers']['same way'])}，和扔硬币一样，说明停了"),
+            ("第 1 周基金没有往回做吗", "只写明", "funds_do_not_undo_in_week_1", "没有往回做"),
             ("2021 年以后还是生产商在接吗", "只写明", "takers_since_2021", f"{pct(r['takers_since_2021']['numbers']['PM'])}；不算谷物只有 {pct(r['takers_since_2021']['numbers']['PM without grains'])}"),
             ("动荡的星期（VIX 高过 25）也做完了吗", "只写明", "hurry_in_violent_weeks", f"只有 {int(r['hurry_in_violent_weeks']['numbers']['pairs'])} 次，每一类都不到 20 次"),
             ("论文说有报酬的那一种，够常见吗", "只写明", "enough_pairs_beside_a_heavy_lean", f"一年 {nm(heavy['both a year'], 1)} 次，要 12 次")]  # fmt: skip
