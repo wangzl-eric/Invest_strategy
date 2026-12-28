@@ -53,3 +53,20 @@
   open-to-open reader this branch removes.
 - Files: `strategies/saved_basket_v1/handbook/`, `docs/plans/2026-12-28_basket_handbook_plan.md`, this entry.
 - Status: IN PROGRESS (the two open points)
+
+### 2026-12-28 — G314: the two open points repaired (researcher session for the research lead)
+- Accounting only, nothing recorded, no trial. Every series of the shelf and every cover is the same as before the
+  repair, bit for bit; all saved screens of ETFs pass the new check.
+- The bars a book is marked with are held against the open-to-open return each run saved, fund by fund
+  (`at_close.check_bars`, on `open x tr_index / close`; on raw opens a dividend or a split would look like a fault).
+  Real bars give it back exactly; every planted fault is refused (swapped, a session off, another fund's, one wrong
+  open or close, dividends left out). A run without that record is refused by name. No day is excused so far.
+  Not seen by this check: a fault that changes open and close by the same factor, which leaves the marking unchanged.
+- `held.held` and `mark_file` raise when a book a study booked again is read without the study's days; the card covers
+  now hand them in for both books of such a run.
+- `/closeup` (from main) reads the S&P 500 and 60/40 close to close; its equal-share line puts each fund's night and day
+  together before averaging (before this it had about half its return and volatility on the marked holdings); it says
+  the DX218 sentence once.
+- Docs updated: `docs/guides/research_home_page.md`, `alpha_research/portfolio/README.md`.
+- Files: `alpha_research/portfolio/`, `alpha_research/research_pack/home/`, `tests/unit/`.
+- Status: COMPLETE (this session's part; merge is the lead's)

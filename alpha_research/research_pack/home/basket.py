@@ -174,8 +174,6 @@ class Item:
     plain: Optional["Item"] = None
     #: the days a study booked again for it (:func:`corrected_days`); its holdings are the ones that give them
     again: Optional[pd.DataFrame] = None
-    #: not a field: every book's day ends at the close. Only the second handbook's builder still reads it, and it goes then
-    clock = "close"
 
     @property
     def traded(self) -> bool:
