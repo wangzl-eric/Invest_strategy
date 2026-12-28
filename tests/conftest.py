@@ -85,11 +85,7 @@ def open_booked(monkeypatch):
                 if corrected is not None
                 else pd.read_parquet(file)["net"]
             ).dropna()
-        clock = "open"
-        told = file.parents[2] / "signal_eval.json"
-        if told.is_file() and at_close.told_of(file).get("asset_class") == "futures":
-            clock = "close"
-        return at_close.Marked(net, clock=clock)
+        return at_close.Marked(net)
 
     monkeypatch.setattr(at_close, "mark_file", mark_file)
     monkeypatch.setattr(held, "held", held.at_open)

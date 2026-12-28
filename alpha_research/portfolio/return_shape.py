@@ -398,8 +398,8 @@ class Beside:
 
 def month_correlation(a: pd.Series, b: pd.Series) -> Tuple[Optional[float], int]:
     """The correlation of two daily series read on calendar months, and the number of months. Each is cut to the days
-    both series span, and a month is its days compounded. Months, because a screen's day runs from open to open and a
-    review's from close to close (``alpha_research.portfolio.basket``, two clocks). None below :data:`MIN_MONTHS`.
+    both series span, and a month is its days compounded. Months, as every correlation between strategies on these pages
+    is read (``alpha_research.portfolio.basket``). None below :data:`MIN_MONTHS`.
     """
     a, b = a.dropna(), b.dropna()
     if a.empty or b.empty:

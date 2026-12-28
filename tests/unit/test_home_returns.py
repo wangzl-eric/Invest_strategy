@@ -299,47 +299,20 @@ def test_the_friends_edition_has_neither_the_page_nor_the_block(site, tmp_path):
     assert not [p for p in (tmp_path / "out").rglob("*") if p.stem == "returns"]
 
 
-# ----------------------------------------------------------------------------- the S&P 500 on the strategy's own clock
-def test_the_open_to_open_market_is_the_screens_own_arithmetic(shelf):
-    frame = spy_file().set_index("session_date")
-    total = (1 + frame["ret_total"]).cumprod()
-    adjusted = frame["open"] * total / frame["close"]
-    want = (adjusted / adjusted.shift(1) - 1 - BILL).dropna()
-    got = shapes.open_market(shelf.desk.reader)
-    pd.testing.assert_series_equal(got, want, check_names=False, check_freq=False)
-    assert abs(float((got - MARKET).dropna().abs().mean())) > 1e-3  # another clock
-
-
-def test_a_t_after_the_market_is_against_the_market_of_the_books_own_clock(shelf):
+# ----------------------------------------------------------------------------- one S&P 500, close to close
+def test_a_t_after_the_market_is_against_the_close_to_close_market(shelf):
     on = books(shelf)
     closes = basket.market(shelf.desk.reader)
-    opens = shapes.open_market(shelf.desk.reader)
-    screen, condition = on["IDEA-902.long"], on["IDEA-903"]
-    assert screen.open_clock and not condition.open_clock
-    for book, market in ((screen, opens), (condition, closes), (on["M-020"], closes)):
-        want = rs.after_market(book.daily * book.shape.scale, market)
+    for key in ("IDEA-902.long", "IDEA-903", "IDEA-904.ls", "M-020"):
+        book = on[key]
+        want = rs.after_market(book.daily * book.shape.scale, closes)
         assert book.shape.market.t == pytest.approx(want.t)
         assert book.shape.market.beta == pytest.approx(want.beta)
-    other = rs.after_market(screen.daily * screen.shape.scale, closes)
-    assert abs(screen.shape.market.t - other.t) > 0.01
-    # a screen of futures fills at the settle: the close
-    futures = on["IDEA-904.ls"]
-    assert not futures.open_clock
-    want = rs.after_market(futures.daily * futures.shape.scale, closes)
-    assert futures.shape.market.t == pytest.approx(want.t)
 
 
-def test_without_opens_the_page_stands_and_takes_no_market_from_the_wrong_clock(world):
-    assert shapes.open_market(world.desk.reader) is None  # the test lake has no opens
-    on = books(world)
-    assert on["IDEA-902.long"].shape.market is None
-    assert on["IDEA-903"].shape.market is not None
-    assert "扣掉跟着" not in get(world, "/returns?part=card&card=IDEA-902")
-
-
-def test_the_date_of_an_open_to_open_day_is_explained(shelf):
-    assert shapes.OPEN_DAYS in get(shelf, "/returns?part=card&card=IDEA-902")
-    assert shapes.OPEN_DAYS not in get(shelf, "/returns?part=card&card=IDEA-903")
+def test_every_block_says_once_that_days_are_marked_at_the_close(shelf):
+    assert get(shelf, "/returns").count(at_close.SAID) == 1
+    assert "按开盘到开盘" not in get(shelf, "/returns?part=card&card=IDEA-902")
 
 
 # ----------------------------------------------------------------------------- days aside
@@ -370,7 +343,7 @@ def test_a_screens_days_aside_come_from_its_positions_built_again(
     shelf.v.covers["IDEA-906"] = cover
     shelf.v.rows.append(SimpleNamespace(id="IDEA-906", zh="重建持仓", outcome=""))
     scores = pd.read_parquet(stages / "03_scores/scores.parquet")
-    held, _ = shapes.holdings(shelf.v, shelf.desk)
+    held = shapes.holdings(shelf.v, shelf.desk)
     for side, weights in (
         ("long", ev.long_only_book(scores, "cross_sectional", 6)[1]),
         ("ls", ev.positions(scores, "cross_sectional", "continuous")),
@@ -388,17 +361,16 @@ def test_a_screens_days_aside_come_from_its_positions_built_again(
     saved = pd.read_parquet(file)
     saved.iloc[50, saved.columns.get_loc("net")] += 0.01
     saved.to_parquet(file)
-    held, _ = shapes.holdings(shelf.v, shelf.desk)
+    held = shapes.holdings(shelf.v, shelf.desk)
     assert "IDEA-906.ls" not in held and "IDEA-906.long" in held
 
 
 def test_what_a_review_and_a_condition_test_held(shelf):
-    held, futures = shapes.holdings(shelf.v, shelf.desk)
+    held = shapes.holdings(shelf.v, shelf.desk)
     assert held["M-900" if "M-900" in held else shapes.OLD_BASE].iloc[
         5
     ] == pytest.approx(0.3)
     assert held["IDEA-903"].iloc[5] == pytest.approx(0.7)
-    assert futures == {"IDEA-904"}
     on = books(shelf)
     assert on["IDEA-903"].shape.by_weights and not on["IDEA-902.long"].shape.by_weights
 

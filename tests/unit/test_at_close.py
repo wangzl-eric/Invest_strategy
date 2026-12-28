@@ -181,7 +181,7 @@ def own_cache(tmp_path, monkeypatch):
 def test_a_saved_screen_is_marked_and_its_growth_is_the_open_booked_one(tmp_path, name):
     file = saved_run(tmp_path) / f"portfolio_{name}.parquet"
     got = at_close.mark_file(file)
-    assert got.reason == "" and got.clock == "close" and got.prices == "run"
+    assert got.reason == "" and got.prices == "run"
     opened = hd.at_open(file)
     assert opened.proof, opened.reason
     # the whole bill is off: the screen took 3.6 / 360 a session, the year's 252 sessions owe 3.6 / 252
@@ -243,7 +243,7 @@ def test_a_screen_of_futures_is_at_the_close_already(tmp_path):
     folder = saved_run(tmp_path, asset="futures", bars=False)
     file = folder / "portfolio_signal.parquet"
     got = at_close.mark_file(file)
-    assert got.prices == "settlement" and got.clock == "close"
+    assert got.prices == "settlement"
     pd.testing.assert_series_equal(got.daily, pd.read_parquet(file)["net"].dropna())
 
 
@@ -406,7 +406,7 @@ def test_every_book_of_the_real_shelf_is_at_the_close_or_refused_with_a_reason(
     cards = basket.Desk(home, shared_path("data")).cards(home.view())
     assert all(line.items or line.problem for line in cards)
     items = {i.key: i for line in cards for i in line.items}
-    assert items and all(i.clock == "close" for i in items.values())
+    assert items
 
     proven_beside_a_replay = 0
     for item in items.values():

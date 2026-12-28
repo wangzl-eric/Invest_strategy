@@ -146,8 +146,7 @@ class Item:
     key: str  # in the address and in the list file
     name: str  # in every table
     what: str  # which saved book of the run it is
-    daily: pd.Series  # its daily return above cash
-    clock: str  # the hour its day ends at (alpha_research.portfolio.basket: two clocks)
+    daily: pd.Series  # its daily return above cash, one value a day, to that day's close
     held: bool = True  # it can be held as it stands (DX163)
     tier: str = ""
     title: str = ""  # its card's line in Chinese
@@ -175,6 +174,8 @@ class Item:
     plain: Optional["Item"] = None
     #: the days a study booked again for it (:func:`corrected_days`); its holdings are the ones that give them
     again: Optional[pd.DataFrame] = None
+    #: not a field: every book's day ends at the close. Only the second handbook's builder still reads it, and it goes then
+    clock = "close"
 
     @property
     def traded(self) -> bool:
@@ -511,7 +512,6 @@ def saved_books(
             name,
             what,
             daily,
-            "close",
             held,
             tier,
             funded=ties,
@@ -576,7 +576,6 @@ def saved_books(
                 f"{name} {zh}",
                 what,
                 daily,
-                got.clock,
                 held,
                 tier,
                 again=again,
@@ -747,9 +746,7 @@ def shelf(
     else:
         name = f"{BASE[0]} {BASE[1]}"
         what = "研究里存下来的账，只做多"
-        line.items = [
-            Item(BASE[0], name, what, base, "close", True, "base", short=BASE[1])
-        ]
+        line.items = [Item(BASE[0], name, what, base, True, "base", short=BASE[1])]
     if BASE[0] not in {i.key for x in out for i in x.items}:  # else the pool holds it
         out.append(line)
     shorts = [i.short for x in out if x.tier == "pool" for i in x.items]
@@ -793,7 +790,8 @@ def total_return(reader: curves.Reader, symbol: str) -> Optional[pd.Series]:
 Against = Tuple[Item, bk.Added, Optional[bk.Added]]
 #: what judging one newcomer came to: those two, or why it cannot be told
 Judged = Union[Tuple[bk.Added, Optional[bk.Added]], bk.BasketError]
-Memo = Dict[Tuple[str, FrozenSet[str], str], Judged]
+#: kept while the curves are the same: (card key, the others, method) -> Judged, and ("kept", ...) -> a kept line today
+Memo = Dict[tuple, Any]
 
 
 @dataclass
@@ -808,12 +806,10 @@ class Result:
     before: Optional[bk.Basket]  # the pool, weighted the same way
     hind: pd.DataFrame  # bk.numbers of the basket and the pool sized with the whole period known (事后定大小)
     lines: pd.DataFrame  # the curves, each at 10% volatility: LINES' keys
-    times: Dict[str, float]  # their vol_times
     table: pd.DataFrame  # bk.numbers of the lines
     own: pd.DataFrame  # and of each strategy by itself, over the months shown
     real: pd.DataFrame  # and of each replay that covers these years
     sold: float  # the basket's Sharpe ratio with those replays in place of their books; NaN without any
-    sold_times: float  # and the vol_times it was counted with: a replayed book is an account valued at the close
     #: what the whole basket earns a year beyond the part that moves with the pool, and one error of it: the worse of
     #: paper and whole shares, as for a single newcomer; None without a pool
     whole: Optional[Tuple[float, float]]
@@ -830,11 +826,6 @@ class Result:
     @property
     def names(self) -> List[str]:
         return [i.name for i in self.chosen]
-
-    @property
-    def mixed(self) -> bool:
-        """The ticked strategies end their day at different hours."""
-        return len({i.clock for i in self.chosen}) > 1
 
     @property
     def itself(self) -> bool:
@@ -867,16 +858,14 @@ def _at_target(daily: pd.DataFrame) -> pd.DataFrame:
     return _scaled(daily)[0]
 
 
-def _alone(
-    frame: pd.DataFrame, days: pd.DatetimeIndex, clocks: bk.Clocks
-) -> pd.DataFrame:
+def _alone(frame: pd.DataFrame, days: pd.DatetimeIndex) -> pd.DataFrame:
     """Each column held by the rule the basket is held by (a basket of one), so that a strategy by itself reads the same
     here, in the newcomer's table and in the table of pairs. One that was flat every time its size was read was never
     held: zeros."""
     out = {}
     for name in frame.columns:
         try:
-            out[name] = bk.basket(frame[[name]], bk.DEFAULT, clocks).daily
+            out[name] = bk.basket(frame[[name]]).daily
         except bk.BasketError:
             out[name] = pd.Series(0.0, index=days)
     return pd.DataFrame(out)
@@ -890,7 +879,10 @@ def _covering(mkt: Optional[pd.Series], days: pd.DatetimeIndex) -> Optional[pd.S
 
 
 def _sold(
-    frame: pd.DataFrame, replays: Dict[str, pd.Series], method: str, hours: bk.Clocks
+    frame: pd.DataFrame,
+    replays: Dict[str, pd.Series],
+    method: str,
+    hours: bk.Clocks = None,  # the second handbook's only (bk.Clocks)
 ) -> Tuple[bk.Basket, float]:
     """The basket with each replay in place of its book, and its Sharpe ratio."""
     again = bk.basket(frame.assign(**replays), method, hours)
@@ -929,22 +921,13 @@ def _judge(
     key = (i.key, frozenset(r.key for r in rest), method)
     if key not in memo:
         others = {r.name: r.daily for r in rest}
-        clocks = {x.name: x.clock for x in [*rest, i]}
         try:
             days = bk.align({**others, i.name: i.daily}).index
             spy = _covering(mkt, days)
-            paper = bk.against_pool(
-                i.name, {**others, i.name: i.daily}, spy, method, clocks
-            )
+            paper = bk.against_pool(i.name, {**others, i.name: i.daily}, spy, method)
             again, real = _over(i.replay, days), None
             if again is not None:
-                real = bk.against_pool(
-                    i.name,
-                    {**others, i.name: again},
-                    spy,
-                    method,
-                    {**clocks, i.name: "close"},
-                )
+                real = bk.against_pool(i.name, {**others, i.name: again}, spy, method)
             memo[key] = paper, real
         except bk.BasketError as exc:
             memo[key] = exc
@@ -1055,8 +1038,6 @@ def work(
     memo = {} if memo is None else memo
     notes: List[str] = []
     pool = list(pool)
-    everyone = {i.name: i for i in [*chosen, *pool]}
-    clocks = {n: i.clock for n, i in everyone.items()}
     try:
         frame = bk.align({i.name: i.daily for i in [*chosen, *pool]})
     except bk.BasketError as exc:
@@ -1065,16 +1046,16 @@ def work(
         frame, pool = bk.align({i.name: i.daily for i in chosen}), []
         notes.append(f"没有和现有池子比：{exc}")
     names = [i.name for i in chosen]
-    held = bk.basket(frame[names], method, clocks)
+    held = bk.basket(frame[names], method)
     days = held.daily.index  # the months after the first bk.WINDOW
-    lines, times = {"basket": held.daily}, {"basket": held.vol_times}
-    after = {"basket": bk.hindsight(frame.loc[days, names], method, clocks)}
+    lines = {"basket": held.daily}
+    after = {"basket": bk.hindsight(frame.loc[days, names], method)}
     before = None
     if pool:
         mine = [p.name for p in pool]
-        before = bk.basket(frame[mine], method, clocks)
-        lines["pool"], times["pool"] = before.daily, before.vol_times
-        after["pool"] = bk.hindsight(frame.loc[days, mine], method, clocks)
+        before = bk.basket(frame[mine], method)
+        lines["pool"] = before.daily
+        after["pool"] = bk.hindsight(frame.loc[days, mine], method)
     spy, spy_money = _covering(mkt, days), math.nan
     if spy is None:
         why = "读不到标普 500 的数据" if mkt is None else "标普 500 的数据盖不住这些年份"
@@ -1086,11 +1067,9 @@ def work(
 
     replays = {i.name: _over(i.replay, frame.index) for i in chosen}
     replays = {n: daily for n, daily in replays.items() if daily is not None}
-    hours = {**clocks, **dict.fromkeys(replays, "close")}  # when an account is valued
-    sold, sold_times = math.nan, 1.0
+    sold = math.nan
     if replays:
-        again, sold = _sold(frame[names], replays, method, hours)
-        sold_times = again.vol_times
+        again, sold = _sold(frame[names], replays, method)
     whole = None
     if "pool" in lines:
         books = [lines["basket"]] + ([again.daily] if replays else [])
@@ -1111,7 +1090,7 @@ def work(
         return out
 
     # as against_pool takes them: a month's compounding depends on the size
-    each = _alone(frame[names], days, clocks)
+    each = _alone(frame[names], days)
     corr = bk.correlations(each, spy)
     drawn = pd.DataFrame(lines)
     return Result(
@@ -1121,20 +1100,14 @@ def work(
         frame=frame,
         held=held,
         before=before,
-        hind=bk.numbers(
-            pd.DataFrame({k: h.daily for k, h in after.items()}),
-            None,
-            {k: h.vol_times for k, h in after.items()},
-        ),
+        hind=bk.numbers(pd.DataFrame({k: h.daily for k, h in after.items()})),
         lines=drawn,
-        times=times,
-        table=bk.numbers(drawn, spy, times),
+        table=bk.numbers(drawn, spy),
         own=bk.numbers(each, spy),
-        real=bk.numbers(_alone(pd.DataFrame(replays), days, hours), spy)
+        real=bk.numbers(_alone(pd.DataFrame(replays), days), spy)
         if replays
         else pd.DataFrame(),
         sold=sold,
-        sold_times=sold_times,
         whole=whole,
         corr=corr,
         added=against(pool),
@@ -1672,7 +1645,6 @@ def _chart(r: Result) -> Tuple[str, str, str]:
             dash=dash,
             main=k == "basket",
             excess=True,
-            vol_times=r.times.get(k, 1.0),
         )
         for k, (name, color, dash) in LINES.items()
         if k in lines
@@ -1904,7 +1876,7 @@ def _together(r: Result) -> str:
         "month": f"每月（{r.corr['month'].n} 个月）",
         "worst": f"标普最差的 {r.bad_months} 个月",
         "beyond_market": "去掉跟着大盘动的部分",
-        "day": "每天" + "（会偏向 0：两本账收在不同的时刻）" * r.mixed,
+        "day": "每天",
     }
     kinds = {k: zh for k, zh in kinds.items() if k in r.corr}
     both, usual = r.down if r.down is not None else (None, None)
@@ -1950,9 +1922,7 @@ def _old_line(r: Result, old: Optional[Item]) -> Optional[pd.Series]:
     if column is None:
         return None
     try:
-        return bk.basket(
-            column.to_frame(old.name), bk.DEFAULT, {old.name: old.clock}
-        ).daily
+        return bk.basket(column.to_frame(old.name)).daily
     except bk.BasketError:
         return None
 
@@ -1971,15 +1941,13 @@ def _without(r: Result) -> str:
     if len(r.chosen) < 2:
         return title + "<p>只勾了一条，没有可以拿掉的。</p>"
     names = [i.name for i in r.chosen]
-    clocks = {i.name: i.clock for i in [*r.chosen, *r.pool]}
     replays = {i.name: _over(i.replay, r.frame.index) for i in r.chosen}
     replays = {n: daily for n, daily in replays.items() if daily is not None}
-    hours = {**clocks, **dict.fromkeys(replays, "close")}
     whole = not _no(r.sold)
-    rest = bk.without(r.frame[names], r.method, clocks)
+    rest = bk.without(r.frame[names], r.method)
 
     def score(b: bk.Basket) -> Tuple[float, float, float]:
-        row = bk.numbers(b.daily.to_frame("it"), None, {"it": b.vol_times})
+        row = bk.numbers(b.daily.to_frame("it"))
         return (
             float(row.at["it", "sharpe"]),
             float(row.at["it", "max_dd"]),
@@ -2007,7 +1975,6 @@ def _without(r: Result) -> str:
                 r.frame[others],
                 {x: replays[x] for x in others if x in replays},
                 r.method,
-                hours,
             )[1]
         except bk.BasketError:
             pass
@@ -2056,16 +2023,7 @@ def _without(r: Result) -> str:
         note = f'<small class="bkpaper">{unsaved} 条<wbr>按纸面</small>'
         return cell + note * bool(unsaved)
 
-    # said on the row where it is so: that column's volatility, and so its Sharpe ratio, is then not the days' own
-    slow = ""
-    paper_slow = abs(r.held.vol_times - 1) > 0.001
-    sold_slow = abs(r.sold_times - 1) > 0.001 if whole else paper_slow
-    if paper_slow or sold_slow:
-        which = ""
-        if paper_slow != sold_slow:
-            which = "纸面的数：" if paper_slow else "整股那列："
-        slow = f'<small class="bkslow">{which}波动用每月的相关算</small>'
-    now = ["都留着（现在的篮子）" + slow, _two(full)]
+    now = ["都留着（现在的篮子）", _two(full)]
     now += [on_paper(_two(r.sold), names)] if whole else []
     rows = [[*now, _pct(deep)]]
     for i in r.chosen:
@@ -2341,35 +2299,6 @@ def fred(
     return out[~out.index.duplicated(keep="last")]
 
 
-def _open_market(reader: curves.Reader) -> Optional[pd.Series]:
-    """SPY's daily return above cash from one open to the next, the clock of a screen's book; None without it."""
-    try:
-        d = reader._parquet(reader.data.parent / SPY)
-        bars = d.set_index(pd.to_datetime(d["session_date"])).sort_index()
-        r = bt.open_to_open(bars)
-        bills = reader.bills(r.index)
-    except (OSError, KeyError, ValueError):
-        return None
-    return None if bills is None else (r - bills).dropna()
-
-
-def _by_open(item: Item) -> bool:
-    """A screen's book earns from one open to the next; a screen of futures settles at the close."""
-    return item.clock == "open" and not item.futures
-
-
-def _sp_beside(r: Result, reader: curves.Reader) -> Tuple[Optional[pd.Series], str]:
-    """The S&P at the basket's 10% over the basket's days, on the basket's own clock, and what is said of it."""
-    days = r.held.daily.index
-    if all(_by_open(i) for i in r.chosen):
-        mkt = _covering(_open_market(reader), days)
-        if mkt is None:
-            return None, ""
-        line = _at_target(mkt.reindex(days).fillna(0.0).to_frame("x"))["x"]
-        return line, "这些策略都按开盘到开盘记账，旁边的标普也按开盘算。"
-    return (r.lines["market"] if "market" in r.lines else None), ""
-
-
 def _held_words(held: Dict[str, Tuple[float, float]]) -> str:
     """What stood in a book, in plain words, as parts of the book's own money."""
 
@@ -2501,7 +2430,7 @@ def _crisis(r: Result, old: Optional[Item], reader: curves.Reader, stood: Stood)
     line = _old_line(r, old)
     if line is not None:
         lines["旧底仓"] = line
-    beside, clock_said = _sp_beside(r, reader)
+    beside = r.lines["market"] if "market" in r.lines else None
     if beside is not None:
         lines[MARKET_SHOWN] = beside
     headline, falls = _share_falls(r, old, stood, d, lines)
@@ -2512,7 +2441,7 @@ def _crisis(r: Result, old: Optional[Item], reader: curves.Reader, stood: Stood)
     )
     head = (
         f"<p>下面都是回头看，什么也不因此通过或淘汰。几类时期按事先定好的规则从市场数据里算出来。{_books_counted(r, old, line)}。"
-        f"篮子、旧底仓和调到 10% 波动的标普是超过现金的部分；标普本身和 IEF（7 到 10 年期美国国债）是总回报。{clock_said}</p>"
+        f"篮子、旧底仓和调到 10% 波动的标普是超过现金的部分；标普本身和 IEF（7 到 10 年期美国国债）是总回报。</p>"
     )
     return (
         _only_here(r)
@@ -2804,7 +2733,7 @@ def _recessions(
         return title + "<p>读不到 NBER 的衰退月份，这一段算不了。</p>"
     days = r.held.daily.index
     first_of_all = min(i.daily.index[0] for _, i in _holders(r, old))
-    by_close, by_open = market(reader), _open_market(reader)
+    sp = market(reader)
     blocks = []
     for x in bt.recessions(flag, d.calendar):
         if x[-1] < first_of_all:
@@ -2828,7 +2757,6 @@ def _recessions(
             got = d.over(_at_target(record.to_frame("x"))["x"], x)
             if got is None:
                 continue
-            sp = by_open if _by_open(i) else by_close
             beside = None
             if sp is not None:
                 k = _sizing(sp.loc[sp.index.intersection(record.index)])
@@ -2838,7 +2766,7 @@ def _recessions(
         if not rows:
             blocks.append(said + "里面的策略和旧底仓也没有一条有完整记录。</p>")
             continue
-        said += "下面是记录够长的那几条自己，各按自己的整段记录事后调到 10% 波动；标普用和它一样的记账时间，也调到 10%。</p>"
+        said += "下面是记录够长的那几条自己，各按自己的整段记录事后调到 10% 波动；标普也调到 10%。</p>"
         blocks.append(
             said
             + page._table(["", "这一段一共", "同期标普（10%波动）"], rows, 1, fit=True)
@@ -2987,8 +2915,7 @@ def _how(r: Result, looked: int, base: str) -> str:
             "相关：+1 是同涨同跌，0 是各走各的，-1 是正好相反。表里红色一起动，蓝色反着动，颜色越深越强。95% 的范围用 Fisher z 的公式算，没有模拟，也没有重抽。",
             "每条策略下面三条里的“一起动”，用两本账全部共同月份的收益算（有整股回放的那本用回放，不管大小）；这里的表从定得出大小的那个月算起，数会差一点。",
             "大跌的月份先看一起亏了几个月：平时各走各的、大跌时一起亏，等于没有分散。只挑这些月份，相关本来就会变小；两条月月都亏，相关也可以是负的。",
-            "去掉大盘：两边都先减去跟着标普动的那部分，再算相关。相关按月算，因为检验的账从开盘记到开盘，总评审和回放的账从收盘记到收盘，"
-            "同一天只重叠一部分，按天算会偏向 0。",
+            "去掉大盘：两边都先减去跟着标普动的那部分，再算相关。相关按月算。",
         ),
         (
             "每个数是什么",
@@ -3013,10 +2940,8 @@ def _how(r: Result, looked: int, base: str) -> str:
             "别处的数为什么不同",
             f"{study}那页的夏普按每月的收益算，这里按每天的：同一个{'池子' if 'pool' in r.lines else '篮子'}、同样的年份，按月是 {month}，这里是 {here}。"
             "涨跌隔几天就互相抵消的，按月看高一些；一连几天同方向的，正好相反。那页的“底仓”是旧底仓（M-010），“一成风险”就是这里的“放一小份”。",
-            "改图的起点，图和它的表从那天重算，波动也重新调到 10%；页面上别的数不变。"
-            + "这里的几本账收在不同的时刻，改了起点以后是近似，每份风险赚的可能差 0.05。"
-            * any(x != 1 for x in r.times.values()),
-            _by_day(r),
+            "改图的起点，图和它的表从那天重算，波动也重新调到 10%；页面上别的数不变。",
+            at_close.SAID,
             "每个数各自四舍五入，所以两个数相减，末位可能差 1。",
         ),
         ("看过几个篮子", _count_said(looked)),
@@ -3029,18 +2954,6 @@ def _how(r: Result, looked: int, base: str) -> str:
     )
     own = "".join(f"<p>{x}</p>" for x in mine if x) + _aside(r)
     return f'<h3>这些数怎么来的</h3><div class="bkhow"><section><h3>这一次的数</h3>{own}</section>{body}</div>'
-
-
-def _by_day(r: Result) -> str:
-    """What the basket's Sharpe ratio would be with its volatility taken day by day, where its books end their day at
-    different hours."""
-    if abs(r.held.vol_times - 1) <= 0.001:
-        return ""
-    extra = r.table.at["basket", "sharpe"] * (r.held.vol_times - 1)
-    said = "几乎一样"
-    if round(abs(extra), 2):
-        said = f"会算{'高' if extra > 0 else '低'} {abs(extra):.2f}"
-    return f"这个篮子里有的账按开盘记、有的按收盘记，所以合起来的波动用每月的相关算。要是按天算，每份风险赚的{said}。"
 
 
 def _counted(asked: Sequence[Item], pool: Sequence[Item]) -> FrozenSet[str]:
@@ -3140,46 +3053,87 @@ def _readable(x: Any) -> bool:
     )
 
 
-def _old_way(x: dict) -> str:
-    """What is said of a basket that was kept under an earlier rule; '' for one kept under this one."""
-    was = bk.OLD.get(x.get("was") or "")
-    if was:
-        return f"旧办法：{was}"
-    return "" if x.get("rule") == RULE else "旧办法：整段年份定大小"
+@dataclass(frozen=True)
+class Today:
+    """What a kept basket reads today: the numbers beside it in the list are never the ones its line saved."""
+
+    first: str
+    last: str
+    sharpe: float
+    sold: float  # with the whole-share replays; NaN without any
+    deepest: float
+    pool: float  # the pool's Sharpe ratio over the same days; NaN without a pool
+
+
+def _today(items: Sequence[Item], pool: Sequence[Item], method: str) -> Today:
+    """The basket of ``items`` beside the pool, worked out as :func:`work` does and only as far as the list needs."""
+    try:
+        frame = bk.align({i.name: i.daily for i in [*items, *pool]})
+    except bk.BasketError:
+        if all(p in items for p in pool):
+            raise
+        frame, pool = bk.align({i.name: i.daily for i in items}), []
+    names = [i.name for i in items]
+    held = bk.basket(frame[names], method)
+    row = bk.numbers(held.daily.to_frame("it")).loc["it"]
+    replays = {i.name: _over(i.replay, frame.index) for i in items}
+    replays = {n: x for n, x in replays.items() if x is not None}
+    theirs = math.nan
+    if pool:
+        before = bk.basket(frame[[p.name for p in pool]], method)
+        theirs = float(bk.numbers(before.daily.to_frame("it")).at["it", "sharpe"])
+    return Today(
+        f"{held.daily.index[0]:%Y-%m-%d}",
+        f"{held.daily.index[-1]:%Y-%m-%d}",
+        float(row["sharpe"]),
+        _sold(frame[names], replays, method)[1] if replays else math.nan,
+        float(row["max_dd"]),
+        theirs,
+    )
+
+
+#: under the list of kept baskets: the numbers a line saved are not shown beside today's
+KEPT_SAID = "表里是今天重算的数；早先存的时候记下的数是另一种量法，不再列出。"
 
 
 def _kept_html(
-    kept: Dict[Basket, dict], lost: int, base: str, there: Dict[str, Item]
+    kept: Dict[Basket, dict],
+    lost: int,
+    base: str,
+    there: Dict[str, Item],
+    today: Callable[[dict], Optional[Today]],
 ) -> str:
-    """The baskets to come back to, each with the numbers of the day it was kept."""
+    """The baskets to come back to, each with its numbers of today (a dash where it cannot be put together now)."""
     rows = []
     for x in reversed(list(kept.values())):
-        mine, pool = x.get("basket") or {}, x.get("pool") or {}
         items = [there.get(k) for k in x["s"]]
         held_back = x.get("private") or any(i and i.private for i in items)
         old = x.get("names") or x["s"]
         names = [i.short or i.name for i in items if i] if all(items) else old
-        years = "–".join(str(x.get(k, ""))[:4] for k in ("first", "last"))
         way = bk.WEIGHTINGS[x["w"]].zh if x["w"] in bk.WEIGHTINGS else x["w"]
-        way = _old_way(x) or way
-        sharpe, whole = mine.get("sharpe"), x.get("sold")
-        shown = _two(sharpe)
-        if not _no(whole) and not _no(sharpe) and round(whole, 2) < round(sharpe, 2):
-            shown = f"{_two(whole)}<small>纸面 {_two(sharpe)}</small>"
+        if x.get("was"):
+            way = f"旧办法：{bk.OLD[x['was']]}"
+        now = today(x)
+        years, shown, theirs, fell = "", "—", "—", "—"
+        if now is not None:
+            years = f"，{now.first[:4]}–{now.last[:4]}"
+            shown, theirs, fell = _two(now.sharpe), _two(now.pool), _pct(now.deepest)
+            if not _no(now.sold) and round(now.sold, 2) < round(now.sharpe, 2):
+                shown = f"{_two(now.sold)}<small>纸面 {_two(now.sharpe)}</small>"
         rows.append(
             [
                 f'<a href="{esc(base + _address(x["s"], x["w"], bool(x.get("all"))))}">{"、".join(esc(n) for n in names)}</a>'
-                f'<small>{esc(str(x.get("at", ""))[:10])} 存，{esc(way)}，{esc(years)}</small>'
+                f'<small>{esc(str(x.get("at", ""))[:10])} 存，{esc(way)}{years}</small>'
                 + '<small class="bkstale">存的时候用的是旧曲线</small>' * _new_curve(x, there)
                 + (f"<small>{PRIVATE}</small>" if held_back else ""),
                 shown,
-                _two(pool.get("sharpe")),
-                _pct(mine.get("max_dd")),
+                theirs,
+                fell,
                 _button("drop", "拿掉", x["s"], x["w"]),
             ]
         )
-    head = ["", "每份风险赚多少", "当时的池子", "最多跌多少", ""]
-    body = page._table(head, rows, 1, fit=True) if rows else ""
+    head = ["", "每份风险赚多少", "现在的池子", "最多跌多少", ""]
+    body = page._table(head, rows, 1, fit=True) + f"<p>{KEPT_SAID}</p>" if rows else ""
     if lost:
         body += f'<p class="bkwarn">存篮子的文件里有 {lost} 行读不出来，没有算进来。</p>'
     said = "存下来只是方便以后再看，不会改策略池。" if rows else "还没有存过。存下来只是方便以后再看，不会改策略池。"
@@ -3230,7 +3184,7 @@ def _stamp(items: Iterable[Item], mkt: Optional[pd.Series]) -> tuple:
     books = [
         x for i in items for x in (i, i.plain) if x is not None
     ]  # and the books without a gate
-    return (one(mkt), *((i.key, i.clock, one(i.daily), one(i.replay)) for i in books))
+    return (one(mkt), *((i.key, one(i.daily), one(i.replay)) for i in books))
 
 
 @lru_cache(maxsize=1)
@@ -3533,7 +3487,9 @@ class Desk:
                 deeper = True
             except bk.BasketError as exc:
                 said += f'<h2 class="bksay">算不了：{esc(exc)}。</h2>{split}'
-        numbers += _kept_html(kept, lost, links.base, every)
+        numbers += _kept_html(
+            kept, lost, links.base, every, lambda x: self._kept_today(x, every, memo)
+        )
         shown = f'<div class="bkmain">{said}<div class="bkkeys">{button}{_foot(numbers, how, deeper)}</div></div>'
         out = _marked(shown, look, method, private)
         if (
@@ -3541,6 +3497,28 @@ class Desk:
         ):  # the library first: the chart's own script draws as soon as it is read
             out += f'<script src="{links.base}{PLOTLY_URL}"></script>{script}'
         return out
+
+    def _kept_today(
+        self, line: dict, there: Dict[str, Item], memo: Memo
+    ) -> Optional[Today]:
+        """:func:`_today` of a kept line, kept while the curves are the same; None where a strategy of it is not on the
+        shelf or the basket cannot be computed."""
+        items = [there.get(k) for k in line["s"]]
+        if any(i is None for i in items):
+            return None
+        pool = [i for i in there.values() if i.tier == "pool"]
+        key = (
+            "kept",
+            tuple(line["s"]),
+            line["w"],
+            tuple(p.key for p in pool),
+        )
+        if key not in memo:
+            try:
+                memo[key] = _today(items, pool, line["w"])
+            except bk.BasketError:
+                memo[key] = None
+        return memo[key]
 
     def _whole(
         self,

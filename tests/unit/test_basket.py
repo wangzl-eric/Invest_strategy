@@ -521,41 +521,16 @@ def test_half_a_day_apart_shows_in_days_not_in_months():
     assert out["month"].values.at["close", "open"] > 0.9
 
 
-def test_a_basket_on_two_clocks_is_not_made_to_look_calm():
-    """Two copies of one strategy do not offset at all: the basket must be as risky as each, whatever the hour of the
-    books, and its Sharpe ratio no better than theirs."""
+def test_a_basket_told_of_two_clocks_is_not_made_to_look_calm():
+    """Only the second handbook still says the hours (its frozen files hold two). Two copies of one strategy do not offset
+    at all: told the hours, the basket is as risky as each."""
     f = two_clocks()
     clocks = {"close": "close", "open": "open"}
     fooled, right = bk.basket(f), bk.basket(f, clocks=clocks)
     assert fooled.vol_before < 0.09 and fooled.vol_times == 1.0
     assert right.vol_before == pytest.approx(0.10, rel=0.08)
     assert right.vol_times == pytest.approx(right.vol_before / fooled.vol_before)
-    told = bk.hindsight(f, clocks=clocks)
-    r = bk.correlations(f)["month"].values.at["close", "open"]
-    by_hand_ = (sharpe(f["close"]) + sharpe(f["open"])) / np.sqrt(2 * (1 + r))
-    out = bk.numbers(told.daily.to_frame("b"), vol_times={"b": told.vol_times})
-    assert out.at["b", "sharpe"] == pytest.approx(by_hand_, rel=0.01)
-    assert out.at["b", "vol"] == pytest.approx(0.10)
     assert bk.basket(f, clocks=dict.fromkeys(f, "open")).vol_times == 1.0
-    added = bk.against_pool("open", dict(f.items()), clocks=clocks)
-    assert added.after["sharpe"] == pytest.approx(sharpe(right.daily) / right.vol_times)
-    assert added.little["vol"] == pytest.approx(0.10)
-
-
-def test_a_pool_whose_members_end_their_day_at_different_hours():
-    """Its own Sharpe ratio, and that of the pool with a little of a newcomer, take the volatility the months show."""
-    f = two_clocks().assign(new=made_up(9, 0.3, 0.2))
-    clocks = {"close": "close", "open": "open", "new": "close"}
-    out = bk.against_pool("new", dict(f.items()), clocks=clocks)
-    pool = bk.basket(f[["close", "open"]], clocks=clocks)
-    alone = bk.basket(f[["new"]])
-    assert pool.vol_times > 1.1
-    assert out.before["sharpe"] == pytest.approx(sharpe(pool.daily) / pool.vol_times)
-    ten = pd.DataFrame({"pool": pool.daily, "new": alone.daily})  # both at 10%
-    r = bk.monthly(ten).corr().at["pool", "new"]
-    mean = (0.9 * ten["pool"] + 0.1 * ten["new"]).mean() * 252
-    vol = 0.10 * np.sqrt(0.81 + 0.01 + 2 * 0.09 * r)
-    assert out.little["sharpe"] == pytest.approx(mean / vol)
 
 
 # ---------------------------------------------------------------- the three ticks (G293 section F)
