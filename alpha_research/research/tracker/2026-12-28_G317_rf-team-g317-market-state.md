@@ -24,3 +24,7 @@
 - A second reader read the page three times; their points on size above the 1.5 limit, on what is built into the points given back, and on the worst month are now said on the page.
 - Files: `knowledge/shared/eda/{predictive,gate}.py`, `tests/unit/test_eda_toolkit.py`, `docs/plans/2026-11-19_eda_step_design.md`, the study folder, `IDEAS.md`, `card_reasons_zh.yaml`
 - Status: COMPLETE
+- The lead recomputed the page's new figures with their own program (falls, the 21 sessions after lows, worst months, days above
+  1.5 times, betas): all agree. The betas on the page are daily (0.31 and 0.63 for the trend switch); by month, as in the site's
+  other tables, the switch has 0.44 and 0.90, against 0.45 and 0.92 for 60/40 held. The page now says "that day", the lead's box
+  says it in words
