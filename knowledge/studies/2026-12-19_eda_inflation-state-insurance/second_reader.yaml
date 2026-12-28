@@ -1,0 +1,33 @@
+schema: second_reader/1
+readings:
+- author: G299 text agent
+  read_by: G299 second reader 1
+  'on': '2026-12-27'
+  words:
+    knowledge/studies/2026-12-19_eda_inflation-state-insurance/2026-12-19_IDEA-104_通胀状态买保险_数据探索.html:
+    - 99a17c2c1f
+    - f14742bd75
+    - 9fb00bc838
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 只比同一市场里各账本之间的差
+      answer: 各账本同一市场、同样月份、同样扣成本，比得公平。图 1 调到同样波动，表 5 没有调，但卡玛受影响不大。最近的对手是一直看 12 个月，美国每天算两边都是 0.131，等于没有赢。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 美国、德国、英国、日本是先看过结果才写的这张卡，所以这四个国家的数字只是描述，不能算证据
+      answer: 老国家上的正数是写卡时就知道的，不管对错都会好看。反着走时一栏接近 0，也是做法本身决定的：那时它就等于什么都不做。页面两处都说了。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 1981 年以前 29 段里对 18 段，1982 年以后 41 段里只对 12 段
+      answer: 去掉 1981 年以前，老国家合起来的斜率从 +0.51 变成 -0.09（t -0.35），空仓也从省下 102.0 个点变成少赚 46.9 个点。四个新国家没有按时段切开，t 1.03 去掉最好一段剩多少不知道。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: 切点是看到结果之后选的
+      answer: 1981-12 这条分界、第 8 节的重新切分、换开关的想法，都在看到结果以后，页面写明了。四个新国家、只看两次、t 要到 1.65，是先写进计划的；荷兰和瑞士退出也是按计划。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: “同涨同跌”可能只是在代表那个年代
+      answer: 这是猜测，页面自己写了是线索不是证明。美国的两种年代几乎就是日历，分不开。要量它，得有 1982 年以后仍在加息或通胀上升、又没看过的国家的国债收益。

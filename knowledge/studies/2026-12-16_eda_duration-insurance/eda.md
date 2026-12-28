@@ -120,7 +120,7 @@ By independent group (payout, summed over the group's bears):
 
 **Reading.**
 - Both overlays paid out in all 9 groups.
-- The 1965-81 regime alone paid +246% (A) and +414% (B), against +4% to +43% per group after it.
+- The 1965-81 regime alone paid +246% (A) and +414% (B), against +4% to +27% (A) and +2% to +43% (B) per group after it.
 - Outside 1965-81, A and B won back 60% and 60% of their premium, so outside the secular regime the insurance cost a net 2.1% (A) and 2.7% (B) a year at 10% volatility (42 years).
 - The split-vote variants cost less (ratio ex-secular 0.73 and 0.65) but paid out in only 7 of 9 groups.
 
@@ -226,7 +226,7 @@ All three are positive, and the 1977-81 months are inside them (disclosed in the
 Recommendation: spec
 Reason: The plan's fixed rule needs all four conditions for A or for B, and all four hold for both. 60/40 proxy max DD and Calmar: A -39.0% / 0.114, B -40.3% / 0.115, plain -41.1% / 0.112. Payouts are positive in 9 of 9 groups, the ratio with 1965-81 left out is 0.60, and P7-3 IC is 0.119. The pass is thin: condition 1 rests on the 1968-74 drawdown alone, holds only at the planned lookback, and reverses over 1982-2021. It holds only after a bug fix made after the first report recommended close.
 Concluded: 2026-12-16
-Lead decision: parked as the baseline for G160, not spec (lead, 2026-12-16, DX54). By the pre-set rule it is a thin pass, but (1) the 2022+ holdout cannot inform an insurance claim, as the plan said before any data, and (2) the owner's direction tonight: insurance is bought only when a state signal says a bond bear is likely ("有 exposure 不算是保险，我们得有个信号能告诉我们什么时候应该买保险"); the state is defined from the economic literature and fixed before data, tested on the US and, as independent evidence, on other countries' FRED long yields
+Lead decision: parked as the baseline for G160, not spec (lead, 2026-12-16, DX54). By the pre-set rule it is a thin pass, but (1) the 2022+ holdout cannot inform an insurance claim, as the plan said before any data, and (2) the owner's direction tonight: insurance is bought only when a state signal says a bond bear is likely ("有 exposure 不算是保险，我们得有个信号能告诉我们什么时候应该买保险"); the state is defined from the economic literature and fixed before data, tested on the US and, as independent evidence, on other countries' FRED long yields. Paused (lead, 2026-12-27): no work of its own; it is the yardstick when the next market-state rule for Treasuries is tested. None is planned now; the one untested lead for such a rule, a state from rising policy rates or inflation, is written on IDEA-104.
 
 ## 9. Weak points and refinements
 
@@ -241,7 +241,7 @@ Lead decision: parked as the baseline for G160, not spec (lead, 2026-12-16, DX54
 **It worked where the book's loss came from bonds:**
 - 1977-81: plain -18.4%, A +0.1%, B +19.5%. Not independent evidence (disclosed).
 - 1973-74: plain -34.9%, A -32.8%, B -30.8%.
-- Each bear group after 1981 (sleeve payouts of +4% to +43%).
+- Each bear group after 1981 (sleeve payouts of +4% to +27% for A, +2% to +43% for B).
 
 **It cost where the book's loss came from stocks and bonds were the hedge:**
 - 2008: -22.8% against -18.6%, with the score flat in 7 of 18 months from 2007-10.

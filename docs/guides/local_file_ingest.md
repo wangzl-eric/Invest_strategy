@@ -104,7 +104,8 @@ python -m alpha_research.quant_data.verify_benchmark_etf     # needs SPY of etf_
 
 The verifier compares the sessions with SPY's, rebuilds the total return, and compares calendar years with the funds'
 own prospectuses, and dividends by fiscal year with the trusts' SEC filings. 2026-12-28: FAIL (four wrong vendor
-dividend rows, used as they are for now; DIA 2000, a year-end close away from NAV); not signed off. Report: `docs/data/history/2026-12-28_benchmark_etf_verification.md`.
+dividend rows, used as they are for now; DIA 2000, a year-end close away from NAV); signed off by the owner as WARN
+on 2026-12-28 for comparison lines only (DX221). Report: `docs/data/history/2026-12-28_benchmark_etf_verification.md`.
 
 ## Layouts that are assumed
 

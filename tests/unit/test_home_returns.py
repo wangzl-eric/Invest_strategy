@@ -502,6 +502,7 @@ def test_the_top_of_the_page(shelf):
     head = text[text.index("rh-shp-head") :]
     head = head[: head.index("</header>")]
     assert "圆点在红线右边的" in head and "整个在红线右边" not in head
+    assert "← 研究主页</a></div><h1>收益分布</h1>" in head  # the way back, as every page has it
     for said in (rs.T_NOTE, rs.SIZE_NOTE + shapes.BASKET_NOTE):
         assert said in unescape(head)
     jumps = re.findall(r'<a href="#(shp-[a-z]+)">', head)

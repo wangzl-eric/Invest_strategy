@@ -239,6 +239,27 @@ def test_a_missing_day_leaves_the_month_its_last_value():
     assert _at(bt.months_all_down([spy, ief, usd], SESSIONS), SESSIONS) == [(1, 2)]
 
 
+def test_a_change_that_is_only_rounding_is_not_a_fall():
+    sessions = _dates("2020-01-31", "2020-02-28", "2020-03-31")
+    # February ends 1e-12 of the level under January: a level compounded from returns that netted to nothing.
+    # March ends 1e-6 of the level under February: a real, if tiny, fall.
+    spy = pd.Series(
+        [100.0, 100.0 * (1.0 - 1e-12), 100.0 * (1.0 - 1e-12) * (1.0 - 1e-6)], sessions
+    )
+    got = bt.months_all_down([spy], sessions, through="2020-03-31")
+    assert _at(got, sessions) == [(2, 2)]
+
+
+def test_a_month_that_is_flat_but_for_the_last_digit_is_not_a_fall():
+    # A level compounded from returns that netted to nothing can end a hair (2e-16) under or over where it began. Which
+    # of the two happens depends on the day the compounding started, so neither may count as a fall.
+    sessions = _dates("2020-01-31", "2020-02-28", "2020-03-31")
+    under, over = 1.0 - 2e-16, (1.0 - 2e-16) * (1.0 + 2e-16)
+    assert under < 1.0 and over > under  # the two are other numbers to the machine
+    spy = pd.Series([1.0, under, over], sessions)
+    assert bt.months_all_down([spy], sessions, through="2020-03-31") == []
+
+
 # ----------------------------------------------------------------------------- the total over a stretch
 
 

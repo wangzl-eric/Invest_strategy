@@ -30,4 +30,4 @@ inputs:
 report: eda.md
 ideas: [IDEA-009]
 verdict: "The delay belongs to trend rules: at 10% volatility the slow trend book lost 7.9% in fast falls and made 12.8% in slow ones (nine falls since 2006), but turning paid in only two of the three slow falls. Treasuries show no pattern with length; the dollar paid in 8 of 9 falls, from the first day. A design rule, not a trade."
-next_step: "narrow the card to trend rules; compare the base book with and without the long shares of its trend part, against simply holding fewer shares"
+next_step: "paused (lead, 2026-12-27): when the trend part of the base book is rebuilt, test it with and without its own long shares, against simply holding fewer shares"

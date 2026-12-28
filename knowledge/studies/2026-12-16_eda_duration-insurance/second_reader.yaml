@@ -1,0 +1,33 @@
+schema: second_reader/1
+readings:
+- author: G299 text agent
+  read_by: G299 second reader 3
+  'on': '2026-12-28'
+  words:
+    knowledge/studies/2026-12-16_eda_duration-insurance/2026-12-17_IDEA-103_久期趋势买保险_数据探索.html:
+    - e71271062e
+    - 077d63a9e9
+    - 907416d253
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: '调到同样一年 10% 的波动，加不加每年都比现金多赚 4.7%，最深的一次跌 41.1%，不加是 41.9%'
+      answer: '对手是同样月份、不加保险的 60/40。主管框里两本账调齐了波动，最深回撤只差 0.8 个点；正文第 6 节用的是没调波动的 -39.0% 对 -41.1%，差 2.1 个点，看着比调齐后好一点。成本按名义 2 个基点扣，对手几乎不调仓。'
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: '9 个熊市组都赔付，但熊市是事后按下跌挑出来的，这几乎是必然的，不算证据。'
+      answer: '熊市是按事后跌了多少挑的，趋势规则在里面少亏几乎一定发生，9 组全赔付说明不了本事。A 大约有一部分时间空仓，回撤变浅也有一部分只是少拿了国债。'
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: '去掉 1965–81 后，赔付只收回保费的 60%（A、B 都是）。'
+      answer: '去掉最好的一段 1965–81，赔付除以保费从 1.22（A）和 1.39（B）掉到 0.60，保险变成净花钱。放进 60/40 的那一点改善靠 1968–74 一段回撤。'
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: '但这是事后挑的，要另写新卡才算数（表 10）。'
+      answer: 'A0、B0（两票不一致时仍持有）是看过结果后加的，页面写了。熊市重叠归组和 60/40 两次对齐修正也是读数之后做的，页面分别写明。'
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: '能分开有用和有害的是股债相关的状态。'
+      answer: '这是解释。本页只给了熊市内外的相关 +0.095 和 +0.005，两个都接近零，撑不起这句。要把保险的赔付按股债相关的正负分开算，后面那一页做了状态规则，结果不达标。'

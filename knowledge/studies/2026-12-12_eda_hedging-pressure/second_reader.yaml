@@ -1,0 +1,33 @@
+schema: second_reader/1
+readings:
+- author: G299 text agent
+  read_by: G299 second reader 2
+  'on': '2026-12-27'
+  words:
+    knowledge/studies/2026-12-12_eda_hedging-pressure/2026-12-13_IDEA-061_商品套保付钱投机_数据探索.html:
+    - f312654ee5
+    - fbc417693a
+    - 614a990f7a
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: '这次只看持仓和价格曲线，没有看之后的收益'
+      answer: '没有收益，所以没有可比的对手，也谈不上成本。页面拿来比的是老信号：利差和涨跌惯性合起来只说明卖压排名的 18%。它能说这是另一种信息，不能说更赚钱。'
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: '投机资金把它接走'
+      answer: '期货一买一卖，生产商卖了就一定有人接，所以总有人接是必然的。量出来的只是谁在接：投机基金和互换银行合计接走每周变化的 94%，其余的人接得很少。'
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: '只有布伦特原油例外'
+      answer: '主结论是生产商几乎总在净卖出。去掉金属这一类，还剩能源 85.5%、谷物 93.7%、牲畜 100% 的周数是净卖出，结论不变。没有按年份去掉过。'
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: '这把尺子在 2026-12-21 已经放弃'
+      answer: '当时嫌检验机会太小，这个界线后来作废，页面写了是历史。布伦特中途加入让差距变宽，也是看图以后才说的，页面同样写明只能说没有变窄。'
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: '他们不太计较价钱，投机者要有好处才肯接'
+      answer: '这是书上的道理，这里没有量过价格上让了多少。要看卖压变重以后同一类商品里接手的人是否多赚，还要用报告真正公开的日子；这一步没有做，页面也没有说做了。'

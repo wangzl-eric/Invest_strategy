@@ -1,0 +1,33 @@
+schema: second_reader/1
+readings:
+- author: G299 text agent
+  read_by: G299 second reader 2
+  'on': '2026-12-27'
+  words:
+    knowledge/studies/2026-12-19_sandbox_triple-barrier-insurance/2026-12-19_IDEA-103_三重障碍判持有_回测.html:
+    - eecd138c5c
+    - d71055ff29
+    - 5adb42259f
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: '加了两种模型是 39.6% 和 39.3%'
+      answer: '同一段时间、同样 10% 波动、都扣 2 个基点，比法公平。真正的对手是没有模型的每日规则（39.6%），不是什么都不用的 41.9%。模型几乎没有加东西。表 8 没调波动，页面写了只看夏普。'
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: '树模型在见过的数据上好很多'
+      answer: '见过的数据上 0.73 一定偏高，模型就是照它学的，不能算本事。还有一个必然：模型只会把拿着改成空着，所以规则已经空着的日子，三行一定一样。'
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: '+25.6%'
+      answer: '2000 到 2009 年规则空着的日子里国债涨了 25.6%。去掉 2008 年那 10.8%，其余年份仍有 14.8%，所以不是一年造成的。模型在 18 种设定里最好的卡玛是 0.122，没有模型是 0.121。'
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: '都是看过同一段数据之后定的'
+      answer: '每日规则和要看的三段时间是看过同一段历史才定的，页面两处写明不能算证据。模型的线索、画线和九种设定在计划里先写好。反过来在清仓时问模型，是看完结果才有的想法，也写明没有做。'
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: '模型抓到的可能就是这个年代差异'
+      answer: '这是猜测，页面用了“可能”。能支持它的只有收益率水平这条线索最重（打乱后掉 0.060）。要查得在同一个十年里面单独看猜对的本事，页面没有做。'
