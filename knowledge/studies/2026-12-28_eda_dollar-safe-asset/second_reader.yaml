@@ -1,0 +1,91 @@
+schema: second_reader/1
+readings:
+- author: base-book researcher (G316)
+  read_by: Claude, second reading agent (G316)
+  'on': '2026-12-28'
+  words:
+    knowledge/studies/2026-12-28_eda_dollar-safe-asset/2026-12-28_IDEA-119_股票和国债同涨同跌的时候_数据探索.html:
+    - 2e2870a498
+    - c18430e3b4
+    - e3bdbce040
+    knowledge/studies/2026-12-28_eda_dollar-safe-asset/findings.yaml:
+    - 49c51d87ea
+    - 9de62720e1
+    - da39a3ee5e
+    IDEA-119:
+    - cffaa17f7e
+    - 9bb0552c92
+    - da39a3ee5e
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 夏普都先扣掉现金利息，按月算；美元用广义美元指数，两国利差没有算进去，也没有扣成本。
+      answer: 只算公平了一半。股票和日子一样，可是美元那份没有两国利差和成本，国债那份是真基金；只比了夏普，没有回撤，也没有放到同一波动上，所以说不了它护得住护不住。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 第一件是同跌的时候美元涨，在看过的年份里大体是这样：国债用基金 IEF 算，36 次里涨了 28 次，平均涨 1.48%，利息没算。
+      answer: 这个数有一部分本来就会有。我重算了一下，股票单独跌（国债没跌）的 41 个月里美元也涨了 27 次，平均 0.92%；同跌时更高一些，但页面只和其余全部月份比，看着差得比实际大。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 多出来的全部来自 2022 年以后。
+      answer: 去掉 2022 年，美元上涨的事实还在：29 次同跌里涨 23 次，平均 1.53%（去掉 2008 年 10 月则是 1.30%）。固定拿两成美元的好处去掉 2022 年以后就没有了，0.90
+        对 0.90。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: state_warns_in_the_seen_years 是叫停以后才加的一行，它的 5 个百分点也是看过数以后才定的。
+      answer: 5 个百分点那条说了是事后定的；另外八种预警和它们的门槛也是叫停以后挑的，只在开头的“重看”里带到。而且按这条线，21 天相关系数在 2006 到 2021 年是过线的（16.7% 对 9.9%）。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 63 天的窗口说的是过去三个月，等它转过来，这个月已经过去了。
+      answer: 这是解释，没有量过。要数每次信号翻正以后过多久才有同跌、翻正后有多少次根本没有同跌；2022 年它 7 月就亮了，之后的同跌都赶上了，1993 到 2005 年同一个窗口也分得开。
+- author: base-book researcher (G316)
+  read_by: Claude, second reading agent (G316)
+  'on': '2026-12-28'
+  words:
+    knowledge/studies/2026-12-28_eda_dollar-safe-asset/2026-12-28_IDEA-119_股票和国债同涨同跌的时候_数据探索.html:
+    - 7efc57b0d6
+    - 8baeae334f
+    - b13482ba0c
+    knowledge/studies/2026-12-28_eda_dollar-safe-asset/findings.yaml:
+    - 49c51d87ea
+    - 63c05e4278
+    - da39a3ee5e
+    IDEA-119:
+    - cffaa17f7e
+    - ca736ea8e2
+    - da39a3ee5e
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 夏普都先扣掉现金利息，按月算；美元用广义美元指数，两国利差没有算进去，也没有扣成本。
+      answer: 只公平了一部分。股票和日子一样，可是美元那份没有两国利差和成本，国债那份是真基金，两边也没有放到同一波动上。页面已经写明回撤没有算，所以这张表只能说夏普。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 国债没有一起跌的有 41 个月，美元涨了 27 个，平均涨 0.92%。
+      answer: 同跌时美元涨的那个数，有不少本来就会有：股票单独跌时 41 个月里也涨了 27 个，平均 0.92%，同跌时是 36 个月里 28 个，平均 1.48%。页面现在把这个对照写出来了。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 多出来的全部来自 2022 年以后。
+      answer: 去掉 2022 年这一年，29 次同跌里美元还是涨了 23 次，平均 1.53%，这个事实还在。固定拿两成美元的好处只看 2022 年以前就没有了，夏普 0.90 对 0.90。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: state_warns_in_the_seen_years 是叫停以后才加的一行，它的 5 个百分点也是看过数以后才定的。
+      answer: 5 个百分点这条页面写明是事后定的。另外八种预警和它们的门槛也是叫停以后挑的，标题和开头说了这是叫停以后的重看；21 天那种在 2022 年以前多约 7 个点，页面现在也写了。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 63 天的窗口说的是过去三个月，等它转过来，这个月已经过去了。
+      answer: 这句是解释，没有量过。要数信号每次翻正以后隔多久才出现同跌、有多少次翻正后一直没有同跌。2022 年它 7 月翻正，后面的三次同跌都赶上了，光凭这句看不出迟到是常态。
+  again:
+  - 'on': '2026-12-28'
+    by: Claude, second reading agent (G316)
+    why: one sentence replaced by the wording this reader proposed in the second reading (the dollar also rose when
+      shares fell alone); no number changed
+    words:
+      knowledge/studies/2026-12-28_eda_dollar-safe-asset/2026-12-28_IDEA-119_股票和国债同涨同跌的时候_数据探索.html:
+      - 7efc57b0d6
+      - 8baeae334f
+      - d87c480f7c

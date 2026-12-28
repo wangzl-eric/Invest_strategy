@@ -9,6 +9,10 @@
   "state changes": 17,
   "joint falls, state on": 16,
   "joint falls, state off": 5,
+  "joint falls only by convention: gone if the coupon runs by days, not a twelfth": [
+   "1998-07"
+  ],
+  "joint falls only if the coupon runs by days": [],
   "joint-fall months": {
    "1993-11": "on",
    "1994-02": "on",
@@ -43,6 +47,8 @@
   "state changes": 20,
   "joint falls, state on": 11,
   "joint falls, state off": 24,
+  "joint falls only by convention: gone if the coupon runs by days, not a twelfth": [],
+  "joint falls only if the coupon runs by days": [],
   "joint-fall months": {
    "2007-06": "off",
    "2007-12": "off",

@@ -15,6 +15,7 @@ import numpy as np
 import pandas as pd
 
 from alpha_research.quant_data.lake import _lake_root
+from alpha_research.quant_data.pit import as_of
 from alpha_research.research.strategies.base_book_1970_1992.book import par_bond_return
 
 FIRST, LAST = "1993-01-01", "2025-09-30"
@@ -39,7 +40,7 @@ def last_of_month(s: pd.Series) -> pd.Series:
 
 def month_table(shares: pd.Series, yields: pd.Series, bills: pd.Series) -> pd.DataFrame:
     """Per month: returns of shares and of a 10-year par bond, cash, the state known the evening before the month's start."""
-    on_days = yields.reindex(shares.index).ffill(limit=5)
+    on_days = as_of(yields, shares.index)
     gap = np.diff(shares.index.to_numpy()).astype("timedelta64[D]").astype(float)
     bond_day = pd.Series(
         par_bond_return(
@@ -56,6 +57,8 @@ def month_table(shares: pd.Series, yields: pd.Series, bills: pd.Series) -> pd.Da
         lambda x: x.iloc[-2] if len(x) > 1 else np.nan
     )
     y = last_of_month(on_days)
+    ends = last_of_month(pd.Series(shares.index, shares.index))
+    days = ends.diff().dt.days
     bond = pd.Series(
         par_bond_return(y.shift(1).to_numpy(), y.to_numpy(), 10.0, 1 / 12), y.index
     )
@@ -63,6 +66,12 @@ def month_table(shares: pd.Series, yields: pd.Series, bills: pd.Series) -> pd.Da
         {
             "shares": last_of_month(shares).pct_change(),
             "treasuries": bond,
+            "treasuries, coupon by days": pd.Series(
+                par_bond_return(
+                    y.shift(1).to_numpy(), y.to_numpy(), 10.0, days.to_numpy() / 365.25
+                ),
+                y.index,
+            ),
             "cash": last_of_month(bills).reindex(y.index).shift(1) / 12,
             "rho": evening.shift(1),
         }
@@ -72,6 +81,7 @@ def month_table(shares: pd.Series, yields: pd.Series, bills: pd.Series) -> pd.Da
 def counts(m: pd.DataFrame, first: str, last: str) -> dict:
     x = m.loc[first:last].dropna(subset=["shares", "treasuries"])
     both = (x.shares < 0) & (x.treasuries < 0)
+    by_days = (x.shares < 0) & (x["treasuries, coupon by days"] < 0)
     known, on = x.rho.notna(), x.rho > 0
     turns = on[known]
     return {
@@ -86,6 +96,12 @@ def counts(m: pd.DataFrame, first: str, last: str) -> dict:
         "state changes": int((turns != turns.shift()).sum() - 1),
         "joint falls, state on": int((both & on).sum()),
         "joint falls, state off": int((both & known & ~on).sum()),
+        "joint falls only by convention: gone if the coupon runs by days, not a twelfth": [
+            str(p) for p in x.index[both & ~by_days]
+        ],
+        "joint falls only if the coupon runs by days": [
+            str(p) for p in x.index[by_days & ~both]
+        ],
         "joint-fall months": {
             str(p): "on" if on[p] else "off" if known[p] else "none"
             for p in x.index[both]

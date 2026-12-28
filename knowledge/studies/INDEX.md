@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [EDA: the dollar as the safe part when shares and Treasuries move together](2026-12-28_eda_dollar-safe-asset/) | 2026-12-28 | active | 2025-09-30 | [eda_plan.md](2026-12-28_eda_dollar-safe-asset/eda_plan.md) | [IDEA-119](../reports/IDEAS.md#idea-119) |
+| [EDA: the dollar as the safe part when shares and Treasuries move together](2026-12-28_eda_dollar-safe-asset/) | 2026-12-28 | complete | 2025-09-30 | [eda.md](2026-12-28_eda_dollar-safe-asset/eda.md) | [IDEA-119](../reports/IDEAS.md#idea-119) |
 | [G311: every recorded backtest once more with today's method](2026-12-27_rerun_all/) | 2026-12-27 | complete | 2026-06-11 (override) | [2026-12-28_全部策略_按现在的方法重跑_复核.html](2026-12-27_rerun_all/2026-12-28_全部策略_按现在的方法重跑_复核.html) | — |
 | [EDA: IDEA-098, bonds of different countries against each other, carry alone, no net duration](2026-12-24_eda_country-bond-carry/) | 2026-12-24 | complete | 2025-09-30 | [2026-12-24_IDEA-098_各国国债互比_数据探索.html](2026-12-24_eda_country-bond-carry/2026-12-24_IDEA-098_各国国债互比_数据探索.html) | [IDEA-098](../reports/IDEAS.md#idea-098) |
 | [EDA: foreign instead of US shares after a dollar fall](2026-12-24_eda_dollar-fall-foreign-stocks/) | 2026-12-24 | complete | 2021-12-31 | [2026-12-24_IDEA-116_美元跌后买外国股票_数据探索.html](2026-12-24_eda_dollar-fall-foreign-stocks/2026-12-24_IDEA-116_美元跌后买外国股票_数据探索.html) | [IDEA-116](../reports/IDEAS.md#idea-116) |
@@ -116,16 +116,18 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: the dollar as the safe part when shares and Treasuries move together
 
-`2026-12-28_eda_dollar-safe-asset` · active · data to 2025-09-30
+`2026-12-28_eda_dollar-safe-asset` · complete · data to 2025-09-30
 
 - **Question**: When shares and Treasuries both fall, does the dollar rise, and does holding dollars in place of Treasuries while the two move together beat 60/40 and a mix that holds dollars all the time?
-- **Verdict**: —
-- **Next step**: the lead reads the plan; the dollar-index future (pysystemtrade DX, month-end rows 1993-01 to 2005-12) becomes an input only with the lead's written release in RESERVATIONS.yaml
+- **Verdict**: Closed (lead, 2026-12-28) before the reserved years were opened; the switch was not computed. The state (63-day correlation of shares and Treasuries above zero) does not tell the months in which both fall: 12.5% with it on against 10.8% off in 2006 to 2021, 32% against 30% since 2022. None of eight other warnings, by dates only, works both before and since 2022. The dollar index rose in 28 of 36 joint falls since 2006, a fact of the same month that gives no rule. RES-003 stays closed.
+- **Next step**: none; the reserved dollar futures stay reserved. Another try needs a warning that works on shares and Treasuries alone in at least two separate eras, on a new card that counts these looks
 
 | Input | From | Check |
 |---|---|---|
 | SPY total return: returns to 2005-12, only dates counted from 2006 on | lake `yfinance/bars/etf_us/1d` | signed-off |
 | 10-year Treasury yield and three-month bill rate: returns to 2005-12, only dates counted from 2006 on | lake `fred/macro/global/native` | signed-off |
+| after the stop, on years already seen: 7-10 year Treasury fund | lake `yfinance/bars/etf_us/1d` | signed-off |
+| after the stop, on years already seen: broad dollar index, Fed funds rate, consumer prices | lake `fred/macro/global/native` | signed-off |
 
 ## G311: every recorded backtest once more with today's method
 

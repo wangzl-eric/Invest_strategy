@@ -1,0 +1,187 @@
+[
+  {
+    "check": "enough_months",
+    "link": "trace",
+    "implication": "there are enough joint falls to ask",
+    "refuted_if": "fewer than 20",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "joint_falls": 21
+    },
+    "note": "20 if the coupon runs by days: 1998-07 is a fall by convention only",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "money_goes_where_rates_rise",
+    "link": "who",
+    "implication": "in joint falls US rates rise more than abroad",
+    "refuted_if": "in fewer than half of the joint falls",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "not run: the lead stopped the card before the reserved years were opened",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "state_marks_the_months",
+    "link": "pressure",
+    "implication": "joint falls are more frequent when the state is on (1993-06 to 2005-12)",
+    "refuted_if": "not more frequent",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "share_on": 0.193,
+      "share_off": 0.074
+    },
+    "note": "in this stretch only; see state_warns_in_the_seen_years",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "state_warns_in_the_seen_years",
+    "link": "pressure",
+    "implication": "the state also marks them in the years the idea comes from, in both parts",
+    "refuted_if": "on and off differ by less than 5 points in either part (line set after the count)",
+    "tier": "descriptive",
+    "post_hoc": true,
+    "status": "refuted",
+    "numbers": {
+      "on_2006": 12.5,
+      "off_2006": 10.8,
+      "on_2022": 32.0,
+      "off_2022": 30.0
+    },
+    "note": "percent of months in which both fell",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "dollar_rises_in_joint_falls",
+    "link": "returns",
+    "implication": "the long dollar future earns when both fall",
+    "refuted_if": "section 5, lines A to C",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "not run: the lead stopped the card before the reserved years were opened",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "switch_beats_60_40",
+    "link": "returns",
+    "implication": "dollars in place of Treasuries while the state is on beats 60/40",
+    "refuted_if": "section 5, lines D to F",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "not run: the lead stopped the card before the reserved years were opened",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "switch_beats_cash",
+    "link": "returns",
+    "implication": "the dollar, and not only leaving Treasuries, makes the difference",
+    "refuted_if": "section 5, line D",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "not run: the lead stopped the card before the reserved years were opened",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "switch_beats_always_dollar",
+    "link": "returns",
+    "implication": "the switch beats the same mix with dollars held all the time",
+    "refuted_if": "section 5, lines D to F",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "not run: the lead stopped the card before the reserved years were opened",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "state_comes_late",
+    "link": "failure:stock_bond_corr_positive",
+    "implication": "the 63-day window turns after the damage",
+    "refuted_if": "shown, decides nothing",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "joint_falls": 35,
+      "state_off": 24
+    },
+    "note": "seen years, 2006-02 to 2025-09",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "others_raise_faster",
+    "link": "failure:other_central_banks",
+    "implication": "the dollar falls when others raise rates more than the US",
+    "refuted_if": "shown, decides nothing",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "not run: the lead stopped the card before the reserved years were opened",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "inflation_left_to_run",
+    "link": "failure:high_inflation",
+    "implication": "a central bank that lets inflation run weakens the dollar as well",
+    "refuted_if": "cannot be read in these years",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "cannot be read in 1993 to 2005; not run: the lead stopped the card before the reserved years were opened",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "share_crash",
+    "link": "failure:equity_bear",
+    "implication": "in a deep fall of shares Treasuries protect again and the switch has sold them",
+    "refuted_if": "cannot be read in these years",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "cannot be read: the state was almost always off from 2000-09 to 2002-10; not run: the lead stopped the card before the reserved years were opened",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "all_three_fall",
+    "link": "failure:trust_in_the_us",
+    "implication": "trust in the US itself is lost: all three fall",
+    "refuted_if": "shown, decides nothing",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "seen_years_dollar_lost_over_1pct": 1,
+      "months": "2022-12"
+    },
+    "note": "seen years only; not run: the lead stopped the card before the reserved years were opened",
+    "error": null,
+    "seconds": 0.0
+  }
+]

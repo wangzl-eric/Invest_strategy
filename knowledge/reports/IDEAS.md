@@ -4991,16 +4991,17 @@ The harvest's claim that volatility targeting cuts credit when its premium is hi
 <a id="idea-119"></a>
 ### IDEA-119 · dollars-in-place-of-treasuries-when-shares-and-treasuries-move-together
 
-`risk` · **status: unvalidated** · **10/15**
+`risk` · **status: graveyard** · **10/15**
 *source:* the owner's direction of 2026-12-28 that the dollar counts as an asset and should be judged by a signal too, after seeing the months in which shares and Treasuries fell together (goal G316). Written 2026-12-28.
 *inspired by:* [IDEA-001](#idea-001) · [IDEA-009](#idea-009) · [IDEA-093](#idea-093) · M-001 · M-256 · 来源：负责人的方向、论文
 *applies to:* the safe part of a 60/40: which safe asset is held, Treasuries or dollars. The share part does not change. The base book would be a later question; the plan does not test it.
 <!-- edges -->
 *related:* [IDEA-001](#idea-001) the same state, used to shrink the bond part into cash; screened FAIL, and here the question is which safe asset is held · [IDEA-009](#idea-009) left the dollar as a separate question · [IDEA-093](#idea-093) a run for dollars as an alarm for the whole book, closed
 *card:* tradable via `etf` · evidence `novel` · family `macro_regime` · data `in_lake` · role `risk`
+*role:* 2026-12-28 · none: the state does not mark the months in which shares and Treasuries both fall, so it is no warning for another card; that the dollar rose in most of them since 2006 is a same-month fact.
 *sketch:* on the evening before the last session of a month, if the correlation of the last 63 daily returns of SPY and 10-year Treasuries is above zero, the 40% in Treasuries is held as a long dollar-index position for the next month, otherwise as Treasuries; shares stay at 60%. Against 60/40, against 60/20/20 with the dollar held all the time, and against the same switch into cash.
-*eda:* 2026-12-28 (goal G316) · [plan](../studies/2026-12-28_eda_dollar-safe-asset/eda_plan.md) written, not run: no dollar price of 1993 to 2005 has been read · first the plain fact (does the dollar rise in the 21 months of 1993 to 2005 in which both fell), then the switch, only if the fact holds
-*triage:* 2026-12-28 (goal G316) · asked for by the lead · blocked by: the lead's written release of RES-003 for the dollar-index future, month-end rows 1993-01 to 2005-12
+*eda:* 2026-12-28 (goal G316) · [eda.md](../studies/2026-12-28_eda_dollar-safe-asset/eda.md) ([plan](../studies/2026-12-28_eda_dollar-safe-asset/eda_plan.md) committed first, not run) · **recommendation: close**, **lead decision: close** (2026-12-28), before the reserved years were opened: the state does not tell joint falls beforehand (2006 to 2021: 12.5% of months with it on, 10.8% off; since 2022: 32% and 30%), and in a rough sum over two spans gain and loss about cancel · no dollar price of 1993 to 2005 was read, the switch was not computed, no predictive look · **not a proof that a dollar part is useless** · failure review in §9
+*triage:* 2026-12-28 (goal G316) · **closed before any test** · blocked by: nothing on this card; another try needs a warning that works on shares and Treasuries alone in at least two separate eras, and only then the dollar · looks to count on a later card: nine warnings against dates, and a fixed 20% in dollars on the seen years (Sharpe ratio above cash 0.78 against 0.72 for 60/40 over 2006-02 to 2025-09, 0.90 against 0.90 to 2021)
 
 **Statement.** The card supposes that when shares and Treasuries move together, Treasuries stop protecting shares and the dollar does it instead. The safe part of the book should then change from Treasuries to dollars, and change back when the two move apart.
 
@@ -5024,7 +5025,8 @@ The harvest's claim that volatility targeting cuts credit when its premium is hi
 
 **Evidence so far.**
 - *For, used up as discovery:* from 2006-02 to 2025-09 SPY and IEF both fell in 36 months. The broad dollar index rose in 28 of them; the average over all 36 is +1.48%, interest left out. In the other 200 months it rose in 80.
-- *Against, dates only:* by the plan's definition both fell in 35 months of those years, and the state was on before only 11 of them. It came on in August 2022, after four of that year's seven joint falls.
+- *Against, dates only:* by the plan's definition both fell in 35 months of those years, and the state was on before only 11 of them. It came on for July 2022, after four of that year's seven joint falls; the first one it caught was August.
+- *Against, dates only:* the 63-day correlation separated the months in 1993-06 to 2005-12 (16 joint falls in 83 months on, 5 in 68 off), and in neither stretch since. None of eight other warnings did so in both stretches: the 21-day correlation was 7 points better before 2022 and the wrong way round after.
 - *Against:* IDEA-001 used the same state to move the bond part into cash, and the gain was small and not significant. From 1993-06 to 2005-12 Treasuries earned 0.17% a month above cash while the state was on, so the dollar has to earn at least that to match the return.
 
-**To test later.** Only what the plan describes, and only after the release on the triage line.
+**To test later.** Nothing on this card. The reserved dollar futures wait for a design that can use them.

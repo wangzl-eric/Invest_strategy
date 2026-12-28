@@ -11,4 +11,15 @@
 - No dollar price of the reserved window RES-003 has been read. The run waits for the lead's written release.
 - Files: `knowledge/studies/2026-12-28_eda_dollar-safe-asset/`, `knowledge/reports/IDEAS.md`, `knowledge/studies/INDEX.md`,
   `alpha_research/research/cards_zh.yaml`, `alpha_research/research/card_reasons_zh.yaml`
-- Status: IN PROGRESS
+- Status: COMPLETE (closed the same day, next entry)
+
+### 2026-12-28 — G316: IDEA-119 closed before the reserved years were opened (researcher session base-book, G307)
+- The lead read the plan and stopped the card the same day. The state does not tell joint falls beforehand: 2006 to 2021 12.5% of
+  the months with it on and 10.8% off, since 2022 32% and 30%. In a rough sum over two spans gain and loss about cancel.
+- RES-003 was not opened and the switch was not computed. No predictive look, no trial.
+- Recomputed with a second program (`seen_years.py`): nine warnings against the dates of the joint falls, and a fixed 20% in dollars
+  on the seen years. It agrees with the lead's program, apart from one month in one row (Treasuries below cash over 12 months).
+- The failure review is in `eda.md` section 9. Next: a warning on shares and Treasuries alone that works in two separate eras.
+- Files: `knowledge/studies/2026-12-28_eda_dollar-safe-asset/`, `knowledge/reports/IDEAS.md`, `knowledge/studies/INDEX.md`,
+  `alpha_research/research/card_reasons_zh.yaml`
+- Status: COMPLETE

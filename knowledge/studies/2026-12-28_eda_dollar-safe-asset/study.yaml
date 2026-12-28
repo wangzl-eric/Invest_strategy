@@ -2,7 +2,7 @@ id: 2026-12-28_eda_dollar-safe-asset
 date: 2026-12-28
 title: "EDA: the dollar as the safe part when shares and Treasuries move together"
 question: "When shares and Treasuries both fall, does the dollar rise, and does holding dollars in place of Treasuries while the two move together beat 60/40 and a mix that holds dollars all the time?"
-status: active
+status: complete
 kind: eda
 card: IDEA-119
 data_cutoff: 2025-09-30
@@ -21,7 +21,21 @@ inputs:
     read_to: 2025-09-30
     frequency: [daily, monthly]
     check: signed-off
-report: eda_plan.md
+  - name: "after the stop, on years already seen: 7-10 year Treasury fund"
+    dataset: yfinance/bars/etf_us/1d
+    series: [IEF]
+    read_from: 2005-12-01
+    read_to: 2025-09-30
+    frequency: [daily, monthly]
+    check: signed-off
+  - name: "after the stop, on years already seen: broad dollar index, Fed funds rate, consumer prices"
+    dataset: fred/macro/global/native
+    series: [DTWEXBGS, DFF, CPIAUCSL]
+    read_from: 1993-01-01
+    read_to: 2025-09-30
+    frequency: [daily, monthly]
+    check: signed-off
+report: eda.md
 ideas: [IDEA-119]
-verdict: ""
-next_step: "the lead reads the plan; the dollar-index future (pysystemtrade DX, month-end rows 1993-01 to 2005-12) becomes an input only with the lead's written release in RESERVATIONS.yaml"
+verdict: "Closed (lead, 2026-12-28) before the reserved years were opened; the switch was not computed. The state (63-day correlation of shares and Treasuries above zero) does not tell the months in which both fall: 12.5% with it on against 10.8% off in 2006 to 2021, 32% against 30% since 2022. None of eight other warnings, by dates only, works both before and since 2022. The dollar index rose in 28 of 36 joint falls since 2006, a fact of the same month that gives no rule. RES-003 stays closed."
+next_step: "none; the reserved dollar futures stay reserved. Another try needs a warning that works on shares and Treasuries alone in at least two separate eras, on a new card that counts these looks"
