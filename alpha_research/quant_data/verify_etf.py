@@ -15,6 +15,9 @@ Checks (thresholds fixed before the first run, 2026-10-18)
       see verify_etf_ibkr.py; this report keeps L5 as WARN (owner 2026-10-18)
   L6  golden values from the public record (closes as traded, split ratios) FAIL
   L7  vendor revisions / deleted sessions vs the previous snapshot WARN
+  dividends (``etf_us``, added 2026-12-28, G313): gaps by the fund's own payment calendar
+      (:mod:`dividend_calendar`): a gap not in docs/data/known/etf_us_dividend_gaps.csv FAIL; a listed one WARN;
+      a listed one that no longer shows WARN; a fund with too few payments is only counted
 
 Output: data/verification/yfinance/bars/etf_us/<run date>/report.{json,md}
 Usage:  python -m alpha_research.quant_data.verify_etf
@@ -32,6 +35,7 @@ from typing import Any, Optional
 import numpy as np
 import pandas as pd
 
+from alpha_research.quant_data import dividend_calendar
 from alpha_research.quant_data.connectors import yfinance_etf as yfe
 from alpha_research.quant_data.paths import DataLakeConfig, dataset_root
 from alpha_research.quant_data.pipelines.ingest_etf_bars import (
@@ -189,6 +193,38 @@ def golden(
     return out
 
 
+def check_dividends(
+    per_symbol: dict[str, Any],
+    actions: dict[str, pd.DataFrame],
+    bars: dict[str, pd.DataFrame],
+    listed: pd.DataFrame,
+) -> dict[str, Any]:
+    """Add each fund's dividend findings to ``per_symbol``; returns the counts and the funds too short to judge."""
+    found, too_short = dividend_calendar.dataset_gaps(actions, bars)
+    listed = listed[listed["fund"].isin(list(per_symbol))]
+    known, new, gone = dividend_calendar.compare(found, listed)
+    for bucket, key, rows in (
+        ("warn", "dividend_gap_known", known),
+        ("fail", "dividend_gap_new", new),
+        ("warn", "dividend_gap_gone", gone),
+    ):
+        for fund, group in rows.groupby("fund"):
+            note: dict[str, Any] = {
+                "n": len(group),
+                "dates": [str(d.date()) for d in group["date"]],
+                "kinds": list(group["kind"]),
+            }
+            if "pct" in group:  # a listed row that is gone has no size
+                note["pct_of_price"] = [round(float(x), 2) for x in group["pct"]]
+            per_symbol[fund][bucket][key] = note
+    return {
+        "known": len(known),
+        "new": len(new),
+        "gone": len(gone),
+        "too_short": too_short,
+    }
+
+
 def verify(
     settings: Optional[QuantDataSettings] = None,
     today: Optional[str] = None,
@@ -245,6 +281,14 @@ def verify(
             }
         per_symbol[sym] = res
 
+    if universe in dividend_calendar.CHECKED_UNIVERSES:
+        report["dividend_gaps"] = check_dividends(
+            per_symbol,
+            all_actions,
+            all_bars,
+            dividend_calendar.load_known(universe),
+        )
+
     gold = golden(all_bars, all_actions, golden_values)
     if not all(g["pass"] for g in gold):
         report["fail"]["L6_golden"] = [g for g in gold if not g["pass"]]
@@ -262,6 +306,17 @@ def verify(
     return report
 
 
+def _dividend_line(report: dict) -> list[str]:
+    found = report.get("dividend_gaps")
+    if found is None:
+        return []
+    short = found["too_short"]
+    return [
+        f"- Dividend gaps: {found['known']} known, {found['new']} new, {found['gone']} listed but gone; "
+        f"{len(short)} funds too short to judge: {', '.join(short) or '—'}"
+    ]
+
+
 def write_report(report: dict, out: Path) -> Path:
     out.mkdir(parents=True, exist_ok=True)
     (out / "report.json").write_text(json.dumps(report, indent=2, default=str) + "\n")
@@ -274,6 +329,7 @@ def write_report(report: dict, out: Path) -> Path:
         f"- Dataset-level FAIL: `{json.dumps(report['fail'], default=str)}`",
         f"- Dataset-level WARN: `{json.dumps(report['warn'], default=str)}`",
         f"- Golden: {sum(g['pass'] for g in report['golden'])}/{len(report['golden'])} pass",
+        *_dividend_line(report),
         "",
         "| symbol | sessions | first | last | zero-vol days | FAIL | WARN |",
         "|---|---|---|---|---|---|---|",
