@@ -1163,7 +1163,8 @@ def overview_html(books: Sequence[Book], links: page.Links) -> str:
     private = any(b.private for b in books)
     jumps = "".join(f'<a href="#{at}">{esc(said)}</a>' for at, said in SECTIONS)
     out = (
-        '<div class="shp-page"><header class="shp-sheet shp-head"><h1>收益分布</h1>'
+        '<div class="shp-page"><header class="shp-sheet shp-head">'
+        f'<div class="idl">{page.a(links.base + "/", "← 研究主页")}</div><h1>收益分布</h1>'
         '<p class="shp-first">先看第一张图：圆点在红线右边的，平均收益不太像光靠运气（这时横杠也不碰零）。'
         "点任何一条，打开它的大图。</p>"
         f"<p><b>{esc(rs.luck_sentence(len(mine), right))}</b></p>"

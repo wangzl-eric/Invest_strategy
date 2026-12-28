@@ -1,7 +1,7 @@
 # Verification of `yfinance/bars/benchmark_etf/1d`: QQQ and DIA (G312, 2026-12-28)
 
-**Result: FAIL** (PASS 16, WARN 3, FAIL 3, SKIP 1). Two different problems. **Not signed off**: that is the owner's
-decision.
+**Result: FAIL** (PASS 16, WARN 3, FAIL 3, SKIP 1). Two different problems. **Signed off by the owner on
+2026-12-28 as WARN** ("签收", DX221), for the comparison lines on charts and in tables only.
 
 1. **Four dividend rows of the vendor are wrong.** The series is wrong in those four places.
 2. DIA's return of 2000 is 1.19 points from its prospectus. That one comes from the last trade of the year standing
@@ -10,8 +10,8 @@ decision.
 ## Four wrong dividend rows
 
 Found on 2026-12-28 by a review, after the first run had passed all four. The data are **used as the vendor gives
-them**: nothing was patched. Whether to correct the rows or to show a note on the charts is open, for the lead and the
-owner. Known issue `benchmark-dividends` in `docs/data/DATA_TRACKER.md`.
+them**: nothing was patched. The owner signed the data off knowing the four rows and their size (DX221): no
+strategy, test or gate reads them, and on a chart of twenty years they cannot be seen. Known issue `benchmark-dividends` in `docs/data/DATA_TRACKER.md`.
 
 | Fund | Ex-date | Wrong row | Amount per share | Error of that calendar year |
 |---|---|---|---|---|
