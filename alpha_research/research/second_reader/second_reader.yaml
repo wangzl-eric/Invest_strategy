@@ -203,3 +203,34 @@ readings:
       answer: The first half is measured (t 2.92 and 3.30 with activity held fixed). That earlier falls are the
         reason the cut did not pay is a reading of five cases. Returns after each onset, on several countries' recessions,
         would show it; they were not read.
+- author: G299 text agent
+  read_by: G299 second reader 3
+  'on': '2026-12-28'
+  words:
+    IDEA-106:
+    - 71caf47566
+    - 642e3bc1a7
+    - da39a3ee5e
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 'Over all months stocks were not paid for the cut, t -0.17.'
+      answer: 'The rival is staying invested in the same months. Both sides are net of bills; no cost of cutting is charged, which would only count further against the cut.'
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 'Surveys do turn before the economy'
+      answer: 'The gap between surveys and activity carries the level of activity, which falls back by itself after a high. The EDA took that out: t 2.92 and 3.30 remain at 3 and 6 months, so about a third of the lead was mechanical.'
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 'of the five times the rule came on before a real slowdown (2021-05, a fall from the post-COVID boom, is not counted)'
+      answer: 'Without the post-COVID spell, five spells came before a real slowdown and the fund was already 6.6% to 36.3% below its high in four of them. The returns result is t -0.17, so no single episode is holding up a gain.'
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: 'It was a check written before the data'
+      answer: 'The uptrend version was the pre-written failure check P7-3 and became an idea only after its t of 1.64 was seen; the card says so. Leaving 2021-05 out of the count was also chosen after the looks, and the card now says it is left out.'
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 'shares had usually fallen already'
+      answer: 'This reads the failed returns result through six dated spells. It would be shown by returns from each onset on many more slowdowns, for example other countries, which were not read.'

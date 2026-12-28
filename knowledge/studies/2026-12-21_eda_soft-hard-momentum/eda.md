@@ -213,7 +213,7 @@ before onset, no return after each onset (that would be a fourth look):
   7 of the 15 soft patches. The looks cannot be split further without a new look. The one split pre-declared,
   P7-3 (trend still up), is where the cut paid: 0.81 points per 21 sessions between months held and months cut. Since
   P7-1 over all 246 months is about zero, the 63 months where the trend was already down very likely go the other way (the
-  share of state months is nearly the same in the two groups); it is inferred from recorded looks, not measured.
+  share of state months is not far apart in the two groups); it is inferred from recorded looks, not measured.
 - `/event-study` needs a saved run; an EDA has none (no backtest is allowed before the spec), so no episode chart.
 
 ### Scope comparison

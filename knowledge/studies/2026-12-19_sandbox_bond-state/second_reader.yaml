@@ -1,0 +1,33 @@
+schema: second_reader/1
+readings:
+- author: G299 text agent
+  read_by: G299 second reader 3
+  'on': '2026-12-28'
+  words:
+    knowledge/studies/2026-12-19_sandbox_bond-state/2026-12-19_IDEA-103_久期趋势买保险_回测.html:
+    - 209d60bde1
+    - fbc5a45e5d
+    - 80f35b26f9
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: '一直只看 12 个月，前两条一模一样，第三条是 34.1%。'
+      answer: '对手有两个：什么都不做和一直只看 12 个月，同数据同成本，没有调到同样波动。更强的对手是只看 12 个月，卡玛 0.131，比本规则的 0.129 略高，多出来的状态判断没有用。'
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: '这就是 2008 年本规则和什么都不做一样的原因。'
+      answer: '2008 年股债反着走，规则只看 12 个月，过去 12 个月在涨就一直持有，和不加保险同为 -18.6% 是做法决定的，不是判断对了行情。'
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: '而“一直看 12 个月”在1968–74 年上的回撤是同一个数（-37.0%），卡玛还略高（0.131）：'
+      answer: '最主要的好处是 1968–74 少跌 4.1 个点，去掉那一段就剩 2008 年打平、2000–09 年还深 0.25 个点。而且不用状态判断、只看 12 个月也拿到同样的 -37.0%。'
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: '这个想法是从美国的数据里看出来的，所以美国的结果不能算证据，只有海外的能算。'
+      answer: '状态规则的想法来自上一页的美国结果，页面写了。只在同涨同跌时减国债的做法是看过表 3 后加的，页面标了事后。'
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: '股债反向（增长主导、逃向安全）时，国债的短期下跌多半是危机里的噪音'
+      answer: '这是道理，没量过。要把股债反向时期里国债一个月下跌之后的收益单独列出来，看是不是多数很快涨回。页面只给了按状态拆开的总赚亏。'

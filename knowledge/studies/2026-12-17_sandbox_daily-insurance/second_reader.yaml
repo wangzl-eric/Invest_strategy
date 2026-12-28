@@ -1,0 +1,33 @@
+schema: second_reader/1
+readings:
+- author: G299 text agent
+  read_by: G299 second reader 3
+  'on': '2026-12-28'
+  words:
+    knowledge/studies/2026-12-17_sandbox_daily-insurance/2026-12-17_IDEA-103_久期趋势买保险_回测.html:
+    - 1abf548db9
+    - 6d647a3268
+    - c5402c2335
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: '调到同样一年 10% 的波动：最深的一次，不加跌 41.9%，每月看跌 41.1%，每天看跌 39.7%。'
+      answer: '对手是同一段数据、同样成本的不加保险 60/40。调齐波动后每天看少跌 2.2 个点；正文用没调波动的 -37.3% 对 -41.1%，差 3.8 个点，偏向保险。14 种写法是看过上一轮后挑的，对手只有一个。'
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: '和不加一样，因为它整段都在持有'
+      answer: '只用 12 个月的版本在 2008 年和不加保险同为亏 18.6%，是做法决定的：那年它一直持有，算出来必然相同，不是它挡住了什么。'
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: '1982–2021 年 28 个版本全都比不加保险差（最好 0.192，不加 0.203）。'
+      answer: '拿掉 1968–74 所在的前段，卡玛上的好处没有了：1982 年以后 28 个版本最好 0.192，不加保险 0.203。'
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: '这些做法是看过上一轮结果后才想的，而且 14 种写法都在同一段数据上比，只能当线索。'
+      answer: '频率、过滤和算分的 14 种写法都是看过月度结果后想的，页面写明只能当线索。连续 10 天确认在 2008 年好 0.5 个点，也是从这 14 种里挑出来的。'
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: '决策频率不是问题的根子，根子是“股灾里国债该不该拿着”。'
+      answer: '这是诊断，不是量出来的。要看股票大跌的月份里国债之后涨跌多少，并按一个月那一票是涨是跌分开。页面只给了几段 2008 年的持仓和回撤。'

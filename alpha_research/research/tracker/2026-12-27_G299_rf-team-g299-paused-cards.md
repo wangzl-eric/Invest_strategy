@@ -55,3 +55,12 @@
   builders, the card and `card_reasons_zh.yaml`.
 - Five pages and the IDEA-106 card wait for a second reading.
 - Status: IN PROGRESS
+
+### 2026-12-28 — G299: second reading of the eight sentences (second reader 3)
+- The eight sentences checked against the saved results. Words narrowed where they said more than the numbers: the
+  one-month vote helps mainly B, not only B (A gains a little in 1963-74: +0.85 and +0.54 points of summed daily return);
+  in the 246 months to 2021-11 the state was on in 46% of downtrend and 54% of uptrend months (a count of flags, no
+  return read), so the two shares are "not far apart", not "almost the same"; the page's own word for a clear fall is
+  "明显变差". Also two older words: a range is not an average (0.7% to 5.8%), and "不加" now says "不加保险".
+- Five pages and the IDEA-106 card signed; `guards check` 0 new.
+- Status: COMPLETE
