@@ -1,0 +1,62 @@
+{
+ "sessions": 3883,
+ "years": 15.41,
+ "switches": {
+  "step 2, shares fast": {
+   "bad turns a year": 0.91,
+   "share of days bad, %": 10.3
+  },
+  "step 2, shares slow": {
+   "bad turns a year": 0.45,
+   "share of days bad, %": 14.0
+  },
+  "step 2, treasuries fast": {
+   "bad turns a year": 0.65,
+   "share of days bad, %": 10.4
+  },
+  "step 2, treasuries slow": {
+   "bad turns a year": 0.39,
+   "share of days bad, %": 19.0
+  },
+  "step 3, shares fast": {
+   "bad turns a year": 1.23,
+   "share of days bad, %": 17.8
+  },
+  "step 3, shares slow": {
+   "bad turns a year": 0.65,
+   "share of days bad, %": 24.0
+  },
+  "step 3, treasuries fast": {
+   "bad turns a year": 0.84,
+   "share of days bad, %": 11.1
+  },
+  "step 3, treasuries slow": {
+   "bad turns a year": 0.58,
+   "share of days bad, %": 23.0
+  }
+ },
+ "trades a year": {
+  "step 2": {
+   "SPY": 13.8,
+   "IEF": 13.2
+  },
+  "step 2m": {
+   "SPY": 11.7,
+   "IEF": 11.5
+  },
+  "step 3": {
+   "SPY": 13.8,
+   "IEF": 13.5
+  }
+ },
+ "sessions on which steps 2 and 3 differ": {
+  "shares": 718,
+  "treasuries": 502,
+  "either": 1182
+ },
+ "average money out, %": {
+  "step 2": 13.19,
+  "step 2m": 13.04,
+  "step 3": 19.38
+ }
+}

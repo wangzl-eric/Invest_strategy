@@ -1,5 +1,7 @@
 ### 2026-12-28 — G317: a market state read at every close, card IDEA-120 and its plan (base-book researcher)
 - New card IDEA-120: a fast and a slow trend of shares and of Treasuries, read at every New York close, first from SPY and IEF alone, then averaged with HYG, GSG and GLD. Each leg of 60/40 is cut by half per bad reading, the money sits in bills. It deepens IDEA-086, under a written exception for this one design; that card's recorded FAIL stays.
 - The plan (`eda_plan.md`) fixes the state, the book, the 37 falls, the lines and three looks before any data run. First piece without returns: two programs and one table (how often the switches turn, how often steps 2 and 3 differ, trades a year). The looks wait for a written release.
+- Part 2 and 3 done the same day: both programs agree (switches, trades, daily returns within 1e-14, compared by differences only). No switch turns bad more than 1.23 times a year (line: 2). The many-asset step has 19.4% of the money out on average, own trend 13.2%, so by the plan's own rule it can no longer replace own trend. No return has been looked at.
+- Found on the way: `get_trading_days` in `alpha_research/backtests/calendar.py` silently returns only the last twenty years. Only tests use it; not changed here.
 - Files: `knowledge/studies/2026-12-28_eda_market-state/`, `tests/unit/test_eda_idea120.py`, `knowledge/reports/IDEAS.md` (card, one line on IDEA-086, five return links), `cards_zh.yaml`, `card_reasons_zh.yaml`, `knowledge/studies/INDEX.md`
 - Status: IN PROGRESS

@@ -5040,7 +5040,7 @@ The harvest's claim that volatility targeting cuts credit when its premium is hi
 
 `structure` · **status: unvalidated** · **11/15**
 *source:* the direction of 2026-12-28 that a market state should be read all the time, with fast and slow signals from many assets, and not once a month (goal G317). It deepens IDEA-086. Written 2026-12-28.
-*inspired by:* [IDEA-086](#idea-086) · [IDEA-103](#idea-103) · [IDEA-001](#idea-001) · [IDEA-095](#idea-095) · [IDEA-119](#idea-119) · M-001 · 来源：论文
+*inspired by:* [IDEA-086](#idea-086) · [IDEA-103](#idea-103) · [IDEA-001](#idea-001) · [IDEA-095](#idea-095) · [IDEA-119](#idea-119) · M-001 · 来源：负责人的方向、论文
 *applies to:* 60/40 (60% SPY, 40% IEF). Each leg is cut on its own state and the money sits in bills. A place in the base book would be a later question.
 <!-- edges -->
 *related:* [IDEA-086](#idea-086) the same idea read once a month as one blended score, for the share leg only; recorded FAIL · [IDEA-103](#idea-103) trend of Treasuries, also read daily; no clear gain · [IDEA-001](#idea-001) a state too, but of whether shares and Treasuries move together, not of whether they fall; FAIL · [IDEA-095](#idea-095) a stop after a sharp day; FAIL · [IDEA-119](#idea-119) closed for a state read at the month's end, and named this card as the next direction
