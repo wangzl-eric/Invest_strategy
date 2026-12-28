@@ -2504,7 +2504,15 @@ def _crisis(r: Result, old: Optional[Item], reader: curves.Reader, stood: Stood)
         + _three_down(r, old, stood, d, lines, dollar)
         + _fearful(r, old, stood, d, lines, vix, market(reader))
         + _recessions(r, old, reader, stood, d, lines, flag)
+        + _closeup_line(r)
     )
+
+
+def _closeup_line(r: Result) -> str:
+    """The way to ``/closeup`` (G309) for the chosen strategies that stand on it; '' for none."""
+    from alpha_research.research_pack.home import closeup  # it imports this module
+
+    return closeup.link_for([i.key for i in r.chosen])
 
 
 def _share_falls(

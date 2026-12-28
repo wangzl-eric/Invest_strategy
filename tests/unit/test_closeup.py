@@ -1,0 +1,369 @@
+"""The close-up page ``/closeup`` (G309).
+
+Every series here is made up: hand-written days and random numbers, no market data and no saved run. The known answers
+are worked out by hand in the comments.
+"""
+
+import json
+from dataclasses import replace
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from alpha_research.portfolio import held as hd
+from alpha_research.portfolio import return_shape as rs
+from alpha_research.research_pack.home import basket, closeup
+from tests.unit.test_basket_page import (
+    BILL,
+    DAYS,
+    IEF,
+    LONG,
+    POOL,
+    crisis,
+    made_up_lake,
+    screened,
+    seen,
+    world,
+    write,
+)
+
+pytestmark = pytest.mark.unit
+FIXTURES = (world,)  # imported for pytest to find it by name
+
+
+def days(n: int, start: str = "2021-03-01") -> pd.DatetimeIndex:
+    return pd.bdate_range(start, periods=n)
+
+
+# ----------------------------------------------------------------------------- numbers
+def test_the_total_of_a_stretch_is_compounded_and_needs_every_day():
+    d = days(3)
+    x = pd.Series([0.10, -0.10, 0.05], index=d)
+    # 1.10 x 0.90 = 0.99
+    assert closeup.total(x, d[:2]) == pytest.approx(-0.01)
+    assert closeup.total(x.drop(d[1]), d[:2]) is None  # never cut to what there is
+    assert closeup.total(None, d[:2]) is None
+    assert closeup.total(x, d[:0]) is None
+
+
+def test_a_day_that_two_stretches_share_counts_once():
+    d = days(6)
+    union = closeup.over_all(d, [d[1:4], d[2:5]], d)
+    assert list(union) == list(d[1:5])
+
+
+def test_the_two_betas_are_against_the_index_as_it_is_and_at_ten():
+    # one value a month, 24 months: the index is +4% and -2% in turn, the book is half of it plus 1%.
+    mid_months = pd.DatetimeIndex(
+        [pd.Timestamp(2019 + i // 12, i % 12 + 1, 15) for i in range(24)]
+    )
+    index = pd.Series([0.04, -0.02] * 12, index=mid_months)
+    book = 0.5 * index + 0.01
+    # The index's deviations are +-0.03, so its sample standard deviation is 0.03 x sqrt(24/23); at 10% it is
+    # multiplied by 0.10 / (that x sqrt(252)), and the slope against it is 0.5 over that multiple.
+    multiple = 0.10 / (0.03 * np.sqrt(24 / 23) * np.sqrt(252))
+    one, two = closeup.betas(book, index)
+    assert one == pytest.approx(0.5)
+    assert two == pytest.approx(0.5 / multiple)
+    assert closeup.betas(book.iloc[:11], index) is None  # under a year of months
+
+
+def test_what_is_left_beside_the_simple_portfolio_is_the_intercept_at_ten():
+    # book = a + 0.5 x simple + e, where simple = m + x(+ - + -) and e = y(+ + - -): e averages 0 and is uncorrelated
+    # with simple, so the intercept is a and the slope 0.5. At 10% the book is multiplied by kb and simple by ks, so the
+    # intercept is kb x a, and the plain difference of the averages is kb x (a + 0.5 m) - ks x m.
+    n, a, m, x, y = 400, 0.0002, 0.0003, 0.01, 0.004
+    d = days(n)
+    simple = m + pd.Series(np.tile([x, -x, x, -x], n // 4), index=d)
+    noise = pd.Series(np.tile([y, y, -y, -y], n // 4), index=d)
+    book = a + 0.5 * simple + noise
+
+    def multiple(variance):
+        return 0.10 / (np.sqrt(variance * n / (n - 1)) * np.sqrt(252))
+
+    kb, ks = multiple(0.25 * x * x + y * y), multiple(x * x)
+    left, t, direct = closeup.beyond(book, simple)
+    assert left == pytest.approx(kb * a * 252)
+    assert direct == pytest.approx((kb * (a + 0.5 * m) - ks * m) * 252)
+    assert t > 0
+    assert closeup.beyond(simple, simple) is None  # nothing beyond itself to put a t on
+
+
+def test_every_holding_is_named_where_there_are_few():
+    parts = pd.Series({"AAA": -0.02, "BBB": 0.03, hd.INTEREST: 0.001, hd.COSTS: -0.004})
+    assert closeup.told(parts) == [
+        ("BBB", 0.03),
+        ("AAA", -0.02),
+        ("现金的利息和借钱费用", 0.001),
+        ("成本", -0.004),
+    ]
+
+
+def test_where_there_are_many_the_rows_still_add_up():
+    gains = {f"G{i}": i / 100 for i in range(1, 6)}
+    losses = {f"L{i}": -i / 100 for i in range(1, 6)}
+    parts = pd.Series({**gains, **losses, hd.COSTS: -0.001})
+    rows = closeup.told(parts)
+    assert [name for name, _ in rows] == [
+        "G5",
+        "G4",
+        "G3",
+        "其余 4 只合计",
+        "L3",
+        "L4",
+        "L5",
+        "成本",
+    ]
+    # the rest: G2 + G1 + L1 + L2 = 0.02 + 0.01 - 0.01 - 0.02 = 0
+    assert dict(rows)["其余 4 只合计"] == pytest.approx(0.0)
+    assert sum(v for _, v in rows) == pytest.approx(parts.sum())
+
+
+def made_case(mine, simple):
+    """A case of two days a kind: only what :func:`closeup.answer` reads."""
+    d = days(len(mine))
+    lines = {
+        "本策略": pd.Series(mine, index=d),
+        "60/40（它的简单组合）": pd.Series(simple, index=d),
+    }
+    entry = closeup.Entry("IDEA-000", "IDEA-000", "sixty_forty")
+    return (
+        closeup.Case(
+            entry,
+            None,
+            lines["本策略"],
+            1.0,
+            lines,
+            "60/40（它的简单组合）",
+            None,
+            None,
+            None,
+            False,
+            (),
+        ),
+        d,
+    )
+
+
+def test_the_answer_says_where_it_made_and_lost_and_how_it_did_beside_its_simple_portfolio():
+    # two days a kind. Totals: 1.04^2 - 1 = +8.2%, 0.98^2 - 1 = -4.0% beside 60/40's 0.99^2 - 1 = -2.0% (2 points
+    # apart, so about the same), and 0.94^2 - 1 = -11.6% beside -2.0% (worse).
+    c, d = made_case(
+        [0.04, 0.04, -0.02, -0.02, -0.06, -0.06, 0.01, 0.01], [-0.01] * 6 + [0.02, 0.02]
+    )
+    unions = [("衰退里", d[:2]), ("股市大跌时", d[2:4]), ("波动冲高时", d[4:6])]
+    assert closeup.answer(c, unions) == (
+        "回头看，它在衰退里（+8.2%）赚钱，在股市大跌时（−4.0%）、波动冲高时（−11.6%）亏钱；"
+        "和60/40比，衰退里更好，股市大跌时差不多，波动冲高时更差。"
+    ).replace("−", "-")
+    # the other two days: 1.01^2 - 1 = +2.0% beside 1.02^2 - 1 = +4.0%
+    under = closeup.under_answer(c, unions)
+    assert "这四类以外的日子，它合计 +2.0%，60/40 合计 +4.0%。" in under
+    assert "差 3 个点以内算差不多" in under
+
+
+def test_a_total_of_next_to_nothing_is_neither_a_gain_nor_a_loss():
+    c, d = made_case([-0.001, -0.001], [-0.01, -0.01])
+    assert closeup.answer(c, [("衰退里", d)]).startswith("回头看，它在衰退里（")
+    assert "不赚不亏" in closeup.answer(c, [("衰退里", d)])
+    assert "说不出" in closeup.answer(c, [("衰退里", d[:0])])
+
+
+def test_a_move_between_two_funds_of_bills_is_no_move():
+    d = days(3)
+    weights = pd.DataFrame(
+        {"SPY": [0.4, 0.3, 0.3], "BIL": [0.6, 0.0, 0.0], "SGOV": [0.0, 0.7, 0.7]},
+        index=d,
+    )
+    h = hd.Held(True, weights=weights, over_the_day=False)
+    assert h.around(d[1:]).largest != "SPY"
+    assert closeup._bills_as_one(h).around(d[1:]).largest == "SPY"
+
+
+# ----------------------------------------------------------------------------- the list and the links
+def test_the_list_beside_the_module_is_three_strategies():
+    assert [e.key for e in closeup.entries()] == ["IDEA-086", "M-010", "IDEA-070.long"]
+
+
+def test_a_simple_portfolio_that_is_not_one_of_the_two_is_refused(tmp_path):
+    path = tmp_path / "list.yaml"
+    path.write_text("strategies:\n  - {key: IDEA-000, card: IDEA-000, simple: gold}\n")
+    with pytest.raises(ValueError, match="gold"):
+        closeup.entries(path)
+
+
+def test_a_link_stands_for_a_card_and_for_its_other_book():
+    assert closeup.link_for(["IDEA-902"]) == ""
+    one = closeup.link_for(["IDEA-070.ls"])
+    assert 'href="/closeup?s=IDEA-070.long"' in one and "（IDEA-070）" not in one
+    two = closeup.link_for(["IDEA-086", "M-010"], "http://h")
+    assert 'href="http://h/closeup?s=IDEA-086"' in two and "（旧底仓）" in two
+
+
+# ----------------------------------------------------------------------------- the page
+def listed(tmp_path, monkeypatch):
+    path = tmp_path / "closeup.yaml"
+    path.write_text(
+        "strategies:\n"
+        "  - {key: IDEA-902.long, card: IDEA-902, simple: equal_shares}\n"
+        "  - {key: M-010, card: IDEA-901, simple: sixty_forty}\n"
+    )
+    monkeypatch.setattr(closeup, "LIST", path)
+
+
+@pytest.fixture
+def lake(world, tmp_path, monkeypatch):
+    """The basket's shelf with the made-up lake, a screen whose holdings can be proven, and the list of this test."""
+    made_up_lake(world)
+    bond = pd.Series(BILL, index=DAYS)
+    bond.iloc[900:910] = -0.003
+    bond.iloc[1700:1710] = -0.003
+    level = 100 * (1 + bond).cumprod()
+    write(
+        pd.DataFrame(
+            {
+                "session_date": DAYS,
+                "ret_total": bond.to_numpy(),
+                "close": level.to_numpy(),
+                "open": level.shift(1).fillna(100).to_numpy(),
+                "tr_index": level.to_numpy(),
+            }
+        ),
+        world.root / IEF,
+    )
+    run = screened(world.data, "sig_proof")[0]
+    told = world.data / "signal_runs/sig_proof/h1/signal_eval.json"
+    said = json.loads(
+        told.read_text()
+    )  # plus the cost the made-up screen charged, which the proof needs
+    told.write_text(json.dumps({**said, "cost_bps_one_way": 5.0}))
+    world.v.covers["IDEA-902"] = world.desk.reader.signal_run(run, "IDEA-902")
+    world.v.covers[
+        "IDEA-901"
+    ].model = closeup.OLD  # the pool's one member stands for the old base book
+    listed(tmp_path, monkeypatch)
+    return world
+
+
+def page_of(world, key="") -> str:
+    status, kind, body = world.app.get("/closeup" + (f"?s={key}" if key else ""))
+    assert status == 200 and kind.startswith("text/html")
+    return body.decode()
+
+
+def a_case(world, key):
+    items = {i.key: i for c in world.desk.cards(world.v) for i in c.items}
+    entry = next(e for e in closeup.entries() if e.key == key)
+    item = items[key]
+    return closeup.case(
+        entry, item, items.get(closeup.OLD), world.desk.reader, world.desk._stood(item)
+    )
+
+
+def test_the_parts_of_a_stretch_add_up_to_the_total_of_the_line(lake):
+    c = a_case(lake, LONG)
+    assert c.held.proof and c.by_open
+    stretch = c.daily.index[900:910]
+    parts = closeup._parts(c, stretch)
+    assert parts.sum() == pytest.approx(
+        closeup.total(c.lines["本策略"], stretch), abs=1e-12
+    )
+    assert sum(v for _, v in closeup.told(parts)) == pytest.approx(
+        parts.sum(), abs=1e-4
+    )
+
+
+def test_every_line_stands_at_ten_over_the_strategy_s_days(lake):
+    c = a_case(lake, closeup.OLD)
+    assert list(c.lines) == [
+        "本策略",
+        "60/40（它的简单组合）",
+        "标普 500",
+    ]  # the old base book is not beside itself
+    for line in c.lines.values():
+        assert line.std() * np.sqrt(252) == pytest.approx(0.10)
+    assert c.lines["本策略"].index.equals(c.daily.index)
+
+
+def test_the_card_s_result_and_the_note_of_the_list_stand_under_the_title(
+    lake, tmp_path, monkeypatch
+):
+    path = tmp_path / "noted.yaml"
+    path.write_text(
+        "strategies:\n  - {key: IDEA-902.long, card: IDEA-902, simple: equal_shares, note: 只检验过一半。}\n"
+    )
+    monkeypatch.setattr(closeup, "LIST", path)
+    said = seen(page_of(lake))
+    assert "这张卡在研究里的结论：通过。只检验过一半。" in said
+
+
+def test_the_page_has_its_four_blocks_and_a_button_for_each_strategy(lake):
+    html = page_of(lake)  # the first of the list
+    for block in ("recessions", "storms", "falls", "months"):
+        assert f'id="cl-{block}"' in html
+    assert 'href="/closeup?s=M-010"' in html and 'aria-current="page"' in html
+    said = seen(html)
+    assert "赚亏在谁身上" in said and "回头看，它" in said
+    assert basket.NOT_SAVED not in said
+    assert "31.7" not in html  # no level of VIX, on any page
+
+
+def test_the_stormy_days_are_a_rounded_share_with_no_count_beside_them(lake):
+    storms = seen(
+        page_of(lake, LONG).split('id="cl-storms"')[1].split('id="cl-falls"')[0]
+    )
+    assert "这些日子占记录的" in storms
+    assert "个交易日，它" not in storms and " 天" not in storms
+
+
+def test_a_book_without_proven_holdings_shows_results_only(lake):
+    said = seen(page_of(lake, closeup.OLD))
+    assert basket.NOT_SAVED in said and "赚亏在谁身上" not in said
+    assert "旧底仓是记录下来的那一本账整段乘一个倍数" in said
+
+
+def test_the_numbers_are_those_of_the_returns_page(lake):
+    c = a_case(lake, closeup.OLD)
+    book = next(b for b in lake.app.returns.books(lake.v) if b.key == closeup.OLD)
+    assert rs.sharpe(c.daily) == pytest.approx(book.beside.sharpe)
+    assert "收益分布页上它的夏普是" not in closeup._elsewhere(c, book)
+    other = replace(book, beside=replace(book.beside, sharpe=book.beside.sharpe + 1))
+    assert "收益分布页上它的夏普是" in closeup._elsewhere(c, other)
+
+
+def test_an_address_the_list_does_not_have_shows_the_first_strategy(lake):
+    assert '<a href="/closeup?s=IDEA-902.long" aria-current="page">' in page_of(
+        lake, "IDEA-999"
+    )
+
+
+def test_a_computer_without_the_lake_still_opens_the_page(world, tmp_path, monkeypatch):
+    listed(tmp_path, monkeypatch)
+    (world.root / basket.SPY).unlink()
+    html = page_of(world, POOL)
+    assert "读不到这台机器上的行情数据" in seen(html)
+    assert 'id="cl-storms"' not in html
+
+
+def test_a_strategy_that_is_not_on_the_shelf_says_so(world):
+    assert "读不到这条策略存下来的每日收益" in seen(page_of(world, "IDEA-086"))
+
+
+def test_the_basket_page_leads_here_for_a_listed_strategy(lake):
+    assert 'href="/closeup?s=IDEA-902.long"' in crisis(lake, LONG)
+
+
+def test_the_reading_line_says_in_which_class_the_money_was_lost_and_what_stood_against_it():
+    # shares lose 3 + 2 = 5, the Treasury fund makes 2, costs are not a class: lost on the whole, so the loss leads
+    parts = pd.Series({"SPY": -0.03, "EFA": -0.02, "IEF": 0.02, hd.COSTS: -0.001})
+    kinds = closeup._by_class(parts)
+    assert kinds["股票"] == pytest.approx(-0.05)
+    assert closeup._reading(kinds) == "亏主要在股票（-5.0%），中长期美债补回 +2.0%"
+    assert closeup._reading(-kinds) == "主要靠股票赚的（+5.0%），中长期美债亏掉 -2.0%"
+    assert closeup._reading(kinds * 0) == ""
+
+
+def test_two_totals_three_points_apart_or_less_are_about_the_same():
+    assert closeup._against(-0.087, -0.114) == "和它差不多（差 2.7 个点）"
+    assert closeup._against(-0.196, -0.142) == "比它差 5.4 个点"
