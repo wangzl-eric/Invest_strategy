@@ -1,0 +1,193 @@
+{
+ "read_on": "2026-12-28",
+ "main_read_by_the_tool": "df3c292a8275366213f644db2f7c5463d02c6646",
+ "weighting": "equal_risk",
+ "clocks": {
+  "IDEA-070.long": "open",
+  "IDEA-016.long": "open",
+  "IDEA-017.long": "open",
+  "IDEA-049.ls": "open",
+  "IDEA-051.ls": "open",
+  "IDEA-086": "close",
+  "IDEA-049.long": "open",
+  "IDEA-051.long": "open"
+ },
+ "vol_times": {
+  "saved": 1.0150218375188547,
+  "buy_only": 1.0998079548704436
+ },
+ "vol_before": {
+  "saved": 0.11438800796349621,
+  "buy_only": 0.11783786393216122
+ },
+ "whole_shares_sharpe": {
+  "saved": 0.8711820815458419,
+  "buy_only": 0.7434141492218415
+ },
+ "whole_shares_one_ruler": {
+  "saved": 0.8502137044067767,
+  "buy_only": 0.7699310022652359
+ },
+ "whole_shares_replayed": {
+  "saved": [
+   "IDEA-070.long",
+   "IDEA-049.ls",
+   "IDEA-086"
+  ],
+  "buy_only": [
+   "IDEA-070.long",
+   "IDEA-049.long",
+   "IDEA-086"
+  ]
+ },
+ "paper_sharpe": {
+  "saved": 0.9386083327050518,
+  "buy_only": 0.8026164704472459
+ },
+ "pool_line_sharpe": 0.39820056236022566,
+ "pool_line_members": [
+  "M-010 旧底仓"
+ ],
+ "strategies": {
+  "IDEA-070.long": {
+   "name": "IDEA-070 只做多",
+   "what": "只做多，排在最前的 25 只",
+   "card_state": "可以入池",
+   "can_be_held": true,
+   "corrected": false,
+   "run": "momentum_after_gain_xs_idea070@5841d4e5e602",
+   "file_read": "portfolio_top_25.parquet",
+   "file_sha256": "4299889272789493bce767a7fe770cb92657f0ab42e4b03f668e4850eb914d0f",
+   "days_without_holdings_filled": 0,
+   "proof": {
+    "kind": "alpha_research.portfolio.held",
+    "gap_to_saved_net": 0.0,
+    "gap_to_tool_series": 1.0842021724855044e-19
+   }
+  },
+  "IDEA-016.long": {
+   "name": "IDEA-016 只做多",
+   "what": "只做多，有信号才买",
+   "card_state": "没通过",
+   "can_be_held": true,
+   "corrected": false,
+   "run": "reserve_drain_idea016@260533001efe",
+   "file_read": "portfolio_long_flat.parquet",
+   "file_sha256": "4bd0b2de8470d0f9d11559175a3946b4833e9185a0fb7b7cc14f51750afd245f",
+   "days_without_holdings_filled": 0,
+   "proof": {
+    "kind": "alpha_research.portfolio.held",
+    "gap_to_saved_net": 0.0,
+    "gap_to_tool_series": 0.0
+   }
+  },
+  "IDEA-017.long": {
+   "name": "IDEA-017 只做多",
+   "what": "只做多，排在最前的 1 只",
+   "card_state": "没通过",
+   "can_be_held": true,
+   "corrected": true,
+   "run": "credit_equity_wedge_idea017@6b4613fc0728",
+   "file_read": "idea017_corrected.csv.gz",
+   "file_sha256": "bf236ac5d597c8d2eb68e2455041f9df56e4af65ce26c4dab7554da71a867524",
+   "days_without_holdings_filled": 0,
+   "proof": {
+    "kind": "the study's own functions, against its file and the basket tool's series",
+    "gap_net_to_study_file": 4.9987791683747673e-14,
+    "gap_money_to_study_file": 0.0,
+    "gap_to_tool_series": 0.0
+   }
+  },
+  "IDEA-049.ls": {
+   "name": "IDEA-049 多空",
+   "what": "多空",
+   "card_state": "没通过",
+   "can_be_held": false,
+   "corrected": false,
+   "run": "duration_carry_ts_idea049@ac9aa96981da",
+   "file_read": "portfolio_signal.parquet",
+   "file_sha256": "0c2047f73f98e91ef0c580c331c0b026ce8684a6372daf280b2e6f39e1b68cb5",
+   "days_without_holdings_filled": 0,
+   "proof": {
+    "kind": "alpha_research.portfolio.held",
+    "gap_to_saved_net": 0.0,
+    "gap_to_tool_series": 6.776263578034403e-21
+   }
+  },
+  "IDEA-051.ls": {
+   "name": "IDEA-051 多空",
+   "what": "多空",
+   "card_state": "没通过",
+   "can_be_held": false,
+   "corrected": true,
+   "run": "dollar_trend_idea051@7c5b5f792e13",
+   "file_read": "idea051_corrected_long_short.csv.gz",
+   "file_sha256": "aaadf700c9794db271d0ce19793941f273ebd5a77139b475173e4cb065103a03",
+   "days_without_holdings_filled": 0,
+   "proof": {
+    "kind": "the study's own functions, against its file and the basket tool's series",
+    "gap_net_to_study_file": 4.584527202311506e-13,
+    "gap_money_to_study_file": 3.333999742949345e-13,
+    "gap_to_tool_series": 0.0
+   }
+  },
+  "IDEA-086": {
+   "name": "IDEA-086",
+   "what": "加了门控的账，只做多",
+   "card_state": "没通过",
+   "can_be_held": true,
+   "corrected": false,
+   "run": "cond_trend_gate_6040_equity_leg@b536673e126e",
+   "file_read": "returns_gated.parquet",
+   "file_sha256": "86d50c286cbd502e72c2fdfb772c2ee3600e5f8d4736035899212ee7265ace53",
+   "days_without_holdings_filled": 0,
+   "proof": {
+    "kind": "alpha_research.portfolio.held",
+    "gap_to_saved_net": 3.469446951953614e-18,
+    "gap_to_tool_series": 3.469446951953614e-18
+   }
+  },
+  "IDEA-049.long": {
+   "name": "IDEA-049 只做多",
+   "what": "只做多，有信号才买",
+   "card_state": "没通过",
+   "can_be_held": true,
+   "corrected": false,
+   "run": "duration_carry_ts_idea049@ac9aa96981da",
+   "file_read": "portfolio_long_flat.parquet",
+   "file_sha256": "69c97dee0f2711df43a5f6edf114bbea847b02488ec4388fe150ca6f098e8cf1",
+   "days_without_holdings_filled": 0,
+   "proof": {
+    "kind": "alpha_research.portfolio.held",
+    "gap_to_saved_net": 0.0,
+    "gap_to_tool_series": 1.0842021724855044e-19
+   }
+  },
+  "IDEA-051.long": {
+   "name": "IDEA-051 只做多",
+   "what": "只做多，有信号才买",
+   "card_state": "没通过",
+   "can_be_held": true,
+   "corrected": true,
+   "run": "dollar_trend_idea051@7c5b5f792e13",
+   "file_read": "idea051_corrected.csv.gz",
+   "file_sha256": "ebfe05405aaf999fde41d8144ab66b48d5257c67255181232f5bba6d089b9aa1",
+   "days_without_holdings_filled": 0,
+   "proof": {
+    "kind": "the study's own functions, against its file and the basket tool's series",
+    "gap_net_to_study_file": 4.584527202311506e-13,
+    "gap_money_to_study_file": 3.333999742949345e-13,
+    "gap_to_tool_series": 0.0
+   }
+  }
+ },
+ "proofs": {
+  "size_x_holdings_to_drawn_curve": {
+   "saved": 2.7755575615628914e-17,
+   "buy_only": 1.3877787807814457e-17
+  },
+  "sixty_forty_to_lake": 0.0,
+  "spy_to_lake": 0.0,
+  "spy_above_cash_to_the_tool": 1.388888906349306e-05
+ }
+}

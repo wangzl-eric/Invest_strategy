@@ -731,7 +731,9 @@ def convert(md_path: str, root: Path, force: bool = False) -> Tuple[str, List[st
             return _front_into(out, front, root) if front else ("kept", [])
         if old == digest(text) and front_of(old_page) == _digest_of(front):
             return "fresh", []
-    page_html, missing = render(text, md_path, root, front, _written(out, root))
+    page_html, missing = render(
+        text, md_path, root, front, _written(out, root, md_path)
+    )
     out.write_text(page_html, encoding="utf-8")
     return "written", missing
 
@@ -758,11 +760,16 @@ def _digest_of(front: Optional["Front"]) -> Optional[str]:
     return digest(front.text) if front else None
 
 
-def _written(page: Path, root: Path) -> str:
-    """The day in a page's name, else in its folder's."""
+def _written(page: Path, root: Path, source: str = "") -> str:
+    """The day in a page's name, else in its folder's. A page can be named for the day it was renamed or rebuilt, so
+    with ``source`` (its Markdown) the day is never later than the day git first had that file.
+    """
     from alpha_research.research_pack.home import reports
 
-    return reports._day(page.name) or reports._day(page.relative_to(root).as_posix())
+    day = reports._day(page.name) or reports._day(page.relative_to(root).as_posix())
+    if day and source and (root / source).is_file():
+        return min(day, _first_day(root, source))
+    return day
 
 
 def _front_into(page: Path, front: "Front", root: Path) -> Tuple[str, List[str]]:

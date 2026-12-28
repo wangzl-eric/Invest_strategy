@@ -1,0 +1,101 @@
+{
+  "screen": {
+    "tests": 24,
+    "judged": 22,
+    "refused_before_the_test": [
+      "credit_equity_wedge_idea017",
+      "oil_beta_diffusion_idea055"
+    ],
+    "all_gates_pass": 1,
+    "counted_by_gate": 19,
+    "fail_each_gate": {
+      "baselines": 18,
+      "fdr": 16,
+      "nonoverlap": 12,
+      "half_life": 11
+    },
+    "by_number_of_gates_failed": {
+      "1": 2,
+      "2": 4,
+      "3": 5,
+      "4": 8
+    },
+    "fail_exactly_one": 2,
+    "fail_exactly_one_by_gate": {
+      "baselines": 2
+    },
+    "fail_exactly_one_named": {
+      "duration_carry_ts_idea049": "baselines",
+      "momentum_after_gain_xs_idea070": "baselines"
+    },
+    "licensed_data_tests": 3
+  },
+  "condition": {
+    "tests": 7,
+    "judged": 7,
+    "refused_before_the_test": [],
+    "all_gates_pass": 1,
+    "counted_by_gate": 7,
+    "fail_each_gate": {
+      "fdr": 6,
+      "improves": 2
+    },
+    "by_number_of_gates_failed": {
+      "0": 1,
+      "1": 4,
+      "2": 2
+    },
+    "fail_exactly_one": 4,
+    "fail_exactly_one_by_gate": {
+      "fdr": 4
+    },
+    "fail_exactly_one_named": {
+      "cond_rv_stress_gate_equity_rp": "fdr",
+      "cond_sbcorr_gate_6040_bond_leg": "fdr",
+      "cond_trend_gate_6040_equity_leg": "fdr",
+      "cond_vix_term_gate_equity_rp": "fdr"
+    },
+    "licensed_data_tests": 0
+  },
+  "review": {
+    "tests": 6,
+    "judged": 6,
+    "refused_before_the_test": [],
+    "all_gates_pass": 0,
+    "counted_by_gate": 6,
+    "fail_each_gate": {
+      "dsr": 6,
+      "minbtl": 6,
+      "spanning_alpha": 4,
+      "cost_survival": 3,
+      "kill: cost_3x_sharpe": 3,
+      "kill: standalone_sharpe": 3,
+      "psr": 3,
+      "kill: is_oos_ratio": 2,
+      "kill: max_drawdown": 2
+    },
+    "by_number_of_gates_failed": {
+      "3": 3,
+      "7": 1,
+      "8": 2
+    },
+    "fail_exactly_one": 0,
+    "fail_exactly_one_by_gate": {},
+    "fail_exactly_one_named": {},
+    "licensed_data_tests": 0
+  },
+  "etfs_held_short_not_a_gate": {
+    "screen": {
+      "tests": 24,
+      "with_an_etf_short": 23
+    },
+    "condition": {
+      "tests": 7,
+      "with_an_etf_short": 0
+    },
+    "screen_and_condition": {
+      "tests": 31,
+      "with_an_etf_short": 23
+    }
+  }
+}

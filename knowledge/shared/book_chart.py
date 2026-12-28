@@ -138,7 +138,8 @@ class BookSpec:
     futures book, which is funded by its margin), so the table's Sharpe subtracts nothing.
     ``vol_times`` is for a mix of books that close their day at different hours (G278): on one date they share only half
     a day, so the mix looks calmer than it is. It is the mix's volatility worked out from months over the one its days
-    show; the volatility, the scaling to 10% and the Sharpe use it.
+    show; the volatility, the scaling to 10% and the Sharpe use it. ``vol_how`` says in the note how that volatility was
+    worked out, for a page that did it another way (G307: the half day the clocks are apart counted in).
     """
 
     name: str
@@ -152,6 +153,7 @@ class BookSpec:
     extra: Dict[str, str] = field(default_factory=dict)
     excess: bool = False
     vol_times: float = 1.0
+    vol_how: str = "改按每月的相关算"
 
     def __post_init__(self) -> None:
         bare = _MODEL_ID.sub("", self.name.strip())
@@ -586,18 +588,37 @@ function drawdown(g){var pk=-Infinity;return g.map(function(v){pk=Math.max(pk,v)
 function day(v,first,last){var m=String(v).trim().match(/^(\d{4})(?:[-\/. ]?(\d{1,2}))?(?:[-\/. ]?(\d{1,2}))?$/);if(!m)return null;
   var mo=+(m[2]||1),d=+(m[3]||1);if(mo<1||mo>12||d<1||d>31)return null;
   var s=m[1]+'-'+('0'+mo).slice(-2)+'-'+('0'+d).slice(-2);return s<first?first:s>last?last:s;}
-return {startIndex:startIndex,stats:stats,born:born,atVol:atVol,rebased:rebased,drawdown:drawdown,day:day};})();
+/* the return of each calendar month above cash, from point i on (the first and the last may be part of a month) */
+function months(dates,y,cash,i,basis){var c=cash&&basis!=='excess',out=[],g=1,j;
+  for(j=i+1;j<y.length;j++){g*=y[j]/y[j-1]-(c?cash[j]/cash[j-1]-1:0);
+    if(j===y.length-1||dates[j+1].slice(0,7)!==dates[j].slice(0,7)){out.push(g-1);g=1;}}return out;}
+/* how much a moves when m moves by one: covariance over variance */
+function slope(a,m){var x=mean(a),z=mean(m),c=0,v=0;for(var j=0;j<a.length;j++){c+=(a[j]-x)*(m[j]-z);v+=(m[j]-z)*(m[j]-z);}return c/v;}
+/* the two betas of a line: as it is drawn against the real index; and both at the target volatility */
+function betas(dates,b,cash,m,i,target,scaled){var s=i+born(b.y,cash,i,b.sharpe),real=months(dates,m,null,s,'excess');
+  if(real.length<12)return [NaN,NaN];
+  var up=months(dates,atVol(b.y,cash,i,b.sharpe,target,b.vt).y,null,s,'excess');
+  return [slope(scaled?up:months(dates,b.y,cash,s,b.sharpe),real),slope(up,months(dates,atVol(m,null,s,'excess',target).y,null,s,'excess'))];}
+return {startIndex:startIndex,stats:stats,born:born,atVol:atVol,rebased:rebased,drawdown:drawdown,day:day,months:months,slope:slope,betas:betas};})();
 """
 
 _DRAW_JS = r"""
 (function(){
 var D=__DATA__,ID='__ID__',C=BookChartCore,NARROW=window.innerWidth<700;
-var FONT={family:'-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',size:12.5,color:'#191919'};
+var FONT={family:'-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',size:13,color:'#191919'};
 /* no upload button: plotly.js 4 shows one by default and licensed prices stay on this machine */
 var CFG={responsive:true,displaylogo:false,showSendToCloud:false,displayModeBar:NARROW?false:'hover',modeBarButtonsToRemove:['lasso2d','select2d','autoScale2d']};
 var H=!!D.holdings,K=!!D.compact,V=!!(D.same_vol&&D.same_vol.open),ONLY=!!(D.same_vol&&D.same_vol.only),TV=D.same_vol?(100*D.same_vol.target).toFixed(0)+'%':'';
 function pct(v,d){if(v==null||isNaN(v))return '—';return (v>=0?'+':'')+(100*v).toFixed(d==null?1:d)+'%';}
 var VIS={},HV=(D.holdings&&D.holdings.view)||'sleeve',HM='stack',S=D.dates[0],GD=document.getElementById(ID+'_fig'),HPOS=[];
+/* a line the site added may start hidden; it is in the table only while it is drawn */
+D.books.forEach(function(b){if(b.hide)VIS['b:'+b.key]='legendonly';});
+function shown(b){return !b.ref||seen('b:'+b.key)===true;}
+function listed(f){return D.books.map(f).filter(function(x,n){return shown(D.books[n]);});}
+/* the two beta cells of a line, when the page carries the S&P 500 (D.market) */
+var BH=D.market?['贝塔：真实标普','贝塔：同波动标普']:[];
+function betaCells(b,i){if(!D.market)return [];
+  return C.betas(D.dates,b,D.cash,D.market.y,i,D.same_vol?D.same_vol.target:0.1,V).map(function(v){return isFinite(v)?v.toFixed(2):'—';});}
 if(H){var a=D.holdings.at,q=0;for(var k=0;k<D.dates.length;k++){while(q+1<a.length&&a[q+1]<=k)q++;HPOS.push(q);}}
 function pick(i){var out=[i];if(!D.plot){for(var k=i+1;k<D.dates.length;k++)out.push(k);}else D.plot.forEach(function(k){if(k>i)out.push(k);});return out;}
 function take(arr,ks){return ks.map(function(k){return arr[k];});}
@@ -615,27 +636,32 @@ function holdTraces(x,ks){var h=D.holdings,items=HV==='sleeve'?h.layers:h.ticker
   return out;}
 /* the compact table: what is asked first stands first; on a narrow screen a row per number, a column per book */
 function shortTable(SH,i){
-  var head=['夏普','最大回撤','每年','每年波动','卡玛','最差月份','累计','t'],books=D.books.map(function(b,n){
+  /* a column too narrow for one line per book takes the phone's form: one line per number (tall_table) */
+  var box=document.getElementById(ID+'_tab').clientWidth,TALL=NARROW||(box>0&&box<(D.tall_table||0));
+  var head=['夏普','最大回撤','每年','每年波动','卡玛','最差月份','累计','t'].concat(BH),books=listed(function(b,n){
     var s0=C.born(b.y,D.cash,i,b.sharpe),q=C.stats(D.dates,SH[n].y,V?null:D.cash,i+s0,V?'excess':b.sharpe,b.vt);
     return {name:'<span class="bc-sw" style="background:'+b.line.color+'"></span>'+b.name+(s0?'（'+D.dates[i+s0+1]+' 才开始，数字从那天算）':''),
       cells:[isFinite(q.sharpe)?q.sharpe.toFixed(2)+(b.sharpe==='raw'?'*':''):'—',pct(q.max_dd),pct(q.cagr),(100*q.vol).toFixed(1)+'%',
-        isNaN(q.calmar)?'—':q.calmar.toFixed(2),pct(q.worst_month),pct(q.total),isFinite(q.sharpe_t)?q.sharpe_t.toFixed(1):'—']};});
-  var rows=NARROW?head.map(function(h,k){return [h].concat(books.map(function(b){return b.cells[k];}));}):books.map(function(b){return [b.name].concat(b.cells);});
-  var top=NARROW?[''].concat(books.map(function(b){return b.name;})):['账本'].concat(head);
-  return '<table class="bc-table"><thead><tr>'+top.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr></thead><tbody>'
+        isNaN(q.calmar)?'—':q.calmar.toFixed(2),pct(q.worst_month),pct(q.total),isFinite(q.sharpe_t)?q.sharpe_t.toFixed(1):'—'].concat(betaCells(b,i))};});
+  var rows=TALL?head.map(function(h,k){return [h.replace('：','：<wbr>').replace('波动标普','波动<wbr>标普')].concat(books.map(function(b){return b.cells[k];}));}):books.map(function(b){return [b.name].concat(b.cells);});
+  /* there a model id stays whole and only the name after it takes a second line */
+  var top=TALL?[''].concat(books.map(function(b){return b.name.replace(/(M-\d+)/,'<span class="bc-id">$1</span>');})):['账本'].concat(head);
+  return '<table class="bc-table'+(TALL?' bc-tall':'')+'"><thead><tr>'+top.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr></thead><tbody>'
     +rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+c+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table>';}
+/* a table wider than its column says so and keeps its first column in view (a narrow phone, or many books) */
+function goesOn(el){if(el&&el.classList)el.classList.toggle('bc-more',el.scrollWidth>el.clientWidth+1);}
 function draw(s,kept){
   S=s;if(!kept)remember();
   var i=C.startIndex(D.dates,s),ks=pick(i),x=take(D.dates,ks),tr=[];
   var SH=D.books.map(function(b){return V?C.atVol(b.y,D.cash,i,b.sharpe,D.same_vol.target,b.vt):{y:b.y,k:1};});
   D.books.forEach(function(b,n){var gd=C.rebased(SH[n].y,i),ddd=C.drawdown(gd),k0=ks.map(function(k){return k-i;}),g=take(gd,k0),dd=take(ddd,k0),v=seen('b:'+b.key);
-    tr.push({x:x,y:g,customdata:dd,name:b.name,meta:'b:'+b.key,visible:v,legendgroup:b.key,mode:'lines',line:b.line,yaxis:'y',hovertemplate:b.name+'：%{y:.3f}　回撤 %{customdata:.1%}<extra></extra>'});
+    tr.push({x:x,y:g,customdata:dd,name:b.name+(b.ref?'（仅作对照）':''),meta:'b:'+b.key,visible:v,legendgroup:b.key,mode:'lines',line:b.line,yaxis:'y',hovertemplate:b.name+'：%{y:.3f}　回撤 %{customdata:.1%}<extra></extra>'});
     tr.push({x:x,y:dd,name:b.name,meta:'b:'+b.key,visible:v,legendgroup:b.key,showlegend:false,mode:'lines',line:{color:b.line.color,dash:b.line.dash,width:Math.min(b.line.width,2)},yaxis:'y2',hoverinfo:'skip'});});
   if(H)tr=tr.concat(holdTraces(x,ks));
   var shapes=[],ann=[];
   (D.marks||[]).forEach(function(m){if(m[0]<=x[0])return;
     shapes.push({type:'line',x0:m[0],x1:m[0],xref:'x',yref:'paper',y0:0,y1:1,line:{color:'#d6455d',dash:'dash',width:1.4}});
-    ann.push({x:m[0],xref:'x',yref:'paper',y:1.0,yanchor:'bottom',text:m[1],showarrow:false,xanchor:'left',font:{color:'#d6455d',size:12}});});
+    ann.push({x:m[0],xref:'x',yref:'paper',y:1.0,yanchor:'bottom',text:m[1],showarrow:false,xanchor:'left',font:{color:'#d6455d',size:13}});});
   if(H&&HM==='stack')shapes.push({type:'line',xref:'paper',x0:0,x1:1,yref:'y3',y0:100,y1:100,line:{color:'#999',dash:'dot',width:1}});
   var L={font:FONT,height:H?(NARROW?1000:840):(NARROW?600:640),margin:{l:NARROW?(K?38:46):62,r:H&&!NARROW?240:10,t:30,b:30},hovermode:'x unified',showlegend:!K||H,
     legend:{orientation:'h',x:0,y:H&&NARROW?-0.24:-0.06,yanchor:'top'},shapes:shapes,annotations:ann,
@@ -646,16 +672,17 @@ function draw(s,kept){
     L.legend2=NARROW?{orientation:'h',x:0,y:-0.05,yanchor:'top',maxheight:0.16,title:{text:'持仓：'}}:{x:1.01,xanchor:'left',y:0.3,yanchor:'top',maxheight:0.36,title:{text:HV==='sleeve'?'持仓类别':'持仓基金'}};}
   if(K){ /* the page's own words name the panels and the lines, so a narrow screen keeps its width for the curves */
     [['yaxis',V?'1 元长成多少（超过现金的部分）':'1 元长成多少'],['yaxis2','从高点跌了多少']].forEach(function(p){L[p[0]].title={text:''};
-      ann.push({xref:'paper',x:0,xanchor:'left',yref:'paper',y:L[p[0]].domain[1],yanchor:'bottom',text:p[1],showarrow:false,font:{size:12,color:'#5f5f5f'}});});}
+      ann.push({xref:'paper',x:0,xanchor:'left',yref:'paper',y:L[p[0]].domain[1],yanchor:'bottom',text:p[1],showarrow:false,font:{size:13,color:'#5f5f5f'}});});
+    if(NARROW){L.xaxis.ticklabelstandoff=6;L.margin.b=36;}} /* a phone: the first year stays clear of the lowest loss */
   Plotly.react(ID+'_fig',tr,L,CFG);
   var MU=document.getElementById(ID+'_mult');
-  if(MU&&D.same_vol)MU.textContent=V?'每条线都调到一年 '+TV+' 波动，好坏才比得了。倍数：'+D.books.map(function(b,n){return b.name+' ×'+SH[n].k.toFixed(2);}).join('；')+'。'
-    :'现在是原样：每条线冒的险不一样大，线高不等于更好。一年波动：'+D.books.map(function(b){return b.name+' '+(100*D.same_vol.target/C.atVol(b.y,D.cash,i,b.sharpe,D.same_vol.target,b.vt).k).toFixed(1)+'%';}).join('；')+'。';
+  if(MU&&D.same_vol)MU.textContent=V?'每条线都调到一年 '+TV+' 波动，好坏才比得了。倍数：'+listed(function(b,n){return b.name+' ×'+SH[n].k.toFixed(2);}).join('；')+'。'
+    :'现在是原样：每条线冒的险不一样大，线高不等于更好。一年波动：'+listed(function(b){return b.name+' '+(100*D.same_vol.target/C.atVol(b.y,D.cash,i,b.sharpe,D.same_vol.target,b.vt).k).toFixed(1)+'%';}).join('；')+'。';
   var SY=document.getElementById(ID+'_say');if(SY)SY.textContent=V?SY.getAttribute('data-on'):'现在是原样：每条线冒的险不一样大，线高不等于更好。';
-  if(K){document.getElementById(ID+'_tab').innerHTML=shortTable(SH,i);}else{
-  var t='<table class="bc-table"><thead><tr><th>账本</th>'+(V&&!ONLY?'<th>放大倍数</th>':'')+'<th>累计</th><th>每年</th><th>每年波动</th><th>最大回撤</th><th>卡玛</th><th>最差月份</th><th>夏普</th><th>t</th></tr></thead><tbody>';
-  D.books.forEach(function(b,n){var s0=C.born(b.y,D.cash,i,b.sharpe),q=C.stats(D.dates,SH[n].y,V?null:D.cash,i+s0,V?'excess':b.sharpe,b.vt);
-    t+='<tr><td><span class="bc-sw" style="background:'+b.line.color+'"></span>'+b.name+(s0?'（'+D.dates[i+s0+1]+' 才开始，数字从那天算）':'')+'</td>'+(V&&!ONLY?'<td>×'+SH[n].k.toFixed(2)+'</td>':'')+'<td>'+pct(q.total)+'</td><td>'+pct(q.cagr)+'</td><td>'+(100*q.vol).toFixed(1)+'%</td><td>'+pct(q.max_dd)+'</td><td>'+(isNaN(q.calmar)?'—':q.calmar.toFixed(2))+'</td><td>'+pct(q.worst_month)+'</td><td>'+(isFinite(q.sharpe)?q.sharpe.toFixed(2)+(b.sharpe==='raw'?'*':''):'—')+'</td><td>'+(isFinite(q.sharpe_t)?q.sharpe_t.toFixed(1):'—')+'</td></tr>';});
+  if(K){var TB=document.getElementById(ID+'_tab');TB.innerHTML=shortTable(SH,i);goesOn(TB);}else{
+  var t='<table class="bc-table"><thead><tr><th>账本</th>'+(V&&!ONLY?'<th>放大倍数</th>':'')+'<th>累计</th><th>每年</th><th>每年波动</th><th>最大回撤</th><th>卡玛</th><th>最差月份</th><th>夏普</th><th>t</th>'+BH.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr></thead><tbody>';
+  D.books.forEach(function(b,n){if(!shown(b))return;var s0=C.born(b.y,D.cash,i,b.sharpe),q=C.stats(D.dates,SH[n].y,V?null:D.cash,i+s0,V?'excess':b.sharpe,b.vt);
+    t+='<tr><td><span class="bc-sw" style="background:'+b.line.color+'"></span>'+b.name+(s0?'（'+D.dates[i+s0+1]+' 才开始，数字从那天算）':'')+'</td>'+(V&&!ONLY?'<td>×'+SH[n].k.toFixed(2)+'</td>':'')+'<td>'+pct(q.total)+'</td><td>'+pct(q.cagr)+'</td><td>'+(100*q.vol).toFixed(1)+'%</td><td>'+pct(q.max_dd)+'</td><td>'+(isNaN(q.calmar)?'—':q.calmar.toFixed(2))+'</td><td>'+pct(q.worst_month)+'</td><td>'+(isFinite(q.sharpe)?q.sharpe.toFixed(2)+(b.sharpe==='raw'?'*':''):'—')+'</td><td>'+(isFinite(q.sharpe_t)?q.sharpe_t.toFixed(1):'—')+'</td>'+betaCells(b,i).map(function(c){return '<td>'+c+'</td>';}).join('')+'</tr>';});
   document.getElementById(ID+'_tab').innerHTML=t+'</tbody></table>';}
   document.getElementById(ID+'_from').textContent=x[0];
   document.getElementById(ID+'_start').value=s<D.dates[0]?D.dates[0]:s;}
@@ -668,7 +695,11 @@ document.querySelectorAll('#'+ID+' button[data-v]').forEach(function(b){b.addEve
 document.getElementById(ID+'_start').addEventListener('change',function(e){var t=e.target.value.trim(),s=t?C.day(t,D.dates[0],D.dates[D.dates.length-1]):D.dates[0];
   if(s===null)e.target.value=S;else draw(s);});
 document.querySelectorAll('#'+ID+' button[data-s]').forEach(function(b){b.addEventListener('click',function(){draw(b.getAttribute('data-s'));});});
-draw(D.dates[0]);__LINES__})();
+draw(D.dates[0]);
+/* a table drawn inside a closed fold is measured again when the fold opens, and on every change of the width */
+if(K&&window.ResizeObserver){var TBOX=document.getElementById(ID+'_tab');new ResizeObserver(function(){requestAnimationFrame(function(){goesOn(TBOX);});}).observe(TBOX);}
+/* a click in the legend shows or hides an added line: the table follows */
+if(typeof GD.on==='function'&&D.books.some(function(b){return b.ref;}))GD.on('plotly_restyle',function(){draw(S);});__LINES__})();
 """
 
 #: The names over a compact chart without holdings are its legend: a click hides a book in both panels, another brings it
@@ -700,6 +731,21 @@ _LINE_STYLE = """<style>
 .bc-key button.bc-line:focus-visible{outline:2px solid #1f5fbf;outline-offset:1px}
 .bc-key button.bc-line.bc-off{opacity:.45;text-decoration:line-through}
 .bc-key>.bc-note{align-self:center}
+@media (max-width:760px){.bc-key .bc-item button.bc-line{min-height:40px}}
+</style>"""
+
+#: Only for the compact chart (a card's page and /basket of the home page). On a narrow column its table turns round (one
+#: line per number): a column per book stays narrow, a number stays whole and a name takes more than one line. Where the
+#: books still do not fit, the first column stays in view and a line says that the table goes on.
+_COMPACT_STYLE = """<style>
+.bc-table.bc-tall{font-size:13px}
+div.bc-scroll>table.bc-table.bc-tall th,div.bc-scroll>table.bc-table.bc-tall td{padding:5px 2px}
+.bc-scroll .bc-table.bc-tall th{word-break:normal}.bc-table.bc-tall td{white-space:nowrap}
+.bc-table.bc-tall td:first-child{white-space:normal;word-break:keep-all}
+.bc-table.bc-tall th .bc-sw{display:block;margin:0 0 2px auto}.bc-table.bc-tall .bc-id{white-space:nowrap}
+.bc-scroll.bc-more::before{content:'表比屏幕宽：左右滑动看后面几列';display:block;position:sticky;left:0;font-size:13px;color:#5f5f5f;margin:0 0 4px}
+.bc-scroll.bc-more .bc-table tr>:first-child{position:sticky;left:0;z-index:1;background:var(--desk-sheet,#fff);box-shadow:4px 0 5px -4px rgba(0,0,0,.3)}
+@media (max-width:760px){.bc-ctl button,.bc-ctl input{min-height:40px}}
 </style>"""
 
 _FREQ_WORDS = {
@@ -776,11 +822,13 @@ def method_line(
     cash_name: str,
     excess_name: str = EXCESS_WORDS,
     mixed: Sequence[str] = (),
+    mixed_how: str = BookSpec.vol_how,
 ) -> str:
     """The note under the table: how each number is computed. ``books`` are (name, Sharpe basis) pairs; ``mixed`` names
-    those with a :attr:`BookSpec.vol_times`."""
+    those with a :attr:`BookSpec.vol_times`, ``mixed_how`` is their :attr:`BookSpec.vol_how`.
+    """
     clocks = (
-        f"；{'、'.join(mixed)}里的几本账每天收在不同的时刻，它的年波动改按每月的相关算（折算的倍数取自整段，改了起点就是近似），"
+        f"；{'、'.join(mixed)}里的几本账每天收在不同的时刻，它的年波动{mixed_how}（折算的倍数取自整段，改了起点就是近似），"
         "夏普和 t 也用这个波动"
         if mixed
         else ""
@@ -803,23 +851,29 @@ def _names_hide(data: Mapping[str, Any]) -> bool:
 
 def _line_key(data: Mapping[str, Any]) -> str:
     """The lines of a compact chart, named in ordinary text. Where the names hide lines, the part before 「：」 is a button."""
-    hide, out = _names_hide(data), []
+    hide, out, unseen = _names_hide(data), [], False
     for b in data["books"]:
-        dash = "dashed" if b["line"]["dash"] != "solid" else "solid"
+        dash = {"solid": "solid", "dot": "dotted"}.get(b["line"]["dash"], "dashed")
         swatch = (
             '<i style="display:inline-block;width:18px;vertical-align:4px;margin-right:6px;border-top:2px '
             f'{dash} {_html.escape(b["line"]["color"])}"></i>'
         )
+        tag = "（仅作对照）" if b.get("ref") else ""
         if not hide:
-            out.append(f"<span>{swatch}{_html.escape(b['name'])}</span>")
+            out.append(f"<span>{swatch}{_html.escape(b['name'] + tag)}</span>")
             continue
         name, colon, rest = b["name"].partition("：")
+        look = "bc-line bc-ref" if b.get("ref") else "bc-line"
+        off = bool(b.get("hide"))
+        unseen = unseen or off
         out.append(
-            f'<span class="bc-item"><button type="button" class="bc-line" data-line="b:{_html.escape(b["key"])}" '
-            f'aria-pressed="true">{swatch}{_html.escape(name)}</button>{_html.escape(colon + rest)}</span>'
+            f'<span class="bc-item"><button type="button" class="{look}{" bc-off" if off else ""}" '
+            f'data-line="b:{_html.escape(b["key"])}" aria-pressed="{"false" if off else "true"}">'
+            f"{swatch}{_html.escape(name + tag)}</button>{_html.escape(colon + rest)}</span>"
         )
     if hide:
-        out.append('<span class="bc-note">点名字可以藏起一条线，再点一下放回来。</span>')
+        hint = "点名字显示或藏起一条线，灰色的现在没画。" if unseen else "点名字可以藏起一条线，再点一下放回来。"
+        out.append(f'<span class="bc-note">{hint}</span>')
     return "".join(out)
 
 
@@ -868,6 +922,7 @@ def book_chart(
     caption: str = "",
     include_style: bool = True,
     compact: bool = False,
+    tall_table: int = 0,
 ) -> str:
     """The HTML fragment: start-date control, the figure (three panels, two without holdings) and the table under it.
 
@@ -892,7 +947,8 @@ def book_chart(
     ``compact`` (G284, the card page of the research home page): above the figure only the start and the volatility buttons,
     under it one sentence; the multiples and the definitions fold under 「这些数怎么算的」; the lines are named in ordinary
     text, the panels in a heading each, and on a phone the table has a row per number. With two books or more and no
-    holdings each name is a button that hides its line in both panels and brings it back.
+    holdings each name is a button that hides its line in both panels and brings it back. ``tall_table``: with
+    ``compact``, a column narrower than this many pixels takes that phone form of the table too (0: the window decides).
     Plotly.js is not included: put :func:`plotly_script` once in the page.
     """
     if same_vol not in (None, "switch", "open", "only", "off", "not-a-contest"):
@@ -935,6 +991,8 @@ def book_chart(
     )
     if compact:
         data["compact"] = True
+        if tall_table:
+            data["tall_table"] = tall_table
     first, last = data["dates"][0], data["dates"][-1]
     # text, not a date field: a date field is drawn in the browser's own order (month first), and this reads year first
     start_box = (
@@ -990,11 +1048,17 @@ def book_chart(
         if same_vol == "not-a-contest"
         else f'data-same-vol="{"open" if opened else "switch" if can else "none"}"'
     )
+    hows = {s.vol_how for s in specs.values() if s.vol_times != 1}
+    if len(hows) > 1:
+        raise ValueError(
+            f"one chart, one way of measuring the volatility: {sorted(hows)}"
+        )
     notes = method_line(
         [(b["name"], b["sharpe"]) for b in data["books"]],
         cash_name,
         excess_name,
         [b["name"].split("：")[0] for b in data["books"] if "vt" in b],
+        *hows,
     )
     panels, second = ("三块图", "中") if holdings is not None else ("两块图", "下")
     where = f"{panels}和下面的表都从所选起点重算：增长在起点记为 1 元，回撤从起点算起。"
@@ -1018,7 +1082,7 @@ def book_chart(
             else ""
         )
         line_style = _LINE_STYLE if _names_hide(data) else ""
-        return f"""{_STYLE if include_style else ''}{line_style}<div id="{element_id}" class="book-chart" {MARKER} {state}>
+        return f"""{_STYLE + _COMPACT_STYLE if include_style else ''}{line_style}<div id="{element_id}" class="book-chart" {MARKER} {state}>
 <p class="bc-cap">{_html.escape(fig_label)}　{_html.escape(caption)}</p>
 <div class="bc-ctl">起点：{start_box} {buttons}</div>
 {vol_ctl}{hold_ctl}<div class="bc-key">{_line_key(data)}</div><div id="{element_id}_fig"></div>

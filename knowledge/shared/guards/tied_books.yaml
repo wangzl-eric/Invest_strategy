@@ -1,0 +1,34 @@
+# Saved long-only books of ranking screens, and how often equal scores met the last place (guard E-17, G302).
+# Written by `python -m knowledge.shared.guards ties --write`, never by hand. none = on no rebalance date;
+# some = yes, and the count is not written here because the run reads exchange data.
+bab_equity_xs_idea008@156a510dfa6a:
+  at_the_cut: none
+  book: top_4
+commodity_carry_xs_idea053@b2237c6708d3:
+  at_the_cut: none
+  book: top_1
+credit_equity_wedge_idea017@6b4613fc0728:
+  at_the_cut: 155 of 258
+  book: top_1
+  left_empty: 155
+currency_carry_xs_idea067@ac91ec6be3b0:
+  at_the_cut: none
+  book: top_2
+duration_carry_xs_idea049@7b57ae7e7e19:
+  at_the_cut: none
+  book: top_1
+issuance_mix_xs_idea005@992ae1dec907:
+  at_the_cut: none
+  book: top_1
+lt_reversal_country_idea062@f656fc18204e:
+  at_the_cut: none
+  book: top_7
+momentum_after_gain_xs_idea070@5841d4e5e602:
+  at_the_cut: none
+  book: top_25
+oil_beta_diffusion_idea055@689f35810c6c:
+  at_the_cut: none
+  book: top_4
+seasonality_xs_idea056@9a7add103cfe:
+  at_the_cut: none
+  book: top_4

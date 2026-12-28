@@ -59,198 +59,250 @@ BUCKET_NOTE = {
     "method": "讲方法的卡，用在别的研究里，本身不做试验。",
 }
 
-CSS = """
-/* The research home page (G213). Every rule sits under .rh and every class starts rh- (the renderer adds the prefix), so
-   the page can be mounted inside another app without touching it. Light (G272, DX183): white paper, thin rules, the
-   system font with PingFang SC. Colour says only three things: what waits on the owner (amber), a passed gate (green)
-   and a failed one (red); every other status is plain words. .rh-dark is the same page for /embed, which sits in the
-   dark IBKR Analytics app: its grounds are that app's (dashboard/frontend/assets/custom.css). Below the tokens a colour
-   is fixed only where it is the same in both: the saved growth chart, which stays white. */
-.rh { --bg: #ffffff; --bg2: #f2f4f7; --card: #ffffff; --hover: #f2f4f7; --line: #d5dbe4; --line2: #e3e7ee;
-  --tx: #18202c; --tx2: #566173; --tx3: #667085; --blue: #1553a8; --blue2: #0c3a75; --green: #17703f; --red: #ad2f27;
-  --amber: #8f4a00; --you: #ffefcc; --say: #eef4fc; --sayline: #c3d6ef; --veil: rgba(255,255,255,.92);
-  --c1: #257de0; --c2: #c2650f; --c3: #00896b; --c4: #6a4ce2;
-  --k1: #257de0; --k2: #f47230; --k3: #00b894; --k4: #f2a600; --k5: #8a94a6; --r: 4px;
-  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  --num: "DIN Alternate", -apple-system, "PingFang SC", sans-serif;
-  background: var(--bg); color: var(--tx); font: 14px/1.6 var(--sans); min-height: 100vh;
-  -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; text-align: left; }
-.rh.rh-dark { --bg: #0f1115; --bg2: #14171c; --card: #181b1f; --hover: #1e2228; --line: #2a2e35; --line2: #22262b;
-  --tx: #e6eaf0; --tx2: #9aa6b6; --tx3: #8b94a3; --blue: #7db4ff; --blue2: #a9ccff; --green: #6fce97; --red: #ff938a;
-  --amber: #ffc46b; --you: #3a2c10; --say: rgba(125,180,255,.10); --sayline: rgba(125,180,255,.35);
-  --veil: rgba(15,17,21,.85); --c1: #4da6ff; --c2: #fbbf24; --c3: #34d399; --c4: #a78bfa;
-  --k1: #4da6ff; --k2: #fb923c; --k3: #34d399; --k4: #fbbf24; --k5: #6b7280; }
+#: the colours only charts and figures use: c1-c4 lines, k1-k5 bars; and the one the shared look has no name for
+_CHART_LIGHT = {
+    "veil": "rgba(255,255,255,.92)",
+    "c1": "#257de0",
+    "c2": "#c2650f",
+    "c3": "#00896b",
+    "c4": "#6a4ce2",
+    "k1": "#257de0",
+    "k2": "#f47230",
+    "k3": "#00b894",
+    "k4": "#f2a600",
+    "k5": "#8a94a6",
+}
+_CHART_DARK = {
+    "veil": "rgba(24,27,31,.88)",
+    "c1": "#4da6ff",
+    "c2": "#fbbf24",
+    "c3": "#34d399",
+    "c4": "#a78bfa",
+    "k1": "#4da6ff",
+    "k2": "#fb923c",
+    "k3": "#34d399",
+    "k4": "#fbbf24",
+    "k5": "#6b7280",
+}
+#: the page's short colour names and the shared variable each one is
+_NAMES = (
+    ("bg", "sheet"),
+    ("bg2", "fill"),
+    ("card", "sheet"),
+    ("hover", "fill"),
+    ("line", "well"),
+    ("line2", "line"),
+    ("tx", "ink"),
+    ("tx2", "ink2"),
+    ("tx3", "ink2"),
+    ("blue", "accent"),
+    ("blue2", "accent-dark"),
+    ("green", "good"),
+    ("red", "bad"),
+    ("amber", "warn"),
+    ("you", "you"),
+    ("say", "accent-soft"),
+)
+
+
+def _tokens_css() -> str:
+    """The colour names the pages draw with (--tx, --bg2, --blue …), each a colour of the shared look
+    (:data:`page_look.DESK`, and :data:`page_look.DESK_DARK` in the dashboard's frame), and the two families of type.
+    """
+    dark = {**page_look.DESK, **page_look.DESK_DARK}
+    fonts = {"r": "12px", "sans": "var(--desk-font)", "num": "var(--desk-figure-font)"}
+    sets = (
+        (".rh", page_look.DESK, {**_CHART_LIGHT, **fonts}),
+        (".rh.rh-dark", dark, _CHART_DARK),
+    )
+    out = []
+    for at, desk, own in sets:
+        said = {**{name: desk[f"--desk-{d}"] for name, d in _NAMES}, **own}
+        out.append(
+            f"{at} {{ " + " ".join(f"--{k}: {v};" for k, v in said.items()) + " }\n"
+        )
+    return "".join(out)
+
+
+#: the research pages' own rules, after the shared ones: where things stand and how the parts of each tab look
+_PAGE_CSS = """
+.rh { min-height: 100vh; text-align: left; }
 .rh *, .rh *::before, .rh *::after { box-sizing: border-box; }
-.rh a { color: var(--blue); text-decoration: none; }
-.rh a:hover { color: var(--blue2); text-decoration: underline; }
-.rh h1, .rh h2, .rh h3, .rh h4 { color: var(--tx); font-weight: 600; letter-spacing: -0.01em; margin: 0; line-height: 1.35; }
-.rh h3 { font-size: 15px; margin: 18px 0 6px; }
 .rh p { margin: 6px 0; }
 .rh ul, .rh ol { margin: 6px 0; padding-left: 20px; }
-.rh code { color: var(--tx2); font-size: 0.9em; }
-.rh small { color: var(--tx2); font-size: 0.6em; font-weight: 500; margin-left: 3px; }
-.rh .rh-warn { color: var(--tx); font-weight: 600; }
-.rh .rh-mute { color: var(--tx2); }
-.rh .rh-small { font-size: 12px; }
 .rh .rh-n { text-align: right; white-space: nowrap; }
 .rh .rh-nw { white-space: nowrap; }
 .rh .rh-tabin, .rh .rh-sbx, .rh .rh-viewin { position: absolute; opacity: 0; pointer-events: none; }
 
-/* top bar: title, live mark, read time and the tabs */
-.rh .rh-top { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
-.rh .rh-top .rh-in { max-width: 1440px; margin: 0 auto; padding: 8px 20px 0; display: flex; flex-wrap: wrap;
+/* where the header stands: title, live mark, read time and search on one row, the tabs under them */
+.rh .rh-top { position: sticky; top: 0; z-index: 20; }
+.rh .rh-top .rh-in { max-width: 1440px; margin: 0 auto; padding: 8px 32px 0; display: flex; flex-wrap: wrap;
   align-items: center; gap: 4px 16px; }
-.rh .rh-brand { font-size: 17px; font-weight: 600; white-space: nowrap; color: var(--tx); }
-.rh .rh-brand a { color: var(--tx); }
-.rh .rh-live { font-size: 12px; color: var(--tx2); white-space: nowrap; }
-.rh .rh-live i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--c3);
-  margin-right: 6px; vertical-align: 1px; }
-.rh .rh-live.rh-off i { background: var(--tx3); }
-.rh .rh-stamp { font-size: 12px; color: var(--tx3); flex: 1 1 260px; }
-.rh .rh-tabs { flex: 1 0 100%; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
-.rh .rh-tabs label, .rh .rh-tabs a { display: inline-block; padding: 8px 12px 9px; font-size: 13px; font-weight: 500;
-  color: var(--tx2); cursor: pointer; white-space: nowrap; border-radius: 6px 6px 0 0; position: relative; }
-.rh .rh-tabs label:hover, .rh .rh-tabs a:hover { color: var(--tx); background: var(--hover); text-decoration: none; }
-.rh .rh-tabs a[aria-current] { color: var(--blue); }
-.rh .rh-tabs a[aria-current]::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: 0; height: 2px;
-  background: var(--blue); border-radius: 2px 2px 0 0; }
-.rh .rh-tabs .rh-cnt { color: var(--tx3); font-weight: 400; margin-left: 4px; }
+.rh .rh-stamp { flex: 1 1 260px; }
+.rh .rh-tabs { flex: 1 0 100%; }
 .rh-tab-css
-.rh .rh-panes { max-width: 1440px; margin: 0 auto; padding: 14px 20px 28px; }
+.rh .rh-panes { max-width: 1440px; margin: 0 auto; padding: 14px 32px 64px; }
 .rh .rh-pane { display: none; }
 .rh .rh-pane.rh-solo { display: block; }
 
-/* panels */
-.rh .rh-panel { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 14px 16px;
-  margin-bottom: 14px; min-width: 0; }
-.rh .rh-phead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
-.rh .rh-phead h2 { font-size: 17px; font-weight: 600; color: var(--tx); }
-.rh .rh-phead .rh-sub { font-size: 12px; color: var(--tx3); margin: 0; }
-.rh .rh-read { font-size: 12px; color: var(--tx2); border-left: 2px solid var(--line); padding: 2px 0 2px 10px; margin: 10px 0 4px; }
-.rh .rh-read b { color: var(--tx); font-weight: 600; }
-.rh details { margin: 8px 0; border: 1px solid var(--line2); border-radius: 6px; background: var(--bg2); }
-.rh summary { cursor: pointer; padding: 7px 12px; font-size: 13px; color: var(--tx2); list-style: none; }
-.rh summary::-webkit-details-marker { display: none; }
-.rh summary::before { content: "▸"; display: inline-block; width: 14px; color: var(--tx3); }
-.rh details[open] > summary::before { content: "▾"; }
-.rh summary:hover { color: var(--tx); }
-.rh details > .rh-body { padding: 4px 12px 10px; }
-.rh .rh-body a { overflow-wrap: anywhere; }
+.rh .rh-body :is(a, p) { overflow-wrap: anywhere; } /* a run's long name must not push a phone sideways */
+.rh .rh-body { overflow-wrap: break-word; }
 .rh .rh-scroll { overflow-x: auto; }
-.rh table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.rh th { color: var(--tx2); font-weight: 500; font-size: 12px; text-align: left; padding: 7px 10px;
-  border-bottom: 1px solid var(--line); white-space: nowrap; background: var(--bg2); }
-.rh td { padding: 6px 10px; border-bottom: 1px solid var(--line2); vertical-align: top; }
-.rh tr:hover td { background: var(--hover); }
-.rh .rh-tag { display: inline-block; font-size: 11px; color: var(--tx2); border: 1px solid var(--line); border-radius: 4px;
-  padding: 0 6px; margin-right: 4px; white-space: nowrap; }
-.rh .rh-tag.rh-rec { color: var(--tx); border-color: var(--tx2); }
-
-/* status: the word in a thin frame. Colour only where it means something (G272): what waits on the owner, a passed
-   gate, a failed one. */
-.rh .rh-pill { display: inline-flex; align-items: center; font-size: 11px; font-weight: 600; line-height: 1;
-  padding: 4px 8px; border-radius: 999px; white-space: nowrap; color: var(--tx2); border: 1px solid var(--line); }
-.rh .rh-pill.rh-blocked { color: var(--tx); border-color: var(--tx2); }
-.rh .rh-pill.rh-owner { color: var(--amber); background: var(--you); border-color: var(--you); }
-.rh .rh-pill.rh-pass { color: var(--green); border-color: var(--green); }
-.rh .rh-pill.rh-fail { color: var(--red); border-color: var(--red); }
-.rh .rh-pill.rh-open { border-style: dashed; }
-.rh .rh-keys { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
-.rh .rh-words { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; font-size: 13px; }
+.rh .rh-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; font-size: var(--desk-size-small); }
+.rh .rh-words { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; font-size: var(--desk-size-small); }
 .rh .rh-words dt { font-weight: 600; }
 .rh .rh-words dd { margin: 0; color: var(--tx2); }
 
 /* the gallery's tiles and the basket */
 .rh .rh-top2 { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 6px; }
 .rh .rh-top2 > span:last-child { display: inline-flex; gap: 4px; flex-wrap: wrap; }
-.rh .rh-id { white-space: nowrap; font-size: 11px; color: var(--tx3); font-family: "JetBrains Mono", SFMono-Regular, Menlo, monospace; }
-.rh .rh-go { font-size: 12px; margin-top: 4px; }
+.rh .rh-id { white-space: nowrap; font-size: 13px; color: var(--tx2); font-family: "JetBrains Mono", SFMono-Regular, Menlo, monospace; }
+.rh .rh-go { font-size: var(--desk-size-small); margin-top: 4px; }
 
-/* 今天 (G272 step 4): what waits on the owner beside what is new, what runs below; every row one line */
-.rh .rh-today { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 14px; align-items: start; }
+/* 今天 (G272): what waits on the owner stands on the desk, each thing on its own white card; what is new beside it,
+   what runs below, both on white sheets */
+.rh .rh-today { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0 20px; align-items: start; }
+.rh .rh-today > .rh-panel:first-child { background: transparent; border-radius: 0; padding: 8px 0 0; }
+.rh .rh-today > .rh-panel:first-child .rh-phead { margin-bottom: 16px; }
+.rh .rh-today > .rh-panel:first-child .rh-phead h2 { font-size: var(--desk-size-title); }
 .rh ul.rh-waits, .rh ul.rh-fresh, .rh ul.rh-run { list-style: none; padding: 0; margin: 0; }
-.rh li.rh-wait { border-bottom: 1px solid var(--line2); padding: 9px 0; }
-.rh li.rh-wait:first-child { padding-top: 0; }
-.rh .rh-wtop { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
-.rh .rh-wt { font-weight: 600; }
-.rh .rh-since { font-size: 12px; color: var(--amber); background: var(--you); border-radius: var(--r); padding: 0 6px; white-space: nowrap; }
-.rh .rh-wdo { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; margin-top: 6px; }
-.rh button.rh-copy { font: 600 13px/1.4 var(--sans); color: var(--blue); background: var(--say); border: 1px solid var(--sayline); border-radius: var(--r); padding: 4px 12px; cursor: pointer; min-height: 28px; }
-.rh button.rh-copy:hover { color: var(--blue2); border-color: var(--blue); }
-.rh button.rh-copy:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
-.rh li.rh-wait details { margin: 0; border: 0; background: transparent; }
+.rh li.rh-wait { background: var(--desk-sheet); border-radius: var(--desk-corner-card); padding: 16px 22px 14px; margin-bottom: 8px; }
+.rh .rh-wtop { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.rh .rh-wt { font-size: var(--desk-size-name); font-weight: 600; line-height: 1.45; }
+.rh .rh-since { font-size: 13px; line-height: 22px; color: var(--amber); background: var(--you); border-radius: var(--desk-corner-round); padding: 0 10px; white-space: nowrap; }
+.rh .rh-wdo { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: 10px; }
+.rh .rh-wdo > a:not(.rh-mini) { display: inline-flex; align-items: center; min-height: 34px; padding: 4px 14px; border-radius: var(--desk-corner-key); background: var(--desk-sheet); box-shadow: 0 3px 0 var(--desk-well); margin-bottom: 3px; font-size: var(--desk-size-small); font-weight: 600; }
+.rh .rh-wdo > a:not(.rh-mini):hover { background: var(--desk-accent-soft); text-decoration: none; }
+.rh li.rh-wait details { margin: 0; }
 .rh li.rh-wait details[open] { flex-basis: 100%; }
-.rh li.rh-wait summary { padding: 2px 0; font-size: 12px; min-height: 24px; }
-.rh li.rh-wait details > .rh-body { padding: 2px 0 4px 14px; }
+.rh li.rh-wait summary { min-height: 34px; font-size: var(--desk-size-small); }
+.rh li.rh-wait details > .rh-body { padding: 8px 2px 0; }
 .rh .rh-qs { display: grid; gap: 8px; }
-.rh .rh-ask { background: var(--bg2); border: 1px solid var(--line2); border-radius: 6px; padding: 10px 12px; }
-.rh .rh-ask .rh-q, .rh li.rh-wait .rh-q { font-weight: 600; margin: 4px 0; font-size: 13px; }
-.rh .rh-say { background: var(--say); border: 1px solid var(--sayline); border-radius: 6px; padding: 6px 10px; margin: 6px 0; }
-.rh .rh-say span { display: block; font-size: 11px; color: var(--tx2); }
-.rh .rh-say b { color: var(--blue); font-size: 14px; }
-.rh .rh-dflt { font-size: 12px; color: var(--tx2); }
-.rh ul.rh-fresh li { padding: 3px 0; min-height: 26px; }
-.rh ul.rh-fresh li.rh-day { font-size: 12px; font-weight: 600; color: var(--tx2); margin-top: 8px; min-height: 0; }
+.rh .rh-ask { background: var(--desk-sheet); border-radius: var(--desk-corner-card); padding: 14px 20px; }
+.rh .rh-ask .rh-q, .rh li.rh-wait .rh-q { font-weight: 600; margin: 4px 0; }
+.rh .rh-say { background: var(--desk-accent-soft); border-radius: var(--desk-corner-key); padding: 10px 14px; margin: 8px 0; }
+.rh .rh-say span { display: block; font-size: 13px; color: var(--tx2); }
+.rh .rh-say b { color: var(--blue2); }
+.rh .rh-dflt { font-size: var(--desk-size-small); color: var(--tx2); }
+.rh ul.rh-fresh li { padding: 4px 0; min-height: 28px; font-size: var(--desk-size-small); }
+.rh ul.rh-fresh li.rh-day { font-size: 13px; font-weight: 600; color: var(--tx2); margin-top: 12px; border-bottom: 1px solid var(--desk-line); min-height: 0; }
 .rh ul.rh-fresh li.rh-day:first-child { margin-top: 0; }
 .rh ul.rh-fresh svg, .rh .rh-mini > svg { vertical-align: -5px; margin-right: 6px; }
-.rh ul.rh-run { columns: 48em; column-gap: 40px; }
-.rh ul.rh-run li { display: grid; grid-template-columns: minmax(0, 24em) 11em auto; justify-content: start; gap: 4px 16px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line2); break-inside: avoid; }
-.rh ul.rh-run .rh-rc b { margin-right: 4px; font-weight: 600; }
-.rh .rh-where { display: flex; gap: 8px; align-items: center; color: var(--tx2); font-size: 12px; white-space: nowrap; }
+.rh ul.rh-run { columns: 48em; column-gap: 40px; font-size: var(--desk-size-small); }
+.rh ul.rh-run li { display: grid; grid-template-columns: minmax(0, 3fr) minmax(12em, 1fr) 17em; gap: 4px 16px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--desk-line); break-inside: avoid; }
+.rh ul.rh-run .rh-rc b { margin-right: 6px; font-weight: 600; }
+.rh .rh-where { display: flex; gap: 8px; align-items: center; color: var(--tx2); font-size: 13px; white-space: nowrap; }
 .rh .rh-pages { display: flex; gap: 8px; flex-wrap: wrap; }
-.rh a.rh-mini, .rh span.rh-mini { display: inline-flex; align-items: center; font-size: 12px; border: 1px solid var(--line); border-radius: var(--r); padding: 2px 9px 2px 3px; min-height: 28px; white-space: nowrap; }
-.rh a.rh-mini:hover { border-color: var(--tx2); text-decoration: none; }
-.rh span.rh-mini.rh-none { border-style: dashed; color: var(--tx3); padding-left: 9px; }
+.rh ul.rh-run .rh-pages { justify-content: flex-end; }
 
-/* 卡片: the three views of one pane, chosen by radios so that the page needs no script for it */
-.rh .rh-views { display: flex; gap: 6px; margin: 0 0 12px; }
-.rh .rh-views label { font-size: 13px; padding: 4px 14px; border: 1px solid var(--line); border-radius: var(--r); cursor: pointer; color: var(--tx2); }
-.rh .rh-views label:hover { color: var(--tx); border-color: var(--tx2); }
+/* a fold that stands on the desk is a white key */
+.rh .rh-today > .rh-panel:first-child > details > summary, .rh .rh-p-gal > .rh-panel > details > summary,
+.rh .rh-folds > details > summary, .rh .rh-view > details > summary { background: var(--desk-sheet); box-shadow: 0 3px 0 var(--desk-well); margin-bottom: 3px; }
+.rh .rh-today > .rh-panel:first-child > details > summary:hover, .rh .rh-p-gal > .rh-panel > details > summary:hover,
+.rh .rh-folds > details > summary:hover, .rh .rh-view > details > summary:hover { background: var(--desk-accent-soft); }
+
+/* 卡片: what stands between the title and the cards, folded (G272): the labels and the market explorations */
+.rh .rh-folds { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 12px; margin: 0 0 10px; }
+.rh .rh-folds > details { margin: 0; min-width: 0; }
+.rh .rh-folds > details[open] { flex: 1 1 100%; }
+.rh #rh-view-list:checked ~ .rh-folds > .rh-mfold, .rh #rh-view-themes:checked ~ .rh-folds > .rh-mfold { display: none; }
+/* the title and the three views on one line */
+.rh .rh-p-gal > .rh-panel:has(> .rh-views) { display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; }
+.rh .rh-p-gal > .rh-panel:has(> .rh-views) > * { flex: 1 1 100%; min-width: 0; }
+.rh .rh-p-gal > .rh-panel:has(> .rh-views) > .rh-phead, .rh .rh-p-gal > .rh-panel:has(> .rh-views) > .rh-views { flex: 0 1 auto; }
+
+/* 卡片: its title on the desk, the three views of one pane as one switch, chosen by radios (no script needed) */
+.rh .rh-p-gal > .rh-panel { background: transparent; border-radius: 0; padding: 8px 0 0; }
+.rh .rh-p-gal > .rh-panel > .rh-phead h2 { font-size: var(--desk-size-title); }
+.rh .rh-views { display: inline-flex; flex-wrap: wrap; gap: 4px; margin: 0 0 14px; padding: 4px; background: var(--desk-well); border-radius: var(--desk-corner-round); }
+.rh .rh-views label { font-size: var(--desk-size-small); font-weight: 600; padding: 5px 20px; border-radius: var(--desk-corner-round); cursor: pointer; color: var(--blue2); }
+.rh .rh-views label:hover { background: var(--desk-accent-soft); }
 .rh .rh-view { display: none; }
 .rh #rh-view-cov:checked ~ .rh-v-cov, .rh #rh-view-list:checked ~ .rh-v-list, .rh #rh-view-themes:checked ~ .rh-v-themes { display: block; }
 .rh #rh-view-cov:checked ~ .rh-views label[for=rh-view-cov], .rh #rh-view-list:checked ~ .rh-views label[for=rh-view-list],
-.rh #rh-view-themes:checked ~ .rh-views label[for=rh-view-themes] { color: var(--bg); background: var(--tx); border-color: var(--tx); }
+.rh #rh-view-themes:checked ~ .rh-views label[for=rh-view-themes] { color: var(--tx); background: var(--desk-sheet); box-shadow: 0 1px 0 var(--desk-well); }
 .rh #rh-view-cov:focus-visible ~ .rh-views label[for=rh-view-cov], .rh #rh-view-list:focus-visible ~ .rh-views label[for=rh-view-list],
-.rh #rh-view-themes:focus-visible ~ .rh-views label[for=rh-view-themes] { outline: 3px solid var(--blue); outline-offset: 1px; }
+.rh #rh-view-themes:focus-visible ~ .rh-views label[for=rh-view-themes] { outline: 3px solid var(--blue); outline-offset: 2px; }
 
-.rh .rh-v-list > details { margin: 0 0 14px; border: 0; background: transparent; }
-.rh .rh-v-list > details > summary { padding: 4px 0; font-size: 15px; font-weight: 600; color: var(--tx); }
-.rh .rh-v-list > details > .rh-body { padding: 4px 0 0; }
+.rh .rh-v-list > details { margin: 0 0 16px; padding: 18px 28px 22px; background: var(--desk-sheet); border-radius: var(--desk-corner-sheet); }
+.rh .rh-v-list > details > summary { width: auto; min-height: 0; padding: 0; background: transparent; box-shadow: none; font-size: var(--desk-size-head); color: var(--tx); }
+.rh .rh-v-list > details > summary:hover { background: transparent; color: var(--blue2); }
+.rh .rh-v-list > details > .rh-body { padding: 12px 0 0; }
+.rh .rh-v-themes > .rh-scroll { background: var(--desk-sheet); border-radius: var(--desk-corner-sheet); padding: 16px 28px 20px; }
+
+/* 团队 and 规则 (G272): the title on the desk, what a tab says first in one large line, and each thing that runs now, or
+   each principle of a charter, on a white card of its own; folded blocks are white keys side by side */
+.rh .rh-p-team > .rh-panel, .rh .rh-p-rules > .rh-panel { background: transparent; border-radius: 0; padding: 8px 0 0; }
+.rh .rh-p-team > .rh-panel > .rh-phead h2, .rh .rh-p-rules > .rh-panel > .rh-phead h2 { font-size: var(--desk-size-title); }
+.rh .rh-p-team > .rh-panel > p.rh-lead { font-size: var(--desk-size-head); line-height: 1.55; margin: 0 0 16px; }
+.rh .rh-p-team > .rh-panel > .rh-scroll table.rh-stack { display: block; }
+.rh .rh-p-team > .rh-panel > .rh-scroll tbody { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(460px, 100%), 1fr)); }
+.rh .rh-p-team > .rh-panel > .rh-scroll tr { display: grid; grid-template-columns: max-content minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 10px 14px;
+  align-items: center; padding: 16px 22px 14px; border: 0; background: var(--desk-sheet); border-radius: var(--desk-corner-card); }
+.rh .rh-p-team > .rh-panel > .rh-scroll tr.rh-h { display: none; }
+.rh .rh-p-team > .rh-panel > .rh-scroll td, .rh .rh-p-team > .rh-panel > .rh-scroll tr:hover td { padding: 0; border: 0; background: transparent; }
+.rh .rh-p-team > .rh-panel > .rh-scroll td:first-child { grid-column: 1 / -1; align-self: start; }
+.rh .rh-p-team > .rh-panel > details, .rh .rh-p-rules > .rh-panel > details { display: inline-block; vertical-align: top; margin: 0 8px 8px 0; }
+.rh .rh-p-team > .rh-panel > details[open], .rh .rh-p-rules > .rh-panel > details[open] { display: block; margin-right: 0; }
+.rh .rh-p-team > .rh-panel > details > summary, .rh .rh-p-rules > .rh-panel > details > summary { background: var(--desk-sheet);
+  box-shadow: 0 3px 0 var(--desk-well); margin-bottom: 3px; }
+.rh .rh-p-team > .rh-panel > details > summary:hover, .rh .rh-p-rules > .rh-panel > details > summary:hover { background: var(--desk-accent-soft); }
+.rh .rh-p-team > .rh-panel > details > .rh-body, .rh .rh-p-rules > .rh-panel > details > .rh-body { margin-top: 8px; padding: 18px 28px 22px;
+  background: var(--desk-sheet); border-radius: var(--desk-corner-sheet); }
+.rh .rh-p-rules > .rh-panel > h3 { font-size: var(--desk-size-head); margin: 8px 0 4px; }
+.rh .rh-p-rules > .rh-panel > p.rh-mute { margin: 0 0 12px; }
+.rh .rh-rules > .rh-rule { margin: 0 0 8px; padding: 18px 24px 16px; background: var(--desk-sheet); border-radius: var(--desk-corner-card); }
+.rh .rh-rules > .rh-rule > b { display: block; font-size: var(--desk-size-name); font-weight: 600; line-height: 1.55; }
+.rh .rh-rules > .rh-rule p { font-size: var(--desk-size-small); }
+
+/* the search for a card: each card it finds on a white card of its own */
+.rh .rh-panel.rh-found { background: transparent; border-radius: 0; padding: 0; }
+.rh ul.rh-hits { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(460px, 100%), 1fr)); }
+.rh ul.rh-hits li { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 14px 20px;
+  background: var(--desk-sheet); border-radius: var(--desk-corner-card); }
+.rh p.rh-hits { padding: 18px 24px; background: var(--desk-sheet); border-radius: var(--desk-corner-card); }
+.rh .rh-found > p.rh-lead { font-size: var(--desk-size-head); margin: 0; }
 
 /* the search for one card, on top of every page the server draws */
-.rh .rh-find { margin: 0; }
 .rh .rh-thead > .rh-find { float: right; margin: 0 0 4px 12px; }
-.rh .rh-find input { font: 13px var(--sans); border: 1px solid var(--line); border-radius: var(--r); padding: 4px 10px; background: var(--bg); color: var(--tx); width: 13em; max-width: 100%; min-height: 28px; }
-.rh .rh-find input:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
 
 /* the strategy gallery: one card per idea card, its cover the curve of its recorded run */
-.rh .rh-gtools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
-.rh .rh-gtools select, .rh .rh-gtools input[type=search] { background: var(--bg2); color: var(--tx); border: 1px solid var(--line);
-  border-radius: 6px; padding: 6px 10px; font: 13px var(--sans); }
-.rh .rh-gtools input[type=search] { width: 260px; max-width: 100%; }
-.rh .rh-gtools label { font-size: 12px; color: var(--tx2); }
-.rh .rh-swt { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px; color: var(--tx2);
+.rh .rh-gtools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 14px 0; }
+.rh .rh-gtog, .rh #rh-gtog { display: none; }
+.rh .rh-gtools input[type=search] { width: 310px; max-width: 100%; }
+.rh .rh-gtools label { font-size: var(--desk-size-small); color: var(--tx2); }
+.rh .rh-swt { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: var(--desk-size-small); color: var(--tx2);
   border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
+.rh .rh-p-gal .rh-swt { min-height: 34px; background: var(--desk-sheet); border-radius: var(--desk-corner-round); padding: 4px 14px; }
 .rh .rh-swt::before { content: ""; width: 26px; height: 14px; border-radius: 7px; background: var(--line);
   box-shadow: inset 0 0 0 2px var(--line); transition: background .15s; }
 .rh .rh-sbx:checked ~ .rh-gtools .rh-swt::before { background: var(--blue); box-shadow: inset -12px 0 0 2px var(--blue), inset 0 0 0 2px var(--blue); }
+.rh .rh-sbx:focus-visible ~ .rh-gtools .rh-swt { outline: 3px solid var(--blue); outline-offset: 2px; }
 .rh .rh-sbx:not(:checked) ~ .rh-gal .rh-sandbox .rh-cv > svg { display: none; }
 .rh .rh-sbx:not(:checked) ~ .rh-gal .rh-sandbox .rh-cv .rh-hid { display: flex; }
-.rh .rh-gcnt { font-size: 12px; color: var(--tx3); }
-.rh .rh-gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
-.rh .rh-sc { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line2);
-  border-radius: var(--r); overflow: hidden; color: var(--tx); }
-.rh .rh-sc:hover { border-color: var(--line); background: var(--hover); }
+.rh .rh-gcnt { font-size: 13px; color: var(--tx2); }
+.rh .rh-gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(272px, 100%), 1fr)); gap: 14px; }
+.rh .rh-sc { display: flex; flex-direction: column; color: var(--tx); }
+.rh .rh-sc:hover { box-shadow: 0 3px 0 var(--desk-well); }
 .rh .rh-sc.rh-hide { display: none; }
-.rh .rh-sc > a.rh-go { display: flex; flex-direction: column; flex: 1 1 auto; color: var(--tx); text-decoration: none; }
-.rh .rh-rpts { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 7px 12px 9px; border-top: 1px solid var(--line2);
-  font-size: 12px; }
+.rh .rh-sc > a.rh-go { display: flex; flex-direction: column; flex: 1 1 auto; margin: 0; border-radius: var(--desk-corner-card); color: var(--tx); text-decoration: none; }
+.rh .rh-rpts { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 10px 18px 14px; border-top: 1px solid var(--desk-line);
+  font-size: var(--desk-size-small); }
 .rh .rh-tdoor { display: inline-flex; align-items: center; gap: 5px; }
 .rh .rh-tdoor > svg { flex: none; }
-.rh .rh-cv { position: relative; aspect-ratio: 300 / 128; background: var(--bg2); border-bottom: 1px solid var(--line2); }
+.rh .rh-cv { position: relative; aspect-ratio: 260 / 111; background: var(--bg2); }
+.rh .rh-cv:has(> svg.rh-tall) { aspect-ratio: auto; }  /* a drawing with a row per name is as tall as its names */
+/* a drawing's labels are in its own units and grow with the cover: each step of width takes a smaller size */
+.rh .rh-gal .rh-cv { container-type: inline-size; }
+@container (min-width: 290px) { .rh .rh-gal .rh-cv .rh-ax { font-size: 11.7px; } }
+@container (min-width: 330px) { .rh .rh-gal .rh-cv .rh-ax { font-size: 10.3px; } }
+@container (min-width: 380px) { .rh .rh-gal .rh-cv .rh-ax { font-size: 8.9px; } }
+@container (min-width: 440px) { .rh .rh-gal .rh-cv .rh-ax { font-size: 7.7px; } }
+@container (min-width: 500px) { .rh .rh-gal .rh-cv .rh-ax { font-size: 6.8px; } }
+.rh .rh-sc .rh-cv { margin: 6px 6px 0; border-radius: 20px; overflow: hidden; }
 .rh .rh-cv svg { display: block; width: 100%; height: auto; }
-.rh .rh-cvbig { aspect-ratio: auto; margin: 12px 0 6px; border: 1px solid var(--line2); border-radius: 8px; overflow: hidden; }
-.rh .rh-cv .rh-ax { fill: var(--tx3); font: 9px var(--sans); }
+.rh .rh-cvbig { aspect-ratio: auto; margin: 12px 0 6px; border: 1px solid var(--line2); border-radius: var(--desk-corner-key); overflow: hidden; }
+.rh .rh-cv .rh-ax { fill: var(--tx2); font: 13px var(--sans); }
 .rh .rh-cv .rh-gl { stroke: var(--line2); stroke-width: 1; }
 .rh .rh-cv .rh-one { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 3; }
 .rh .rh-cv .rh-bl { fill: none; stroke: var(--tx3); stroke-width: 1; }
@@ -266,62 +318,77 @@ CSS = """
 .rh.rh-dark .rh-cv .rh-shot { filter: invert(.92) hue-rotate(180deg); }
 .rh .rh-sc .rh-cv .rh-shot { position: absolute; inset: 0; }
 .rh .rh-cvbig > div { height: 100%; }
-.rh .rh-atnarrow { display: none; }
-.rh .rh-cvpic { aspect-ratio: auto; margin: 12px 0 6px; border: 1px solid var(--line2); border-radius: 8px; overflow: hidden; }
+/* which drawing of a card's figure is shown goes by the box's own width, so its labels are never under 13 px */
+.rh .rh-cvbig { container-type: inline-size; }
+.rh .rh-atmid, .rh .rh-atnarrow, .rh .rh-attiny { display: none; }
+@container (max-width: 759.98px) {
+  .rh .rh-atwide { display: none; }
+  .rh .rh-atmid { display: block; }
+}
+@container (max-width: 499.98px) {
+  .rh .rh-atmid { display: none; }
+  .rh .rh-atnarrow { display: block; }
+}
+@container (max-width: 299.98px) {
+  .rh .rh-atnarrow { display: none; }
+  .rh .rh-attiny { display: block; }
+}
+.rh .rh-cvpic { aspect-ratio: auto; margin: 12px 0 6px; border: 1px solid var(--line2); border-radius: var(--desk-corner-key); overflow: hidden; }
 .rh .rh-cvpic .rh-shot { height: auto; max-height: 460px; }
-.rh .rh-flg { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 12px; color: var(--tx2); margin: 0 0 4px; }
+.rh .rh-flg { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; color: var(--tx2); margin: 0 0 4px; }
 .rh .rh-flg i { font-style: normal; margin-right: 4px; }
 .rh .rh-cv .rh-neutral, .rh .rh-cv .rh-hid { position: absolute; inset: 0; display: flex; align-items: center;
-  justify-content: center; text-align: center; padding: 12px 18px; font-size: 12px; color: var(--tx3); }
+  justify-content: center; text-align: center; padding: 12px 18px; font-size: 13px; color: var(--tx2); }
 .rh .rh-cv .rh-hid { display: none; background: var(--bg2); }
-.rh .rh-cv .rh-neutral b { display: block; color: var(--tx2); font-size: 13px; font-weight: 600; margin-bottom: 2px; }
-.rh .rh-cv .rh-sbl { position: absolute; left: 8px; top: 6px; font-size: 11px; font-weight: 600; color: var(--tx);
-  background: var(--veil); border: 1px solid var(--tx2); border-radius: 4px; padding: 1px 6px; }
+.rh .rh-cv .rh-neutral b { display: block; color: var(--tx); font-size: var(--desk-size-small); font-weight: 600; margin-bottom: 2px; }
+.rh .rh-cv .rh-sbl { position: absolute; left: 8px; top: 4px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--tx);
+  background: var(--veil); border: 1px solid var(--tx2); border-radius: var(--desk-corner-round); padding: 0 9px; }
 .rh .rh-cap1 { flex: none; }
-.rh .rh-sc .rh-flg { font-size: 11px; gap: 1px 10px; margin: 0; }
+.rh .rh-sc .rh-flg { gap: 1px 10px; margin: 0; }
 .rh .rh-cv .rh-sbl.rh-xpl { color: var(--tx2); border-color: var(--line); }
 .rh .rh-cv .rh-miss { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  font-size: 12px; color: var(--tx2); padding: 12px; text-align: center; }
-.rh .rh-sc .rh-in2 { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 5px; flex: 1 1 auto; }
-.rh .rh-sc .rh-nm { font-size: 14px; font-weight: 600; line-height: 1.45; }
-.rh .rh-sc .rh-earn { font-size: 12px; color: var(--tx2); }
-.rh .rh-passn { font-size: 12px; line-height: 1.5; color: var(--tx2); margin: 4px 0; }
+  font-size: 13px; color: var(--tx2); padding: 12px; text-align: center; }
+.rh .rh-sc .rh-in2 { padding: 12px 18px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto; }
+.rh .rh-sc .rh-nm { font-size: var(--desk-size-text); font-weight: 600; line-height: 1.45; }
+.rh .rh-sc .rh-earn { font-size: var(--desk-size-small); color: var(--tx2); }
+.rh .rh-passn { font-size: var(--desk-size-small); line-height: 1.55; color: var(--tx2); margin: 4px 0; }
 .rh .rh-passn.rh-wait { color: var(--tx); }
-.rh .rh-edge { font-size: 12px; line-height: 1.5; color: var(--tx); border-left: 2px solid var(--line); padding-left: 8px; }
+.rh .rh-edge { font-size: var(--desk-size-small); line-height: 1.55; color: var(--tx); background: var(--desk-fill); border-radius: var(--desk-corner-key); padding: 8px 12px; }
 .rh .rh-edge span { display: block; }
 .rh .rh-edge b { font-weight: 600; margin-right: 6px; }
 .rh .rh-edge .rh-en { color: var(--tx2); }
-.rh .rh-nums { display: grid; grid-template-columns: 4fr 4fr 6fr; gap: 4px; margin-top: 2px; }
-.rh .rh-nums div { font-size: 11px; color: var(--tx3); }
-.rh .rh-nums b { display: block; font: 600 17px/1.3 var(--num); color: var(--tx); }
-.rh .rh-nums b.rh-long { font-size: 12.5px; line-height: 1.8; }
-.rh .rh-riv { font-size: 11px; line-height: 1.5; color: var(--tx2); }
+.rh .rh-edge + .rh-scroll { margin-top: 10px; }
+.rh .rh-nums { display: grid; grid-template-columns: 3fr 4fr 6fr; gap: 8px; margin-top: 2px; }
+.rh .rh-nums div { font-size: 13px; color: var(--tx2); }
+.rh .rh-nums b { display: block; font: 600 20px/1.3 var(--num); color: var(--tx); }
+.rh .rh-nums b.rh-long { font-size: 14px; line-height: 1.85; }
+.rh .rh-riv { font-size: 13px; line-height: 1.55; color: var(--tx2); }
 .rh .rh-riv i { font-style: normal; margin-right: 4px; }
-.rh .rh-prov { font-size: 11px; color: var(--tx3); overflow-wrap: anywhere; }
-.rh h2.rh-gap { font-size: 15px; margin: 22px 0 8px; }
+.rh .rh-prov { font-size: 13px; color: var(--tx2); overflow-wrap: anywhere; }
+.rh h2.rh-gap { font-size: var(--desk-size-name); margin: 22px 0 8px; }
 
 /* effort charts */
 .rh .rh-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.rh .rh-cpanel { background: var(--bg2); border: 1px solid var(--line2); border-radius: 6px; padding: 12px 14px; min-width: 0; }
-.rh .rh-cpanel h3 { margin: 0 0 2px; font-size: 14px; }
-.rh .rh-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--tx2); margin: 6px 0; }
+.rh .rh-cpanel { background: var(--bg2); border-radius: var(--desk-corner-key); padding: 14px 16px; min-width: 0; }
+.rh .rh-cpanel h3 { margin: 0 0 2px; font-size: var(--desk-size-small); }
+.rh .rh-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--tx2); margin: 6px 0; }
 .rh .rh-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
-.rh .rh-chart { position: relative; height: 210px; margin: 10px 0 30px 30px; }
+.rh .rh-chart { position: relative; height: 210px; margin: 10px 0 44px 32px; } /* 44px: a week under a bar takes two lines */
 .rh .rh-chart .rh-gl { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line2); }
-.rh .rh-chart .rh-gl span { position: absolute; left: -30px; top: -8px; width: 24px; text-align: right; font-size: 11px; color: var(--tx3); }
+.rh .rh-chart .rh-gl span { position: absolute; left: -32px; top: -9px; width: 27px; text-align: right; font-size: 13px; color: var(--tx2); }
 .rh .rh-chart .rh-cols { position: absolute; inset: 0; display: flex; gap: 8px; align-items: flex-end; border-bottom: 1px solid var(--line); }
 .rh .rh-chart .rh-col { flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 3px; position: relative; }
 .rh .rh-chart .rh-bar { width: 100%; max-width: 30px; display: flex; flex-direction: column-reverse; gap: 2px; position: relative; }
 .rh .rh-chart .rh-seg { border-radius: 2px; min-height: 0; }
 .rh .rh-chart .rh-bar > .rh-seg:last-child { border-radius: 4px 4px 2px 2px; }
-.rh .rh-chart .rh-v { position: absolute; left: 50%; transform: translateX(-50%); bottom: 100%; margin-bottom: 3px; font-size: 11px; color: var(--tx2); }
-.rh .rh-chart .rh-x { position: absolute; top: 100%; left: 0; right: 0; text-align: center; font-size: 11px; color: var(--tx3); margin-top: 6px; line-height: 1.25; }
+.rh .rh-chart .rh-v { position: absolute; left: 50%; transform: translateX(-50%); bottom: 100%; margin-bottom: 3px; font-size: 13px; color: var(--tx2); }
+.rh .rh-chart .rh-x { position: absolute; top: 100%; left: 0; right: 0; text-align: center; font-size: 13px; color: var(--tx2); margin-top: 6px; line-height: 1.25; }
 .rh .rh-chart .rh-x b { color: var(--tx); font-weight: 600; }
 .rh .rh-chart-gap { height: 0; }
 .rh .rh-k1 { background: var(--k1); } .rh .rh-k2 { background: var(--k2); } .rh .rh-k3 { background: var(--k3); }
 .rh .rh-k4 { background: var(--k4); } .rh .rh-k5 { background: var(--k5); }
 .rh #rh-tip { position: fixed; z-index: 50; display: none; pointer-events: none; background: var(--hover); color: var(--tx);
-  border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font-size: 12px; }
+  border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; font-size: 13px; }
 
 /* team, lists, rules */
 .rh .rh-cards ul { padding-left: 18px; }
@@ -329,57 +396,84 @@ CSS = """
 .rh .rh-cards th:last-child { min-width: 132px; }
 .rh .rh-rule { margin: 8px 0; }
 
-/* topic page */
-.rh .rh-thead { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 16px 18px; margin-bottom: 14px; }
-.rh .rh-idl { font-size: 12px; color: var(--tx3); }
-.rh .rh-thead h1 { font-size: 20px; margin: 6px 0 8px; }
-.rh .rh-steps { display: flex; flex-wrap: wrap; gap: 0; margin: 10px 0; }
-.rh .rh-steps span { font-size: 12px; color: var(--tx3); padding: 4px 12px; border: 1px solid var(--line2); margin-right: -1px; background: var(--bg2); }
-.rh .rh-steps span:first-child { border-radius: 6px 0 0 6px; }
-.rh .rh-steps span:last-child { border-radius: 0 6px 6px 0; }
-.rh .rh-steps .rh-past { color: var(--tx2); }
-.rh .rh-steps .rh-skip { border-style: dashed; opacity: .55; }
-.rh .rh-steps .rh-here { color: var(--bg); background: var(--tx); border-color: var(--tx); font-weight: 600; }
-.rh .rh-verdict { font-size: 13px; color: var(--tx2); }
+/* a card's page (G272): the card itself on one large sheet, and under it each block on a sheet of its own. What the
+   card says first, large: its title, its state and its result. */
+.rh .rh-thead { padding: 26px 32px 30px; margin-bottom: var(--desk-gap-4); }
+.rh .rh-idl { font-size: 13px; color: var(--tx2); }
+/* no title, column name or fold key leaves one character alone on its line, and a paragraph does not end on one */
+.rh :is(h1, h2, h3, h4, th, summary), .rh table.rh-fit td:first-child { text-wrap: balance; }
+.rh :is(p, li, .rh-verdict, .rh-dsaid) { text-wrap: pretty; }
+/* a card number never breaks at its hyphen */
+.rh .rh-nb, .rh .rh-cards td:first-child > a, .rh a.rh-rc > b, .rh a.rh-fcard { white-space: nowrap; }
+.rh .rh-thead h1 { font-size: var(--desk-size-title); line-height: 1.3; margin: 8px 0 12px; }
+.rh .rh-thead .rh-keys { gap: 8px; margin: 0 0 12px; }
+.rh .rh-thead .rh-keys .rh-pill { font-size: var(--desk-size-name); line-height: 26px; padding: 2px 16px; }
+/* a link to another page of the site is a white key with an edge, as on the other pages */
+.rh .rh-thead .rh-keys > a, .rh :is(.rh-tcols, .rh-side) .rh-blk p > b > a { display: inline-flex; align-items: center; min-height: 34px;
+  padding: 4px 14px; border: 1px solid var(--desk-well); border-radius: var(--desk-corner-key); background: var(--desk-sheet);
+  box-shadow: 0 2px 0 var(--desk-well); margin-bottom: 2px; font-size: var(--desk-size-small); font-weight: 600; }
+.rh .rh-thead .rh-keys > a:hover, .rh :is(.rh-tcols, .rh-side) .rh-blk p > b > a:hover { background: var(--desk-accent-soft); text-decoration: none; }
+.rh .rh-thead h2.rh-gap { font-size: var(--desk-size-head); margin: 28px 0 10px; }
+.rh .rh-steps { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0; }
+.rh .rh-steps span { font-size: 13px; color: var(--tx2); padding: 4px 12px; background: var(--bg2); border-radius: 999px; }
+.rh .rh-steps .rh-past { color: var(--tx); }
+.rh .rh-steps .rh-skip { background: transparent; outline: 1px dashed var(--line); outline-offset: -1px; }
+.rh .rh-steps .rh-here { color: var(--bg); background: var(--tx); font-weight: 600; }
+.rh .rh-verdict { font-size: var(--desk-size-small); color: var(--tx2); }
 .rh .rh-verdict b { color: var(--tx); }
+.rh .rh-thead .rh-verdict { font-size: var(--desk-size-text); line-height: 1.7; color: var(--tx); }
 /* the card's two pages (G272): side by side, one under the other on a phone; a missing one is a dashed outline */
 .rh .rh-doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
-.rh .rh-door { position: relative; display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px;
-  border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
-.rh .rh-door:hover { border-color: var(--tx2); }
-.rh .rh-door:focus-within { outline: 3px solid var(--blue); outline-offset: 1px; }
-.rh .rh-door.rh-none, .rh .rh-door.rh-none:hover { border-style: dashed; border-color: var(--line); color: var(--tx2); }
+.rh .rh-door { position: relative; display: flex; gap: 10px; align-items: flex-start; padding: 14px 18px;
+  border: 1px solid transparent; border-radius: var(--desk-corner-card); background: var(--bg2); }
+.rh .rh-door:hover { border-color: var(--line); }
+.rh .rh-door:focus-within { outline: 3px solid var(--blue); outline-offset: 2px; }
+.rh .rh-door.rh-none, .rh .rh-door.rh-none:hover { border-style: dashed; border-color: var(--desk-edge); background: transparent; color: var(--tx2); }
 .rh .rh-door > svg { flex: none; margin-top: 3px; }
 .rh .rh-door.rh-none > svg { opacity: .35; }
 .rh .rh-door > div { min-width: 0; }
 .rh .rh-door p { margin: 0; }
-.rh .rh-door .rh-dname { font-size: 15px; font-weight: 600; color: var(--tx); }
+.rh .rh-door .rh-dname { font-size: var(--desk-size-name); font-weight: 600; color: var(--tx); }
 .rh .rh-door.rh-none .rh-dname { color: var(--tx2); }
 .rh .rh-door .rh-dname a::after { content: ""; position: absolute; inset: 0; }
-.rh .rh-door .rh-dmeta { font-size: 12px; color: var(--tx3); }
-.rh .rh-door .rh-dsaid { margin-top: 3px; font-size: 14px; line-height: 1.6; color: var(--tx); }
-.rh .rh-door .rh-dver { position: relative; z-index: 1; margin-top: 3px; font-size: 12px; }
-.rh .rh-bcw { background: #fff; color: #222; border-radius: var(--r); padding: 12px 14px; margin: 12px 0 2px; }
+.rh .rh-door .rh-dmeta { font-size: 13px; color: var(--tx2); }
+.rh .rh-door .rh-dsaid { margin-top: 3px; font-size: var(--desk-size-small); line-height: 1.6; color: var(--tx); }
+.rh .rh-door .rh-dver { position: relative; z-index: 1; margin-top: 3px; font-size: 13px; }
+.rh .rh-bcw { background: #fff; color: #222; border-radius: var(--desk-corner-card); padding: 16px 20px; margin: 12px 0 2px; }
 .rh .rh-bcw a { color: #1553a8; }
-.rh .rh-bcw th { font-size: 12px; color: #555; background: none; }
+.rh .rh-bcw th { font-size: 13px; color: #555; background: none; }
 .rh .rh-bcw td { border-bottom-color: #e6e8ec; }
 .rh .rh-bcw tbody th, .rh .rh-bcw tbody td { white-space: nowrap; }
 .rh .rh-bcw tr:hover td { background: #f6f7f9; }
-.rh .rh-bcw details { background: #fff; border-color: #dfe3e8; }
-.rh .rh-bcw summary, .rh .rh-bcw summary:hover { color: #444; }
-.rh .rh-tcols { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 14px; align-items: start; }
+.rh .rh-bcw summary, .rh .rh-bcw summary:hover { color: #0c3a75; background: #eef4fc; }
+.rh .rh-tmain .rh-bcw table { font-size: 13px; }
+.rh .rh-tmain .rh-bcw th, .rh .rh-tmain .rh-bcw td { padding-left: 6px; padding-right: 6px; }
+.rh .rh-tmain .rh-bcw input[type=text] { width: auto; min-height: 0; padding: 2px 8px; font-size: 13px; color: #222;
+  background: #fff; border: 1px solid #c8c8c8; border-radius: 4px; }
+.rh .rh-tmain table.rh-fit th { white-space: normal; vertical-align: bottom; }
+.rh .rh-tmain table.rh-fit th, .rh .rh-tmain table.rh-fit td { padding-left: 6px; padding-right: 6px; }
+.rh .rh-tmain table.rh-fit td:first-child { min-width: 8em; }
+.rh .rh-tcols { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 0 var(--desk-gap-4); align-items: start; }
+.rh .rh-tcols > div { min-width: 0; }
+/* the sheets: the columns of a card's page, and the side column of the friends' card page */
+.rh :is(.rh-tcols, .rh-side) .rh-blk { background: var(--desk-sheet); border-radius: var(--desk-corner-sheet); padding: 24px 32px 26px;
+  margin-bottom: var(--desk-gap-4); min-width: 0; }
+.rh :is(.rh-tcols, .rh-side) .rh-bhead { margin-bottom: 12px; }
+.rh :is(.rh-tcols, .rh-side) .rh-bhead h2 { font-size: var(--desk-size-head); }
+.rh :is(.rh-tcols, .rh-side) .rh-bhead .rh-sub { font-size: var(--desk-size-small); color: var(--tx2); margin: 4px 0 0; }
+.rh :is(.rh-tcols, .rh-side) .rh-blk > :last-child { margin-bottom: 0; }
 .rh ol.rh-tl { list-style: none; padding: 0; margin: 0; }
 .rh li.rh-ev { display: grid; grid-template-columns: 44px 18px minmax(0, 1fr); gap: 0 10px; }
-.rh li.rh-ev .rh-when { font-size: 11px; color: var(--tx3); text-align: right; padding-top: 2px; }
+.rh li.rh-ev .rh-when { font-size: 13px; color: var(--tx2); text-align: right; padding-top: 2px; }
 .rh li.rh-ev .rh-rail { position: relative; }
 .rh li.rh-ev .rh-rail::before { content: ""; position: absolute; left: 8px; top: 0; bottom: 0; border-left: 1px solid var(--line); }
 .rh li.rh-ev .rh-rail::after { content: ""; position: absolute; left: 3px; top: 5px; width: 9px; height: 9px; border-radius: 50%;
   background: var(--card); border: 2px solid var(--tx3); }
 .rh li.rh-ev.rh-record .rh-rail::after { background: var(--tx2); border-color: var(--tx2); }
 .rh li.rh-ev .rh-body { padding-bottom: 14px; min-width: 0; }
-.rh li.rh-ev h4 { font-size: 13px; margin: 0 0 3px; }
-.rh li.rh-ev .rh-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 11px; color: var(--tx3); }
-.rh li.rh-ev ul { font-size: 12px; color: var(--tx2); }
+.rh li.rh-ev h4 { font-size: var(--desk-size-text); line-height: 1.5; margin: 0 0 4px; }
+.rh li.rh-ev .rh-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 13px; color: var(--tx2); }
+.rh li.rh-ev ul { font-size: var(--desk-size-small); color: var(--tx2); }
 
 @media (max-width: 1100px) {
   .rh .rh-today { grid-template-columns: minmax(0, 1fr); }
@@ -389,30 +483,100 @@ CSS = """
   .rh .rh-doors { grid-template-columns: 1fr; gap: 8px; }
 }
 @media (max-width: 760px) {
-  .rh .rh-atwide { display: none; }
-  .rh .rh-atnarrow { display: block; }
   .rh .rh-top .rh-in, .rh .rh-panes { padding-left: 12px; padding-right: 12px; }
   .rh .rh-top .rh-in { gap: 4px 12px; }
   .rh .rh-top .rh-find { flex: 1 1 8em; }
   .rh .rh-top .rh-find input { width: 100%; }
   .rh .rh-live:not(.rh-off) ~ .rh-stamp { display: none; }
+  .rh .rh-today > .rh-panel:first-child { padding: 4px 0 0; }
+  .rh .rh-today > .rh-panel:first-child .rh-phead h2, .rh .rh-p-gal > .rh-panel > .rh-phead h2 { font-size: 24px; }
+  .rh li.rh-wait, .rh .rh-ask { border-radius: 22px; padding: 14px 16px 12px; }
+  .rh .rh-p-team > .rh-panel > .rh-phead h2, .rh .rh-p-rules > .rh-panel > .rh-phead h2 { font-size: 24px; }
+  .rh .rh-p-team > .rh-panel > p.rh-lead, .rh .rh-found > p.rh-lead { font-size: var(--desk-size-name); }
+  .rh .rh-p-team > .rh-panel > .rh-scroll tr, .rh .rh-rules > .rh-rule, .rh ul.rh-hits li, .rh p.rh-hits { border-radius: 22px; padding: 14px 16px 12px; }
+  .rh .rh-p-team > .rh-panel > details > .rh-body, .rh .rh-p-rules > .rh-panel > details > .rh-body { border-radius: 24px; padding: 14px 16px 16px; }
   .rh ul.rh-run li { grid-template-columns: 1fr; gap: 4px; }
+  .rh ul.rh-run .rh-pages { justify-content: flex-start; }
+  .rh .rh-views { display: flex; }
+  .rh .rh-views label { display: flex; flex: 1 1 auto; align-items: center; justify-content: center; min-height: 40px;
+    padding-left: 8px; padding-right: 8px; }
+  .rh .rh-p-gal > .rh-panel:has(> .rh-views) > .rh-views { flex: 1 1 100%; }
+  .rh #rh-gtog { display: inline-block; }
+  .rh .rh-gtog { display: inline-flex; align-items: center; min-height: 40px; margin: 0 10px 10px 0; padding: 4px 14px 4px 12px;
+    border-radius: var(--desk-corner-key); background: var(--desk-sheet); box-shadow: 0 3px 0 var(--desk-well);
+    font-size: var(--desk-size-small); font-weight: 600; color: var(--desk-accent-dark); cursor: pointer; }
+  .rh .rh-gtog::before { content: "▸"; display: inline-block; width: 14px; color: var(--desk-ink2); }
+  .rh #rh-gtog:checked + .rh-gtog::before { content: "▾"; }
+  .rh #rh-gtog:focus-visible + .rh-gtog { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .rh #rh-gtog:not(:checked) + .rh-gtog + .rh-gtools { display: inline-flex; margin: 0; vertical-align: middle; }
+  .rh #rh-gtog:not(:checked) + .rh-gtog + .rh-gtools > :not(.rh-gcnt) { display: none; }
+  .rh .rh-v-list > details, .rh .rh-v-themes > .rh-scroll { border-radius: 24px; padding: 14px 16px 16px; }
+  /* a finger needs about 40 px (page_look has the tabs, boxes, keys and folds): the rows of a list of links are that
+     high and the link fills them; a link on its own gets a wider reach that moves nothing around it */
+  .rh ul.rh-fresh li:not(.rh-day) { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; min-height: 40px;
+    padding: 0; }
+  .rh ul.rh-fresh li > svg { margin-right: 0; }
+  .rh ul.rh-fresh li > a { display: inline-flex; align-items: center; min-height: 40px; }
+  .rh ul.rh-run li > a.rh-rc { display: block; padding: 9px 0; }
+  .rh .rh-rpts { padding-top: 2px; padding-bottom: 6px; }
+  .rh .rh-rpts a { display: inline-flex; align-items: center; min-height: 40px; }
+  .rh table.rh-stack td[data-h="报告"] { display: flex; flex-wrap: wrap; align-items: center; column-gap: 20px; }
+  .rh table.rh-stack td[data-h="报告"] br { display: none; }
+  .rh table.rh-stack td[data-h="报告"] a { display: inline-flex; align-items: center; min-height: 40px; }
+  .rh li.rh-ev .rh-meta a, .rh .rh-brand a, .rh .rh-idl a, .rh p > a:only-child, .rh .rh-v-themes td a { display: inline-block;
+    padding: 10px 6px; margin: -10px -6px; }
+  .rh .rh-wdo > a:not(.rh-mini), .rh li.rh-wait summary, .rh .rh-p-gal .rh-swt, .rh .rh-thead .rh-keys > a,
+  .rh .rh-tmain .rh-bcw input[type=text], .rh :is(.rh-tcols, .rh-side) .rh-blk p > b > a { min-height: 40px; }
+  .rh .rh-v-list > details > summary { min-height: 40px; padding: 5px 0; }
+  .rh :is(.rh-tcols, .rh-side) .rh-blk li > a { display: inline-block; padding: 10px 0; }
+  .rh .rh-thead { padding: 16px 16px 18px; }
+  .rh .rh-thead > .rh-find { float: none; margin: 0 0 10px; }
+  .rh .rh-thead > .rh-find input { width: 100%; }
+  .rh .rh-thead h1 { font-size: 24px; }
+  .rh .rh-thead .rh-keys .rh-pill { font-size: var(--desk-size-text); }
+  .rh :is(.rh-tcols, .rh-side) .rh-blk { border-radius: 24px; padding: 16px 16px 18px; }
+  .rh .rh-bcw { padding: 10px 6px; }
   .rh li.rh-ev { grid-template-columns: 44px 18px minmax(0, 1fr); gap: 0 6px; }
-  .rh .rh-tabs { flex-wrap: wrap; overflow: visible; }
-  .rh .rh-tabs label, .rh .rh-tabs a { padding: 6px 6px 7px; }  /* room for seven entries on one row at 375 px */
   /* a table with sentences: each row a block, its cells under each other */
   .rh table.rh-stack, .rh table.rh-stack tbody { display: block; }
   .rh table.rh-stack tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--line); }
   .rh table.rh-stack tr.rh-h { display: none; }
   .rh table.rh-stack td { display: block; padding: 2px 0; border: 0; text-align: left; white-space: normal; }
   .rh table.rh-stack td:empty { display: none; }
-  .rh table.rh-stack td[data-h]::before { content: attr(data-h) "："; color: var(--tx3); font-size: 12px; }
+  .rh table.rh-stack td[data-h]::before { content: attr(data-h) "："; color: var(--tx2); font-size: 13px; }
   .rh table.rh-fit th { white-space: normal; vertical-align: bottom; }
   .rh table.rh-fit th, .rh table.rh-fit td { padding-left: 5px; padding-right: 5px; }
   .rh table.rh-fit td:first-child { min-width: 8em; }
+  /* six weeks side by side: a date stays on one line, so 本周 keeps to the second line under its week */
+  .rh .rh-cpanel { padding: 12px 10px; }
+  .rh .rh-chart .rh-cols { gap: 3px; }
+  .rh .rh-chart .rh-x { white-space: nowrap; }
+}
+@media (max-width: 360px) {
+  /* the narrowest phones: a table of three books still fits its sheet */
+  .rh table.rh-fit th, .rh table.rh-fit td, .rh .rh-tmain table.rh-fit th, .rh .rh-tmain table.rh-fit td {
+    padding-left: 3px; padding-right: 3px; }
+  .rh table.rh-fit td:first-child, .rh .rh-tmain table.rh-fit td:first-child { min-width: 6em; }
+  /* no room for a date on one line there: it breaks at the dash, and the chart keeps room for three lines */
+  .rh .rh-chart { margin-bottom: 62px; }
+  .rh .rh-chart .rh-x { white-space: normal; }
 }
 """
 
+CSS = (
+    """
+/* The research home page (G213). Every rule sits under .rh and every class starts rh- (the renderer adds the prefix), so
+   the page can be mounted inside another app without touching it. Since 2026-12-26 it has the look of the strategy
+   basket page (DX202): white sheets on a tinted desk, one blue, keys with an edge, the answer first. The colours, corners
+   and sizes are page_look.DESK's, and the parts every page shares are page_look.desk_parts; here stand the layout and the
+   parts of each tab. .rh-dark is the same page for /embed, which sits in the dark IBKR Analytics app: its grounds are
+   that app's (dashboard/frontend/assets/custom.css). */
+"""
+    + _tokens_css()
+    + page_look.desk_css(".rh", ".rh.rh-dark")
+    + page_look.desk_parts(".rh")
+    + _PAGE_CSS
+)
 
 SCRIPT = """
 (function () {
@@ -436,6 +600,7 @@ SCRIPT = """
     var f = { q: val('rh-q'), res: val('rh-fres'), st: val('rh-fst'), fam: val('rh-ffam'), sort: val('rh-fsort') };
     var cv = document.getElementById('rh-fcurve'), curve = !!(cv && cv.checked);
     var sbx = document.getElementById('rh-sbx'), shown = sbx ? sbx.checked : true;
+    var gt = document.getElementById('rh-gtog'), tools = !!(gt && gt.checked);
     var view = box.querySelector('input[name=rh-view]:checked'), viewId = view ? view.id : '';
     return function () {
       var v2 = viewId && document.getElementById(viewId); if (v2) v2.checked = true;
@@ -445,6 +610,7 @@ SCRIPT = """
       });
       var s2 = document.getElementById('rh-sbx'); if (s2) s2.checked = shown;
       var c2 = document.getElementById('rh-fcurve'); if (c2) c2.checked = curve;
+      var g2 = document.getElementById('rh-gtog'); if (g2) g2.checked = tools;
       filter();
     };
   }
@@ -1495,10 +1661,11 @@ def _labels(fold: str = "labels") -> str:
     """The two labels a card can carry, every word of them, with a fold that says what each means (G292)."""
     states = "".join(_pill(k) for k in LIVE)
     results = "".join(_pill(k, words.RESULT[k]) for k in words.RESULT)
-    return f'<div class="keys">状态 {states}　结果 {results}</div>' + _fold(
+    return _fold(
         fold,  # its own on each tab, so that opening one leaves the other as it was
         "一张卡最多两个标签：状态和结果。每个词是什么意思",
-        '<dl class="words">'
+        f'<div class="keys">状态 {states}　结果 {results}</div>'
+        + '<dl class="words">'
         + "".join(f"<dt>{esc(w)}</dt><dd>{esc(m)}</dd>" for w, m in words.MEANS.items())
         + "</dl>",
     )
@@ -1548,7 +1715,7 @@ def _running(v: state.View, links: Links) -> str:
             '<ul class="run">' + "".join(rows[RUN_SHOWN:]) + "</ul>",
         )
     return (
-        f'<p class="mute">推进中 {len(active)} 张：{_moving(active, owners, asked_count(v))}。</p>'
+        f'<p class="mute full">推进中 {len(active)} 张：{_moving(active, owners, asked_count(v))}。</p>'
         + listed
         + f"<p>{passes}</p>"
         + others
@@ -1573,7 +1740,7 @@ def _week_line(v: state.View) -> str:
         limit = f"上限 {cap} 次{over}" if cap is not None else "上限不知道"
         trials = f"本周做了 {led['trials']} 次试验，{limit}。"
     merged = f"本周合并了 {week['total']} 个改动（PR）" + (f"，{share}" if share else "")
-    return f"<p>{trials}{merged}。</p>"
+    return f'<p class="lead">{trials}{merged}。</p>'
 
 
 def _stages(v: state.View) -> str:
@@ -2007,6 +2174,11 @@ def _team(v: state.View, links: Links) -> str:
     return out
 
 
+def _rule_cards(cards: Sequence[str]) -> str:
+    """Principles of a charter, each on a card of its own; on a wide page they stand in two columns (G272)."""
+    return f'<div class="rules">{"".join(cards)}</div>' if cards else ""
+
+
 def _rules(v: state.View, links: Links) -> str:
     out = "<h3>研究章程：怎么得到一个结果</h3>" + _research_charter(v, links)
     if v.reporting:  # nothing to show while the file is not on the main branch
@@ -2110,12 +2282,17 @@ def _research_charter(v: state.View, links: Links) -> str:
         if since
         else f'<p class="mute small">{esc(_status_zh(v.in_force))}。{original}。</p>'
     ]
-    for i in [k for k in v.blocks if re.fullmatch(r"P\d+", k)]:
-        out.append(
-            f'<div class="rule"><b>{i[1:]}．{said(i)}</b>{stale(i)}'
-            f'<p><span class="mute">为什么</span>　{said(i, "why")}</p>'
-            f'<p><span class="mute">案例</span>　{said(i, "case")}</p></div>'
+    out.append(
+        _rule_cards(
+            [
+                f'<div class="rule"><b>{i[1:]}．{said(i)}</b>{stale(i)}'
+                f'<p><span class="mute">为什么</span>　{said(i, "why")}</p>'
+                f'<p><span class="mute">案例</span>　{said(i, "case")}</p></div>'
+                for i in v.blocks
+                if re.fullmatch(r"P\d+", i)
+            ]
         )
+    )
 
     def undecided(i: str) -> str:
         return (
@@ -2210,11 +2387,13 @@ def _reporting_charter(v: state.View, links: Links) -> str:
         f'<p><span class="tag rec">{status}</span> '
         f'<span class="mute small">目前只有英文原文，没有翻译。{a(links.repo(state.charter.REPORTING), "REPORTING.md")}</span></p>'
     ]
+    cards = []
     for i in [k for k in v.reporting if re.fullmatch(r"R\d+", k)]:
         lines = v.reporting[i].text.splitlines()
         title = re.sub(r"^\*\*|\*\*$", "", lines[0])
         rest = "".join(_reporting_line(x) for x in lines[1:])
-        out.append(f'<div class="rule"><b>{esc(title)}</b>{rest}</div>')
+        cards.append(f'<div class="rule"><b>{esc(title)}</b>{rest}</div>')
+    out.append(_rule_cards(cards))
     groups: Dict[str, List[str]] = {}
     for i in v.reporting:
         if not re.fullmatch(r"R\d+", i):
@@ -2326,16 +2505,20 @@ TABS = (
     ("team", "团队"),
     ("rules", "规则"),
 )
-CSS = CSS.replace(
-    ".rh-tab-css",
-    "\n".join(
-        f".rh #rh-t-{k}:checked ~ .rh-top label[for=rh-t-{k}] {{ color: var(--blue); }}\n"
-        f".rh #rh-t-{k}:checked ~ .rh-top label[for=rh-t-{k}]::after {{ content: ''; position: absolute; left: 8px; "
-        "right: 8px; bottom: 0; height: 2px; background: var(--blue); border-radius: 2px 2px 0 0; }\n"
-        f".rh #rh-t-{k}:checked ~ .rh-panes .rh-p-{k} {{ display: block; }}"
-        for k, _ in TABS
-    ),
-)
+
+
+def tab_css(key: str) -> str:
+    """The rules of one tab chosen by a radio: its key is lit and its pane shows."""
+    chosen, focused = f".rh #rh-t-{key}:checked ~", f".rh #rh-t-{key}:focus-visible ~"
+    label = f".rh-top label[for=rh-t-{key}]"
+    return (
+        f"{chosen} {label} {{ color: var(--desk-accent); background: var(--desk-sheet); }}\n"
+        f"{focused} {label} {{ outline: 3px solid var(--desk-accent); outline-offset: -3px; }}\n"
+        f"{chosen} .rh-panes .rh-p-{key} {{ display: block; }}"
+    )
+
+
+CSS = CSS.replace(".rh-tab-css", "\n".join(tab_css(k) for k, _ in TABS))
 CSS += wide.CSS  # on a computer the page fills the window (G294)
 _OWN = ("rh-", "bc-", "book-chart")
 _CLASS = re.compile(r"""\bclass=(?:"([^"]*)"|'([^']*)'|([\w-]+))""")
@@ -2482,10 +2665,13 @@ def _figure_cover(f: figures.Figure) -> str:
 
 
 def _both_widths(draw) -> str:
-    """One drawing for a wide screen and one for a phone: a single one would be squeezed there, its labels with it."""
+    """Drawings for a small phone, a phone, a narrow column and a wide one, the one that fits the box shown (the
+    stylesheet's @container rules): a drawing squeezed to a column would draw its labels under 13 px.
+    """
     return (
-        f'<div class="cv cvbig"><div class="atwide">{draw(920, 220)}</div>'
-        f'<div class="atnarrow">{draw(330, 220)}</div></div>'
+        f'<div class="cv cvbig"><div class="atwide">{draw(760, 220)}</div>'
+        f'<div class="atmid">{draw(500, 220)}</div><div class="atnarrow">{draw(300, 220)}</div>'
+        f'<div class="attiny">{draw(260, 220)}</div></div>'
     )
 
 
@@ -2546,15 +2732,24 @@ def _figure_block(
     )
 
 
+def _days(text: str) -> str:
+    """A day or a month stays whole on one line: it would break at its hyphen (``text`` is escaped already)."""
+    return re.sub(
+        r"(?<![A-Za-z0-9_/.-])(20\d\d-\d\d(?:-\d\d)?)(?![A-Za-z0-9_-])",
+        r'<span class="nb">\1</span>',
+        text,
+    )
+
+
 def _pct(x: Optional[float]) -> str:
     return "—" if x is None else f"{x * 100:.1f}%"
 
 
-def _svg(c: "curves.Cover", lo: float, hi: float, w: int = 300, h: int = 128) -> str:
+def _svg(c: "curves.Cover", lo: float, hi: float, w: int = 260, h: int = 111) -> str:
     """The cover: growth of 1 on one log scale shared by every card; the thin grey line is what it has to beat."""
     import math
 
-    pl, pr, pt, pb = 30, 8, 10, 18
+    pl, pr, pt, pb = 34, 8, 10, 20
     span = [datetime.fromisoformat(d) for d in c.span]
     t0, t1 = span[0].toordinal(), max(span[1].toordinal(), span[0].toordinal() + 1)
 
@@ -2572,7 +2767,7 @@ def _svg(c: "curves.Cover", lo: float, hi: float, w: int = 300, h: int = 128) ->
     ticks = [t for t in (0.25, 0.5, 1, 2, 4, 8) if lo <= t <= hi]
     grid = "".join(
         f'<line class="{"one" if t == 1 else "gl"}" x1="{pl}" x2="{w - pr}" y1="{y(t):.1f}" y2="{y(t):.1f}"/>'
-        f'<text class="ax" x="{pl - 4}" y="{y(t) + 3:.1f}" text-anchor="end">{t:g}</text>'
+        f'<text class="ax" x="{pl - 4}" y="{y(t) + figures.GLYPH * 0.35:.1f}" text-anchor="end">{t:g}</text>'
         for t in ticks
     )
 
@@ -2590,8 +2785,8 @@ def _svg(c: "curves.Cover", lo: float, hi: float, w: int = 300, h: int = 128) ->
         f'<svg viewBox="0 0 {w} {h}" role="img" aria-label="{esc(title)}">'
         f"<title>{esc(title)}</title>{grid}{bench}"
         f'<polyline class="ln" points="{path(c.curve)}"/>'
-        f'<text class="ax" x="{pl}" y="{h - 4}">{c.span[0][:4]}</text>'
-        f'<text class="ax" x="{w - pr}" y="{h - 4}" text-anchor="end">{c.span[1][:4]}</text></svg>'
+        f'<text class="ax" x="{pl}" y="{h - figures.FOOT}">{c.span[0][:4]}</text>'
+        f'<text class="ax" x="{w - pr}" y="{h - figures.FOOT}" text-anchor="end">{c.span[1][:4]}</text></svg>'
     )
 
 
@@ -2836,21 +3031,21 @@ def _scard(
                 f"夏普 {theirs}，最大回撤 {_pct(c.bench_dd)}</div>"
             )
         elif c.told:
-            nums += f'<div class="riv">{esc(c.told)}</div>'
+            nums += f'<div class="riv">{_days(esc(c.told))}</div>'
         nums += (
-            f'<div class="prov">{c.date} {c.kind_zh}'
+            f'<div class="prov">{_days(c.date)} {c.kind_zh}'
             + ("，试算" if c.sandbox else "")
             + ("，都按 10% 波动画" if c.same_vol else "")
             + "</div>"
         )
     else:
         said = [_foot(r, f, tried, lost), f"最近 {r.date}" if r.date else ""]
-        nums = f'<div class="prov">{esc(" · ".join(filter(None, said)))}</div>'
+        nums = f'<div class="prov">{_days(esc(" · ".join(filter(None, said))))}</div>'
         if f:
             told = figures.tile(f)
             nums = (
                 _keys(figures.keys(f, _shorts(v)))
-                + f'<div class="prov cap1" title="{esc(told)}">图：{esc(told)}</div>'
+                + f'<div class="prov cap1" title="{esc(told)}">图：{_days(esc(told))}</div>'
                 + nums
             )
     hay = " ".join(
@@ -2933,8 +3128,18 @@ def gallery_rows(v: state.View) -> List[pipeline.Row]:
     return rows
 
 
+def _folds(v: state.View, links: Links, labels: str) -> str:
+    """What stands between the title of 卡片 and its cards, folded (G272): the two labels and the market explorations."""
+    return (
+        '<div class="folds">'
+        + _labels(labels)
+        + _safe("整个市场的探索", lambda: findings_view.market_line(v, links))
+        + "</div>"
+    )
+
+
 def _gallery(v: state.View, links: Links, live: bool = True, key: bool = True) -> str:
-    """The covers. ``key``: with the key to the two labels; 卡片 has it above its three views instead (G272)."""
+    """The covers. ``key``: with the two folds over them; 卡片 has those above its three views instead (G272)."""
     owners = owner_cards(v)
     facts = card_facts(v)
     rows = gallery_rows(v)
@@ -2971,12 +3176,14 @@ def _gallery(v: state.View, links: Links, live: bool = True, key: bool = True) -
         + ('<label class="swt" for="rh-sbx">显示试算的曲线</label>' if sandbox else "")
         + f'<span class="gcnt" id="rh-gcnt">{len(rows)} 张卡</span></div>'
     )
-    return findings_view.market_line(
-        v, links
-    ) + '<p class="read"><b>怎么看：</b>蓝线是这本账，灰线是对照，都按 10% 波动画，越陡越好。' "左上角写着“探索图”的不是检验结果。“通过”只给能进策略池的。</p>" + (
-        _labels("labels-gal") if key else ""
-    ) + (
+    return (
+        _folds(v, links, "labels-gal") if key else ""
+    ) + '<p class="read full"><b>怎么看：</b>蓝线是这本账，灰线是对照，都按 10% 波动画，越陡越好。' "左上角写着“探索图”的不是检验结果。“通过”只给能进策略池的。</p>" + (
         '<input type="checkbox" class="sbx" id="rh-sbx" checked>' if sandbox else ""
+    ) + (
+        '<input type="checkbox" class="viewin" id="rh-gtog"><label class="gtog" for="rh-gtog">搜索、筛选和排序</label>'
+        if live
+        else ""
     ) + tools + '<div class="gal" data-drawn>' + "".join(
         _tile_of(
             r, cov.get(r.id), v.figures.get(r.id), links, owners, facts, lo, hi, v=v
@@ -3090,7 +3297,7 @@ def _cards(v: state.View, links: Links, live: bool = True) -> str:
         + '<nav class="views" aria-label="卡片的看法">'
         + "".join(f'<label for="rh-view-{k}">{t}</label>' for k, t in VIEWS)
         + "</nav>"
-        + _labels()
+        + _folds(v, links, "labels")
         + "".join(f'<div class="view v-{k}">{views[k]}</div>' for k, _ in VIEWS)
     )
 
@@ -3130,7 +3337,14 @@ def fragment(v: state.View, links: Links, live: bool = True) -> str:
         "".join(
             [
                 _pane("over", lost + _today(v, links, live)),
-                _pane("gal", lost + _cards(v, links, live), "卡片", "每个想法一张卡"),
+                _pane(
+                    "gal",
+                    lost + _cards(v, links, live),
+                    "卡片",
+                    # the way to 收益分布 (G306); the friends' edition builds its own head and has no such page
+                    "每个想法一张卡。每条策略的收益分布、夏普和跟底仓的相关性，放在一页看："
+                    + a(links.base + "/returns", "收益分布"),
+                ),
                 _pane("team", lost + team, "团队在做什么"),
                 _pane("rules", _safe("原则", lambda: _rules(v, links)), "规则"),
             ]
@@ -3203,7 +3417,9 @@ def _radios() -> str:
 _FRAMED = (
     "<script>if(window.top!==window.self){document.getElementById('rh').className+=' rh-dark';"
     "document.documentElement.style.colorScheme='dark';"
-    "document.documentElement.style.background=document.body.style.background='#0f1115'}</script>"
+    "document.documentElement.style.background=document.body.style.background='"
+    + page_look.DESK_DARK["--desk-ground"]
+    + "'}</script>"
 )
 
 
@@ -3218,7 +3434,8 @@ def _shell(
     """One page. Light; ``dark`` is for /embed (why: the comment at the top of ``CSS``). ``framed``: a light page turns
     dark by itself inside a frame; off for a saved copy and for the friends' edition, which nothing frames.
     """
-    ground, scheme = ("#0f1115", "dark") if dark else ("#ffffff", "light")
+    ground = (page_look.DESK_DARK if dark else page_look.DESK)["--desk-ground"]
+    scheme = "dark" if dark else "light"
     root = '<div class="rh rh-dark" id="rh">' if dark else '<div class="rh" id="rh">'
     root += _FRAMED if framed and not dark else ""
     return (
@@ -3272,14 +3489,14 @@ def found(v: state.View, links: Links, said: str, hits: Sequence[pipeline.Row]) 
         for r in hits
     )
     told = (
-        f"<p>“{esc(said)}”对得上 {len(hits)} 张卡：</p><ul>{listed}</ul>"
+        f'<p class="lead">“{esc(said)}”对得上 {len(hits)} 张卡：</p><ul class="hits">{listed}</ul>'
         if hits
-        else f"<p>没有找到“{esc(said)}”。卡号（如 70、IDEA-070）或名字里的几个字都可以。</p>"
+        else f'<p class="hits">没有找到“{esc(said)}”。卡号（如 70、IDEA-070）或名字里的几个字都可以。</p>'
     )
     body = (
         f'<div class="thead"><div class="idl">{a(links.base + "/", "← 研究主页")}</div>'
         f"<h1>找卡：{esc(said)}</h1></div>"
-        f'<section class="panel">{told}</section>'
+        f'<section class="panel found">{told}</section>'
     )
     stamp = f"读取时间 {v.now:%Y-%m-%d %H:%M:%S}；刷新页面就重新读一遍"
     top = _top(
@@ -3376,12 +3593,37 @@ def _thread_origin(
     return _origin("thread", rows, "英文记录、编号和每次合并")
 
 
+def _lines(block: str) -> int:
+    """About how many lines a block of a card's page takes with its folds closed, its own padding included; 0 for none."""
+    if not block:
+        return 0
+    shown = re.sub(r"<details.*?</details>", "<p>▸</p>", block, flags=re.S)
+    pieces = (
+        re.sub(r"<[^>]+>", "", p).strip()
+        for p in re.split(r"</(?:p|li|h2|h3|h4|div|summary)>", shown)
+    )
+    return 2 + sum(1 + len(p) // 40 for p in pieces if p)
+
+
+def _two_columns(history: str, blocks: List[str]) -> Tuple[str, str]:
+    """The two columns under a card. The history opens the left one, and the first of the other blocks move under it
+    while that makes the columns more even. Their order stays, so a phone shows them one under another as before.
+    """
+    tall = [_lines(history)] + [_lines(b) for b in blocks]
+    moved = min(
+        range(len(blocks) + 1),
+        key=lambda k: abs(sum(tall[: k + 1]) - sum(tall[k + 1 :])),
+    )
+    return history + "".join(blocks[:moved]), "".join(blocks[moved:])
+
+
 def topic(
     v: state.View,
     th: Dict[str, Any],
     links: Links,
     base_css: str = "",
     family: bool = False,
+    extra: str = "",
 ) -> str:
     row: pipeline.Row = th["row"]
     reached = pipeline.STAGES.index(row.stage)
@@ -3402,7 +3644,7 @@ def topic(
     theme = next((t["zh"] or t["theme"] for t in v.themes if row.id in t["cards"]), "")
     why = esc(verdict_said(row)) + _why(row, fold=False)
     search = _find_box(links.base + "/find")
-    head = f'<div class="thead tmain">{search}<div class="ttext"><div class="idl">{a(links.base + "/#gal", "← 研究主页")}　{row.id}' + (
+    head = f'<div class="thead tmain">{search}<div class="ttext"><div class="idl">{a(links.base + "/#gal", "← 研究主页")}　<span class="nb">{row.id}</span>' + (
         f"　主题：{esc(theme)}" if theme else ""
     ) + f"</div><h1>{esc(row.zh or row.slug)}</h1>" f'<div class="keys">{_pill(card_state(row, owner_cards(v)))}' + _outcome_pill(
         row
@@ -3466,7 +3708,7 @@ def topic(
         listed = (
             "<ul>"
             + "".join(
-                f"<li>{a(links.topic(r.id), r.id)} {esc(r.zh or r.slug)} <span class=mute>· {stands(r, owner_cards(v))}</span></li>"
+                f"<li><span class=nb>{a(links.topic(r.id), r.id)}</span> {esc(r.zh or r.slug)} <span class=mute>· {stands(r, owner_cards(v))}</span></li>"
                 for r in fam
             )
             + "</ul>"
@@ -3512,9 +3754,11 @@ def topic(
         + "</section>"
     )
     stamp = f"读取时间 {v.now:%Y-%m-%d %H:%M:%S}；刷新页面就重新读一遍"
+    left, right = _two_columns("".join(tl), side)
     body = scope(
         head
-        + f'<div class="tcols"><div>{"".join(tl)}</div><div class="side">{"".join(side)}</div></div>'
+        + extra  # a full-width block the server hands in (收益分布, G306)
+        + f'<div class="tcols"><div>{left}</div><div class="side">{right}</div></div>'
     )
     return _shell(
         f"{row.id} {row.zh}",
@@ -3619,6 +3863,7 @@ def _topic_curve(
             origin,
         )
     late = f"图和数字从第一次有持仓的那天算起（{c.traded_from}），之前没有交易。" if c.traded_from else ""
+    late += f"{c.mended}。" if c.mended else ""
     if not c.model:
         # the shared chart refuses a curve without a lineage id; a new run is drawn as its cover until it has one (G277)
         return (

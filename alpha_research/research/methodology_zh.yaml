@@ -192,8 +192,8 @@ entries:
     text: '到了项目的截止日期或试验次数（先到先算），收益类试验就停，除非已经有通过的（`programme.stop`，还没有配置键）。之后由负责人检讨门槛；按今天的做法，这次检讨会看植入信号的测试。'
     en_hash: a505d8af3be1
   BK-1:
-    text: '风险目标有两个，并排看：组合波动率（配置 `objective.target_portfolio_vol`）决定仓位大小，且不超过总敞口上限（配置 `risk_limits.max_gross_leverage`）；组合最大回撤（`book.max_drawdown`，还没有配置键）在每份组合结果里都要报告。回撤分级（配置 `risk_limits.drawdown_tiers`）触发时减仓。两个目标能否同时守住、回撤线触发后该怎么做，还没有定。'
-    en_hash: c737251b6fb8
+    text: '风险目标只有一个：波动率（配置 `objective.target_portfolio_vol`）。所有结果都按它来评；它也决定组合的仓位大小，且不超过总敞口上限（配置 `risk_limits.max_gross_leverage`）。最大回撤写在每份结果旁边，不当目标。回撤分级（配置 `risk_limits.drawdown_tiers`）触发时减仓。模拟盘真正开多大，到时候再定。'
+    en_hash: 3a2677022b84
   BK-2:
     text: '叠加层（对冲、择时开关）要看夏普、回撤和尾部三项，和同样风险下“少持有一些”比。只看夏普增加多少的线（`book.overlay_min_sharpe_gain`，还没有配置键）不再单独决定。回撤和尾部的线还没有定；在负责人定下之前，三项都报告，进组合要负责人同意。已登记的结论不变。'
     en_hash: 3207534965e9
@@ -247,8 +247,9 @@ questions:
     status: open
   O5:
     question: '波动率 10% 和最大回撤 10% 冲突时，谁让路？跌破 10% 要不要有动作？'
-    today: '两个目标都看（DX160）。波动率决定仓位大小，最大回撤在每份组合结果旁边报告。'
-    status: open
+    today: '只看 10% 波动率：所有结果都调到它再比。最大回撤写在旁边，不当目标。'
+    status: settled
+    decision: 'DX206（2026-12-27）：只按 10% 波动率来评。它取代 DX160 里并排看 10% 回撤的那一半'
   O6:
     question: '只降低回撤的叠加层，算不算有用？'
     today: '看夏普、回撤和尾部三项，和同样风险下少持有一些比。'

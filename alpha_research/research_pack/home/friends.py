@@ -455,13 +455,8 @@ def _noindex(text: str) -> str:
 
 
 TABS = (("gal", "策略卡片"), ("find", "发现库"), ("rules", "原则"))
-# the live page's rules cover the tabs "gal" and "rules"; "find" gets the same three
-_FIND_TAB = (
-    "<style>.rh #rh-t-find:checked ~ .rh-top label[for=rh-t-find]{color:var(--blue)}"
-    ".rh #rh-t-find:checked ~ .rh-top label[for=rh-t-find]::after{content:'';position:absolute;left:8px;right:8px;"
-    "bottom:0;height:2px;background:var(--blue);border-radius:2px 2px 0 0}"
-    ".rh #rh-t-find:checked ~ .rh-panes .rh-p-find{display:block}</style>"
-)
+# the live page's rules cover the tabs "gal" and "rules"; "find" gets the same
+_FIND_TAB = f"<style>{page.tab_css('find')}</style>"
 
 
 def _shell(title: str, inner: str, script: str = "", head: str = "") -> str:
@@ -510,7 +505,7 @@ def _principles(v: state.View, cards: Collection[str]) -> str:
         out.append(
             f'<div class="rule"><b>{i[1:]}．{html.escape(str(e.get("text", "")))}</b>{rows}</div>'
         )
-    return "".join(out)
+    return page._rule_cards(out)
 
 
 def _findings_pane(v: state.View, links: FriendLinks) -> str:
@@ -580,7 +575,7 @@ def card_page(v: state.View, row: pipeline.Row, links: FriendLinks) -> str:
         page._why(row) if row.reason_zh else ""
     )
     head = (
-        f'<div class="thead tmain"><div class="ttext"><div class="idl"><a href="{links.up}index.html#gal">← 研究主页</a>　{row.id}</div>'
+        f'<div class="thead tmain"><div class="ttext"><div class="idl"><a href="{links.up}index.html#gal">← 研究主页</a>　<span class="nb">{row.id}</span></div>'
         f"<h1>{html.escape(row.zh or row.slug)}</h1>"
         f'<div class="keys">{page._pill(page.card_state(row))}{page._outcome_pill(row)}</div>'
         f"{page._pass_note(row)}"

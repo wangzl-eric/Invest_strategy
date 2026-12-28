@@ -1,12 +1,15 @@
 """The Chinese page "what got into the strategy basket, what did not, and what each really earns" (G296, owner, 2026-12-24).
 
     python knowledge/studies/2026-12-24_what_gets_in/correct_051.py           # results/: IDEA-051 with the release dates
+    python knowledge/studies/2026-12-24_what_gets_in/correct_017.py           # results/: IDEA-017 with ties sharing the place
     python knowledge/studies/2026-12-24_what_gets_in/build_page.py            # write the page from the files here
     python knowledge/studies/2026-12-24_what_gets_in/build_page.py --refresh  # read the saved series and the ledger again
 
 Descriptive only: saved daily series and the signal ledger are read again; no signal, screen, condition test, review or look
-is run, and nothing after 2025-09-30 is read. One saved book is an accounting correction: IDEA-051 read the dollar index
-before it was published, so its two books come from ``correct_051.py`` (run that first if they are missing). ``cards.json`` is the hand-read table of 63 cards (two readers, one judge);
+is run, and nothing after 2025-09-30 is read. Two cards' books are accounting corrections: IDEA-051 read the dollar index
+before it was published (``correct_051.py``), and IDEA-017's long-only book bought neither of two funds with one score
+(``correct_017.py``, G302, 2026-12-27); run those first if their files are missing. ``cards.json`` is the hand-read table of
+63 cards (two readers, one judge);
 ``numbers.json`` is written by ``--refresh``. In a comparison both sides have cash taken off and stand at 10% yearly
 volatility. No number of a card on exchange data is read or written; the books of IDEA-047, IDEA-052 and IDEA-074 are
 counted and never drawn, as in the study of 2026-12-23. A sentence of the page that no longer holds stops the build.
@@ -75,9 +78,14 @@ NO_NUMBER = {
 LONG_SHORT = ("IDEA-006", "IDEA-017", "IDEA-049", "IDEA-051")
 #: IDEA-051's recorded run read the dollar index before it was published; its books come from correct_051.py's files
 DOLLAR = "dollar_trend_idea051"
+#: IDEA-017's recorded long-only book bought neither of two funds that tied for its one place; correct_017.py's file has both
+CREDIT = "credit_equity_wedge_idea017"
 CORRECTED = {
-    "long_flat": "results/idea051_corrected.csv.gz",
-    "signal": "results/idea051_corrected_long_short.csv.gz",
+    DOLLAR: {
+        "long_flat": "results/idea051_corrected.csv.gz",
+        "signal": "results/idea051_corrected_long_short.csv.gz",
+    },
+    CREDIT: {"top_1": "results/idea017_corrected.csv.gz"},
 }
 
 SOURCES = {
@@ -106,7 +114,7 @@ FAMILIES = {
 }
 REASONS = {
     "met": "达标（进了）",
-    "no_prediction": "看不出预测力，或方向反了",
+    "no_prediction": "没看到能用的预测力",
     "hidden_exposure": "主要是股票或国债",
     "too_small_after_costs": "有一点，盖不住成本",
     "alarm_late_or_false": "警报太晚或老误报",
@@ -203,8 +211,9 @@ def refresh() -> None:
             ]
             assert len(found) == 1, (sig, found)
             book = found[0]
-        if sig == DOLLAR and not recorded:
-            f = pd.read_csv(HERE / CORRECTED[book], index_col="date", parse_dates=True)
+        mended = CORRECTED.get(sig, {}).get(book)
+        if mended and not recorded:
+            f = pd.read_csv(HERE / mended, index_col="date", parse_dates=True)
             rf = pd.read_parquet(stage(sig, "04_eval/risk_free_daily.parquet"))
             less = unpaid(f["exposure"], rf.iloc[:, 0])
             net = clip(f["net"].copy())
@@ -332,7 +341,12 @@ def refresh() -> None:
             for k, v in measure(screen(DOLLAR, book, recorded=True)).items()
             if k in ("first", "last", "sharpe", "left")
         }
-        for book in CORRECTED
+        for book in CORRECTED[DOLLAR]
+    }
+    credit_recorded = {
+        k: v
+        for k, v in measure(screen(CREDIT, recorded=True)).items()
+        if k in ("first", "last", "sharpe", "corr_spy", "left")
     }
     m = measure(gate("cond_sbcorr_gate_6040_bond_leg"))
     bond_gate = {k: m[k] for k in ("first", "last", "corr_spy", "left")}
@@ -386,6 +400,7 @@ def refresh() -> None:
         high=dict(n=len(high), of=len(hidden)),
         long_short=long_short,
         dollar_recorded=dollar_recorded,
+        credit_recorded=credit_recorded,
         bond_gate=bond_gate,
         tests=tests,
     )
@@ -525,7 +540,8 @@ def chart_tests(tests: list, cards: dict) -> str:
 #: where a card's number stands beside its dot in figure 2, so that no two of them meet on a phone
 BESIDE = {
     "IDEA-008": "top center",
-    "IDEA-017": "top center",
+    "IDEA-016": "middle left",
+    "IDEA-017": "middle right",
     "IDEA-036": "bottom right",
     "IDEA-037": "top center",
     "IDEA-040": "top right",
@@ -668,7 +684,7 @@ def answer(numbers: dict, cards: dict) -> str:
         (c for c in numbers["books"] if c != "IDEA-070"),
         key=lambda c: -numbers["books"][c]["left"]["all"][0],
     )[:4]
-    need(set(top) == {"IDEA-017", "IDEA-006", "IDEA-049", "IDEA-086"}, "the top four")
+    need(set(top) == {"IDEA-006", "IDEA-049", "IDEA-086", "IDEA-051"}, "the top four")
     best = max(numbers["books"][c]["left"]["all"][1] for c in top)
     need(best < 1.96, "no t reaches 2 among the four")
     high = numbers["high"]
@@ -684,7 +700,7 @@ def answer(numbers: dict, cards: dict) -> str:
         "股票和国债一起跌时它也跌。070 是追涨排名，拿在手里大部分是股票的涨跌。</li>"
         f"<li><b>没进的，多数跟着股票或国债走。</b>能真拿着的 {high['of']} 本账里，{high['n']} 本和标普或国债的相关至少 0.6。"
         "扣掉底仓、股票和国债以后，剩得最多的是 "
-        f"{card('IDEA-017')}、{card('IDEA-006')}、{card('IDEA-049')}、{card('IDEA-086')}，t 最高 {best:.1f}，"
+        f"{card('IDEA-006')}、{card('IDEA-049')}、{card('IDEA-086')}、{card('IDEA-051')}，t 最高 {best:.1f}，"
         "不能确定不是运气（2005-09 到 2025-03）。</li>"
         "<li><b>可以先聊两个还开着的方向。</b>一是跟急着换仓的商品基金做对手。它和 061 是近亲，061 你说过先不做，"
         "所以动手前会先问你。（12 月 27 日补记：你说 061 可以看一眼，正在看，不看收益。）二是短期利率正在追上来的货币。理由和反对的理由都在第七节。</li></ol>"
@@ -759,15 +775,21 @@ def what_is_left(numbers: dict, names: dict) -> str:
     need(ls["IDEA-049"]["left"]["all"][1] > 1.96, "049 long-short is above 2")
     need(ls["IDEA-006"]["sharpe"] < 0 and ls["IDEA-017"]["sharpe"] < 0, "both below 0")
     need(six["share_up"] < 0.5, "006 up in under half of those months")
+    credit, credit_was = drawn["IDEA-017"], numbers["credit_recorded"]
+    need(
+        credit["left"]["all"][1] < 1 < credit_was["left"]["all"][1],
+        "017 keeps little once tied funds share the place",
+    )
     said = {
-        "IDEA-017": "预测方向是反的（t −1.60，2003-09 到 2025-03）。又买又卖的版本夏普 "
-        f"{nm(ls['IDEA-017']['sharpe'])}（{months(ls['IDEA-017'])}）。赚钱的原因没有查清。",
         "IDEA-006": f"t 1.39（2002-09 到 2025-03）。又买又卖的版本夏普 {nm(ls['IDEA-006']['sharpe'])}，扣完三样每年 "
         f"{sg(ls['IDEA-006']['left']['all'][0])} 个点。剩下的钱不像是预测来的。",
         "IDEA-049": "信号和后面涨跌的相关 0.223，一直拿着国债就有 0.180，只多 0.043（t 0.74，2003-01 到 2025-04）。",
         "IDEA-086": "和跟着标普涨跌一样多的股债组合比，最差月份每月反而差 0.68%（t −2.34）。"
         "和平均拿同样多股票、但从不减仓的组合比，每月好 0.68%（t 2.04），这一条事先没写进测试（2003-05 到 2025-09）。",
-        "IDEA-051": "方向也是反的（相关 −0.038，t −0.64，2006-04 到 2025-03）。美元指数每周才公布，测试当成第二天就知道。",
+        "IDEA-051": "信号和后面涨跌的相关是负的（−0.038，t −0.64，2006-04 到 2025-03），跟碰运气分不开。美元指数每周才公布，测试当成第二天就知道。",
+        "IDEA-017": "信号没分出股票和公司债谁会赢：偏向股票和偏向公司债的日子里，之后股票跑赢的机会都是 67%"
+        "（相关 −0.104，t −1.60，2003-09 到 2025-03）。又买又卖的版本夏普 "
+        f"{nm(ls['IDEA-017']['sharpe'])}（{months(ls['IDEA-017'])}）。",
     }
     order = sorted(said, key=lambda c: -drawn[c]["left"]["all"][0])
     need(
@@ -799,10 +821,16 @@ def what_is_left(numbers: dict, names: dict) -> str:
             "按 10% 波动算，多数时段 2005-09 到 2025-03。一张卡只画一本账；037 自己就是底仓，只扣标普和国债。",
             f"没有一本整段在 0 右边。有 {len(below)} 本整段在 0 左边（含进了的 070），扣掉三样以后是负的。" "靠右的几本只能当线索。",
         )
-        + f"<p class='note'><b>改过一本账：</b>{card('IDEA-051')} 原来的检验把美元指数看早了几天，这里用的是改正后的；"
+        + f"<p class='note'><b>改过两本账。第一本：</b>{card('IDEA-051')} 原来的检验把美元指数看早了几天，这里用的是改正后的；"
         f"原来记的是夏普 {nm(was['long_flat']['sharpe'])}。改正后是 {nm(drawn['IDEA-051']['sharpe'])}，"
         f"扣掉三样每年 {sg(drawn['IDEA-051']['left']['all'][0])} 个点，t {nm(drawn['IDEA-051']['left']['all'][1], 1)}"
         f"（{months(drawn['IDEA-051'])}）。当时没达标的结论不变。</p>"
+        + f"<p class='note'><b>第二本，2026-12-27 改的：</b>{card('IDEA-017')} 只买分数最高的一只，可是两只公司债基金的分数永远一样，"
+        "并列时旧账两只都没买，258 次调仓里有 155 次空着。现在并列的各买一半。"
+        f"夏普从 {nm(credit_was['sharpe'])} 变成 {nm(credit['sharpe'])}，和标普的相关从 {nm(credit_was['corr_spy'])} 变成 "
+        f"{nm(credit['corr_spy'])}，扣掉三样从每年 {sg(credit_was['left']['all'][0])} 个点（t {nm(credit_was['left']['all'][1], 1)}）"
+        f"变成 {sg(credit['left']['all'][0])} 个点（t {nm(credit['left']['all'][1], 1)}，{months(credit)}）。"
+        "原来它排第一，现在是表里最后一本。当时没达标的结论不变。</p>"
         + "<p class='t'>剩得最多的几本，和它们自己的测试说了什么</p>"
         + table(
             ["账本", "每年剩几个点（t）", "前一半<br>后一半", "去掉最好 5 个月", "它自己的测试"],
@@ -830,7 +858,7 @@ def pattern(numbers: dict, cards: dict) -> str:
     form = counts(tests, lambda t: t["form"])
     rides = counts(tests, lambda t: t["rides"])
     events = counts(tests, lambda t: cards[t["card"]]["events"])
-    need(rides[True] == (22, 3) and rides[False] == (7, 1), "22/3 ridden, 7/1 not")
+    need(rides[True] == (23, 3) and rides[False] == (6, 1), "23/3 ridden, 6/1 not")
     need(rides[None] == (2, 0), "two without numbers")
     many = [c for c in cards.values() if c["events"] == "many_dates"]
     need(len(many) == 9 and events["many_dates"][0] == 2, "nine many-dates, two tested")
@@ -864,7 +892,7 @@ def pattern(numbers: dict, cards: dict) -> str:
                 ("没有跟着走", rides[False]),
                 ("不写数字", rides[None]),
             ],
-            "看不出差别，都是大约七次里一次（账的时段 2005-09 到 2025-03）。",
+            "看不出差别，都是六到八次里一次（账的时段 2005-09 到 2025-03）。",
         ),
         (
             "下注机会",
@@ -944,7 +972,8 @@ DIRECTIONS = [
         f"信用债便宜时分几步买（{card('IDEA-111')}）",
         "市场紧张时必须卖信用债的人。还没量过。",
         "步子事先写死，只做多：高收益债、投资级债基金和短债之间换。",
-        "017 剩得最多，但 t 只有 1.5（2005-09 到 2025-03），预测方向还是反的，不能当“信用债里有东西”的证据。"
+        "017 不能当“信用债里有东西”的证据：它的信号分不出哪边会赢（t −1.60，2003-09 到 2025-03），"
+        "扣掉三样每年只剩 {credit}（2005-09 到 2025-03）。"
         "好处主要来自 2009 和 2020 两次反弹。",
         "两次探索看到 2021-12，之后的正式结果没读过（2022 年以后的利差描述里看过）。1953-04 到 1969-12 的企业债减国债"
         "画过，没读过的只是它和后面收益的关系；月均数据里没有违约损失，只能当参考。",
@@ -986,7 +1015,7 @@ SETTLED = [
         "美元慢慢走弱时才拿海外股票（从 051 来）",
         "说法是：借了美元的海外公司和银行，美元涨时被迫收缩。我们自己的测试没有支持它。",
         "改正以后，扣掉三样前后两半还是正的（t {half1} 和 {half2}，{span}），但都不能确定不是运气。",
-        "051 的方向是反的（t −0.64，2006-04 到 2025-03）。剩下的可能只是海外股票刚好涨了。",
+        "051 的信号没有预测力（t −0.64，2006-04 到 2025-03）。剩下的可能只是海外股票刚好涨了。",
         "海外基金的收益已经描述过（1996 到 2025-09）。1996 到 2005 要用欧元、日元汇率，这段留着，用之前要先问研究主管。",
         "原来定的是：改用真实公布日以后，赢不过“一直拿同样多的海外股票”就停。这一条没有拦下它，但好出来的部分分不清是不是运气。所以又做了一次，事先写好：扣掉成本不赚，或者不比看价格的规则好，就停。",
         "051 没达标，054 没达标。",
@@ -1002,6 +1031,8 @@ def directions(numbers: dict) -> str:
     need(min(h[0] for h in half) > 0, "051 keeps something in both halves")
     need(max(h[1] for h in half) < 1.96, "no half of 051 is surely above zero")
     said = {"half1": nm(half[0][1], 1), "half2": nm(half[1][1], 1), "span": months(b)}
+    kept = numbers["books"]["IDEA-017"]["left"]["all"]
+    said["credit"] = f"{nm(kept[0], 1)} 个点，t {nm(kept[1], 1)}"
 
     def way(title, parts, ended=""):
         dl = "".join(
@@ -1069,9 +1100,10 @@ def folded(numbers: dict, cards: dict, names: dict) -> str:
         f"{table(head, rows, ['24%', '6%', '10%', '13%', '7%', '40%'])}</details>"
         "<details><summary>这些数怎么算的</summary><ul>"
         "<li>只重读存下来的每日收益和测试账本，没有跑新的信号、规则、测试或探索，没有读 2025-09-30 以后的数据。</li>"
-        "<li>只有 051 一本账重排过：打分、持仓和成本照它原来的规则，美元指数改到每周公布以后才用。"
+        "<li>重排过两张卡的账。051：打分、持仓和成本照它原来的规则，美元指数改到每周公布以后才用。"
         "用原来的日期先排一遍，和存下的账完全一样。这是改记账的错，不是新的检验。"
-        "还有一处改不了：这个指数 2019 年才开始公布，更早的值是后来补算的，当时没有人看得到。</li>"
+        "还有一处改不了：这个指数 2019 年才开始公布，更早的值是后来补算的，当时没有人看得到。"
+        "017（12 月 27 日）：只改并列时怎么买，用原来的买法先排一遍，也和存下的账完全一样；又买又卖的那本没有这个错，没有动。</li>"
         "<li>图 2、图 3 按月算。底仓用整股、10 万美元的那次评审；其他账用纸面版本。两边都扣掉全部现金利息"
         "（3 个月国库券），各自调到每年 10% 波动。区间和 t 用 Newey-West（考虑相邻月份有牵连），回看 6 个月。</li>"
         "<li>图 3 每本账和底仓取共同的日子，多数是 2005-09 到 2025-03；第一个和最后一个月不是整月。</li>"
@@ -1118,7 +1150,7 @@ def build() -> str:
     need(words["data_cutoff"].isoformat() == END, "the cutoff of the study")
     body = (
         plotly_script() + f"<h1>{TITLE}</h1>"
-        "<p class='note'>2026-12-24 做。只重读存下来的结果，其中 051 改正了一处日期。没有跑新的检验，没有看 2025 年 9 月以后的数据。"
+        "<p class='note'>2026-12-24 做。只重读存下来的结果，其中 051 改正了一处日期，017 在 12 月 27 日改正了一处记账。没有跑新的检验，没有看 2025 年 9 月以后的数据。"
         "分类是看到结果以后做的，是线索，不是证明。</p>"
         f"<h2>一、先说结论</h2>{answer(numbers, cards)}"
         f"<h2>二、测试达标的在哪些类里</h2>{chart_tests(tests, cards)}"

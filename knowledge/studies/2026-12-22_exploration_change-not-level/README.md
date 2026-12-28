@@ -13,28 +13,45 @@ the repository. This file and `findings.yaml` cover the other 20 screen books an
 Average gross return = fixed tilt (each asset's average position times its average return) + changes (the covariance of
 position and return), both divided by the book's own volatility, so they add to the gross Sharpe ratio.
 
-- Of the 20 books, 9 earn from their changes and 2 have a t statistic of 1.96
-  or more on that part (auction cycle IDEA-074, dollar trend IDEA-051). With this many books tried, a t of 2 is not rare.
+- Of the 20 books, 9 earn from their changes and 1 has a t statistic of 1.96
+  or more on that part (auction cycle IDEA-074). With this many books tried, a t of 2 is not rare.
 - The three trend books earn almost all of their average return from the fixed tilt (+0.21 to
   +0.25; changes -0.05 to +0.06).
 - Their changes earn +1.40% to +3.24% a month in the worst 10% of SPY months and
   -0.34% to -0.21% in the others; without 2008-06..2009-02 and
-  2020-02-20..04-30 still +1.10% to +1.60%. They give back in the 2009 rebound
-  (-25.3% to -14.5% that year). After all trading cost the changes are worth
+  2020-02-20..04-30 still +1.10% to +1.60%. They give back in 2009
+  (-25.3% to -14.5% over the calendar year: they still earned until early March and lost more than that in the rebound). After all trading cost the changes are worth
   -0.73% to +0.19% a year.
 - Weak points: in five sell-offs taken one by one the 12-1 momentum book's changes are positive twice, and without the 2022
   one their sum is negative. With the tilt scaled to each day's gross (the alternative definition), the trend books' changes
   turn negative over the whole period but stay positive in the worst months.
 - Dollar trend (IDEA-051): positive return, recorded IC -0.038 (t
   -0.64), so it failed. The best five months give
-  63% of the sum of its changes, but dropping the best and the worst five leaves most of it.
+  96% of the sum of its changes; dropping the best and the worst five leaves two thirds of it.
+
+## Correction, 2026-12-27 (G302): the book of IDEA-051
+
+Its run read the weekly dollar index before the Federal Reserve had released it. The study now rebuilds that one book from the
+scores with the release dates (`2026-12-24_what_gets_in/correct_051.py`); every other book, and with the old scores this one
+too, gives the numbers of 2026-12-22 again. Accounting on saved series: no new test, no verdict changed.
+
+| IDEA-051 | Before | After |
+|---|---|---|
+| Gross Sharpe, of which changes | +0.28, +0.31 | +0.19, +0.22 |
+| t of changes | +2.2 | +1.3 |
+| Changes after cost, per year | +4.78% | +3.30% |
+| Changes in the worst 10% of SPY months, in the others | +3.75%, +0.04% | +3.11%, -0.02% |
+| Share of the best five months in the sum of its changes | 63% | 96% |
+
+So one book, not two, has changes that are hard to put down to luck. **The page on the owner's computer still shows the old
+numbers until it is built again there** (the three commands below; it holds exchange data and is not in the repository).
 
 ## The 20 books
 
 | Book | Gross Sharpe | Fixed tilt | Changes | t of changes | Changes after cost, per year | Changes, worst 10% SPY months (per month) | Changes, other months |
 |---|---|---|---|---|---|---|---|
 | `auction_cycle_ts_idea074_rs3` | +0.52 | +0.07 | +0.45 | +2.0 | +0.59% | +0.70% | +0.14% |
-| `dollar_trend_idea051` | +0.28 | -0.03 | +0.31 | +2.2 | +4.78% | +3.75% | +0.04% |
+| `dollar_trend_idea051` | +0.19 | -0.03 | +0.22 | +1.3 | +3.30% | +3.11% | -0.02% |
 | `rebalance_flow_6040_idea006` | +0.14 | -0.04 | +0.18 | +0.9 | -0.51% | -0.31% | +0.13% |
 | `vol_spike_idea052` | +0.13 | -0.04 | +0.17 | +1.1 | +2.68% | -3.16% | +0.69% |
 | `reserve_drain_idea016` | +0.09 | -0.01 | +0.10 | +0.5 | +1.20% | -0.79% | +0.21% |

@@ -384,29 +384,45 @@ def report(data: Path, root: Path, check: bool = False) -> int:
 
 # ----------------------------------------------------------------------------- the page
 # Colours are the page's tokens. Every block of text stops at 50em, about 50 Chinese characters; the grids add columns.
+# G272: each section's title stands on the desk and each thing under it (a lesson, an idea, a report) on a white card.
 CSS = (
     ".rh .rh-top .rh-in,.rh .rh-panes{max-width:none}"
     ".rh .rh-rd{overflow-wrap:anywhere}"
     ".rh .rh-rd p,.rh .rh-rd li,.rh .rh-rd h3{max-width:50em}"
-    ".rh .rh-rd h4{font-size:12px;color:var(--tx2);margin:8px 0 2px}"
+    ".rh .rh-rd h4{font-size:13px;color:var(--desk-ink2);margin:8px 0 2px}"
     ".rh .rh-rd h3{margin:4px 0 6px}"
-    ".rh .rh-rdgrid{display:grid;gap:12px;align-items:start;margin:10px 0}"
+    ".rh .rh-rd p.rh-lead{font-size:var(--desk-size-head);line-height:1.55;max-width:none}"
+    ".rh .rh-rd.rh-part{background:transparent;border-radius:0;padding:8px 0 0}"
+    ".rh .rh-rdgrid{display:grid;gap:8px;align-items:start;margin:10px 0}"
     ".rh .rh-rdlessons,.rh .rh-rdideas{grid-template-columns:repeat(auto-fill,minmax(min(520px,100%),1fr))}"
     ".rh .rh-rdlessons>details[open]{grid-column:1/-1}"
     ".rh .rh-rdnotes{grid-template-columns:repeat(auto-fill,minmax(min(520px,100%),1fr))}"
     ".rh .rh-rdthree{display:grid;gap:4px 20px;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}"
-    ".rh .rh-rdbox{border:1px solid var(--line2);border-radius:var(--r);padding:10px 14px;min-width:0;"
+    ".rh .rh-rdbox{background:var(--desk-sheet);border-radius:var(--desk-corner-card);padding:14px 20px;min-width:0;"
     "scroll-margin-top:110px}"
-    ".rh .rh-rdgrid>details{margin:0;min-width:0;scroll-margin-top:110px}"
+    ".rh .rh-rdgrid>details{margin:0;min-width:0;scroll-margin-top:110px;background:var(--desk-sheet);"
+    "border-radius:var(--desk-corner-card)}"
+    # an entry fills its cell; the title is bold, the line under it is not (the shared fold key is bold and narrow)
+    ".rh .rh-rdgrid>details>summary{display:block;padding:14px 20px 12px;border-radius:var(--desk-corner-card);"
+    "background:transparent;color:var(--desk-ink);font-weight:400}"
+    ".rh .rh-rdgrid>details>summary:hover{background:var(--desk-accent-soft)}"
+    ".rh .rh-rdgrid>details>.rh-body{padding:4px 20px 16px 34px}"
     ".rh .rh-rdsum{display:inline-block;width:calc(100% - 18px);vertical-align:top}"
-    ".rh .rh-rdsum>span{display:block;max-width:50em}.rh .rh-rdsum b{color:var(--tx);font-size:14px}"
-    ".rh .rh-rdsum .rh-rdnext{color:var(--tx)}"
-    ".rh .rh-rdnone{color:var(--tx3);font-weight:400}"
-    ".rh .rh-rdmeta{font-size:12px;color:var(--tx3)}"
-    ".rh .rh-rdp,.rh a.rh-rdp{font-size:12px;color:var(--tx3);white-space:nowrap}"
-    ".rh .rh-rdfilters{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px}"
+    ".rh .rh-rdsum>span{display:block;max-width:50em}"
+    ".rh .rh-rdsum b{color:var(--desk-ink);font-size:var(--desk-size-name);line-height:1.5}"
+    ".rh .rh-rdsum .rh-rdnext{color:var(--desk-ink)}"
+    ".rh .rh-rdnone{color:var(--desk-ink2);font-weight:400}"
+    ".rh .rh-rdmeta{font-size:13px;color:var(--desk-ink2)}"
+    ".rh .rh-rdp,.rh a.rh-rdp{font-size:13px;color:var(--desk-ink2);white-space:nowrap}"
+    ".rh .rh-rdfilters{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:var(--desk-size-small);"
+    "background:var(--desk-sheet);border-radius:var(--desk-corner-card);padding:12px 20px}"
     ".rh .rh-rdfilters label{white-space:nowrap;cursor:pointer}"
     ".rh .rh-rdbreak{flex-basis:100%;height:0}"
+    "@media (max-width:760px){.rh .rh-rdbox,.rh .rh-rdgrid>details,.rh .rh-rdgrid>details>summary,"
+    ".rh .rh-rdfilters{border-radius:22px}.rh .rh-rdbox,.rh .rh-rdgrid>details>summary{padding:12px 16px 10px}"
+    ".rh .rh-rdgrid>details>.rh-body{padding:4px 16px 14px}.rh .rh-rd p.rh-lead{font-size:var(--desk-size-name)}"
+    ".rh .rh-rdfilters{row-gap:0}.rh .rh-rdfilters label{display:inline-flex;align-items:center;min-height:40px}"
+    ".rh li>a:only-child{display:inline-block;padding:9px 0}}"
 )
 
 SCRIPT = """
@@ -459,7 +475,7 @@ def _pill(word: str, kind: str = "") -> str:
 
 def _part(title: str, subtitle: str, body: str) -> str:
     return (
-        f'<section class="rh-panel rh-rd"><div class="rh-phead"><h2>{title}</h2>'
+        f'<section class="rh-panel rh-rd rh-part"><div class="rh-phead"><h2>{title}</h2>'
         f'<p class="rh-sub">{subtitle}</p></div>{body}</section>'
     )
 
@@ -691,7 +707,7 @@ def page_html(data: Path, links: "page.Links", now: datetime) -> str:
         f'<div class="rh-idl"><a href="{_e(links.base + "/")}">← 研究主页</a></div><h1>{NAME}</h1>'
         "<p>读别人写的研究报告，留下两样东西：他们怎么做研究（做法），和可能做成策略的点子（想法）。"
         "数据探索看的是我们自己的数据；这里写的是别人怎么说，以及我们打算怎么办。</p>"
-        f"<p>细读 {len(s.notes)} 份，学到 {len(s.lessons)} 条做法，留下 {kept} 个想法；"
+        f'<p class="rh-lead">细读 {len(s.notes)} 份，学到 {len(s.lessons)} 条做法，留下 {kept} 个想法；'
         f"另外机器初读 {len(s.machine)} 份。</p>"
         '<p class="rh-small rh-mute">只在这台电脑上看得到。研报有版权，不进公开仓库，也不进朋友版。</p></div>'
     )

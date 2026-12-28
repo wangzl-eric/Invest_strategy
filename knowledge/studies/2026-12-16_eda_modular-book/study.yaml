@@ -22,4 +22,7 @@ verdict: >-
   on train except F2 (rising rates), which 2006-2021 does not show, and F4 (fast crash): on the day of a VIX jump the
   trend module did help (corrected 2026-12-23; the first reading took the VIX a day late).
 next_step: >-
-  Lead decision narrow (2026-12-22): the ladder R1-R5 ran on 2026-12-16 and promoted no rung. The step proposed here was: the ladder R1-R5 of the plan as counted trials, R1 first, walk-forward 2010-2021 inside train.
+  Lead decision narrow (2026-12-22): the ladder R1-R5 ran on 2026-12-16 and promoted no rung. On 2026-12-27 the owner settled
+  both open definitions: the whole base book is held at 10% volatility (DX203, DX206), and the borrowed Treasuries get no cap of
+  their own (DX210); both go into the design of the next base book. Together they do not reach 10%: with the old book's
+  positions the 1.5x limit binds in 65% of the months and volatility stops near 6% (limit_check.py). The step proposed here was: the ladder R1-R5 of the plan as counted trials, R1 first, walk-forward 2010-2021 inside train.

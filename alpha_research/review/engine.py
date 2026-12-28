@@ -244,19 +244,38 @@ def equal_weight_baseline(
     open_prices: Optional[pd.DataFrame] = None,
     hold_days: Optional[Mapping[str, int]] = None,
     margined: Optional[Sequence[str]] = None,
+    listed_only: bool = False,
+    start: Optional[pd.Timestamp] = None,
 ) -> BacktestResult:
     """Equal-weight buy-and-rebalance baseline over the same universe.
 
     Every reviewed strategy is compared against this naive alternative
     (lesson L6: always compare vs the simplest alternative).
+
+    By default every column has a slot of 1/n from the first price row, also before it
+    is listed (that slot earns nothing). ``listed_only`` (review rule set 5, DX195):
+    each rebalance splits 1/n_t over the columns with a price that day, so a fund joins
+    at the first rebalance after its listing. The rule reads the price of the day and
+    nothing else: a listed fund whose price is missing on a rebalance day sits out until
+    the next one. ``start`` is the book's first day (the first weights the strategy's
+    runner issues, zeros included: the first day of the strategy's own returns).
     """
     px = prices.sort_index()
     rebal_dates = rebalance_dates(px.index, rebalance)
 
     n = px.shape[1]
     w = pd.DataFrame(np.nan, index=px.index, columns=px.columns)
-    mask = px.index.isin(rebal_dates) | (px.index == px.index[0])
-    w.loc[mask, :] = 1.0 / n
+    if not listed_only:
+        mask = px.index.isin(rebal_dates) | (px.index == px.index[0])
+        w.loc[mask, :] = 1.0 / n
+    else:
+        first = px.index[0] if start is None else px.index[px.index >= start][0]
+        mask = (px.index.isin(rebal_dates) & (px.index >= first)) | (px.index == first)
+        priced = px.loc[mask].notna()
+        count = priced.sum(axis=1)
+        # a day with no price at all issues no target (the previous one is held)
+        share = 1.0 / count.where(count > 0)
+        w.loc[mask, :] = priced.astype(float).mul(share, axis=0)
     return run_weights_backtest(
         w,
         px,

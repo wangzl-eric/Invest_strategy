@@ -24,4 +24,5 @@ verdict: >-
 next_step: >-
   Narrow (lead, 2026-12-22, with IDEA-096): the same rebuild test on training years with the modules in an orthogonal form
   (premia at their average trend score, TREND as timing only, STRESS on scored credit, TERM and TIPS merged, VOLT at zero) and
-  the limits as constraints; then G140's allocator design.
+  the limits as constraints; then G140's allocator design. That test passed the same day (2026-12-16_eda_modular-book),
+  which carries the card's decision since.

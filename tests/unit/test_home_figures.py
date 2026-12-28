@@ -2,14 +2,17 @@
 what does not count as one."""
 
 import base64
+import html
 import io
 import json
+import math
+import re
 
 import numpy as np
 import pandas as pd
 import pytest
 
-from alpha_research.research_pack.home import figures
+from alpha_research.research_pack.home import curves, figures, page
 
 pytestmark = pytest.mark.unit
 LINE = '[{"type":"scatter","name":"甲","x":["2010-01-29","2010-02-26","2010-03-31"],"y":[1,3,2]}]'
@@ -364,5 +367,183 @@ def test_many_lying_bars_have_their_short_names_beside_them():
     assert ">一个很长很长的类别名字<" in long  # no room beside: above the bar, in full
 
 
+def test_names_beside_bars_stand_a_line_apart():
+    """Six names in the cover's 111 units lay on each other (G272): such a drawing is taller, and says so."""
+    six = figures.svg(_classes(["美国行业", "国家和地区", "美国大盘", "商品", "利率", "信用"]))
+    names = [
+        b for b in _boxes(six) if b[4] in ("美国行业", "国家和地区", "美国大盘", "商品", "利率", "信用")
+    ]
+    assert len(names) == 6
+    base = sorted(b[3] for b in names)
+    assert min(y - x for x, y in zip(base, base[1:])) >= figures.GLYPH
+    assert (
+        'class="tall"' in six
+        and int(re.search(r'viewBox="0 0 260 (\d+)"', six)[1]) > 111
+    )
+    few = figures.svg(_classes(["商品", "利率", "信用"]))
+    assert 'class="tall"' not in few and 'viewBox="0 0 260 111"' in few
+
+
 def test_a_colour_key_takes_the_registry_s_short_name():
     assert figures.brief("M-010 旧底仓：很长的说明", {"M-010": "旧底仓"}) == "旧底仓"
+
+
+# ---- G272 step 1: no label of a drawing outside it, under a round corner, or over a bar ---------------------------
+#: the width of each sign of a number as a browser sets it in the label font (share of the size), measured at 13 px
+_SIGNS = dict(
+    zip(
+        "0123456789.-%Mk+",
+        (0.62, 0.46, 0.60, 0.62, 0.64, 0.61, 0.63, 0.58, 0.63, 0.63)
+        + (0.29, 0.47, 0.92, 0.87, 0.54, 0.62),
+    )
+)
+
+
+def _boxes(svg):
+    """Each label of a drawing as (left, top, right, bottom, words): where its ink is, by the drawing's own estimate."""
+    out = []
+    for attrs, words in re.findall(r"<text([^>]*)>([^<]*)</text>", svg):
+        got = dict(re.findall(r'([\w-]+)="([^"]*)"', attrs))
+        words = html.unescape(words)
+        wide = figures._wide(words)
+        if all(c in _SIGNS for c in words):  # a number: at the width a browser gives it
+            wide = sum(_SIGNS[c] for c in words) * figures.GLYPH
+        x, y = float(got["x"]), float(got["y"])
+        x -= (
+            wide
+            * {"start": 0, "middle": 0.5, "end": 1}[got.get("text-anchor", "start")]
+        )
+        # digits and signs sit on the line
+        low = 0.12 if any(ord(c) >= 0x2E80 for c in words) else 0.0
+        out.append(
+            (x, y - 0.75 * figures.GLYPH, x + wide, y + low * figures.GLYPH, words)
+        )
+    return out
+
+
+def _cut(box, w, h, radius):
+    """Why a label of a w x h drawing does not show in full ('' when it does). The card rounds its corners, and a label
+    has to stay a unit clear of them: a browser sets text a little lower than this estimate.
+    """
+    x0, y0, x1, y1, words = box
+    if x0 < -0.5 or y0 < -0.5 or x1 > w + 0.5 or y1 > h + 0.5:
+        return f"{words!r} leaves the drawing"
+    for cx, cy, px, py, sx, sy in (
+        (radius, radius, x0, y0, -1, -1),
+        (w - radius, radius, x1, y0, 1, -1),
+        (w - radius, h - radius, x1, y1, 1, 1),
+        (radius, h - radius, x0, y1, -1, 1),
+    ):
+        if (
+            (px - cx) * sx > 0
+            and (py - cy) * sy > 0
+            and math.hypot(px - cx, py - cy) > radius - 1
+        ):
+            return f"{words!r} is cut by a round corner"
+    return ""
+
+
+def _bars(ys, percent=False, lying=False, words=("2005", "2015", "全部")):
+    series = [figures.Series(name="甲", x=list(range(len(ys))), y=list(ys), kind="bars")]
+    return figures.Figure(
+        "x",
+        "p.html",
+        series=series,
+        x_kind="words",
+        x_words=list(words),
+        y_percent=percent,
+        lying=lying,
+    )
+
+
+def _over_the_years():
+    line = figures.Series(
+        name="甲", kind="line", x=[737000, 738000, 739000], y=[1.0, 1.4, 1.2]
+    )
+    return figures.Figure("x", "p.html", series=[line], x_kind="date")
+
+
+def _on_a_log_scale(ys):
+    line = figures.Series(name="甲", kind="line", x=list(range(len(ys))), y=list(ys))
+    return figures.Figure("x", "p.html", series=[line], y_log=True)
+
+
+@pytest.mark.parametrize(
+    "figure, longest",
+    [
+        # IDEA-110: the first 0 was cut off at the left
+        (_on_a_log_scale([-3.0, -0.5, -1.5]), "0.001"),
+        (_bars([-0.2, 0.1], percent=True, words=("2005", "全部")), "-20%"),
+        (_bars([-1.0, 0.5], percent=True, words=("2005", "全部")), "-100%"),
+        # IDEA-115: "100" read "10(" under the round corner
+        (_bars([12, 100, 55], lying=True), "100"),
+        # the last year stood on the round corner of 3008 and 1512 px covers
+        (_over_the_years(), "2024"),
+    ],
+    ids=[
+        "small numbers on a log scale",
+        "negative percent",
+        "long percent",
+        "right end of lying bars",
+        "years under a line",
+    ],
+)
+def test_every_label_of_a_drawing_shows_in_full(figure, longest):
+    for size, radius in (((260, 111), 20), ((920, 220), 14), ((330, 220), 14)):
+        drawing = figures.svg(figure, *size)
+        assert f">{longest}<" in drawing, size  # the case is the one it says it is
+        assert [
+            c for c in (_cut(b, *size, radius) for b in _boxes(drawing)) if c
+        ] == [], size
+
+
+def test_every_label_of_a_drawing_shows_in_full_on_a_run_cover():
+    """A backtested card's cover is drawn by page._svg: its years stood on the round corner too."""
+    line = [("2005-01-31", 1.0), ("2015-06-30", 1.6), ("2025-12-31", 2.4)]
+    run = {
+        "run": "x",
+        "kind": "review",
+        "table": "t",
+        "date": "2026-01-02",
+        "verdict": "PASS",
+    }
+    cover = curves.Cover(
+        card="IDEA-001", span=(line[0][0], line[-1][0]), curve=line, bench=line, **run
+    )
+    for size, radius in (((260, 111), 20), ((920, 220), 14), ((330, 220), 14)):
+        # a scale that reaches down to 0.2 writes "0.25", the longest number such a cover draws
+        drawing = page._svg(cover, 0.2, 4, *size)
+        assert ">2025<" in drawing and ">0.25<" in drawing, size
+        assert [
+            c for c in (_cut(b, *size, radius) for b in _boxes(drawing)) if c
+        ] == [], size
+
+
+def test_no_name_of_a_bar_lies_on_a_bar():
+    """IDEA-069: five names such as 2005–2021 全部 are too wide to stand beside their bars (G272)."""
+    figure = _bars(
+        [0.02, 0.01, 0.03, 0.015, 0.025],
+        lying=True,
+        words=[f"2005–20{n} 全部" for n in (19, 20, 21, 22, 23)],
+    )
+    for size in ((260, 111), (920, 220), (330, 220)):
+        drawing = figures.svg(figure, *size)
+        rects = [
+            tuple(float(v) for v in m)
+            for m in re.findall(
+                r'<rect class="fb [^"]*" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/>',
+                drawing,
+            )
+        ]
+        names = [b for b in _boxes(drawing) if "全部" in b[4]]
+        assert len(rects) == 5 and len(names) == 5, size
+        on = [
+            (n[4], r)
+            for n in names
+            for r in rects
+            if n[0] < r[0] + r[2] - 0.5
+            and n[2] > r[0] + 0.5
+            and n[1] < r[1] + r[3] - 0.5
+            and n[3] > r[1] + 0.5
+        ]
+        assert on == [], size

@@ -29,6 +29,9 @@ review     ``equity_curve.parquet`` of the run             the fixed mix the rev
 late run   a daily series the registry names (G237), else none  the registry's ``<run>#对照`` series of the same file
 ========== ============================================== =============================================================
 
+A run with a known fault whose book a study computed again (``basket_faults.yaml``, ``corrected``) is drawn with the
+corrected days, and the cover says so with the recorded Sharpe ratio (G302).
+
 A late run's study logs numbers only. When the lineage registry (``models.yaml``) gives the run a ``curve``
 (``<repo path>#<column>[:excess][@<from>:<to>]``, a committed CSV or CSV.gz of daily returns), the cover reads that saved
 column as the file holds it: a total return, or with ``:excess`` a return above cash already; its note says which. Where a
@@ -108,6 +111,7 @@ class Cover:
     bench_daily: Optional[object] = None
     above_cash: bool = False  # the saved returns are above cash already (a screen's)
     cash: Optional[object] = None  # daily bill rate of a run saved as total return
+    mended: str = ""  # said beside the numbers when the drawn book is not the recorded one but its correction
     same_vol: bool = (
         False  # curve and bench are above cash, each at 10% volatility a year
     )
@@ -216,6 +220,28 @@ class Reader:
         except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError):
             return "", ""
 
+    def _booked_again(self, c: Cover, book):
+        """The signal book of a run with a known fault, with the days a study booked again (``basket_faults.yaml``,
+        ``corrected``), as the card's strengths and the basket already read it (G302): line, Sharpe ratio and drawdown
+        are then the corrected ones and the cover says what the record has. Any other book comes back as saved.
+        """
+        import pandas as pd
+
+        from alpha_research.research_pack.home import (
+            strengths,  # it imports this module
+        )
+
+        again = strengths._corrected(self.data / c.path)
+        if again is None:
+            return book
+        again.index = pd.to_datetime(again.index)
+        if again.index.equals(book.index) and float((again - book).abs().max()) < 1e-9:
+            return book  # the fault did not touch this book (IDEA-017's long-short one)
+        was, c.sharpe = c.sharpe, _sharpe(again)
+        c.mended = "这本账后来改正过" + ("" if was is None else f"，当时记下的夏普是 {was:.2f}")
+        c.sharpe_basis += "；" + c.mended
+        return again
+
     # ---------------------------------------------------------------- one run
     def signal_run(self, run: Dict, card: str) -> Cover:
         rel = f"signal_runs/{run['signal_id']}/{run['spec_hash']}"
@@ -271,7 +297,7 @@ class Reader:
                 ).get("sharpe")
                 c.sharpe_basis = "信号组合扣成本后"
                 c.path = f"{rel}/stages/05_portfolio/portfolio_signal.parquet"
-                book = self._parquet(self.data / c.path)["net"]
+                book = self._booked_again(c, self._parquet(self.data / c.path)["net"])
                 base = self._parquet(
                     folder / "stages/05_portfolio/portfolio_equal_weight.parquet"
                 )["net"]
@@ -641,6 +667,7 @@ def chart(c: Cover) -> Tuple[str, bool]:
         same_vol="open" if same else "switch",
         caption="这本账和对照，1 元长成多少（同样 10% 波动）" if same else "这本账，1 元长成多少",
         compact=True,
+        tall_table=680,  # one line per book needs about this much: a half-screen column is narrower
     )
     return frag, "bench" in cols
 

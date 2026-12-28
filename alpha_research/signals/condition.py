@@ -81,6 +81,7 @@ from alpha_research.signals.evaluate import (
     label_rf,
     require_traded_prices,
     risk_free_daily,
+    screen_rules_for,
 )
 from alpha_research.signals.ledger import SignalLedger
 from alpha_research.signals.registry import (
@@ -434,7 +435,9 @@ def evaluate_signal(
     gate = gate_frame(spec.conditioner, bundle, universe)
     pair = gated_scores(y, gate)
     adj = label_index(bundle, universe, manifest.asset_class).reindex(y.index)
-    rf = label_rf(bundle, y.index, manifest.asset_class)
+    # the base signal's own cash rate: 1/360 a session up to rule set 3, 1/252 from set 4
+    days = screen_rules_for(manifest).cash_days
+    rf = label_rf(bundle, y.index, manifest.asset_class, days=days)
 
     horizons: Dict[str, Any] = {}
     primary: Dict[str, Any] = {}

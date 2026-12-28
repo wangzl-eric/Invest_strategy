@@ -117,7 +117,7 @@ def _by_hand(v: "state.View", links: "page.Links", path: str) -> str:
 
 
 def market_line(v: "state.View", links: "page.Links") -> str:
-    """The market explorations as small blocks over the strategy cards ('' when there is none): a name and a day."""
+    """The market explorations over the strategy cards, folded ('' when there is none): a name and a day each."""
     pages = market_pages(v, links)
     if not pages:
         return ""
@@ -125,13 +125,16 @@ def market_line(v: "state.View", links: "page.Links") -> str:
     note = "只在这台电脑上" if all(here) else "标着“本机”的只在这台电脑上" if any(here) else ""
     blocks = "".join(
         f'<a href="{html.escape(x["href"])}"><b>{html.escape(x["name"])}</b>'
-        f'<span>{x["day"]}{"　本机" if x["local"] and not all(here) else ""}</span></a>'
+        # the mark moves to the next line whole, never one character of it
+        f'<span>{x["day"]}{"　<span class=nb>本机</span>" if x["local"] and not all(here) else ""}</span></a>'
         for x in pages
     )
     return (
-        f'<style>{MARKET_CSS}</style><h3 class="rh-mhead">整个市场的探索（不属于哪张卡）'
-        + (f'<span class="mute small">　{note}</span>' if note else "")
-        + f'</h3><div class="rh-market">{blocks}</div>'
+        f'<style>{MARKET_CSS}</style><details data-k="markets-gal" class="rh-mfold">'
+        f"<summary>整个市场的探索（{len(pages)} 个，不属于哪张卡）</summary>"
+        '<div class="rh-body">'
+        + (f'<p class="rh-mute rh-small">{note}</p>' if note else "")
+        + f'<div class="rh-market">{blocks}</div></div></details>'
     )
 
 
@@ -231,7 +234,7 @@ def _item(
     return (
         f'<li class="rh-fitem" {attrs}><div class="rh-fzh">{head}{html.escape(f["zh"])}</div>'
         f'<div class="rh-fmeta">{_chips(f)}</div>'
-        f'<div class="rh-fsub">{payer}出处：{_source(f, v, links)}{"　·　" + book if book else ""}</div></li>'
+        f'<div class="rh-fsub">{payer}<span class="rh-nb">出处：{_source(f, v, links)}</span>{"　·　" + book if book else ""}</div></li>'
     )
 
 
@@ -273,54 +276,78 @@ def card_block(card: str, v: "state.View", links: "page.Links") -> str:
 
 
 MARKET_CSS = (
-    ".rh-mhead{margin:0 0 8px}"
-    ".rh-market{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}"
-    ".rh-market a{display:block;padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg2)}"
-    ".rh-market b{display:block;font-size:13px;font-weight:600}.rh-market span{font-size:11px;color:var(--tx3)}"
+    # as wide as their names: ten stand side by side from 1440 px on; the day and 本机 share the line under the name
+    ".rh .rh-market{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}"
+    ".rh .rh-market b,.rh .rh-market a>span{display:block;white-space:nowrap}"
+    ".rh .rh-market a{display:block;padding:8px;border-radius:12px;background:var(--card);"
+    "box-shadow:0 3px 0 var(--line);margin-bottom:3px}"
+    ".rh .rh-market a:hover{background:var(--say);text-decoration:none}"
+    ".rh .rh-market b{font-size:14px;font-weight:600}.rh .rh-market span{font-size:13px;color:var(--tx2)}"
 )
 
 CSS = (
     "ul.rh-flist{list-style:none;margin:0;padding:0}"
-    ".rh-fitem{padding:10px 0;border-bottom:1px solid var(--line2)}"
-    ".rh-fzh{font-size:15px;line-height:1.6}"
+    ".rh-fitem{padding:10px 0;border-bottom:1px solid var(--line)}"
+    ".rh-fzh{font-size:var(--desk-size-text);line-height:1.6}"
+    # G272: in the library each finding stands on a white card of its own; on a card's page it stays a line of its block
+    ".rh .rh-flib ul.rh-flist{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(520px,100%),1fr))}"
+    ".rh .rh-flib .rh-fitem{padding:14px 20px 12px;border:0;background:var(--desk-sheet);"
+    "border-radius:var(--desk-corner-card)}"
+    ".rh .rh-flib details.rh-fmore>summary,.rh .rh-solo>.rh-blk>details>summary,.rh .rh-p-find .rh-blk>details>summary"
+    "{background:var(--desk-sheet);box-shadow:0 3px 0 var(--desk-well);margin-bottom:3px}"
+    ".rh .rh-flib details.rh-fmore>summary:hover,.rh .rh-solo>.rh-blk>details>summary:hover,"
+    ".rh .rh-p-find .rh-blk>details>summary:hover{background:var(--desk-accent-soft)}"
+    ".rh .rh-flib details.rh-fmore>.rh-body{padding:8px 0 0}"
+    ".rh .rh-solo>.rh-blk>details>.rh-body,.rh .rh-p-find .rh-blk>details>.rh-body{margin-top:8px;padding:18px 28px;"
+    "background:var(--desk-sheet);border-radius:var(--desk-corner-sheet)}"
+    ".rh .rh-p-find>.rh-panel{background:transparent;border-radius:0;padding:8px 0 0}"
+    ".rh .rh-p-find>.rh-panel>.rh-phead h2{font-size:var(--desk-size-title)}"
     ".rh-fmeta{margin:4px 0}"
-    ".rh-fchip{display:inline-block;margin:0 6px 4px 0;padding:1px 8px;border-radius:10px;font-size:12px;"
+    ".rh-fchip{display:inline-block;margin:0 6px 4px 0;padding:1px 10px;border-radius:999px;font-size:13px;"
     "background:var(--bg2);color:var(--tx2)}"
     ".rh-fchip.rh-use{background:var(--say);color:var(--blue)}"
     ".rh-fchip.rh-evidence{background:transparent;color:var(--tx);border:1px solid var(--line)}"
-    ".rh-fsub{font-size:12px;color:var(--tx3)}.rh-fcard{font-weight:600}"
+    ".rh-fsub{font-size:13px;color:var(--tx2)}.rh-fcard{font-weight:600}"
     ".rh-fsub svg{vertical-align:-6px;margin:0 4px 0 2px}"
     # the filters stay on screen while the list scrolls
-    ".rh .rh-fbar{position:sticky;top:0;z-index:15;background:var(--card);border-bottom:1px solid var(--line);"
-    "padding:8px 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}"
+    ".rh .rh-fbar{position:sticky;top:0;z-index:15;background:var(--desk-sheet);border-radius:var(--desk-corner-card);"
+    "box-shadow:0 3px 0 var(--desk-well);margin:0 0 3px;padding:10px 16px;display:flex;flex-wrap:wrap;"
+    "align-items:center;gap:6px 16px}"
     ".rh .rh-fdds{display:flex;flex-wrap:wrap;gap:6px}"
     ".rh details.rh-fdd{position:relative;margin:0;border:0;background:transparent}"
-    ".rh details.rh-fdd>summary{border:1px solid var(--line);border-radius:var(--r);padding:3px 10px;min-height:28px;"
-    "background:var(--bg);color:var(--tx)}"
+    ".rh details.rh-fdd>summary{border:1px solid var(--desk-well);border-radius:var(--desk-corner-round);"
+    "padding:4px 14px;min-height:34px;background:var(--desk-sheet);color:var(--desk-ink)}"
+    ".rh details.rh-fdd>summary:hover{background:var(--desk-accent-soft)}"
     ".rh details.rh-fdd>summary::before{content:none}"
-    '.rh details.rh-fdd>summary::after{content:"▾";margin-left:5px;color:var(--tx3)}'
-    ".rh details.rh-fdd[open]>summary{border-color:var(--tx)}"
-    ".rh details.rh-fdd>summary:focus-visible{outline:3px solid var(--blue);outline-offset:1px}"
-    ".rh .rh-fpick:not(:empty){display:inline-block;margin-left:5px;padding:0 6px;border-radius:8px;font-size:11px;"
-    "background:var(--blue);color:var(--bg)}"
+    '.rh details.rh-fdd>summary::after{content:"▾";margin-left:5px;color:var(--desk-ink2)}'
+    ".rh details.rh-fdd[open]>summary{border-color:var(--desk-ink)}"
+    ".rh details.rh-fdd>summary:focus-visible{outline:3px solid var(--desk-accent);outline-offset:1px}"
+    ".rh .rh-fpick:not(:empty){display:inline-block;margin-left:5px;padding:0 6px;border-radius:9px;font-size:13px;"
+    "background:var(--desk-accent);color:var(--desk-sheet)}"
     ".rh .rh-fpanel{position:absolute;left:0;top:calc(100% + 4px);z-index:30;min-width:230px;max-height:60vh;"
-    "overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r);"
-    "box-shadow:0 8px 24px rgba(0,0,0,.14);padding:6px 12px}"
+    "overflow-y:auto;background:var(--desk-sheet);border:1px solid var(--desk-well);"
+    "border-radius:var(--desk-corner-card);box-shadow:0 0 0 1px var(--desk-well),0 8px 24px var(--desk-well);padding:8px 14px}"
     ".rh .rh-fpanel fieldset{border:0;margin:0;padding:0}"
     ".rh .rh-fpanel label{display:flex;align-items:center;gap:7px;min-height:28px;font-size:13px;white-space:nowrap}"
-    ".rh .rh-fpanel .rh-n{color:var(--tx3);margin-left:auto;padding-left:12px}"
-    ".rh .rh-fsum{font-size:13px;color:var(--tx2)}"
-    ".rh button#fclear{font:13px var(--sans);border:1px solid var(--line);border-radius:var(--r);background:var(--bg);"
-    "color:var(--tx);padding:3px 10px;min-height:28px;cursor:pointer}"
-    ".rh button#fclear:hover{border-color:var(--tx)}"
-    ".rh button#fclear:focus-visible{outline:3px solid var(--blue);outline-offset:1px}"
-    ".rh .rh-fgroup>h2{font-size:15px;margin:20px 0 2px}"
-    ".rh .rh-fgn{color:var(--tx3);font-weight:400;margin-left:8px;font-size:13px}"
-    ".rh details.rh-fmore{margin:6px 0}"
+    ".rh .rh-fpanel .rh-n{color:var(--desk-ink2);margin-left:auto;padding-left:12px}"
+    ".rh .rh-fsum{font-size:var(--desk-size-small);color:var(--desk-ink2)}"
+    ".rh button#fclear{font:600 var(--desk-size-small)/1.5 var(--desk-font);border:0;"
+    "border-radius:var(--desk-corner-key);background:var(--desk-sheet);color:var(--desk-accent);"
+    "box-shadow:0 0 0 1px var(--desk-well),0 3px 0 1px var(--desk-well);margin-bottom:3px;padding:4px 14px;"
+    "min-height:34px;cursor:pointer}"
+    ".rh button#fclear:hover{background:var(--desk-accent-soft)}"
+    ".rh button#fclear:focus-visible{outline:3px solid var(--desk-accent);outline-offset:2px}"
+    ".rh .rh-fgroup>h2{font-size:var(--desk-size-head);margin:24px 0 8px}"
+    ".rh .rh-fgn{color:var(--desk-ink2);font-weight:400;margin-left:8px;font-size:13px}"
+    ".rh details.rh-fmore{margin:8px 0}"
     "@media (max-width:760px){.rh .rh-fwho{display:none}.rh .rh-fdds{position:relative;width:100%}"
     ".rh details.rh-fdd{position:static}.rh .rh-fpanel{right:0;min-width:0}"
-    ".rh .rh-fdds{gap:4px}.rh details.rh-fdd>summary{padding:3px 7px}.rh .rh-fpick:not(:empty){margin-left:3px;"
-    "padding:0 5px}.rh .rh-fbar{padding:6px 0;gap:4px 12px}}"
+    ".rh .rh-fdds{gap:4px}.rh details.rh-fdd>summary{display:flex;align-items:center;padding:3px 8px;min-height:40px}.rh button#fclear{min-height:40px}"
+    ".rh .rh-fpanel label{min-height:40px}.rh .rh-fpick:not(:empty){margin-left:3px;"
+    "padding:0 5px}.rh .rh-fbar{border-radius:20px;padding:8px 10px;gap:4px 12px}"
+    ".rh .rh-flib .rh-fitem{border-radius:22px;padding:12px 16px 10px}"
+    ".rh .rh-solo>.rh-blk>details>.rh-body,.rh .rh-p-find .rh-blk>details>.rh-body{border-radius:24px;padding:14px 16px}"
+    "}"
 )
 
 SCRIPT = """

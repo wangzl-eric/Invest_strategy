@@ -32,6 +32,11 @@ that way and takes the bill rate off the others). Nothing after :data:`END` is u
   (t above :data:`CLEAR`), 看得出有害 (below minus that) or 看不出来. Beside it the simple hurdle: a small position raises
   the pool's Sharpe ratio only if the newcomer's own Sharpe is above (its correlation with the pool) x (the pool's
   Sharpe): Benhamou & Guez 2018, arXiv:1807.09864, proposition 3, for weights that are never short.
+* **A closer look** (G293 follow-up, 2026-12-27): the basket without each strategy in turn over the same days
+  (:func:`without`, and how sure each gap in Sharpe is, :func:`sharpe_gap_error`), each calendar year (:func:`yearly`), the
+  three deepest falls with each strategy's part in points
+  that add up to the fall (:func:`deepest_falls` over :func:`parts`), and the months in which shares and bonds lost
+  money together (:func:`both_fell`). Descriptions of one basket: nothing is chosen by them.
 
 Everything is computed by formula: nothing is simulated or resampled (DX155, DX156). Everything is in sample.
 """
@@ -39,7 +44,7 @@ Everything is computed by formula: nothing is simulated or resampled (DX155, DX1
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Callable, Dict, Mapping, Optional, Sequence, Tuple
+from typing import Callable, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 
 import numpy as np
 import pandas as pd
@@ -644,3 +649,144 @@ def three_ticks(a: Added, limit: float) -> Tuple[bool, bool, bool]:
         with_ >= without and all(new >= old - SLACK for old, new in a.halves),
         float(a.after["sharpe"]) >= float(a.before["sharpe"]),
     )
+
+
+# ----------------------------------------------------------------------------- a closer look at one basket
+def parts(held: Basket) -> pd.DataFrame:
+    """Each strategy's part of the basket's return above cash, day by day, at the basket's target volatility: a row's
+    columns add up to the basket's return that day (``held.daily``)."""
+    return held.sleeves * (TARGET / held.vol_before)
+
+
+def sharpe_gap_error(a: pd.Series, b: pd.Series) -> float:
+    """One error of the gap between the Sharpe ratios of two books held over the same days.
+
+    Each month's return is set against its book's own volatility, the two are subtracted month by month, and the
+    Newey-West error of the mean of that difference is taken, times sqrt(12): the page's own way of saying how sure it is
+    (two of these errors either way). NaN where a book never moves.
+    """
+    months = monthly(pd.DataFrame({"a": a, "b": b}))
+    with np.errstate(divide="ignore", invalid="ignore"):
+        gap = (
+            months["a"] / months["a"].std() - months["b"] / months["b"].std()
+        ).to_numpy()
+    if not np.isfinite(gap).all():
+        return float("nan")
+    fit = ols_hac(gap, np.ones((len(gap), 1)), nw_lags(len(gap)))
+    return float(fit["se"][0] * np.sqrt(12))
+
+
+def without(
+    frame: pd.DataFrame, method: str, clocks: Clocks = None
+) -> Dict[str, Union[Basket, BasketError]]:
+    """The basket of the other strategies, for each column of ``frame`` in turn, sized by the same rule over the same
+    days as the basket of all of them; where the others cannot be held together, why. Nothing for one column alone.
+    """
+    out: Dict[str, Union[Basket, BasketError]] = {}
+    for name in frame.columns:
+        if len(frame.columns) < 2:
+            break
+        try:
+            out[name] = basket(frame.drop(columns=name), method, clocks)
+        except BasketError as exc:
+            out[name] = exc
+    return out
+
+
+def yearly(daily: pd.DataFrame) -> pd.DataFrame:
+    """Return of each calendar year, compounded; the first and the last may be part of a year."""
+    return (1.0 + daily).groupby(daily.index.year).prod() - 1.0
+
+
+@dataclass
+class Fall:
+    """One stretch below the old high: from the high to the low and back."""
+
+    start: pd.Timestamp  # the last day at the high it fell from
+    first: pd.Timestamp  # the first day below it
+    bottom: pd.Timestamp
+    back: Optional[pd.Timestamp]  # the first day back at the high; None: not yet
+    depth: float  # negative
+    shares: pd.Series  # each column's part of ``depth``; they add up to it
+    from_the_first_day: bool = False  # already falling on the first day: the high before it, if any, is not in these days
+
+
+def money_weighted(daily: pd.DataFrame) -> pd.Series:
+    """Each column's part of the compound return of the columns' sum over these days: a day's part is weighed by the
+    money held that day, so the parts add up to that return exactly."""
+    held = np.cumprod(np.r_[1.0, 1.0 + daily.sum(axis=1).to_numpy(float)])[:-1]
+    return pd.Series(
+        (daily.to_numpy(float) * held[:, None]).sum(axis=0), index=daily.columns
+    )
+
+
+def deepest_falls(daily: pd.DataFrame, most: int = 3) -> List[Fall]:
+    """The ``most`` deepest falls of the sum of the columns of ``daily``, deepest first.
+
+    A fall runs from a high to the first day back at it, so two falls never share a day; the money before the first day
+    counts as a high. A day's part of the fall is weighed by the money held that day, so the columns' shares add up to
+    the fall exactly.
+    """
+    total = daily.sum(axis=1).to_numpy(float)
+    worth = np.r_[1.0, np.cumprod(1.0 + total)]  # worth[k]: after k days
+    high = np.maximum.accumulate(worth)
+    under = worth < high * (1.0 - 1e-12)
+    begins = np.flatnonzero(under & ~np.r_[False, under[:-1]])  # the first day under
+    ends = np.flatnonzero(under & ~np.r_[under[1:], False])  # the last day under
+    found = []
+    for a, b in zip(begins, ends):
+        low = a + int(np.argmin(worth[a : b + 1] / high[a : b + 1]))
+        found.append(
+            (
+                worth[low] / high[low] - 1.0,
+                a - 1,
+                low,
+                b + 1 if b + 1 < len(worth) else None,
+            )
+        )
+    out = []
+    for depth, peak, low, back in sorted(found, key=lambda x: x[0])[:most]:
+        out.append(
+            Fall(
+                start=daily.index[max(peak - 1, 0)],
+                first=daily.index[peak],
+                bottom=daily.index[low - 1],
+                back=None if back is None else daily.index[back - 1],
+                depth=float(depth),
+                shares=money_weighted(daily.iloc[peak:low]),
+                from_the_first_day=bool(peak == 0),
+            )
+        )
+    return out
+
+
+def whole_months(days: pd.DatetimeIndex, sessions: pd.DatetimeIndex) -> pd.PeriodIndex:
+    """The calendar months that ``days`` (a run without holes) hold from their first session to their last.
+
+    ``sessions`` is the trading calendar: a month is whole where ``days`` start no later than its first session and end
+    no earlier than its last. The calendar's own last month is over only once the calendar reaches its last weekday.
+    """
+    by_month = pd.Series(sessions, index=sessions.to_period("M")).groupby(level=0)
+    first, last = by_month.min(), by_month.max()
+    months = days.to_period("M").unique()
+    months = months[months.isin(first.index)]
+    if sessions[-1] < sessions[-1] + pd.offsets.BMonthEnd(0):  # it stops mid month
+        months = months[months != sessions[-1].to_period("M")]
+    return months[
+        (first.loc[months].to_numpy() >= days[0])
+        & (last.loc[months].to_numpy() <= days[-1])
+    ]
+
+
+def both_fell(
+    days: pd.DatetimeIndex, stocks: pd.Series, bonds: pd.Series
+) -> pd.PeriodIndex:
+    """The whole calendar months of ``days`` in which shares and bonds both lost money (total returns, compounded).
+
+    A month that ``days`` hold only in part does not count: what fell in that part may have risen over the month.
+    """
+    taken = pd.DataFrame(
+        {"stocks": stocks.reindex(days), "bonds": bonds.reindex(days)}
+    ).fillna(0.0)
+    months = monthly(taken).loc[whole_months(days, stocks.index)]
+    return months.index[(months["stocks"] < 0) & (months["bonds"] < 0)]

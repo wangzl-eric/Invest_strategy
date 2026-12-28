@@ -1,0 +1,35 @@
+schema: second_reader/1
+readings:
+- author: G302 text agent
+  read_by: second reader A of 2026-12-27
+  'on': '2026-12-27'
+  words:
+    alpha_research/research/signals/dollar_trend_idea051/2026-11-12_IDEA-051_美元走弱非美跑赢_筛选.html:
+    - a7bfd64332
+    - eb1746df49
+    - 94734098e9
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 对照：等权一直拿着
+      answer: 日子、现金利息和成本一样。波动不一样，只买不卖空的波动是 9.38%，等权是 15.85%，所以只能比夏普：0.40 对 0.30。这个差距不能当成本事，因为去掉 2020 年以后是 0.30 对
+        0.28。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 只买不卖空，看跌就拿现金（12 月 27 日改正）
+      answer: 有一半时间拿现金，波动自然比等权小，这一点和信号准不准没有关系。这些基金长期上涨，只买不卖空本来就会赚一些。真正看信号的是吻合度，它是 −0.038。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 表里这两行已经换成按公布日重做的数：夏普 0.18 和 0.40。
+      answer: 去掉最好的 2020 年，按信号买卖的夏普从 0.18 降到 0.07，只买不卖空从 0.40 降到 0.30。页面没有写这一点。结论是不达标，去掉以后只会更弱，所以不影响结论。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: 旧账是：按信号买卖一年赚 4.23%，波动 15.85%，夏普 0.27
+      answer: 改正是看过结果以后做的，页面写了日期、原因和旧数。我另写了公布日历（下周一公布，遇假日顺延，再过一天才用），重做得到 2.80%、15.84%、0.18 和 3.72%、9.38%、0.40，和页面差不到
+        0.01 个百分点。改了以后变差，不是挑好看的。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 美元走弱之后，美国以外的资产跑赢。
+      answer: 这是想法，检验没有看到。页面说的原因是美元跌了海外借钱变松，这一步没有量过。要查需要海外银行和企业的美元借款，以及海外基金的资金进出。

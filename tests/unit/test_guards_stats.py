@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 from pathlib import Path
 from typing import Any, Dict, List
@@ -10,9 +11,11 @@ from typing import Any, Dict, List
 import numpy as np
 import pandas as pd
 import pytest
+import yaml
 
+from alpha_research.signals import evaluate as ev
 from knowledge.shared import guards
-from knowledge.shared.guards import Hit, Repo
+from knowledge.shared.guards import Hit, Repo, tied_books
 from knowledge.shared.guards.right_way import ACTED, acted, mean_t
 from knowledge.shared.guards.stats import GUARDS, LOOKS, RIGHT_T
 
@@ -240,3 +243,62 @@ def test_a_chinese_text_that_denies_its_look(tmp_path, words, refused):
     study = "knowledge/studies/2026-12-26_eda_x"
     files = {f"{study}/eda.md": f"# x\n\n{words}\n", f"{study}/p7_looks.json": [look()]}
     assert bool(hits(tmp_path, "E-06", files)) == refused
+
+
+# ------------------------------------------------------------------ E-17: equal scores at the last place (G302)
+
+
+def test_tied_names_share_the_places_that_are_left():
+    scores = pd.DataFrame(
+        {"A": [1.0, 3.0, 1.0], "B": [2.0, 2.0, 1.0], "C": [2.0, 1.0, np.nan]}
+    )
+    one = tied_books.share_equally(scores, 1)
+    assert one.to_numpy().tolist() == [[0, 0.5, 0.5], [1, 0, 0], [0.5, 0.5, 0]]
+    assert tied_books.at_the_cut(scores, 1).tolist() == [True, False, True]
+    two = tied_books.share_equally(scores, 2)
+    assert two.to_numpy().tolist() == [[0, 0.5, 0.5], [0.5, 0.5, 0], [0.5, 0.5, 0]]
+    assert not tied_books.at_the_cut(scores, 2).any()
+    # what the screen books today: nothing where two names tie for its one place (IDEA-017)
+    held = ev.long_only_book(scores, "cross_sectional", 3)[1]
+    assert held.sum(axis=1).tolist() == [0, 1, 0]
+
+
+RANKED = "scope: cross_sectional\n"
+REPORT = "<!-- research-pack fingerprint: a spec: 0123456789ab clock: 2025-03-25 -->\n"
+
+
+@pytest.mark.parametrize(
+    "record, faults, refused",
+    [
+        ("{}", "[]", "nobody counted"),
+        ("{book: top_1, at_the_cut: none}", "[]", ""),
+        ("{book: top_1, at_the_cut: 155 of 258}", "[]", "did not hold"),
+        ("{book: top_1, at_the_cut: some}", "[]", "did not hold"),
+        (
+            "{book: top_1, at_the_cut: some}",
+            "[{run: s_idea900@0123456789ab, corrected: {top_1: x.csv.gz}}]",
+            "",
+        ),
+    ],
+)
+def test_a_book_that_equal_scores_emptied_is_refused(tmp_path, record, faults, refused):
+    row = "" if record == "{}" else f"s_idea900@0123456789ab: {record}\n"
+    files = {
+        SPEC: RANKED,
+        str(Path(SPEC).with_name("report.md")): REPORT,
+        tied_books.RECORD: row,
+        tied_books.FAULTS: faults,
+    }
+    got = [h.what for h in hits(tmp_path, "E-17", files)]
+    assert [refused in w for w in got] == ([True] if refused else [])
+
+
+def test_the_committed_record_is_what_the_saved_runs_say():
+    data = Path(os.environ.get("IBKR_SHARED_ROOT", str(guards.ROOT))) / "data"
+    got = tied_books.saved(data)
+    if not got:
+        pytest.skip("the saved runs are not on this machine")
+    record = yaml.safe_load(
+        (guards.ROOT / tied_books.RECORD).read_text(encoding="utf-8")
+    )
+    assert got == record

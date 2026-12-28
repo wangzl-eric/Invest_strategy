@@ -89,6 +89,7 @@ def _replay(spec_path: Path, bundle=None) -> Dict[str, Any]:
             screen_native,
             screen_stage_items,
         )
+        from alpha_research.signals.evaluate import screen_rules_for
         from alpha_research.signals.screen import screen_checks
         from alpha_research.signals.spec import load_signal_manifest
         from alpha_research.signals.store import run_dir
@@ -121,6 +122,10 @@ def _replay(spec_path: Path, bundle=None) -> Dict[str, Any]:
             "tier": m.evidence_tier,
             "horizon": m.primary_horizon,
             "ideas": m.idea_ids,
+            # DX195: the rule set says whether the card's own earlier tries count at p = 1
+            "count_only_ids": (
+                m.idea_ids if screen_rules_for(m).own_tries == "count_only" else None
+            ),
             "store": store,
             "items": items,
             "battery": r.battery,
@@ -226,7 +231,13 @@ def rerun(spec_path: Path, *, ledger=None, bundle=None) -> Dict[str, Any]:
     ledger = ledger if ledger is not None else SignalLedger()
     fdr = {
         "available": True,
-        **ledger.bh_adjust(r["family"], r["spec_hash"], r["p"], r["n_trials"]),
+        **ledger.bh_adjust(
+            r["family"],
+            r["spec_hash"],
+            r["p"],
+            r["n_trials"],
+            count_only_ids=r.get("count_only_ids"),
+        ),
     }
     checks = r["checks"](fdr)
     verdict = "PASS" if all(c["passed"] for c in checks.values()) else "FAIL"
