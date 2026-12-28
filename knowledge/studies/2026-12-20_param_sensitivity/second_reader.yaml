@@ -1,0 +1,40 @@
+schema: second_reader/1
+readings:
+- author: 研究员 bond-state (G183)
+  read_by: 研究主管
+  'on': '2026-12-28'
+  words:
+    knowledge/studies/2026-12-20_param_sensitivity/parameter_sensitivity.html:
+    - 4a9ec9f333
+    - 8077694ea1
+    - e933232724
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if it is not?'
+      quote: 每条线都调到一年 10% 波动，好坏才比得了。
+      answer: 'Yes for the equal-share basket: same funds, same days, same cost rule, both at 10% volatility. SPY and 60/40
+        pay no costs, which helps them a little; the page says so. The reading does not hang on it: the page finds no skill
+        in the sector book (own part 0.26, standard error 0.33).'
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 连没有策略都不亮的灯，没亮就不能说明策略没问题。
+      answer: 'The share of the Sharpe ratio that is kept. A book that always holds shares keeps most of it at any setting,
+        because the shares earn it: the basket without a strategy keeps 96% (sector book) and 61% (old base book). The page
+        says this itself and calls both books out of the lamp''s reach.'
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 旧底仓动了 11 个数，夏普在 0.53 到 0.68，原来是 0.62。
+      answer: The page does not leave out a best year. It gives each half on its own. The worst setting keeps 80% in the
+        first half and 75% in the second for the old base book, 96% and 96% for the sector book, so the lamp stays dark
+        in both halves.
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page say so?
+      quote: 这是看过两本账以后才想到的，所以只是提议，还没有写进工具里的灯。
+      answer: The third state of the lamp and the line on what the basket keeps were added after both reads. The page says
+        so there and once more in table 7. The nine extra runs of the independent check are marked as added later too.
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 行业的好消息传得慢，涨过的还会涨一阵
+      answer: Table 1 gives this as the reason why the sector book might earn. Nothing on the page measures it. Earnings
+        revisions of each sector in the months after a strong rise would show it. The three episodes are marked as seen,
+        not tested.
