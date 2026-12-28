@@ -1,0 +1,132 @@
+{
+ "checked": "PR 367 at 868b8fec",
+ "kind": "post hoc re-run on the training years to 2021-12-31; real data, nothing simulated or resampled; no trial",
+ "verdict": "numbers clear; hold on one merge clash with PR 368 and one text point",
+ "rerun_of_the_tool": {
+  "rp_trend_book_v1": {
+   "values": 1095,
+   "different": [
+    "made (the run time)"
+   ]
+  },
+  "sector_rotation_v1": {
+   "values": 555,
+   "different": [
+    "made (the run time)"
+   ]
+  }
+ },
+ "tests": {
+  "on PR 367 alone": "22 passed",
+  "on top of PR 368 (fc234d38)": "4 failed, 18 passed",
+  "same, with the stand-in registry carrying its universe version": "22 passed"
+ },
+ "own_code": {
+  "rp_trend_book_v1": {
+   "window": [
+    "2005-12-01",
+    "2021-12-31",
+    4049
+   ],
+   "recorded_run": "d8cba4eb",
+   "recorded_weights": {
+    "days": 4112,
+    "largest_gap": 6.916689443414725e-14
+   },
+   "daily_returns_largest_gap": 4.999980768262066e-08,
+   "basket_largest_gap": 4.997563552485568e-08,
+   "table_numbers": 669,
+   "table_largest_gap": 3.7174616310451523e-09,
+   "sharpe": {
+    "chosen": 0.6186285128363881,
+    "lowest": 0.5290723083165932,
+    "highest": 0.681894577525574
+   },
+   "lowest_kept": 0.8552342760452746,
+   "basket_keeps": 0.6112679910588421,
+   "own_part": {
+    "chosen": 0.5101806968636812,
+    "lowest": 0.4178787588894923,
+    "se": 0.2494746270230273
+   },
+   "different_settings": 29,
+   "folds_winner_minus_chosen": [
+    -0.0115278003483954,
+    0.24375269127900107,
+    -0.006651004120482196,
+    -0.11266784072112368
+   ],
+   "halves_below_middle": 0.3142857142857143,
+   "dsr_ours": {
+    "page": 0.5844565663523107,
+    "same_luck_bar": 0.5844565663523116,
+    "textbook_luck_bar": 0.6608030157071609
+   },
+   "dsr_published": {
+    "page": 0.9836289487708894,
+    "same_luck_bar": 0.9836289487708894
+   },
+   "luck_bar_z": {
+    "repo": 2.263341723032316,
+    "textbook": 2.059379743666474
+   }
+  },
+  "sector_rotation_v1": {
+   "window": [
+    "2013-02-01",
+    "2021-12-31",
+    2246
+   ],
+   "recorded_run": "dbc75d7c",
+   "recorded_weights": {
+    "days": 2371,
+    "largest_gap": 5.551115123125783e-17
+   },
+   "daily_returns_largest_gap": 4.999947877688121e-08,
+   "basket_largest_gap": 4.996503701927557e-08,
+   "table_numbers": 369,
+   "table_largest_gap": 1.8017295554811907e-12,
+   "sharpe": {
+    "chosen": 0.8474085561207635,
+    "lowest": 0.8301170975592438,
+    "highest": 0.8658781487747473
+   },
+   "lowest_kept": 0.9795948973648839,
+   "basket_keeps": 0.9643150771999371,
+   "own_part": {
+    "chosen": 0.25886990305338214,
+    "lowest": 0.14657114536009686,
+    "se": 0.3349618869615317
+   },
+   "different_settings": 24,
+   "folds_winner_minus_chosen": [
+    -0.0029637841266759724
+   ],
+   "halves_below_middle": 0.7428571428571429,
+   "dsr_ours": {
+    "page": 0.6331389872283084,
+    "same_luck_bar": 0.6331389872283086,
+    "textbook_luck_bar": 0.703539864808706
+   },
+   "dsr_published": {
+    "page": 0.9918691411255149,
+    "same_luck_bar": 0.9918691411255149
+   },
+   "luck_bar_z": {
+    "repo": 2.1796297893710834,
+    "textbook": 1.9797731141609045
+   },
+   "score_weights_in_code": {
+    "momentum 0.5 x0": 0.8409009606260995,
+    "momentum 0.5 x0.5": 0.8456684592929077,
+    "momentum 0.5 x2": 0.8637271522363562,
+    "macro 0.3 x0": 0.8621820237622339,
+    "macro 0.3 x0.5": 0.8547689842242375,
+    "macro 0.3 x2": 0.8349261000428687,
+    "short-term 0.2 x0": 0.8425751084443637,
+    "short-term 0.2 x0.5": 0.8452975620174209,
+    "short-term 0.2 x2": 0.8532951908933191
+   }
+  }
+ }
+}

@@ -131,7 +131,7 @@ Two small things, not conditions: table 1 prints "−0.00%", and `less_exposure.
 
 ## 7. The recommendation stands without the simulations
 
-**By argument.** The old rule picks the months when stocks and bonds fell, then asks whether the position gained. Anything short stocks gains in
+**By argument.** The old rule picks the months in which the 60/40 mix lost money (wording corrected 2026-12-28), then asks whether the position gained. Anything short stocks gains in
 those months by construction. Only a comparison with the same beta removes that.
 
 **By real data** (1994–2011, G178 and section 9):

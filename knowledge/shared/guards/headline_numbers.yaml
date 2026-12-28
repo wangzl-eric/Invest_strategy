@@ -183,6 +183,9 @@ cards:
     P7-1: {"ic": 0.0058, "t": 0.79, "p": [0.214, 0.268], "from": "knowledge/studies/2026-12-13_eda_stress_gate/p7_looks.json"}
     P7-2: {"ic": -0.0024, "t": -0.07, "p": [0.528, 0.633], "from": "knowledge/studies/2026-12-13_eda_stress_gate/p7_looks.json"}
     P7-3: {"ic": 0.0268, "t": 0.9, "p": [0.183, 0.3], "from": "knowledge/studies/2026-12-13_eda_stress_gate/p7_looks.json"}
+  IDEA-092:
+    P7-1: {"ic": 0.0327, "t": 3.78, "p": [0.0, 0.0], "from": "knowledge/studies/2026-12-13_eda_real_yield_gate/p7_looks.json"}
+    P7-2: {"ic": -0.0307, "t": -1.98, "p": [0.976], "from": "knowledge/studies/2026-12-13_eda_real_yield_gate/p7_looks.json"}
   IDEA-093:
     P7-1: {"ic": -0.0078, "t": -1.08, "p": [0.861], "from": "knowledge/studies/2026-12-13_eda_liquidity_gate/p7_looks.json"}
     P7-2: {"ic": -0.0317, "t": -1.48, "p": [0.931], "from": "knowledge/studies/2026-12-13_eda_liquidity_gate/p7_looks.json"}

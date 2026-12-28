@@ -1,0 +1,189 @@
+[
+  {
+    "check": "data_suffice",
+    "link": "trace",
+    "implication": "positions, scale, price move and release day are there together in nearly every week",
+    "refuted_if": "below 0.80 over the ten years in two or more classes",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {},
+    "note": "",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "who_takes_the_other_side",
+    "link": "who",
+    "implication": "in clear weeks producers and merchants take most of what funds trade",
+    "refuted_if": "PM share below 0.5 over the whole period",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "PM": 0.5887933239857898,
+      "PM before 2018": 0.5872094442089537,
+      "PM from 2018": 0.5663325676675438,
+      "PM funds buying": 0.5823181697403813,
+      "PM funds selling": 0.5950138788111503,
+      "PM without grains": 0.5006370994246825,
+      "SD": 0.14990110135321824,
+      "OR": 0.23204148006820474,
+      "NR": 0.029264094592787233,
+      "pairs": 431
+    },
+    "note": "producers have less than half in energy, metals",
+    "error": null,
+    "seconds": 0.28
+  },
+  {
+    "check": "hurry_is_over",
+    "link": "trace",
+    "implication": "the funds have mostly finished when we would hold",
+    "refuted_if": "$C_2$ above 0.25 over the whole period",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "C2": 0.023253572750951152,
+      "C2 before 2018": 0.017316314738583326,
+      "C2 from 2018": 0.03854667421035499,
+      "C2 without grains": 0.02395553869817815,
+      "C1": 0.25288346476844736,
+      "C3": -0.043392054619959645,
+      "C4": -0.0300952167412908,
+      "pairs": 431
+    },
+    "note": "",
+    "error": null,
+    "seconds": 0.11
+  },
+  {
+    "check": "can_pay_cost",
+    "link": "returns",
+    "implication": "the published 0.30% is at least twice the cost of one round trip of the pair",
+    "refuted_if": "cost above 0.30% in 2018 to 2021",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {},
+    "note": "by class: energy holds, metals holds, grains undecided, livestock too few pairs; above the line for holding: grains; no spread was measured, so holds means not ruled out",
+    "error": null,
+    "seconds": 0.02
+  },
+  {
+    "check": "not_only_last_weeks_price",
+    "link": "failure:price_only",
+    "implication": "the position change says something the last five weeks of price do not",
+    "refuted_if": "$V$ above 0.8 over the whole period",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {},
+    "note": "the price of the last five weeks explains at most half of the position change, in the whole period and in both parts of it",
+    "error": null,
+    "seconds": 0.39
+  },
+  {
+    "check": "price_moves_with_funds",
+    "link": "pressure",
+    "implication": "the price moved the funds' way in the same week, so there is something to give back",
+    "refuted_if": "at most 50%",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {},
+    "note": "in most pairs the market the funds bought most rose more than the one they sold most",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "funds_keep_adding",
+    "link": "failure:news",
+    "implication": "if the change carried news, funds would still be adding after our exit",
+    "refuted_if": "at least 60%",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "same way": 0.4898476653859004,
+      "without grains": 0.49865867579908674,
+      "pairs": 431
+    },
+    "note": "",
+    "error": null,
+    "seconds": 0.11
+  },
+  {
+    "check": "hurry_in_violent_weeks",
+    "link": "failure:high_vol",
+    "implication": "the hurry is also over in violent weeks",
+    "refuted_if": "$C_2$ above 0.25 in violent weeks",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "C2 other weeks": 0.04551224091138792,
+      "violent weeks": 71,
+      "pairs": 33
+    },
+    "note": "too few pairs in every class",
+    "error": null,
+    "seconds": 0.11
+  },
+  {
+    "check": "funds_do_not_undo_in_week_1",
+    "link": "failure:over_early",
+    "implication": "funds are not already undoing the trade in the first week",
+    "refuted_if": "$C_1$ below -0.25",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "C1": 0.25288346476844736,
+      "without grains": 0.2485025301187318,
+      "pairs": 431
+    },
+    "note": "",
+    "error": null,
+    "seconds": 0.11
+  },
+  {
+    "check": "takers_since_2021",
+    "link": "failure:post_2021",
+    "implication": "producers still take most of it from 2021 on",
+    "refuted_if": "PM share below 0.5",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "PM": 0.5657546590146407,
+      "SD": 0.2116158511397177,
+      "OR": 0.22357304686273063,
+      "NR": -0.0009435570170890813,
+      "PM without grains": 0.39735048003368,
+      "pairs": 147
+    },
+    "note": "left out for fewer than 20 pairs: livestock",
+    "error": null,
+    "seconds": 0.27
+  },
+  {
+    "check": "enough_pairs_beside_a_heavy_lean",
+    "link": "failure:slow_lean",
+    "implication": "the part of the trade for which a payment was published happens often enough to be a habit",
+    "refuted_if": "fewer than 12 a year, four classes together",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "both a year": 5.785,
+      "one a year": 11.115,
+      "none a year": 11.115,
+      "both a year, old commercials": 5.59
+    },
+    "note": "",
+    "error": null,
+    "seconds": 0.01
+  }
+]

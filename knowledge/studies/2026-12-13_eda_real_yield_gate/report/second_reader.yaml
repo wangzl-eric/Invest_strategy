@@ -1,0 +1,54 @@
+schema: second_reader/1
+readings:
+- author: rf-team
+  read_by: Claude, second reading agent (G319)
+  'on': '2026-12-28'
+  words:
+    knowledge/studies/2026-12-13_eda_real_yield_gate/report/2026-12-13_IDEA-092_实际利率跳升撤债券_数据探索.html:
+    - 1925afee69
+    - 72151fe6d7
+    - db81fd8da8
+    knowledge/studies/2026-12-13_eda_real_yield_gate/findings.yaml:
+    - 25b3a3e15e
+    - c5bd242d08
+    - dc4dc2cef0
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 一直拿着，这些债券的夏普比率（每担一份波动多赚多少，已扣掉现金利息，没扣交易费）是 0.80；照规则进出只有 0.39。
+      answer: 大体公平：同样七只基金、同样的日子，两边都没扣交易费，比的是夏普，仓位大小不影响。不公平的地方偏向规则：扣掉一倍交易费平均每次亏 0.44%，三倍亏 0.49%，结论只会更坏。随机挪日期的那 2,000
+        次保留了同样的次数和长短，也公平。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 只有拖得长的跳升才赚得到钱，因为卖出后一个月内就结束的，买回价多半比卖出价高。
+      answer: 这一句是规则的写法决定的，不是市场的发现：要等利率不高于一个月前才买回，一个月内买回时利率自然比卖出时低。完全没有规律的利率也一样，一个月内结束的只有约 3% 能赚，全部算上约三成半能赚；真实的
+        26 次只有 4 次，比这还少。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 2020 年 3 月那一次亏了 5.6%，去掉它，平均每次仍然亏 0.20%。
+      answer: 去掉 2020 年 3 月，剩 25 次，只有 4 次卖对，平均每次亏 0.20%，方向不变，亏的大小少了一半。早年那一段靠少数几次：129 次里最好的 10 次占了全部收益的 86%。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: 给出这个想法的三段行情（2013、2018、2021 年）不算在内。
+      answer: 这三段是看过才有想法的，页面说了，也剔除了；加回去是 27 次、平均亏 0.28%，结论一样。1990 年这条分界是两次检验之后才划的，中文部分没有明说，英文部分把那几行标成了事后加的（post
+        hoc）。第二次不达标就关掉，是看数据之前定的。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 一个原因在央行。1990 年以前，报警之后一半的情况下央行接着抬高短期利率；2012 年以后只有六分之一。
+      answer: 次数是量过的，说它是原因是解释。随便挑一天，之后短期利率也抬高的比例，早年是 43%，2012 年以后是 11%，和报警之后的 49%、16% 差得不多，所以变的是央行加息的多少，不是报警更会预告。要坐实，得拿别的国家的国债看：央行常加息的年代报警赚钱，不加息的年代不赚。
+  again:
+  - 'on': '2026-12-28'
+    by: 研究主管
+    why: 'The second reader''s own sentences were put in: the early winning trips were large, not many; costs, the
+      split of the years and the untested idea said more clearly. No number changed.'
+    words:
+      knowledge/studies/2026-12-13_eda_real_yield_gate/report/2026-12-13_IDEA-092_实际利率跳升撤债券_数据探索.html:
+      - 1925afee69
+      - 22c0f5e65d
+      - 5cbafc12e2
+      knowledge/studies/2026-12-13_eda_real_yield_gate/findings.yaml:
+      - 25b3a3e15e
+      - 6809ba9f87
+      - dc4dc2cef0
