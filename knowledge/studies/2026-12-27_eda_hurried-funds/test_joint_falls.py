@@ -48,6 +48,24 @@ def test_both_fell_needs_both():
         jf.both_fell(r.where(r > 0))
 
 
+def test_returns_run_between_the_same_two_report_days():
+    days = pd.DatetimeIndex(
+        ["2013-08-27", "2013-09-03", "2013-09-10", "2013-09-17", "2013-09-24"]
+    )
+    close = pd.DataFrame(
+        {"SPY": [90.0, 100, 99, 105], "IEF": [100.0, 100, 99.5, 101]},
+        index=pd.DatetimeIndex(
+            ["2013-08-26", "2013-08-27", "2013-09-24", "2013-09-30"]
+        ),
+    )
+    r = jf.span_returns(close, days)
+    assert list(r.index) == [pd.Period("2013-09", "M")]
+    assert r.iloc[0].to_dict() == pytest.approx({"SPY": -0.01, "IEF": -0.005})
+    assert bool(jf.both_fell(r).iloc[0])
+    no_session = jf.span_returns(close.drop(pd.Timestamp("2013-08-27")), days)
+    assert no_session["SPY"].iloc[0] == pytest.approx(0.1)
+
+
 def test_what_producers_took():
     assert jf.taken_by(
         pd.DataFrame({"A": [-2.0]}), pd.DataFrame({"A": [1.5]})

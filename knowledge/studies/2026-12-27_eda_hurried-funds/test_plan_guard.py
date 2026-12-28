@@ -24,12 +24,22 @@ def _checks():
     return mod
 
 
-def test_notebook_shows_no_price_and_carries_no_output():
+def test_notebook_shows_no_number_of_a_price_row():
+    """The walkthrough carries outputs (2026-12-28); what stands beside a price row in them must be words."""
     text = (HERE / "eda.ipynb").read_text()
-    for word in ("close", "event_windows", "settle"):
-        assert word not in text, word
+    plan = (
+        HERE / "eda_plan.md"
+    ).read_text()  # the lines fixed beforehand may stand there
+    assert "event_windows" not in text
+    names = _checks().PRICE_ROWS + _checks().FILE_ROWS
     for cell in json.loads(text)["cells"]:
-        assert not cell.get("outputs"), cell["id"]
+        for line in json.dumps(cell.get("outputs", []), ensure_ascii=False).split(
+            "<tr"
+        ):
+            if any(n in line for n in names):
+                words = re.sub(r"<[^>]*>|&[a-z#0-9]+;|\\\\n", " ", line)
+                numbers = re.findall(r"\d+\.\d+|\d+(?= ?%)", words)
+                assert not [n for n in numbers if n not in plan], words[:300]
 
 
 def test_checks_are_the_rows_of_the_plan():

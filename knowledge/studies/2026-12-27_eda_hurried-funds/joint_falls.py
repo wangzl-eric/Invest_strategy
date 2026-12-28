@@ -1,7 +1,8 @@
 """What funds and producers did DURING the months in which SPY and IEF both fell (goal G315, joint_falls_plan.md).
 
 Written 2026-12-28 before any data run. No commodity price is read, and no position is set against a price that comes
-after it could be used: a month's change of positions stands beside the same month's returns.
+after it could be used: the change of positions between two report days stands beside the returns between the same two days
+(repaired 2026-12-28, see the last section of the plan).
 
     python knowledge/studies/2026-12-27_eda_hurried-funds/joint_falls.py     # writes tables/joint_falls.json
 """
@@ -130,8 +131,22 @@ def table(
     }
 
 
-def monthly_returns() -> pd.DataFrame:
-    """Calendar-month total returns of SPY and IEF, last session to last session, 2010-06 to 2021-12."""
+def span_returns(close: pd.DataFrame, days: pd.DatetimeIndex) -> pd.DataFrame:
+    """Per month, the return from the last positions day of the month before to the month's own last positions day.
+
+    These are the two dates between which the month's position changes happened. A day without a session takes the
+    last close before it. A month without an earlier report, or outside the prices, is left out.
+    """
+    last = pd.Series(days, index=days.to_period("M")).groupby(level=0).last()
+    at = close.reindex(close.index.union(pd.DatetimeIndex(last))).ffill().loc[last]
+    at.index = last.index
+    if not (last.index[1:] == last.index[:-1] + 1).all():
+        raise ValueError("a month without a report")
+    return at.pct_change(fill_method=None).iloc[1:]
+
+
+def closes() -> pd.DataFrame:
+    """Total-return index of SPY and IEF, 2010-05-20 to 2021-12-31."""
     from alpha_research.quant_data import research
 
     wide = research.load_wide(
@@ -144,8 +159,7 @@ def monthly_returns() -> pd.DataFrame:
     )["tr_index"]
     if wide.index.max() > pd.Timestamp(PRICES_TO):
         raise ValueError("a price after 2021 came through")
-    last = wide.groupby(wide.index.to_period("M")).last()
-    return last.pct_change(fill_method=None).loc[FIRST:LAST]
+    return wide
 
 
 def build() -> dict:
@@ -156,12 +170,13 @@ def build() -> dict:
     size = calc.usual_size(x)
     pm = calc.weekly_change(p.net["PM"], p.oi)
     fund, producer = month_changes(x, size), month_changes(pm, size)
+    days = p.days[(p.days >= PRICES_FROM) & (p.days <= PRICES_TO)]
     fund, producer = fund.loc[FIRST:LAST], producer.loc[FIRST:LAST]
     return table(
         fund,
         producer,
         calc.scaled(x, size),
-        both_fell(monthly_returns()),
+        both_fell(span_returns(closes(), days).loc[FIRST:LAST]),
         readers.CLASSES,
     )
 

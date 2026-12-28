@@ -22,3 +22,11 @@
 **What it cannot say.** Whether being on one side before the fall paid; whether it holds in 2022, the year with the most such months, which stays closed; and what happened before 2010-06.
 
 **Known answers.** Four reports with $x = -0.02$ each and a usual week of $0.02$: $Z = -0.08/(0.02 \cdot 2) = -2$. Changes $+0.02, -0.02, +0.02, -0.02$: $Z = 0$. A month with $Z=-2$ in which the producers' monthly change is $+1.5$ usual months: $a_{PM} = 0.75$. Returns SPY $-1\%$, IEF $-0.1\%$: joint fall. SPY $-1\%$, IEF $0\%$: not.
+
+## Repair of 2026-12-28, after the first run
+
+**What was wrong.** The changes of a month run from the last report of the month before to the last report of the month. The first run set them beside the returns of the *calendar* month. So up to a week of position changes came before the month's fall, and a week at its end had no positions beside it. The lead's word is that only the *during* half is open: the change between two report dates beside the shares and Treasuries between **the same two dates**. The first run did not keep to that.
+
+**What changes, written before the second run.** Only the mark. A month is a joint fall when SPY and IEF both lose from the close of the last positions day of the month before to the close of the month's own last positions day (on a day without a session, the last close before it). Positions, the line of 0.25, the three readings and the months read stay as they are. The numbers of the first run are kept in eda.md beside the new ones.
+
+**Known answers.** Positions days 27 August, 3, 10, 17 and 24 September, 1 October. September runs from the close of 27 August to the close of 24 September. SPY 100 on 27 August, 99 on 24 September and 105 on 30 September, IEF 100 and 99.5: a joint fall, although SPY gained over the calendar month. If 27 August had no session, the close of 26 August is used.
