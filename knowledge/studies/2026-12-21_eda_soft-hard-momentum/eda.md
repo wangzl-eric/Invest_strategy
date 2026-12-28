@@ -102,8 +102,8 @@ From the card, with what the data showed:
 - `qe_expanding` (central-bank buying lifts stocks whatever the data say): state on in 50% of 94 QE months; next-month SPY
   excess 1.19% with the state on against 0.92% off (45 and 47 months, to 2021): the cut cost money in QE months.
 - false alarms 2022-2025 (not measurable as a proxy): the state was on in 26 of 45 months; in 15 of the 20 with a
-  6-month outcome, activity momentum did fall afterwards. In activity terms these were not false alarms; their cost in
-  returns is the holdout's to say.
+  6-month outcome, activity momentum did fall afterwards, by any amount; by the 0.5 or more that the page calls a clear
+  fall, in 10. So in activity terms the answer depends on the line taken; their cost in returns is the holdout's to say.
 - New, from the data (observed, not tested): the state is mostly on in mid-cycle soft patches (2010-07 to 2012-07,
   2015-01 to 2016-06, 2018-06 to 2020-01) in which activity momentum fell little, if at all, six months later.
 
@@ -147,8 +147,8 @@ months where the 10-month trend still says hold (P7-3 t 1.64, p 0.050, BH 0.227;
 same family, not the card's spec as written.
 Concluded: 2026-12-21
 Lead decision: close (lead, 2026-12-27). Surveys do turn before the economy, but shares had usually fallen already: of
-the five times the rule came on before a real slowdown, the US stock fund was already 6.6% to 36.3% below its high in
-four. Over all months stocks were not paid for the cut (t -0.17). One version is left and is not carried forward: act
+the five times the rule came on before a real slowdown (2021-05, a fall from the post-COVID boom, is not counted), the
+US stock fund was already 6.6% to 36.3% below its high in four. Over all months stocks were not paid for the cut (t -0.17). One version is left and is not carried forward: act
 only in an uptrend. It was a check written before the data, became an idea only after its result was seen, and reads the
 same months; the evidence is weak once the tries are counted (t 1.64, p 0.050, 0.227 after counting). The research
 direction (`docs/plans/2026-12-24_research_direction/`) stops new switches for the base book. The idea can come back as
@@ -212,8 +212,8 @@ before onset, no return after each onset (that would be a fourth look):
   ($S$ from -0.24 to -2.08; the sixth, 2021-05, is the post-COVID base effect with $S$ = +2.69 and $H$ = +4.98), against
   7 of the 15 soft patches. The looks cannot be split further without a new look. The one split pre-declared,
   P7-3 (trend still up), is where the cut paid: 0.81 points per 21 sessions between months held and months cut. Since
-  P7-1 over all 246 months is about zero, the 63 months where the trend was already down must go the other way; that is
-  arithmetic on recorded looks, not a measured number.
+  P7-1 over all 246 months is about zero, the 63 months where the trend was already down very likely go the other way (the
+  share of state months is nearly the same in the two groups); it is inferred from recorded looks, not measured.
 - `/event-study` needs a saved run; an EDA has none (no backtest is allowed before the spec), so no episode chart.
 
 ### Scope comparison
@@ -261,5 +261,5 @@ It can serve a description of the economy; it says nothing about returns.
 - Which spells cost money and which saved it. Returns after each start were left unread on purpose.
 - Whether the effect inside uptrends comes from a few months or from many. Only the total is saved.
 - Whether anyone really waited for the activity data: there are no flows or positions.
-- Whether 2022 to 2025 were false alarms for stocks. In activity terms most were not: activity momentum was lower six
-  months later in 15 of the 20 state months that can be checked. No return after 2021 was read.
+- Whether 2022 to 2025 were false alarms for stocks. In activity terms it depends on the line: activity momentum was lower six
+  months later in 15 of the 20 state months that can be checked, and lower by 0.5 or more in 10. No return after 2021 was read.
