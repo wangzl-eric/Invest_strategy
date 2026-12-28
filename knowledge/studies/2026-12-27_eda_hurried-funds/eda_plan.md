@@ -266,6 +266,7 @@ For 061: $F=0.6$ with 30 episodes a year: still a fixed order. $F=0.3$ with 8: t
 | Numbers | Where they may stand |
 |---|---|
 | 5.1 to 5.4 and the pair counts of 5.6 (CFTC positions, release dates, weeks with VIX above or below 25) | may be committed |
+| *stricter since 2026-12-28 (goal G315):* counts and dates taken from the CME files (weeks with a price, missing sessions, the shares behind `data_suffice`) | **this Mac only** |
 | $L$ of $z$ or $q$ with $H$, $q$ and the funds' net position | may be committed |
 | 5.5 (both rows), carry, momentum and the joint share in 5.6, all of 5.7 | **this Mac only.** In the repo: the words holds, refuted or undecided (for cost also by class), and a sentence without a digit |
 | the end word and the line for IDEA-061 | may be committed |
@@ -317,3 +318,5 @@ They read the plan, the card and the release table, and computed nothing from po
 **The lead's release (2026-12-27, before any data run).** The plan is released for the data run as it stands. Questions 2 and 6 stay without a line that can stop the look: pure noise, or results already published, would pass any line there, so a line would only look like a test. The lines set by the author of this version (data suffice, IDEA-061's closing line, 12 pairs a year beside a heavy lean, 20 pairs for a class to count) are accepted and do not move after the first run. The worked examples of sections 3 and 5 become tests in this folder, and the code for the end word is written and tested, before the first data run. No price after the first usable session is read; the predictive look of section 8 stays closed until the owner says so.
 
 **One table added on 2026-12-28 (goal G315), before any data run:** what funds and producers did *during* the months in which shares and Treasuries both fell. Definitions, reading and known answers are in [joint_falls_plan.md](joint_falls_plan.md). It reads no commodity price, changes no line above and cannot change the end word.
+
+**After the first run (2026-12-28):** `hurry_in_violent_weeks` ended in an error, because no class has the 20 pairs of section 3 in weeks with VIX above 25. Its line did not move. The code now prints *undecided, too few pairs*. The row is a named one and cannot change the end word.

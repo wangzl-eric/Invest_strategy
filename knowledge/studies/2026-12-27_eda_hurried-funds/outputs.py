@@ -9,7 +9,7 @@ Two folders, two sources, and no third way:
 
 * ``tables/`` and ``end_word.json`` may be committed. They are made from ``context.public(ctx)``,
   which has no price part, and from the words of the rows.
-* ``data/`` holds every number made from a settle. Git ignores the folder. Its tables end in
+* ``data/`` holds every number made from a settle, and every count or date taken from the CME files. Git ignores the folder. Its tables end in
   ``.tsv`` on purpose: the shared walkthrough notebook (``eda notebook``, made again whenever a
   concluded ``eda.md`` is written) shows every ``.csv`` and ``.json`` of a study, those in ``data/``
   first, and is committed with what it shows. It does not pick up ``.tsv``.
@@ -41,6 +41,20 @@ class Place(NamedTuple):
 
 FOR_THE_REPO, THIS_MAC_ONLY = Place("tables", ".csv", ","), Place("data", ".tsv", "\t")
 END_WORD, RESULTS = "end_word.json", "eda_results.json"
+
+
+# Counts and dates taken from the CME files (goal G315): no settle, but made from licensed files.
+FILE_TABLES = ("complete_share", "missing_sessions")
+FILE_COLUMNS = ["weeks with a price", "sessions the files lack"]
+
+
+def apart(shown: Mapping[str, pd.DataFrame]) -> tuple[dict, dict]:
+    """The tables for the repo, and what of them stays on this Mac."""
+    repo = {k: v for k, v in shown.items() if k not in FILE_TABLES}
+    mac = {k: shown[k] for k in FILE_TABLES}
+    mac["price_files"] = repo["audit"][["market", *FILE_COLUMNS]]
+    repo["audit"] = repo["audit"].drop(columns=FILE_COLUMNS)
+    return repo, mac
 
 
 def write(tables: Mapping[str, pd.DataFrame], home: Path, place: Place) -> None:
@@ -85,8 +99,9 @@ def save(ctx: SimpleNamespace, home: Path) -> dict:
     results = run_checks(checks, ctx)
     same_as_saved(results, home)
     word = the_word(results, shown["speaking"])
-    write(local, home, THIS_MAC_ONLY)
-    write(shown, home, FOR_THE_REPO)
+    repo, mac = apart(shown)
+    write({**local, **mac}, home, THIS_MAC_ONLY)
+    write(repo, home, FOR_THE_REPO)
     (home / END_WORD).write_text(json.dumps(word, indent=2) + "\n")
     return word
 

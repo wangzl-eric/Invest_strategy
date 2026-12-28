@@ -144,6 +144,25 @@ def test_hurry_in_violent_weeks(monkeypatch):
     assert list(got.outcome.numbers.values()) == near([0.24, 0.11, 44, 120])
 
 
+def test_violent_weeks_with_too_few_pairs_in_every_class_say_so(monkeypatch):
+    right = {
+        (LEGS, "VIX above 25", "C2"): float("nan"),
+        (LEGS, "VIX at most 25", "C2"): 0.11,
+    }
+    table = lines(WAVES, right)
+    row = "hurry_in_violent_weeks"
+    table["left out"] = "energy metals grains"
+    # three classes left out and still no mean: an error, no word
+    with pytest.raises(AssertionError):
+        answer(row, monkeypatch, tables, "waves", table)
+    table["left out"] = "energy metals grains livestock"
+    got, _ = answer(row, monkeypatch, tables, "waves", table)
+    assert (
+        got.status == "undecided" and got.outcome.note == "too few pairs in every class"
+    )
+    assert "C2 violent" not in got.outcome.numbers
+
+
 def test_enough_pairs_beside_a_heavy_lean(monkeypatch):
     legs = (*tables.HEAVY.values(), tables.UNKNOWN)
     labels = {"lean of": ("producers", tables.OLD), "window": tables.PERIODS}
@@ -173,11 +192,7 @@ def test_data_suffice(monkeypatch):
     share.loc[share["reports of"] == "2016", "livestock"] = 0.81
     got, _ = answer("data_suffice", monkeypatch, tables, "complete_share", share)
     assert (got.status, got.outcome.note) == ("holds", "")
-    assert (
-        got.outcome.numbers["energy"] == 0.96
-        and got.outcome.numbers["energy, lowest year"] == 0.97
-    )
-    assert got.outcome.numbers["livestock, lowest year"] == 0.81
+    assert got.outcome.numbers == {}  # counted in the CME files: not for the repo
     share.loc[share["reports of"] == "2016", "livestock"] = 0.79
     got, _ = answer("data_suffice", monkeypatch, tables, "complete_share", share)
     assert got.status == "undecided" and got.outcome.note.endswith("livestock")

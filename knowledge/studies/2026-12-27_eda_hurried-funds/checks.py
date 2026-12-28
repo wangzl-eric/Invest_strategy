@@ -38,6 +38,9 @@ ROLE = {
 }
 # Rows made from exchange prices: no number and no digit of theirs is ever committed.
 PRICE_ROWS = ("not_only_last_weeks_price", "price_moves_with_funds", "can_pay_cost")
+FILE_ROWS = (
+    "data_suffice",
+)  # counts weeks in the CME files: its numbers stay on this Mac too (G315)
 
 
 def build_context():
@@ -115,10 +118,8 @@ def data_suffice(ctx):
     below = [
         c for c in ten.index if ten[c] < words.DATA_HOLDS or low[c] < words.DATA_LOW
     ]
-    numbers = {c: float(ten[c]) for c in ten.index}
-    numbers |= {f"{c}, lowest year": float(low[c]) for c in ten.index}
     note = f"below one of the two lines: {', '.join(below)}" if below else ""
-    return Outcome(words.data_suffice(ten.to_dict(), years), numbers, note)
+    return Outcome(words.data_suffice(ten.to_dict(), years), {}, note)
 
 
 def _taken(table, window="whole", side="both", taker="PM"):
@@ -233,6 +234,11 @@ def hurry_in_violent_weeks(ctx):
         "violent weeks": len(ctx.windows["VIX above 25"]),
         "pairs": _pairs(violent),
     }
+    if set(str(violent["left out"]).split()) == set(ctx.classes):
+        # First run, 2026-12-28: no class has the 20 pairs of plan section 3, so there is no mean to
+        # hold against the line. The line stays; the row says that these weeks are too few.
+        del numbers["C2 violent"]
+        return Outcome(words.UNDECIDED, numbers, "too few pairs in every class")
     return Outcome(
         words.hurry_in_violent_weeks(violent["mean"]), numbers, _left_out(violent)
     )

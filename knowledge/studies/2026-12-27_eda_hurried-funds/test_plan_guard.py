@@ -44,7 +44,7 @@ def test_price_rows_carry_no_number():
     path = HERE / "eda_results.json"
     if not path.exists():
         return
-    price = _checks().PRICE_ROWS
+    price = _checks().PRICE_ROWS + _checks().FILE_ROWS
     for row in json.loads(path.read_text()):
         if row.get("name", row.get("check")) in price:
             assert not row.get("numbers"), row

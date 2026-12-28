@@ -146,7 +146,9 @@ def test_every_row_gives_an_answer(results):
     assert [r.error for r in results if r.error] == []
     assert [r.check.name for r in results] == list(checks.ROLE)
     for r in results:
-        if r.check.name not in checks.PRICE_ROWS:
+        if r.check.name in checks.FILE_ROWS:
+            assert r.outcome.numbers == {}, r
+        elif r.check.name not in checks.PRICE_ROWS:
             assert (
                 r.outcome.numbers
                 and np.isfinite(list(r.outcome.numbers.values())).all()
@@ -162,7 +164,7 @@ def test_the_rows_show_what_the_made_up_world_was_built_with(results):
     assert numbers["takers_since_2021"]["PM"] == pytest.approx(0.6)
     status = {r.check.name: r.status for r in results}
     assert status["who_takes_the_other_side"] == status["takers_since_2021"] == "holds"
-    assert numbers["data_suffice"]["energy"] > 0.95
+    assert status["data_suffice"] == "holds"
 
 
 def test_a_pair_that_speaks_in_a_late_week_is_not_among_the_pairs(world):
@@ -261,7 +263,9 @@ def test_no_file_for_the_repo_changes_when_every_price_changes(world, saved, tmp
     assert word == other_word and set(one) == set(two)
     local = {f for f in one if f.startswith("data/")}
     names = {f"data/{n}.tsv" for n in checks.price_tables.all_tables(world)}
-    assert local == names and len(local) == 7
+    files = {f"data/{n}.tsv" for n in (*outputs.FILE_TABLES, "price_files")}
+    assert local == names | files and len(names) == 7
+    assert not [f for f in one if f.startswith("tables/") and b"files lack" in one[f]]
     for f in sorted(set(one) - local):
         assert one[f] == two[f], f
     for f in ("answers", "explained", "held_already", "cost", "cost_by_market"):
@@ -323,8 +327,8 @@ def test_git_ignores_the_folder_of_the_local_numbers():
 
 def test_the_folder_for_the_repo_holds_no_price_table(world):
     local = set(checks.price_tables.all_tables(world))
-    there = {p.stem for p in (HERE / outputs.FOR_THE_REPO.folder).glob("*")}
-    assert not there & local
+    there = {p.stem for p in (HERE / outputs.FOR_THE_REPO.folder).glob("*.csv")}
+    assert not there & (local | set(outputs.FILE_TABLES))
     assert there <= set(checks.tables.all_tables(context.public(world)))
 
 
