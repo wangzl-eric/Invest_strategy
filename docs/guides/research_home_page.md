@@ -885,8 +885,8 @@ free to leave for that reason, and the shelf says so.
   cannot be marked is shown nowhere beside others and its cover says why; `home check` counts them and fails when a
   screen's book beside others is not the marked series (skipped, with a line saying so, without the ledger). The marked series
   is cached in `data/at_close_cache` (`RESEARCH_AT_CLOSE_CACHE` moves it). The recorded numbers in a test's report stay
-  as recorded, booked from open to open; the pages say so once, in their details (`at_close.SAID`). The second
-  handbook's builder (`strategies/saved_basket_v1`) still passes the hours it froze.
+  as recorded, booked from open to open; the pages say so once, in their details (`at_close.SAID`). The second handbook
+  (`strategies/saved_basket_v1`) is built from the same marked series.
 - **All of the bill rate.** A screen recorded from screen rule set 4 on takes all of it itself (DTB3 / 252 a session), and
   nothing more comes off. A screen recorded before takes only 70% (DTB3 / 360; G6) off the books that owe it, which are all
   but the long-short one of a cross-sectional signal and the books of a futures run; reviews, conditions, M-020 and SPY give
