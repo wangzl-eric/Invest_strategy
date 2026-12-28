@@ -25,3 +25,21 @@
 - Files: `alpha_research/portfolio/`, `alpha_research/research_pack/home/`, `docs/guides/research_home_page.md`,
   `.gitignore`, `tests/`.
 - Status: IN PROGRESS (handbook and independent check open)
+
+### 2026-12-28 — G314: the second handbook rebuilt with the one ruler (DX218) (researcher session for the research lead)
+- Accounting on saved results only: no screen, review, look or variant, no record changed, no trial. The owner's list of
+  baskets was not written.
+- Sharpe ratio (interest on cash taken off), old to new: the saved basket 0.88 to 0.86, buy-only 0.81 to 0.78, 60/40
+  0.86 to 0.86. Deepest fall: -20.6% to -21.8%, -23.0% to -22.5%, -22.3% unchanged. The window ends 2025-03-24.
+- The conclusion stays "level with 60/40" for the saved basket (the gap is far inside one normal error) and "a little
+  lower" for buy-only. After the loan's interest both are below 60/40. Half and half with 60/40, buy-only, after the
+  loan is now a little below 60/40 (it was level).
+- The sentences on two hours, the basket page's other sizes and the request to fix that page are gone. The lead's box is
+  out of the page. The second reader's old record is kept as `second_reader_before_DX218.yaml`; nobody has recounted or
+  read the new page, so guard E-10 is red.
+- The two-clock leftovers are removed: `vol_times` and `vol_how` in `knowledge/shared/book_chart.py`, `Clocks` in
+  `alpha_research/portfolio/basket.py` and its one use in the home basket, with their tests.
+- Docs updated: the handbook's `README.md`, `docs/plans/2026-12-28_basket_handbook_plan.md` (sections 10 and 12).
+- Files: `alpha_research/research/strategies/saved_basket_v1/handbook/`, `knowledge/shared/book_chart.py`,
+  `alpha_research/portfolio/basket.py`, `alpha_research/research_pack/home/basket.py`, `tests/unit/`.
+- Status: IN PROGRESS (a second person's recount and reading of the handbook, and of the 36 books)

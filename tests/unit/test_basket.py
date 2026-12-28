@@ -228,11 +228,10 @@ def test_the_menu_starts_with_the_default_and_an_old_name_leads_to_it():
     assert set(bk.RENAMED) == set(bk.OLD) and not set(bk.OLD) & set(bk.WEIGHTINGS)
 
 
-@pytest.mark.parametrize("clocks", [None, {"a": "open", "b": "close"}])
-def test_a_book_and_its_mirror_leave_nothing_to_bring_to_ten_percent(clocks):
+def test_a_book_and_its_mirror_leave_nothing_to_bring_to_ten_percent():
     x = made_up(5, 0.6, 0.10)
     with pytest.raises(bk.BasketError, match="互相抵消"):
-        bk.basket(pd.DataFrame({"a": x, "b": -x}), "equal_vol", clocks)
+        bk.basket(pd.DataFrame({"a": x, "b": -x}), "equal_vol")
 
 
 def test_one_strategy_is_sized_by_its_own_past_and_a_flat_one_is_refused():
@@ -519,18 +518,6 @@ def test_half_a_day_apart_shows_in_days_not_in_months():
     out = bk.correlations(two_clocks())
     assert out["day"].values.at["close", "open"] == pytest.approx(0.5, abs=0.05)
     assert out["month"].values.at["close", "open"] > 0.9
-
-
-def test_a_basket_told_of_two_clocks_is_not_made_to_look_calm():
-    """Only the second handbook still says the hours (its frozen files hold two). Two copies of one strategy do not offset
-    at all: told the hours, the basket is as risky as each."""
-    f = two_clocks()
-    clocks = {"close": "close", "open": "open"}
-    fooled, right = bk.basket(f), bk.basket(f, clocks=clocks)
-    assert fooled.vol_before < 0.09 and fooled.vol_times == 1.0
-    assert right.vol_before == pytest.approx(0.10, rel=0.08)
-    assert right.vol_times == pytest.approx(right.vol_before / fooled.vol_before)
-    assert bk.basket(f, clocks=dict.fromkeys(f, "open")).vol_times == 1.0
 
 
 # ---------------------------------------------------------------- the three ticks (G293 section F)

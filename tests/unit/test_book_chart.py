@@ -515,49 +515,11 @@ def test_browser_scales_like_python_from_the_chosen_start(basis):
     assert out["y"][:41] == [1] * 41 and np.allclose(out["y"][40:], drawn["a"])
 
 
-@pytest.mark.skipif(not HAS_NODE, reason="node not installed")
-def test_a_mix_booked_at_different_hours_carries_its_own_volatility():
-    """``vol_times`` (G278): python and browser scale by it and read the Sharpe ratio at it; other books carry nothing."""
-    g, _ = uneven()
-    ys, dates = json.dumps(g["a"].tolist()), json.dumps(
-        [f"{d:%Y-%m-%d}" for d in g.index]
-    )
-    out = json.loads(
-        node(
-            f"const y={ys},s=BookChartCore.stats({dates},y,null,0,'excess',1.25);"
-            f"console.log(JSON.stringify([BookChartCore.atVol(y,null,0,'excess',{bc.TARGET_VOL},1.25).k,s.vol,s.sharpe]))"
-        )
-    )
-    plain, right = (bc.stats(g, vol_times=v).loc["a"] for v in (None, {"a": 1.25}))
-    assert right["vol"] == pytest.approx(1.25 * plain["vol"])
-    assert right["sharpe"] == pytest.approx(plain["sharpe"] / 1.25)
-    k = bc.at_volatility(g, vol_times={"a": 1.25})[1]["a"]
-    assert k == pytest.approx(bc.at_volatility(g)[1]["a"] / 1.25)
-    assert out == pytest.approx([k, right["vol"], right["sharpe"]], rel=1e-9)
-    two = specs()
-    two["a"].vol_times = 1.25
-    books = bc.payload(g.pct_change(fill_method=None).iloc[1:], two)["books"]
-    assert books[0]["vt"] == 1.25 and "vt" not in books[1]
-
-
-def test_the_notes_name_the_panels_there_are_and_a_mix_of_hours():
+def test_the_notes_name_the_panels_there_are():
     g, cash = uneven()
-    two = specs()
-    plain = bc.book_chart(g, two, kind="growth", cash=cash)
+    plain = bc.book_chart(g, specs(), kind="growth", cash=cash)
     assert "两块图和下面的表都从所选起点重算" in plain
     assert "；下：从最高点跌下来多少。" in plain and "中：" not in plain
-    assert "不同的时刻" not in plain
-    two["a"].vol_times = 1.25
-    mixed = bc.book_chart(g, two, kind="growth", cash=cash)
-    short = two["a"].name.split("：")[0]
-    assert f"没有计自相关；{short}里的几本账每天收在不同的时刻，它的年波动改按每月的相关算" in mixed
-    assert "折算的倍数取自整段，改了起点就是近似" in mixed
-    two["a"].vol_how = "把错开的半天也算进去了"
-    other = bc.book_chart(g, two, kind="growth", cash=cash)
-    assert "它的年波动把错开的半天也算进去了（折算的倍数取自整段" in other and "按每月的相关" not in other
-    two["b"].vol_times = 1.1
-    with pytest.raises(ValueError, match="one way of measuring"):
-        bc.book_chart(g, two, kind="growth", cash=cash)
 
 
 def test_the_switch_says_where_it_opens_and_refuses_without_cash():
@@ -716,24 +678,17 @@ def told(table: str) -> list:
 
 @pytest.mark.skipif(not HAS_NODE, reason="node not installed")
 def test_the_compact_table_says_what_the_full_one_says():
-    """The two forms have a table each. A mix booked at different hours is read at its own volatility in both (G278)."""
+    """The two forms have a table each."""
     g, cash = uneven()
-    sharpe = {}
-    for times in (1.0, 1.25):
-        two = specs()
-        two["b"].vol_times = times
-        full, small = (
-            told(
-                drawn_table(bc.book_chart(g, two, kind="growth", cash=cash, compact=c))
-            )
-            for c in (False, True)
+    full, small = (
+        told(
+            drawn_table(bc.book_chart(g, specs(), kind="growth", cash=cash, compact=c))
         )
-        assert len(small) == 2 and list(small[0])[:3] == ["账本", "夏普", "最大回撤"]
-        assert small == [{k: row[k] for k in small[0]} for row in full]
-        assert {row["每年波动"] for row in small} == {"10.0%"}  # the line itself too
-        sharpe[times] = float(small[1]["夏普"])
-    assert sharpe[1.25] == pytest.approx(sharpe[1.0] / 1.25, abs=0.01)
-    assert abs(sharpe[1.25] - sharpe[1.0]) > 0.1  # a table that forgot it would show
+        for c in (False, True)
+    )
+    assert len(small) == 2 and list(small[0])[:3] == ["账本", "夏普", "最大回撤"]
+    assert small == [{k: row[k] for k in small[0]} for row in full]
+    assert {row["每年波动"] for row in small} == {"10.0%"}  # the line itself too
 
 
 @pytest.mark.skipif(not HAS_NODE, reason="node not installed")

@@ -3223,7 +3223,7 @@ def four(*values):
 
 def held_of(daily: pd.Series):
     """A basket whose days are already at 10% volatility, as far as the block that reads it can tell."""
-    return SimpleNamespace(daily=daily, vol_times=1.0)
+    return SimpleNamespace(daily=daily)
 
 
 FLAT = four(

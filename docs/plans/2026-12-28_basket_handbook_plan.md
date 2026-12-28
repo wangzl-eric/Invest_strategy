@@ -220,6 +220,8 @@ spans, both betas, the loan both ways, the sizes of February 2018, 4.42 times th
 
 ## 10. One ruler for every book, 2026-12-28 (what the page shows)
 
+Superseded the same day by section 12 (DX218). Kept as the record of what was shown then.
+
 **Found** by the second person's program, written before they had seen mine. The basket tool measures the volatility of a basket whose strategies trade at different hours with each
 strategy's daily volatility and the correlations of their months (`_volatility` in `alpha_research/portfolio/basket.py`). 60/40 and the S&P 500 alone are measured by their days. So the
 basket and its rival stood on two rulers. By days, with the half day added that open and close trades share, the saved basket's "10%" line swings 10.68% a year, the buy-only one 9.91%.
@@ -288,3 +290,12 @@ size month by month, the basket's worst month and the error of the half and half
 
 The row of the small account in whole shares was computed again with the second person's sizing code: 0.850 and 0.770 on the one ruler, 0.871 and 0.743 on the basket page's. Without 016 the
 deepest fall is 23.07% with the history from 2006-09-06, the first common day of the six; from the five others' own first day (2006-05-08) it would be 23.20%.
+
+## 12. The ruler was replaced, 2026-12-28 (DX218)
+
+Every strategy's day is now marked at the close, and a volatility is one thing everywhere: the standard deviation of the
+daily returns above cash times the square root of 252. The ruler for two clocks of section 10 is gone, from the handbook
+and from the shared chart and basket modules. The page was rebuilt and every sentence with a number read again against
+`numbers.json`. With the interest on cash taken off the Sharpe ratio of the saved basket is 0.86 (was 0.88), the
+buy-only one 0.78 (was 0.81), 60/40 0.86; the window ends one session earlier, 2025-03-24. The numbers have not been
+recounted and the words have not been read by a second person.

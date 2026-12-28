@@ -879,14 +879,11 @@ def _covering(mkt: Optional[pd.Series], days: pd.DatetimeIndex) -> Optional[pd.S
 
 
 def _sold(
-    frame: pd.DataFrame,
-    replays: Dict[str, pd.Series],
-    method: str,
-    hours: bk.Clocks = None,  # the second handbook's only (bk.Clocks)
+    frame: pd.DataFrame, replays: Dict[str, pd.Series], method: str
 ) -> Tuple[bk.Basket, float]:
     """The basket with each replay in place of its book, and its Sharpe ratio."""
-    again = bk.basket(frame.assign(**replays), method, hours)
-    row = bk.numbers(again.daily.to_frame("it"), None, {"it": again.vol_times})
+    again = bk.basket(frame.assign(**replays), method)
+    row = bk.numbers(again.daily.to_frame("it"))
     return again, float(row.at["it", "sharpe"])
 
 

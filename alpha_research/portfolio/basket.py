@@ -41,7 +41,7 @@ Everything is computed by formula: nothing is simulated or resampled (DX155, DX1
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Callable, Dict, List, Mapping, Optional, Sequence, Tuple, Union
+from typing import Callable, Dict, List, Mapping, Optional, Tuple, Union
 
 import numpy as np
 import pandas as pd
@@ -64,10 +64,6 @@ MARKET_MISSING = 0.02  # futures trade on a few days the stock market is shut; m
 SLACK = 0.01  # how much deeper the deepest fall with a newcomer may be in one half of the years (owner's brief, G293)
 Z95 = 1.959964
 YEAR = np.sqrt(252)
-
-#: strategy -> the hour its day ends at. No page says it: only the second handbook (``saved_basket_v1/handbook``) still
-#: hands it to :func:`basket` and :func:`without`, for its frozen files of two hours; it goes with that handbook's rebuild
-Clocks = Optional[Mapping[str, str]]
 
 
 class BasketError(ValueError):
@@ -145,30 +141,18 @@ class Basket:
     times: pd.Series  # how many times its saved size each one is held in the last month
     most: pd.Series  # the most of any month
     vol_before: float  # what the volatility really was, before the last step to 10%: the target is 10%
-    vol_times: float  # that volatility over the one the days alone show: 1, but for the second handbook (Clocks)
     path: pd.DataFrame  # times, one row a month shown
     idle: pd.Series  # months each one had nothing to be sized by and was held at 0
     sleeves: pd.DataFrame  # each one's daily return times the size held, the days shown; ``daily`` adds them up
 
 
-def _one_clock(columns: Sequence[str], clocks: Clocks) -> bool:
-    return len({(clocks or {}).get(c, "") for c in columns}) <= 1
-
-
-def _volatility(
-    sleeves: pd.DataFrame, clocks: Clocks
-) -> Tuple[pd.Series, float, float]:
-    """(daily return of the sleeves together, its volatility a year, ``vol_times``). The volatility is the one the days
-    show (the branch for two :data:`Clocks` is the second handbook's)."""
+def _volatility(sleeves: pd.DataFrame) -> Tuple[pd.Series, float]:
+    """(daily return of the sleeves together, its volatility a year, read from the days)."""
     daily = sleeves.sum(axis=1)
-    by_days = vol = float(daily.std() * YEAR)
-    live = sleeves.loc[:, sleeves.std() > 1e-12]
-    if live.shape[1] > 1 and not _one_clock(live.columns, clocks):
-        size = live.std().to_numpy() * YEAR
-        vol = float(np.sqrt(max(size @ monthly(live).corr().to_numpy() @ size, 0.0)))
-    if not min(by_days, vol) > 1e-6:
+    vol = float(daily.std() * YEAR)
+    if not vol > 1e-6:
         raise BasketError("这几条正好互相抵消，合起来没有波动，没法调到 10%")
-    return daily, vol, vol / by_days
+    return daily, vol
 
 
 def _shrunk(x: np.ndarray) -> np.ndarray:
@@ -220,12 +204,11 @@ def _made(
     weights: pd.Series,
     risk: pd.Series,
     idle: pd.Series,
-    clocks: Clocks,
 ) -> Basket:
     """The basket that holds ``path`` (times its saved size, a row a month) over the days of ``frame``."""
     held = path.reindex(frame.index.to_period("M")).set_axis(frame.index)
     sleeves = frame * held
-    daily, vol, times = _volatility(sleeves, clocks)
+    daily, vol = _volatility(sleeves)
     return Basket(
         daily=daily * (TARGET / vol),
         weights=weights,
@@ -233,7 +216,6 @@ def _made(
         times=path.iloc[-1],
         most=path.max(),
         vol_before=vol,
-        vol_times=times,
         path=path,
         idle=idle,
         sleeves=sleeves,
@@ -265,7 +247,7 @@ def _trailing_volatility(r: np.ndarray, first: np.ndarray) -> np.ndarray:
     return np.sqrt(np.maximum(q - s * s / n, 0.0) / (n - 1)) * YEAR
 
 
-def basket(frame: pd.DataFrame, method: str = DEFAULT, clocks: Clocks = None) -> Basket:
+def basket(frame: pd.DataFrame, method: str = DEFAULT) -> Basket:
     """The strategies of an aligned ``frame`` held together, sized month by month from what was known at the month end
     before (see the module docstring). ``frame`` keeps the first :data:`WINDOW` months only to size the month after them.
 
@@ -310,7 +292,6 @@ def basket(frame: pd.DataFrame, method: str = DEFAULT, clocks: Clocks = None) ->
         pd.Series(share, index=names),
         pd.Series(part, index=names),
         pd.Series(idle, index=names),
-        clocks,
     )
 
 
@@ -331,7 +312,6 @@ def hindsight(frame: pd.DataFrame, method: str = DEFAULT) -> Basket:
         pd.Series(share, index=frame.columns),
         pd.Series(part, index=frame.columns),
         pd.Series(0, index=frame.columns),
-        None,
     )
 
 
@@ -348,11 +328,7 @@ def _bad(market_months: pd.Series) -> pd.Series:
     return market_months <= market_months.quantile(WORST_SHARE)
 
 
-def numbers(
-    daily: pd.DataFrame,
-    market: Optional[pd.Series] = None,
-    vol_times: Optional[Mapping[str, float]] = None,
-) -> pd.DataFrame:
+def numbers(daily: pd.DataFrame, market: Optional[pd.Series] = None) -> pd.DataFrame:
     """One row per column of ``daily`` (returns above cash): the shared chart's own table, and three read on months.
 
     ``cagr`` is the compound return a year above cash; ``worst_when`` the worst month; ``beta`` the beta to ``market`` and
@@ -360,9 +336,7 @@ def numbers(
     """
     from knowledge.shared.book_chart import stats, to_growth
 
-    out = stats(
-        to_growth(daily), excess=list(daily.columns), vol_times=vol_times
-    ).astype(float)
+    out = stats(to_growth(daily), excess=list(daily.columns)).astype(float)
     months = monthly(daily)
     out["beta"] = out["bad"] = np.nan
     if market is not None:
@@ -535,7 +509,7 @@ def _deepest(held: Basket, days: slice) -> float:
     """The deepest fall of a basket over a stretch of its days, that stretch put at 10% volatility on its own."""
     from knowledge.shared.book_chart import drawdown, to_growth
 
-    daily, vol, _ = _volatility(held.sleeves.iloc[days], None)
+    daily, vol = _volatility(held.sleeves.iloc[days])
     return float(drawdown(to_growth((daily * (TARGET / vol)).to_frame("x")))["x"].min())
 
 
@@ -649,9 +623,7 @@ def sharpe_gap_error(a: pd.Series, b: pd.Series) -> float:
     return float(fit["se"][0] * np.sqrt(12))
 
 
-def without(
-    frame: pd.DataFrame, method: str, clocks: Clocks = None
-) -> Dict[str, Union[Basket, BasketError]]:
+def without(frame: pd.DataFrame, method: str) -> Dict[str, Union[Basket, BasketError]]:
     """The basket of the other strategies, for each column of ``frame`` in turn, sized by the same rule over the same
     days as the basket of all of them; where the others cannot be held together, why. Nothing for one column alone.
     """
@@ -660,7 +632,7 @@ def without(
         if len(frame.columns) < 2:
             break
         try:
-            out[name] = basket(frame.drop(columns=name), method, clocks)
+            out[name] = basket(frame.drop(columns=name), method)
         except BasketError as exc:
             out[name] = exc
     return out
