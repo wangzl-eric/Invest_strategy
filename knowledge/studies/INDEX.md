@@ -7,6 +7,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [EDA: the dollar as the safe part when shares and Treasuries move together](2026-12-28_eda_dollar-safe-asset/) | 2026-12-28 | complete | 2025-09-30 | [eda.md](2026-12-28_eda_dollar-safe-asset/eda.md) | [IDEA-119](../reports/IDEAS.md#idea-119) |
+| [EDA: a market state read at every close, from many assets](2026-12-28_eda_market-state/) | 2026-12-28 | active | 2025-09-30 | [eda_plan.md](2026-12-28_eda_market-state/eda_plan.md) | [IDEA-120](../reports/IDEAS.md#idea-120) |
 | [G311: every recorded backtest once more with today's method](2026-12-27_rerun_all/) | 2026-12-27 | complete | 2026-06-11 (override) | [2026-12-28_全部策略_按现在的方法重跑_复核.html](2026-12-27_rerun_all/2026-12-28_全部策略_按现在的方法重跑_复核.html) | — |
 | [EDA: IDEA-098, bonds of different countries against each other, carry alone, no net duration](2026-12-24_eda_country-bond-carry/) | 2026-12-24 | complete | 2025-09-30 | [2026-12-24_IDEA-098_各国国债互比_数据探索.html](2026-12-24_eda_country-bond-carry/2026-12-24_IDEA-098_各国国债互比_数据探索.html) | [IDEA-098](../reports/IDEAS.md#idea-098) |
 | [EDA: foreign instead of US shares after a dollar fall](2026-12-24_eda_dollar-fall-foreign-stocks/) | 2026-12-24 | complete | 2021-12-31 | [2026-12-24_IDEA-116_美元跌后买外国股票_数据探索.html](2026-12-24_eda_dollar-fall-foreign-stocks/2026-12-24_IDEA-116_美元跌后买外国股票_数据探索.html) | [IDEA-116](../reports/IDEAS.md#idea-116) |
@@ -128,6 +129,19 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | 10-year Treasury yield and three-month bill rate: returns to 2005-12, only dates counted from 2006 on | lake `fred/macro/global/native` | signed-off |
 | after the stop, on years already seen: 7-10 year Treasury fund | lake `yfinance/bars/etf_us/1d` | signed-off |
 | after the stop, on years already seen: broad dollar index, Fed funds rate, consumer prices | lake `fred/macro/global/native` | signed-off |
+
+## EDA: a market state read at every close, from many assets
+
+`2026-12-28_eda_market-state` · active · data to 2025-09-30
+
+- **Question**: Do a fast and a slow trend, read at every close and averaged over several assets, take 60/40 out of its falls in time, and better than holding the same smaller amount all the time?
+- **Verdict**: —
+- **Next step**: two programs, then one table without returns; the three looks wait for a written release
+
+| Input | From | Check |
+|---|---|---|
+| two legs and three more witnesses: open, close and total-return index | lake `yfinance/bars/etf_us/1d` | signed-off |
+| three-month bill rate; 10-year yield only for look 3 | lake `fred/macro/global/native` | signed-off |
 
 ## G311: every recorded backtest once more with today's method
 

@@ -1,0 +1,27 @@
+id: 2026-12-28_eda_market-state
+date: 2026-12-28
+title: "EDA: a market state read at every close, from many assets"
+question: "Do a fast and a slow trend, read at every close and averaged over several assets, take 60/40 out of its falls in time, and better than holding the same smaller amount all the time?"
+status: active
+kind: eda
+card: IDEA-120
+data_cutoff: 2025-09-30
+inputs:
+  - name: "two legs and three more witnesses: open, close and total-return index"
+    dataset: yfinance/bars/etf_us/1d
+    series: [SPY, IEF, HYG, GSG, GLD]
+    read_from: 1993-01-29
+    read_to: 2021-12-31
+    frequency: [daily]
+    check: signed-off
+  - name: "three-month bill rate; 10-year yield only for look 3"
+    dataset: fred/macro/global/native
+    series: [DTB3, DGS10]
+    read_from: 1993-01-01
+    read_to: 2021-12-31
+    frequency: [daily]
+    check: signed-off
+report: eda_plan.md
+ideas: [IDEA-120]
+verdict: ""
+next_step: "two programs, then one table without returns; the three looks wait for a written release"
