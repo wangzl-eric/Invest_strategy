@@ -589,6 +589,41 @@ def test_gate_accepts_looks_inside_the_training_period(tmp_path, monkeypatch, te
     assert details[f"2 predictive look(s), ledger = {PR.LOOKS_FILE} = eda.md"] == "ok"
 
 
+def test_gate_holds_a_look_recorded_under_another_family(
+    tmp_path, monkeypatch, test_db
+):
+    # 2026-12-28: both looks of IDEA-120 went into the ledger as macro_regime, the card says ts_momentum
+    gate, ideas = _eda_folder(tmp_path, monkeypatch, n_looks=1)
+    ledger = SignalLedger(session=test_db)
+    _ledger_look(ledger, "P7-1", "2021-12-31")  # defensive_vol
+
+    def family_lines():
+        found = gate("IDEA-070", ledger=ledger, ideas=ideas)["findings"]
+        return [
+            (f["result"], f["detail"]) for f in found if "card's family" in f["detail"]
+        ]
+
+    right = ideas.read_text()
+    assert "family `defensive_vol`" in right
+    assert [r for r, _ in family_lines()] == ["ok"]
+    ideas.write_text(right.replace("family `defensive_vol`", "family `ts_momentum`"))
+    ((result, detail),) = family_lines()
+    assert result == "hold"
+    assert "(ts_momentum)" in detail and "eda:IDEA-070:P7-1 (defensive_vol)" in detail
+    ideas.write_text(right.replace("family `defensive_vol`", ""))  # no family at all
+    assert [r for r, _ in family_lines()] == ["hold"]
+
+
+def test_only_the_two_recorded_rows_of_idea_120_are_let_through():
+    ids = ["eda:IDEA-120:P7-1", "eda:IDEA-120:P7-2", "eda:IDEA-120:P7-3"]
+    rows = pd.DataFrame({"signal_id": ids, "family": "macro_regime"})
+    assert list(PR.wrong_family(rows, "ts_momentum")["signal_id"]) == ids[2:]
+    # the exception holds the word it was given for, not any other
+    rows["family"] = "carry"
+    assert list(PR.wrong_family(rows, "ts_momentum")["signal_id"]) == ids
+    assert sorted(PR.KNOWN_FAMILY) == ids[:2]
+
+
 # ------------------------------------------------------------------ scaffold + registry
 
 

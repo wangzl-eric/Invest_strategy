@@ -1,0 +1,62 @@
+{
+ "SPY": {
+  "first session": "1993-01-29",
+  "last session": "2021-12-31",
+  "missing sessions": 0,
+  "closes equal to the day before": 60,
+  "longest run of equal closes": 2,
+  "days beyond 8 of its own sigma": [
+   "2007-02-27"
+  ],
+  "open equal to 0 or below": 0
+ },
+ "HYG": {
+  "first session": "2007-04-11",
+  "last session": "2021-12-31",
+  "missing sessions": 0,
+  "closes equal to the day before": 61,
+  "longest run of equal closes": 2,
+  "days beyond 8 of its own sigma": [
+   "2008-09-15"
+  ],
+  "open equal to 0 or below": 0
+ },
+ "GSG": {
+  "first session": "2006-07-21",
+  "last session": "2021-12-31",
+  "missing sessions": 0,
+  "closes equal to the day before": 67,
+  "longest run of equal closes": 1,
+  "days beyond 8 of its own sigma": [],
+  "open equal to 0 or below": 0
+ },
+ "IEF": {
+  "first session": "2002-07-30",
+  "last session": "2021-12-31",
+  "missing sessions": 0,
+  "closes equal to the day before": 51,
+  "longest run of equal closes": 2,
+  "days beyond 8 of its own sigma": [],
+  "open equal to 0 or below": 0
+ },
+ "GLD": {
+  "first session": "2004-11-18",
+  "last session": "2021-12-31",
+  "missing sessions": 0,
+  "closes equal to the day before": 19,
+  "longest run of equal closes": 1,
+  "days beyond 8 of its own sigma": [],
+  "open equal to 0 or below": 0
+ },
+ "bill rate, % a year, 2006-08 to 2021-12": {
+  "lowest": -0.05,
+  "highest": 5.05,
+  "blank": 0
+ },
+ "one Z by hand": {
+  "day": "2015-06-30",
+  "state": "shares, fast, three witnesses",
+  "by hand": -0.845347,
+  "program": -0.845347
+ }
+}

@@ -8,6 +8,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|---|---|---|
 | [EDA: the dollar as the safe part when shares and Treasuries move together](2026-12-28_eda_dollar-safe-asset/) | 2026-12-28 | complete | 2025-09-30 | [eda.md](2026-12-28_eda_dollar-safe-asset/eda.md) | [IDEA-119](../reports/IDEAS.md#idea-119) |
 | [EDA: four commodity premia in one book](2026-12-28_eda_four-commodity-premia/) | 2026-12-28 | active | 2025-09-30 | [eda.md](2026-12-28_eda_four-commodity-premia/eda.md) | [IDEA-118](../reports/IDEAS.md#idea-118) |
+| [EDA: a market state read at every close, from many assets](2026-12-28_eda_market-state/) | 2026-12-28 | complete | 2025-09-30 | [eda.md](2026-12-28_eda_market-state/eda.md) | [IDEA-120](../reports/IDEAS.md#idea-120) |
 | [EDA: do hurried funds pay commodity hedgers](2026-12-27_eda_hurried-funds/) | 2026-12-27 | active | 2025-09-30 | [eda.md](2026-12-27_eda_hurried-funds/eda.md) | [IDEA-117](../reports/IDEAS.md#idea-117) |
 | [G311: every recorded backtest once more with today's method](2026-12-27_rerun_all/) | 2026-12-27 | complete | 2026-06-11 (override) | [2026-12-28_全部策略_按现在的方法重跑_复核.html](2026-12-27_rerun_all/2026-12-28_全部策略_按现在的方法重跑_复核.html) | — |
 | [EDA: IDEA-098, bonds of different countries against each other, carry alone, no net duration](2026-12-24_eda_country-bond-carry/) | 2026-12-24 | complete | 2025-09-30 | [2026-12-24_IDEA-098_各国国债互比_数据探索.html](2026-12-24_eda_country-bond-carry/2026-12-24_IDEA-098_各国国债互比_数据探索.html) | [IDEA-098](../reports/IDEAS.md#idea-098) |
@@ -150,6 +151,19 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | SPY and IEF total return: SPY marks joint falls, IEF only checks the par bond | lake `yfinance/bars/etf_us/1d` | signed-off |
 | CME daily futures chain, 8 roots: read for daily against weekly skew; the second test only on its own release | lake `databento/futures_chain/cme/1d` | signed-off |
 | CME daily futures chain, 11 roots: as above | lake `databento/futures_chain/cme_ext/1d` | signed-off |
+
+## EDA: a market state read at every close, from many assets
+
+`2026-12-28_eda_market-state` · complete · data to 2025-09-30
+
+- **Question**: Do a fast and a slow trend, read at every close and averaged over several assets, take 60/40 out of its falls in time, and better than holding the same smaller amount all the time?
+- **Verdict**: Look 1 is a no by line 6 of the plan: 60/40 with each leg cut on its own daily trend beats its fixed mix (Sharpe above cash 0.816 against 0.699, 2006-08 to 2021-12), but without the fall that begins on 2008-08-28 it is below a mix that only holds less on noisy days (0.855 against 0.870). The pressure link is refuted too. The many-asset version misses the same line and is a hint only. Not shown is not the same as shown to be useless: the gap is small against luck.
+- **Next step**: closed 2026-12-28. Look 3 was not run: the returns of 1994 to 2006 stay unread on this card
+
+| Input | From | Check |
+|---|---|---|
+| two legs and three more witnesses: open, close and total-return index | lake `yfinance/bars/etf_us/1d` | signed-off |
+| three-month bill rate; 10-year yield only for look 3 | lake `fred/macro/global/native` | signed-off |
 
 ## EDA: do hurried funds pay commodity hedgers
 
