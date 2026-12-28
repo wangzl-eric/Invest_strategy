@@ -585,7 +585,13 @@ def test_text_and_links_can_be_read_on_white():
 
 def test_no_css_variable_is_set_or_read():
     """Old pages define --ink and --soft of their own: a band that set them turned one of their boxes dark."""
-    css = layer._STYLE + layer._WORDS + layer._DESK + page_look._CSS
+    css = (
+        layer._STYLE
+        + layer._WORDS
+        + layer._DESK
+        + page_look._CSS
+        + page_look._SHEET_CSS
+    )
     css += "".join(f".band{{background:{x.ground}}}" for x in page_look.LOOKS.values())
     assert not re.search(r"(?<![\w-])--[\w-]+\s*:", css)
     assert "var(" not in css

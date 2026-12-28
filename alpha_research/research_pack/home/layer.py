@@ -437,7 +437,9 @@ def dressed(
     head += f"<style>{style}</style>"
     line = f"{k.is_}；{k.isnt}。" if k.isnt else f"{k.is_}。"
     label = f"{card} {short}".strip()
-    band = page_look.band(k.key, k.zh, line, card, label, day, doors, note, find)
+    band = page_look.band(
+        k.key, k.zh, line, card, label, day, doors, note, find, sheet=desk
+    )
     mark = "document.documentElement.classList.add('rp')"
     script = _SCRIPT
     if own:

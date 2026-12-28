@@ -417,7 +417,7 @@ _CSS = """
 :host{display:block;font-family:%(font)s;-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
 .edge{position:fixed;left:0;top:0;bottom:0;width:8px;z-index:2147483000}
-.band{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,380px);grid-template-rows:auto auto;column-gap:18px;row-gap:3px;padding:10px 32px 11px 40px}
+.band{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,380px);grid-template-rows:auto auto;column-gap:18px;row-gap:3px;padding:10px 28px 11px 36px}
 .sign{grid-column:3;grid-row:1/-1;width:100%%;height:100%%;max-height:92px;align-self:center}
 p{margin:0}
 a{color:inherit;text-underline-offset:3px}
@@ -437,13 +437,13 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 .say{grid-column:1/3;font-size:15px;line-height:1.6;margin-top:4px}
 .say a{display:inline-block;padding:1px 0;font-weight:600}
 /* the words of the band start where the page under it starts (G294) */
-@media (min-width:%(from)spx){.band{padding-left:%(gutter)s;padding-right:%(gutter)s}}
+@media (min-width:%(from)spx){.band{padding-left:max(36px,%(gutter)s);padding-right:max(28px,%(gutter)s)}}
 @media (max-width:760px){
  .edge{width:6px}
- .band{grid-template-columns:auto minmax(0,1fr);grid-template-rows:none;column-gap:14px;padding:10px 14px 12px 16px}
+ .band{grid-template-columns:auto minmax(0,1fr);grid-template-rows:none;column-gap:14px;padding:10px 14px 12px 20px}
  .head{display:contents}
  .way,.pair,.is,.say{grid-column:1/-1}
- .way{grid-row:1;row-gap:6px}
+ .way{grid-row:1}
  .kind{grid-row:2;font-size:28px}
  .sign{grid-column:2;grid-row:2;height:42px}
  .is{grid-row:3;font-size:14px;padding:0}
@@ -452,6 +452,13 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 }
 @media print{.edge{position:absolute}}
 """
+#: the band over such a sheet (``band(sheet=True)``), on top of the style above, which stays as it is: the builders of the
+#: handbooks write that one into their saved pages
+_SHEET_CSS = (
+    ".band{padding:10px 32px 11px 40px}"
+    f"@media (min-width:{WIDE_FROM}px){{.band{{padding-left:{BAND_GUTTER};padding-right:{BAND_GUTTER}}}}}"
+    "@media (max-width:760px){.band{padding:10px 14px 12px 16px}.way{row-gap:6px}}"
+)
 
 
 def _door(kind: str, name: str, href: str) -> str:
@@ -474,13 +481,15 @@ def band(
     doors: Sequence[Tuple[str, str, str]] = (),
     note: str = "",
     find: str = "",
+    sheet: bool = False,
 ) -> str:
     """The band, as HTML for the top of the body.
 
     ``name`` and ``about`` are the kind's words; ``card`` and ``card_label`` make the way to the card's thread; ``doors``
     are the card's other pages as (kind key, kind name, address); ``note`` is one more line of trusted HTML; ``find`` is
-    the address of the server's search for a card, '' for a page no server answers (G272). It sits in a shadow root: no
-    rule of the page reaches it and none of its own leaks out.
+    the address of the server's search for a card, '' for a page no server answers (G272); ``sheet`` spaces the band for
+    the sheet under it (look B over a saved page). It sits in a shadow root: no rule of the page reaches it and none of its
+    own leaks out.
     """
     look = LOOKS[kind]
     way = '<a href="/">研究主页</a>'
@@ -504,7 +513,7 @@ def band(
         else ""
     )
     return (
-        f'<rp-band data-kind="{kind}"><template shadowrootmode="open"><style>{_CSS % {"font": FONT, "from": WIDE_FROM, "gutter": BAND_GUTTER}}'
+        f'<rp-band data-kind="{kind}"><template shadowrootmode="open"><style>{_CSS % {"font": FONT, "from": WIDE_FROM, "gutter": GUTTER}}{_SHEET_CSS if sheet else ""}'
         f".band{{background:{look.ground};color:{look.words}}}.edge{{background:{edge}}}</style>"
         f'<div class="edge" aria-hidden="true"></div><header class="band">{picture}'
         f'<div class="head"><nav class="way" aria-label="回去的路">{way}</nav>'

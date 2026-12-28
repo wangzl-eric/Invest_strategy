@@ -75,7 +75,7 @@ code block or formula wider than the screen a scroll of its own, so a page is no
 before the charts draw: `book_chart` takes its phone form from `window.innerWidth` at that moment.
 
 **Look B over a saved page (G272 step 4, 2026-12-28).** A saved page stands as one white sheet on the tinted desk, under
-the band of its kind, which still runs across the whole window: corners of 36 px (24 on a phone), 16 px of desk at each
+the band of its kind (spaced for the sheet, `page_look.band(sheet=True)`), which still runs across the whole window: corners of 36 px (24 on a phone), 16 px of desk at each
 side (6 on a phone), at most 1,760 px wide plus its own margins. Table lines and head cells, note boxes, folds and the
 converted Markdown front get the shapes and colours of `page_look.DESK`; a verdict's green and red stay, and a wide table
 or formula scrolls inside the sheet. Nothing a reader reads is left under 13 px: the band's script lifts only what is
