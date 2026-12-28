@@ -1,0 +1,36 @@
+study: 2026-12-27_eda_hurried-funds
+card: IDEA-117
+page: 2026-12-28_IDEA-117_赶着交易的基金_数据探索.html
+findings:
+  - zh: "基金一周内急着买卖商品时，生产商平均接走 59%；但谷物是 85%，能源和金属只有大约 41%，那里接货的多半是掉期商和别的大户（2010 年 6 月到 2025 年 9 月，431 次）。"
+    where: "§2 Implications: results"
+    product: [commodity]
+    driver: [flows]
+    who_pays: "这一周非交易不可的基金"
+    when: always
+    evidence: also_2022_2025
+    use: condition
+  - zh: "基金的急单走得快：下一周还顺着原方向走四分之一，再下一周只剩 2%；一个月后继续加仓的只有 49%，和抛硬币一样。"
+    where: "§4 Failure conditions"
+    product: [commodity]
+    driver: [flows]
+    who_pays: "这一周非交易不可的基金"
+    when: always
+    evidence: also_2022_2025
+    use: none
+  - zh: "基金多半整类一起买、一起卖：同一类里既有急买又有急卖的机会，一年只有 28 次；两个市场都站在生产商最需要避险的那一边，一年只有 5.8 次。"
+    where: "§6 Economic case"
+    product: [commodity]
+    driver: [flows]
+    who_pays: "需要避险的生产商"
+    when: always
+    evidence: also_2022_2025
+    use: none
+  - zh: "标普 500 基金和 7 到 10 年国债基金一起跌的 14 个月里（2010 年 6 月到 2021 年），商品基金没有清楚地站到哪一边；去掉 2013 年两个月，就变成在撤出，所以结论靠一个夏天。"
+    where: "§2 Implications: results"
+    product: [commodity, multi_asset]
+    driver: [flows, rates]
+    who_pays: "看不出谁付了钱：这里只看仓位"
+    when: during_stress
+    evidence: one_or_two_cases
+    use: risk_warning

@@ -1,0 +1,49 @@
+id: 2026-12-28_eda_four-commodity-premia
+date: 2026-12-28
+title: "EDA: four commodity premia in one book"
+question: "Trend, curve, hedgers and skew in commodity futures at equal risk: which still pays when the other three are held, and does the book earn in the months when shares and Treasuries both fall?"
+status: active
+kind: eda
+card: IDEA-118
+data_cutoff: 2025-09-30
+inputs:
+  - name: "pysystemtrade adjusted and multiple prices, 19 commodity roots, SP500 and US10: month-end and week-end rows only (planned, not read yet)"
+    dataset: pysystemtrade/futures_chain/pst/native
+    series: [CRUDE_W, BRENT_W, GAS_US, HEATOIL, GASOILINE, GOLD, SILVER, COPPER, PLAT, PALLAD, CORN, SOYBEAN, WHEAT, SOYMEAL, SOYOIL, RICE, LIVECOW, LEANHOG, FEEDCOW, SP500, US10]
+    read_from: 1993-01-01
+    read_to: 2010-05-31
+    frequency: monthly
+    check: signed-off
+    note: weekly rows only for the skew score
+  - name: "CFTC Commitments of Traders, old report, futures only: commercials long and short, weekly (planned; so far only names, codes and counting days were listed)"
+    dataset: official/positions/cftc_cot/native
+    series: ["067651", "023651", "022651", "111652", "111659", "088691", "084691", "085692", "076651", "075651", "002601", "002602", "005601", "005602", "001601", "001602", "026603", "007601", "039601", "057642", "054641", "054642", "061641"]
+    read_from: 1993-01-01
+    read_to: 2021-12-31
+    frequency: weekly
+    check: signed-off
+  - name: "three-month Treasury bill rate, to turn the two label futures into total returns (planned)"
+    dataset: fred/macro/global/native
+    series: [DTB3]
+    read_from: 1993-01-01
+    read_to: 2021-12-31
+    frequency: daily
+    check: signed-off
+  - name: "CME daily futures chain, 8 roots: stage 1 only for daily against weekly skew; the second test only on its own release (planned)"
+    dataset: databento/futures_chain/cme/1d
+    series: [CL, NG, GC, SI, HG, ZC, ZS, ZW]
+    read_from: 2010-06-07
+    read_to: 2021-12-31
+    frequency: daily
+    check: signed-off
+  - name: "CME daily futures chain, 11 roots: as above (planned)"
+    dataset: databento/futures_chain/cme_ext/1d
+    series: [HO, RB, BZ, PL, PA, ZM, ZL, ZR, LE, HE, GF]
+    read_from: 2010-06-07
+    read_to: 2021-12-31
+    frequency: daily
+    check: signed-off
+report: eda_plan.md
+ideas: [IDEA-118]
+verdict: ""
+next_step: "the lead reads the plan; stage 1 (no returns) on the lead's word; stage 2 on the lead's written release and, for hedgers, the owner's own yes"

@@ -1,6 +1,14 @@
 # EDA — IDEA-117 do hurried funds pay commodity hedgers
 
-Only the plan is written; no data has been read. This page is replaced when there are results. Plan: [eda_plan.md](eda_plan.md)
+*Run 2026-12-28 (goal G315) · positions to 2025-09-30, everything beside a price to 2021-12-31 · plan: [eda_plan.md](eda_plan.md) · added table: [joint_falls_plan.md](joint_falls_plan.md) · checked by a second program: [second_reading.md](second_reading.md)*
+
+**End word: worth a return.** That is a recommendation to ask, not a release: no price move after a report could be used has been read, in any form. **For IDEA-061:** it moves, but the longer history is missing; the word of 2026-12-22 not to run it stands.
+
+Numbers made from the CME files (cost, price share, holes) stay on the owner's Mac. Here they are words.
+
+## 1. Economic logic
+
+Funds follow a rule and must trade this week. Somebody has to take the other side at short notice, and may be paid for it. The data support the first half: producers take 59% of what funds trade in the weeks we would act on. They correct the second half: **it is mostly a story about grains and livestock**. In energy and metals producers take about two fifths, and swap dealers and other large traders take the rest.
 
 ## 2. Implications: results
 
@@ -22,6 +30,44 @@ Only the plan is written; no data has been read. This page is replaced when ther
 | `enough_pairs_beside_a_heavy_lean` | failure:slow_lean | the part of the trade for which a payment was published happens often enough to be a habit | fewer than 12 a year, four classes together | **refuted** | both a year 5.79, one a year 11.1, none a year 11.1, both a year, old commercials 5.59 |
 <!-- eda-checks:end -->
 
+**In the months when SPY and IEF both fell** (14 of 139, 2010-06 to 2021-12; what traders did *during* the month, not before it):
+
+| | energy | metals | grains | livestock | all | standard error of all |
+|---|---|---|---|---|---|---|
+| funds' net buying, in usual months, joint falls | -0.32 | -0.49 | +0.28 | -0.25 | **-0.20** | 0.12 |
+| the same, other months | +0.03 | +0.05 | -0.01 | +0.01 | +0.02 | 0.04 |
+
+The reading fixed beforehand is *no clear side* (the line is -0.25). Without 2013 the mean is -0.28 and the same rule would say *funds left commodities*, so two months of one summer decide the word. Producers took as much of it as in other months (0.72 against 0.73).
+
+## 3. Standard panels
+
+- **P1 signal and input audit:** every report from 2006-06 is a week from the next; the five trader groups add up to zero in every market and week; oats lack 115 reports. Data suffice in all four classes.
+- **P4 events, regimes and change over time:** producers' share is 0.59 before 2018, 0.57 from 2018 and 0.57 from 2021. Weeks with VIX above 25 give 33 pairs, too few in every class, so nothing is known about a violent market.
+- **P8 redundancy:** price explains less than half of the position change, so the signal is not last week's price under another name. In most pairs, though, the price moved the funds' way in the same week.
+
+## 4. Failure conditions
+
+- The hurry is undone before we can trade: not seen. In the week after, funds go on in the same direction with a quarter of the first change ($C_1$ 0.25), then stop ($C_2$ 0.02).
+- News rather than hurry: funds go on after our exit in 49% of pairs, no better than a coin.
+- Violent market (`high_vol`): undecided, too few pairs.
+- More money on the other side (`post_2021`): producers still take 0.57, but 0.40 without grains.
+- Only beside a heavy slow lean, where a payment was published: **refuted as a habit**. Both legs stand there 5.8 times a year; the line was 12.
+
+## 5. Spec choices
+
+None made. What a later plan must fix beforehand: all four classes, or only grains and livestock, where the other side is the producer.
+
+## 6. Economic case
+
+Who, pressure and trace held. Returns are unread. Two facts make the idea smaller than its card. Funds mostly move a whole class in one direction, so a clear buy and a clear sell in the same class come 28 times a year, where independent markets would give about 63. And the published payment sits mostly beside a heavy slow lean, which happens 5.8 times a year. The thesis predicts a positive return for the market the funds sold less the one they bought.
+
 ## 7. Predictive looks
 
 Predictive looks: 0
+
+## 8. Conclusion
+
+Recommendation: narrow
+Reason: the links without returns held, but the payer is the producer only in grains and livestock and the part with a published payment is rare; so no look of its own, only one ingredient of the second part (2010 to 2021) of the joint question on IDEA-118.
+Concluded: 2026-12-28
+Lead decision: pending

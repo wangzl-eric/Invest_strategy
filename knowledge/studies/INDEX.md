@@ -6,7 +6,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [EDA: do hurried funds pay commodity hedgers](2026-12-27_eda_hurried-funds/) | 2026-12-27 | active | 2025-09-30 | [eda_plan.md](2026-12-27_eda_hurried-funds/eda_plan.md) | [IDEA-117](../reports/IDEAS.md#idea-117) |
+| [EDA: four commodity premia in one book](2026-12-28_eda_four-commodity-premia/) | 2026-12-28 | active | 2025-09-30 | [eda_plan.md](2026-12-28_eda_four-commodity-premia/eda_plan.md) | [IDEA-118](../reports/IDEAS.md#idea-118) |
+| [EDA: do hurried funds pay commodity hedgers](2026-12-27_eda_hurried-funds/) | 2026-12-27 | active | 2025-09-30 | [eda.md](2026-12-27_eda_hurried-funds/eda.md) | [IDEA-117](../reports/IDEAS.md#idea-117) |
 | [G311: every recorded backtest once more with today's method](2026-12-27_rerun_all/) | 2026-12-27 | complete | 2026-06-11 (override) | [2026-12-28_全部策略_按现在的方法重跑_复核.html](2026-12-27_rerun_all/2026-12-28_全部策略_按现在的方法重跑_复核.html) | — |
 | [EDA: IDEA-098, bonds of different countries against each other, carry alone, no net duration](2026-12-24_eda_country-bond-carry/) | 2026-12-24 | complete | 2025-09-30 | [2026-12-24_IDEA-098_各国国债互比_数据探索.html](2026-12-24_eda_country-bond-carry/2026-12-24_IDEA-098_各国国债互比_数据探索.html) | [IDEA-098](../reports/IDEAS.md#idea-098) |
 | [EDA: foreign instead of US shares after a dollar fall](2026-12-24_eda_dollar-fall-foreign-stocks/) | 2026-12-24 | complete | 2021-12-31 | [2026-12-24_IDEA-116_美元跌后买外国股票_数据探索.html](2026-12-24_eda_dollar-fall-foreign-stocks/2026-12-24_IDEA-116_美元跌后买外国股票_数据探索.html) | [IDEA-116](../reports/IDEAS.md#idea-116) |
@@ -114,13 +115,29 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
 
+## EDA: four commodity premia in one book
+
+`2026-12-28_eda_four-commodity-premia` · active · data to 2025-09-30
+
+- **Question**: Trend, curve, hedgers and skew in commodity futures at equal risk: which still pays when the other three are held, and does the book earn in the months when shares and Treasuries both fall?
+- **Verdict**: —
+- **Next step**: the lead reads the plan; stage 1 (no returns) on the lead's word; stage 2 on the lead's written release and, for hedgers, the owner's own yes
+
+| Input | From | Check |
+|---|---|---|
+| pysystemtrade adjusted and multiple prices, 19 commodity roots, SP500 and US10: month-end and week-end rows only (planned, not read yet) | lake `pysystemtrade/futures_chain/pst/native` | signed-off — weekly rows only for the skew score |
+| CFTC Commitments of Traders, old report, futures only: commercials long and short, weekly (planned; so far only names, codes and counting days were listed) | lake `official/positions/cftc_cot/native` | signed-off |
+| three-month Treasury bill rate, to turn the two label futures into total returns (planned) | lake `fred/macro/global/native` | signed-off |
+| CME daily futures chain, 8 roots: stage 1 only for daily against weekly skew; the second test only on its own release (planned) | lake `databento/futures_chain/cme/1d` | signed-off |
+| CME daily futures chain, 11 roots: as above (planned) | lake `databento/futures_chain/cme_ext/1d` | signed-off |
+
 ## EDA: do hurried funds pay commodity hedgers
 
 `2026-12-27_eda_hurried-funds` · active · data to 2025-09-30
 
 - **Question**: When funds change a commodity position in a hurry, do producers take the other side, is the hurry over when we would hold, do the data suffice, and could the published payment cover a round trip? No later return is read.
-- **Verdict**: —
-- **Next step**: the plan was attacked by a second person and repaired; the lead reads it and pushes it; then the known answers as tests, then the run (no later return, no P7 look)
+- **Verdict**: Worth a return, as a recommendation to ask: producers take 59% of what hurried funds trade (energy and metals about 41%, grains 85%), the hurry is over after a week, price explains less than half of it and the cost is not ruled out. The part with a published payment comes 5.8 times a year. In 14 joint falls of SPY and IEF funds took no clear side. No later return was read.
+- **Next step**: the lead decides whether it enters the 2010 to 2021 part of the joint question (IDEA-118); setting positions against later prices needs the owner's own word
 
 | Input | From | Check |
 |---|---|---|
