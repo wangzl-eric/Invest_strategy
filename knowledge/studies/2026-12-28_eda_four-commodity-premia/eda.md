@@ -55,6 +55,8 @@ In 52 of the 55 other down months only one of the two fell, shares in 43 of them
 ## Added after the run (post hoc)
 
 - **Section 5's arithmetic for line 1 assumed about 35 joint falls. There are 21.** At 10% volatility $t = 1.65$ then needs about $1.65 \cdot 2.9\% / \sqrt{21} = 1.04\%$ in an average joint fall, not 0.8%. The line does not move. It is harder to reach than the plan said.
+- **1998-07 sits on the edge.** Shares fell 1.35% and the bond made +0.003% by the plan's definition, so it is not among the 21. With a coupon of one twelfth of a year the bond lost 0.006% and it would be the 22nd. No other month of the 41 changes. The definition stays; stage 2 shows the joint-fall lines both ways.
+- **No joint fall of the list lies in 1998**, so in the joint falls "without 1998" (line 2) changes nothing in the version that decides. It bites only on the mean of all months, and in the version with 1998-07.
 - **Four of the 21 fall in 2009 and one in 2008**, so line 2 (without 2008) does not remove the crisis: 2009-01 and 2009-02 stay in.
 
 - **Two lines of stage 1 passed by one**: 13 markets with a line of 12, 21 joint falls with a line of 20. Neither line moves. A reader should take the hedger part and the count of months as thin.

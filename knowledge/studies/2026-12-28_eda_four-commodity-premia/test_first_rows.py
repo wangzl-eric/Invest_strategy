@@ -76,3 +76,11 @@ def test_skew_has_the_sign_of_the_one_big_week():
     weekly, daily = fr.skews(r)
     assert weekly["down"].iloc[-1] < 0 < weekly["up"].iloc[-1]
     assert daily["down"].iloc[-1] < 0 < daily["up"].iloc[-1]
+
+
+def test_july_1998_turns_on_the_coupon():
+    """Yield 5.44% to 5.50%: by 31 days the bond gains a hair (not a joint fall), by a twelfth of a year it loses one."""
+    assert fr.bond_return(0.0544, 0.0550, 31) == pytest.approx(0.000026, abs=1e-6)
+    assert fr.bond_return(0.0544, 0.0550, 365.25 / 12) == pytest.approx(
+        -0.000057, abs=1e-6
+    )

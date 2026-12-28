@@ -52,3 +52,10 @@
 - Files: `knowledge/studies/2026-12-28_eda_four-commodity-premia/`, `knowledge/studies/2026-12-27_eda_hurried-funds/`,
   `knowledge/reports/IDEAS.md`, `alpha_research/research/card_reasons_zh.yaml`
 - Status: IN PROGRESS (stage 2 waits for the owner's yes for hedgers and the lead's written release)
+
+### 2026-12-28 — G315: one month on the edge of the joint-fall definition (researcher session new-strategies)
+- On the lead's note: 1998-07 is a joint fall or not, depending on whether the coupon runs by days (+0.003%) or as a twelfth
+  (-0.006%). By IDEA-118's pushed definition it is not in the list, unlike in the common list the lead speaks of. The definition
+  and the count of 21 stay; the plan now says that stage 2 shows each joint-fall line also with the month in. No other month flips.
+- Files: `eda_plan.md`, `eda.md` and `test_first_rows.py` in `knowledge/studies/2026-12-28_eda_four-commodity-premia/`
+- Status: IN PROGRESS (stage 2 waits for the owner's yes for hedgers and the lead's written release)
