@@ -27,7 +27,8 @@ Every day ends at the close (DX218): `at_close.py` marks a screen's trades there
 out the same book (`held.at_open` is the open-to-open rebuild that proves it). Two things a caller must keep. A row of
 weights is what was held over that day, or the position at that day's close (`Held.over_the_day` says which): ask
 `Held.around` what was held before a stretch. A holding with no return that day is booked at 0 and still proves: name it
-(`Held.without_a_price`). The bars a book is marked with must give the run's own saved open-to-open returns back
+(`Held.without_a_price`). The bars a book is marked with must give the run's own saved open-to-open returns back,
+on every day the run has one, and hold every open and close inside that day's low and high
 (`at_close.check_bars`), and a book a study booked again must be handed the study's days (`corrected=`), or
 `corrected.NeedsCorrectedDays` is raised.
 

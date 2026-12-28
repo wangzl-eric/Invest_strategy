@@ -282,13 +282,15 @@ def lake(world, tmp_path, monkeypatch):
         ),
         world.root / IEF,
     )
-    run = screened(world.data, "sig_proof")[0]
+    run = screened(world.data, "sig_proof", first_empty=True)[0]
     # the screen's bars, which the marking at the close reads: they give its saved open-to-open returns back
     stages = world.data / "signal_runs/sig_proof/h1/stages"
     label = pd.read_parquet(stages / "04_eval/open_to_open.parquet")
-    opens = 100 * (1 + label).cumprod()
+    opens = 100 * (1 + label.fillna(0.0)).cumprod()
     closes = opens * (1 + np.random.default_rng(3).normal(0, 0.005, label.shape))
-    for field, frame in (("open", opens), ("close", closes), ("tr_index", closes)):
+    high, low = np.maximum(opens, closes), np.minimum(opens, closes)
+    made = dict(open=opens, high=high, low=low, close=closes, tr_index=closes)
+    for field, frame in made.items():
         write(frame, stages / f"01_data/etf_bars.{field}.parquet")
     told = world.data / "signal_runs/sig_proof/h1/signal_eval.json"
     said = json.loads(

@@ -112,18 +112,27 @@ def put(frame_, path: Path) -> None:
     frame_.to_parquet(path)
 
 
-def made_bars(label: pd.DataFrame, intraday) -> dict:
-    """Bars that give ``label`` back as ``open x tr_index / close`` does: each fund pays 1% every 20th day, F1 splits two
-    for one on day 40, and ``intraday`` is what each fund moves from open to close.
+def made_bars(label: pd.DataFrame, intraday, unpaid=()) -> dict:
+    """Bars that give ``label`` back as ``open x tr_index / close`` does: each fund but ``unpaid`` pays 1% every 20th
+    day, F1 splits two for one on day 40, ``intraday`` is what each fund moves from open to close, and the day's low and
+    high are 0.2% outside its open and close.
     """
     paid = np.where(np.arange(len(label)) % 20 == 19, 1.01, 1.0).cumprod()
     factor = pd.DataFrame(
         {c: paid for c in label.columns}, label.index
     )  # distributions, and the split
     factor.iloc[40:, 1] *= 2.0
-    opens = 100.0 * (1.0 + label).cumprod() / factor
+    for name in unpaid:
+        factor[name] = 1.0
+    opens = 100.0 * (1.0 + label.fillna(0.0)).cumprod() / factor
     closes = opens * (1.0 + intraday)
-    return {"open": opens, "close": closes, "tr_index": closes * factor}
+    return {
+        "open": opens,
+        "high": np.maximum(opens, closes) * 1.002,
+        "low": np.minimum(opens, closes) * 0.998,
+        "close": closes,
+        "tr_index": closes * factor,
+    }
 
 
 def saved_run(
@@ -140,6 +149,7 @@ def saved_run(
     """
     draw = np.random.default_rng(5)
     label = pd.DataFrame(draw.normal(3e-4, 0.01, (len(DAYS), 4)), DAYS, FUNDS)
+    label.iloc[0] = np.nan  # as a run's own: no open before the first one
     if scores is None:
         scores = pd.DataFrame(draw.normal(size=label.shape), DAYS, FUNDS)
     rate = pd.DataFrame({"DTB3": 3.6}, index=DAYS)
@@ -353,8 +363,10 @@ def test_bars_that_are_not_the_runs_own_are_refused(tmp_path, what, where):
 def test_the_two_lines_of_the_bars_check_and_a_listed_day(monkeypatch):
     days = pd.bdate_range("2000-01-03", periods=4001)
     label = pd.DataFrame({"A": np.random.default_rng(4).normal(0, 0.01, 4001)}, days)
-    opens = 100.0 * (1.0 + label).cumprod()
+    label.iloc[0] = np.nan
+    opens = 100.0 * (1.0 + label.fillna(0.0)).cumprod()
     bars = {"open": opens, "close": opens * 1.01, "tr_index": opens * 1.01}
+    bars.update(high=opens * 1.02, low=opens * 0.99)
     at_close.check_bars(label, bars, "run")
 
     def off(*rows, by):  # the label itself moved, so that just these days are off
@@ -381,6 +393,135 @@ def test_the_two_lines_of_the_bars_check_and_a_listed_day(monkeypatch):
     nothing = {k: f * np.nan for k, f in bars.items()}
     with pytest.raises(at_close.CannotMark, match="no day on which to check"):
         at_close.check_bars(label, nothing, "lake")
+
+
+def _opens_on_another_scale(made):
+    return {**made, "open": made["open"] * 1.01}
+
+
+def _closes_late(made):
+    """F3 pays nothing, so its closes and total returns can move together and no open-to-open return changes."""
+    out = {k: f.copy() for k, f in made.items()}
+    for field in ("close", "tr_index"):
+        out[field]["F3"] = out[field]["F3"].shift(1).bfill()
+    return out
+
+
+def _closes_of_100(made):
+    out = {k: f.copy() for k, f in made.items()}
+    for field in ("close", "tr_index"):
+        out[field]["F3"] = 100.0
+    return out
+
+
+def _close_and_index_wrong(made):
+    out = {k: f.copy() for k, f in made.items()}
+    for field in ("close", "tr_index"):
+        out[field].iloc[30, 2] *= 1.2
+    return out
+
+
+def _hole_in_the_index(made):
+    out = {k: f.copy() for k, f in made.items()}
+    out["tr_index"].iloc[30:35, 2] = np.nan
+    return out
+
+
+def _hole_over_a_wrong_close(made):
+    out = _hole_in_the_index(made)
+    out["close"].iloc[32, 2] *= 1.2
+    return out
+
+
+def _without(*fields):
+    return lambda made: {k: f for k, f in made.items() if k not in fields}
+
+
+def _no_high_one_day(made):
+    out = {k: f.copy() for k, f in made.items()}
+    out["high"].iloc[30, 2] = np.nan
+    return out
+
+
+#: what the return from open to open does not see -> what the refusal says
+UNSEEN = {
+    "opens all 1% high": (_opens_on_another_scale, "outside that day's low and high"),
+    "closes one session late": (_closes_late, "F3: the {where}'s close on "),
+    "every close 100": (_closes_of_100, "F3: the {where}'s close on "),
+    "one close 20% wrong, index from it": (
+        _close_and_index_wrong,
+        f"F2: the {{where}}'s close on {DAYS[30]:%Y-%m-%d} is ",
+    ),
+    "a hole in the index": (
+        _hole_in_the_index,
+        f"F2: the {{where}}'s bars give no return on 6 days on which the run saved one, the first {DAYS[30]:%Y-%m-%d}",
+    ),
+    "a hole in the index over a wrong close": (
+        _hole_over_a_wrong_close,
+        "give no return on 6 days",
+    ),
+    "no low and no high": (_without("low", "high"), "have no low and high"),
+    "no low": (_without("low"), "have no low and high"),
+    "no high on one day": (_no_high_one_day, f"on {DAYS[30]:%Y-%m-%d} is "),
+}
+
+
+@pytest.mark.parametrize("where", ["run", "lake"])
+@pytest.mark.parametrize("what", sorted(UNSEEN))
+def test_what_the_open_to_open_return_does_not_see_is_refused(tmp_path, what, where):
+    folder = saved_run(tmp_path / "data", bars=False)
+    file = folder / "portfolio_signal.parquet"
+    label = pd.read_parquet(folder.parent / "04_eval/open_to_open.parquet")
+    move = np.random.default_rng(2).normal(0, 0.006, label.shape)
+    made = made_bars(label, move, unpaid=("F3",))
+    fault, says = UNSEEN[what]
+
+    def saved(bars):
+        if where == "run":
+            for field in ("open", "high", "low", "close", "tr_index"):
+                (folder.parent / f"01_data/etf_bars.{field}.parquet").unlink(
+                    missing_ok=True
+                )
+            for field, frame_ in bars.items():
+                put(frame_, folder.parent / f"01_data/etf_bars.{field}.parquet")
+        else:
+            for n in FUNDS:
+                one = pd.DataFrame({f: frame_[n] for f, frame_ in bars.items()})
+                put(
+                    one.rename_axis("session_date").reset_index(),
+                    tmp_path / at_close.BARS.format(n),
+                )
+        at_close._MEMO.clear()
+        return at_close.mark_file(file)
+
+    right = saved(made)
+    assert right.reason == "" and right.prices == where, right.detail
+    got = saved(fault(made))
+    assert got.daily is None and at_close.WHY["bars"] in got.reason, got.detail
+    assert says.format(where=where) in got.detail
+    held = hd.held(file)
+    assert not held.proof and says.format(where=where) in held.reason
+
+
+def test_the_days_low_and_high_allow_for_rounding_and_no_more():
+    days = pd.bdate_range("2000-01-03", periods=50)
+    label = pd.DataFrame({"A": np.random.default_rng(4).normal(0, 0.01, 50)}, days)
+    label.iloc[0] = np.nan
+    opens = 100.0 * (1.0 + label.fillna(0.0)).cumprod()
+    bars = {"open": opens, "close": opens.copy(), "tr_index": opens.copy()}
+    bars.update(high=opens.copy(), low=opens.copy())  # a day of one price
+    at_close.check_bars(label, bars, "run")
+    for side, edge, sign in (("high", "high", -1), ("low", "low", 1)):
+        nearly = {**bars, edge: bars[edge] * (1 + sign * 5e-7)}
+        at_close.check_bars(label, nearly, "run")
+        past = {**bars, edge: bars[edge].copy()}
+        past[edge].iloc[7, 0] *= 1 + sign * 2e-6
+        with pytest.raises(at_close.CannotMark) as refused:
+            at_close.check_bars(label, past, "run")
+        said = str(refused.value)
+        assert refused.value.kind == "bars", side
+        assert f"A: the run's open on {days[7]:%Y-%m-%d} is " in said
+        assert f"{bars['low'].iloc[7, 0]:.8g}" in said
 
 
 def test_a_run_without_its_label_is_refused_with_a_reason(tmp_path):

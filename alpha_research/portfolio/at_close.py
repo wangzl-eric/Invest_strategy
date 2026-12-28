@@ -31,8 +31,9 @@ the series ends one session before the open-to-open one did, and what is left of
 was made from (``04_eval/open_to_open.parquet``). The bars a book is marked with have to give it back
 (:func:`check_bars`: ``open x tr_index / close``, the open on the total-return scale, as ``signals.evaluate`` takes it),
 whether the run saved them or they come from the lake. Growth over the span cannot see wrong bars: it is the same
-whatever the move from open to close is. The check holds the opens: a close that the source itself has wrong, with its
-total-return index built from it, passes.
+whatever the move from open to close is. The return from open to open does not see a close, or the level of the opens,
+so each day's open and close must also lie within that day's low and high. A close wrong at the source but inside the
+day's range, with its total-return index built from it, still passes.
 
 **A price that is missing is a refusal, never a zero.** A name that did not trade yet is the one exception, as the run
 booked it: its stake is money that stood still (:attr:`~alpha_research.portfolio.held.Held.unpriced` names it).
@@ -68,9 +69,8 @@ CACHE = "at_close_cache"
 CACHE_ENV = "RESEARCH_AT_CLOSE_CACHE"
 #: the lake's daily bars, for a run that did not save its own
 BARS = "data_lake/clean/yfinance/bars/etf_us/1d/symbol={}/part-000.parquet"
-SAVED_BARS = tuple(
-    f"01_data/etf_bars.{f}.parquet" for f in ("open", "close", "tr_index")
-)
+FIELDS = ("open", "high", "low", "close", "tr_index")
+SAVED_BARS = tuple(f"01_data/etf_bars.{f}.parquet" for f in FIELDS)
 #: each fund's return from one open to the next, as the run saved it: what the bars are held against
 LABEL = "04_eval/open_to_open.parquet"
 #: how far bars may stand from that label. A day is off beyond DAY_OFF; a fund is refused when more than SHARE_OFF of its
@@ -82,6 +82,8 @@ LABEL = "04_eval/open_to_open.parquet"
 DAY_OFF = 1e-4
 SHARE_OFF = 5e-4
 FAR_OFF = 1e-3
+#: how far an open or a close may stand outside its own day's low and high, relative: rounding, no more
+OUTSIDE = 1e-6
 #: (fund, "YYYY-MM-DD") -> why that day may stand further from the label. Such a day counts for neither line. None so far
 LISTED: Dict[Tuple[str, str], str] = {}
 #: said once on each page that shows a screen's book, in its details (DX218). 0.023 is the largest change of one book's
@@ -216,42 +218,61 @@ def told_of(file: Path) -> Dict[str, Any]:
 def _bars(
     file: Path, names: List[str]
 ) -> Tuple[Dict[str, pd.DataFrame], str, List[Path]]:
-    """``open``, ``close`` and ``tr_index`` of each name a session, where they came from, and the files that were looked
-    at.
+    """:data:`FIELDS` of each name a session, where they came from, and the files that were looked at.
 
-    The run's own saved bars if it saved them, else the lake's.
+    The run's own saved bars if it saved its opens, closes and total returns, else the lake's. A low or a high that is
+    not there is left out here and refused by :func:`check_bars`: the run's bars are never topped up from the lake.
     """
-    fields = ("open", "close", "tr_index")
+    needed = ("open", "close", "tr_index")
     stages = Path(file).parents[1]
-    saved = [stages / p for p in SAVED_BARS]
-    looked = list(saved)
-    if all(p.is_file() for p in saved):
-        frames = [pd.read_parquet(p) for p in saved]
-        if all(set(names) <= set(f.columns) for f in frames):
-            for f in frames:
+    saved = {f: stages / p for f, p in zip(FIELDS, SAVED_BARS)}
+    looked = list(saved.values())
+    if all(saved[f].is_file() for f in needed):
+        frames = {f: pd.read_parquet(p) for f, p in saved.items() if p.is_file()}
+        if all(set(names) <= set(frames[f].columns) for f in needed):
+            for f in frames.values():
                 f.index = pd.to_datetime(f.index)
-            return {k: f[names] for k, f in zip(fields, frames)}, "run", looked
+            got = {
+                k: f[[n for n in names if n in f.columns]] for k, f in frames.items()
+            }
+            return got, "run", looked
     root = _data_of(file)
     if root is None:
         raise CannotMark("prices", "the run saved no opens, closes and total returns")
-    got = {}
+    each = {}
     for name in names:
         bars = root.parent / BARS.format(name)
         looked.append(bars)
         if not bars.is_file():
             raise CannotMark("prices", f"no opens and closes of {name}")
-        d = pd.read_parquet(bars, columns=["session_date", *fields])
+        d = pd.read_parquet(bars)
+        d = d[[c for c in ("session_date", *FIELDS) if c in d.columns]]
         d.index = pd.to_datetime(d.pop("session_date"))
-        got[name] = d
-    out = {k: pd.DataFrame({n: d[k] for n, d in got.items()}) for k in fields}
+        each[name] = d
+    out = {
+        k: pd.DataFrame({n: d[k] for n, d in each.items() if k in d}) for k in FIELDS
+    }
     return {k: f.sort_index() for k, f in out.items()}, "lake", looked
 
 
 def check_bars(label: pd.DataFrame, bars: Dict[str, pd.DataFrame], source: str) -> None:
-    """Refuse bars that are not the ones the run's returns were made from (the lines and their reasons: :data:`FAR_OFF`).
+    """Refuse bars that are not the ones the run's returns were made from, or that do not hang together.
 
     ``label`` is each fund's return from one open to the next as the run saved it, one row a session of its calendar;
-    ``bars`` the ``open``, ``close`` and ``tr_index`` on the same sessions.
+    ``bars`` the :data:`FIELDS` on the same sessions. Every fund of the label is held to all of it, held by the book or
+    not, on every session:
+
+    1. ``open x tr_index / close`` gives the label back (the lines and their reasons: :data:`FAR_OFF`).
+    2. A session on which the label has a value and the bars give no return refuses the book. Left out of the count, a
+       hole in ``tr_index`` alone switched line 1 off and hid a wrong close. Real bars have no such session
+       (counted 2026-12-28 on every saved screen of ETFs, funds held or not: none in 1,070,199 fund-days with a saved
+       return, with the run's saved bars or the lake's).
+    3. The open and the close lie within that day's low and high (:data:`OUTSIDE`): line 1 does not see a close, nor
+       opens that are all off by one factor. Bars without a low and a high are refused. Real bars are never outside
+       (the same runs, no day).
+
+    What it still cannot see: a close that is wrong at the source and stays inside the day's low and high, with its
+    total-return index built from it (opens all off by a factor small enough to stay inside, the same).
     """
     opens = bars["open"] * bars["tr_index"] / bars["close"]
     moved = opens / opens.shift(1) - 1.0
@@ -272,6 +293,32 @@ def check_bars(label: pd.DataFrame, bars: Dict[str, pd.DataFrame], source: str) 
                 "bars",
                 f"{name}: the {source}'s bars are not the run's: {share:.2%} of days off, the furthest "
                 f"{far:.2%} on {apart.idxmax():%Y-%m-%d}",
+            )
+        lacking = label[name].notna() & moved[name].isna()
+        if lacking.any():
+            raise CannotMark(
+                "bars",
+                f"{name}: the {source}'s bars give no return on {int(lacking.sum())} days on which the run saved "
+                f"one, the first {lacking.idxmax():%Y-%m-%d}",
+            )
+        _check_range(name, bars, source)
+
+
+def _check_range(name: str, bars: Dict[str, pd.DataFrame], source: str) -> None:
+    """Line 3 of :func:`check_bars` for one fund. A low or a high missing on a day with a price counts as outside."""
+    if any(f not in bars or name not in bars[f].columns for f in ("low", "high")):
+        raise CannotMark("bars", f"{name}: the {source}'s bars have no low and high")
+    low, high = bars["low"][name], bars["high"][name]
+    for side in ("open", "close"):
+        price = bars[side][name]
+        inside = (price >= low * (1.0 - OUTSIDE)) & (price <= high * (1.0 + OUTSIDE))
+        outside = price.notna() & ~inside
+        if outside.any():
+            day = outside.idxmax()
+            raise CannotMark(
+                "bars",
+                f"{name}: the {source}'s {side} on {day:%Y-%m-%d} is {price[day]:.8g}, outside that day's low and "
+                f"high, {low[day]:.8g} to {high[day]:.8g} (days outside: {int(outside.sum())})",
             )
 
 

@@ -110,15 +110,18 @@ def screen(data, signal_id, asset_class="etf", **books):
     }
 
 
-def screened(data, signal_id, scope="cross_sectional", a_year=360):
+def screened(data, signal_id, scope="cross_sectional", a_year=360, first_empty=False):
     """A screen's saved files as the screen's own functions make them from made-up prices and scores, the bill rate taken
     off at 1 / ``a_year`` a session. Gives the run, its books as saved, and the same books with all of the rate off.
+    ``first_empty``: no return on the first session, as in a real run, for a book whose bars are held against it.
     """
     from alpha_research.signals import evaluate as ev
 
     draw = np.random.default_rng(11)
     names = [f"E{i}" for i in range(6)]
     label = pd.DataFrame(draw.normal(4e-4, 0.01, (len(DAYS), 6)), DAYS, names)
+    if first_empty:
+        label.iloc[0] = np.nan
     scores = pd.DataFrame(draw.normal(size=label.shape), DAYS, names)
     rate = pd.DataFrame({"DTB3": np.linspace(1.0, 5.0, len(DAYS))}, index=DAYS)
     run = screen(data, signal_id)

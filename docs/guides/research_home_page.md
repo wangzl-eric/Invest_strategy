@@ -903,7 +903,10 @@ free to leave for that reason, and the shelf says so.
   book is marked with must be the run's own: `open x tr_index / close` has to give back the open-to-open return each run
   saved, fund by fund, or the book is refused (more than 0.05% of a fund's days off by 1 bp, or one day off by 10 bp;
   measured: real bars give it back exactly; a day that is right and still far goes into `at_close.LISTED` with its
-  reason). A book a study booked again (`basket_faults.yaml`) is never read without the study's days
+  reason). Two more refusals, for every fund of the run, held or not: a day on which the run saved a return and the bars
+  give none, and a day whose open or close lies outside that day's low and high (1e-6 of rounding; bars without a low
+  and a high are refused; real bars have neither, 0 days). The second is what holds the closes. What it cannot see: a
+  close that is wrong at the source and stays inside the day's range. A book a study booked again (`basket_faults.yaml`) is never read without the study's days
   (`corrected.NeedsCorrectedDays`). The marked series
   is cached in `data/at_close_cache` (`RESEARCH_AT_CLOSE_CACHE` moves it). The recorded numbers in a test's report stay
   as recorded, booked from open to open; the pages say so once, in their details (`at_close.SAID`). The second handbook
