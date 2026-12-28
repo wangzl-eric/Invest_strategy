@@ -1,0 +1,45 @@
+schema: second_reader/1
+readings:
+- author: researcher G315
+  read_by: G315 second reader
+  'on': '2026-12-28'
+  words:
+    knowledge/studies/2026-12-19_eda_commodity-trend-carry/2026-12-19_IDEA-105_商品趋势加展期_数据探索.html:
+    - b3e4286ea1
+    - e995f0aca4
+    - 2afa859c15
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 两种做法调到同样波动、按月重算
+      answer: 同样的波动、月份和成本，这部分是公平的。但只做多和股票略同向、跟趋势略反向，挑组合亏钱的月份对只做多不利；和股债敏感度一样的替身比，页面说没有看到额外的保护。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 77 个月里只有 22 个月股票和国债都跌
+      answer: 22 这个数不是用挑出 77 个月的那套价格数的：研究代码用的是含股息的 SPY 和按收益率算、含票息的十年期国债，77 个月用的是标普和国债期货。同一份存下的结果里有一个月两边都跌却不在 77
+        个月里（2001-05）。页面现在写明了换了尺子；在本页的期货上是几个月，存下的文件里查不到。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 去掉那年的三个下跌月份，只剩 0.59%
+      answer: 去掉表现最好的 1998 年三个下跌月份，差距从每月 1.09% 降到 0.59%；1998 和 2008 两年都去掉只剩 0.39%，碰巧的机会约 15%，过不了事先的线。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: 它也靠 1998 年
+      answer: 去掉 1998 年是看到各年结果以后才做的；第三节的年度表（表 6）标了“事后算的”，开头这个框里没有标。第一次读数后改过标签算法，页面在第七节写明了。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 生产商要锁住价格，愿意付钱给接手的人，这说得通
+      answer: 这句是解释，不是量出来的。页面量到的是生产商越净卖出、近月越贵，没有量生产商付了多少、付给谁；要看对冲者的持仓和之后价格的关系。
+  again:
+  - 'on': '2026-12-28'
+    by: G315 second reader
+    why: 'Only the end of one sentence in the box changed: it now says that the 22 months in which both fell were
+      counted on shares with dividends and Treasuries with coupon, not on this page''s futures. No number and no
+      conclusion changed.'
+    words:
+      knowledge/studies/2026-12-19_eda_commodity-trend-carry/2026-12-19_IDEA-105_商品趋势加展期_数据探索.html:
+      - b3e4286ea1
+      - caf7111621
+      - 2afa859c15

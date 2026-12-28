@@ -1,0 +1,41 @@
+year,cause,reports,loses a day,no entry
+2010,holiday,4,2,0
+2010,normal,26,0,0
+2011,holiday,2,1,0
+2011,normal,50,0,0
+2012,holiday,2,0,0
+2012,normal,51,0,0
+2013,holiday,4,0,0
+2013,normal,43,0,0
+2013,shutdown 2013,5,0,5
+2014,early,1,0,0
+2014,holiday,3,1,0
+2014,normal,48,0,0
+2015,holiday,5,1,0
+2015,normal,47,0,0
+2016,holiday,2,1,0
+2016,normal,50,0,0
+2017,holiday,2,1,0
+2017,normal,50,0,0
+2018,day of mourning,1,1,0
+2018,holiday,2,0,0
+2018,normal,48,0,0
+2018,shutdown 2018-19,2,0,2
+2019,holiday,4,0,0
+2019,normal,40,0,0
+2019,shutdown 2018-19,8,0,8
+2020,holiday,5,2,0
+2020,normal,47,0,0
+2021,holiday,5,3,0
+2021,normal,47,0,0
+2022,holiday,2,1,0
+2022,normal,50,0,0
+2023,broker outage 2023,7,0,7
+2023,holiday,2,1,0
+2023,normal,43,0,0
+2024,holiday,5,0,0
+2024,normal,48,0,0
+2025,day of mourning,1,1,0
+2025,holiday,2,0,0
+2025,normal,35,0,0
+2025,shutdown 2025,1,0,1

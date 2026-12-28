@@ -1,0 +1,33 @@
+schema: second_reader/1
+readings:
+- author: researcher G315
+  read_by: G315 second reader
+  'on': '2026-12-28'
+  words:
+    knowledge/studies/2026-12-27_eda_hurried-funds/findings.yaml:
+    - b1c151f029
+    - ee34a24db3
+    - da39a3ee5e
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: '同一类里既有急买又有急卖的机会，一年只有 28 次'
+      answer: '这句没有给对照：计划里算过，各市场互不相干时一年大约 63 次，读者看到对照才知道 28 次算少。第一条的 59% 是四类各占一份的平均，牲畜对数少，分量和谷物一样。'
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: '生产商平均接走 59%'
+      answer: '几类交易者的净仓位加起来恒等于零，基金买多少别人一定卖多少；生产商本来就是最大的对手方之一，所以占大头有一部分是记账和身份决定的，计划里也写了这是复核已知的事。'
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: '基金的急单走得快：下一周还顺着原方向走四分之一，再下一周只剩 2%'
+      answer: '这四条没有给去掉最好一年的数。最近的是：生产商份额不算谷物是 50%；股债同跌月份去掉 2013 年后基金的平均是 -0.22（原来 -0.13），仍没过事先定的 -0.25。'
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: '商品基金没有清楚地站到哪一边'
+      answer: '股债同跌月份的标法在第一次看到结果后改过：原来按自然月得 14 个月，去掉 2013 年时会读成基金撤出商品。研究记录写了这次修正，这条结论的文字里没有提；单挑金属出来说也是看了结果以后。'
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: '两个市场都站在生产商最需要避险的那一边'
+      answer: '“最需要避险”比量到的多：量的只是生产商偏空程度高于当周各市场的中位数。要说需要避险，得有库存、产量或实际对冲比例的数据。'

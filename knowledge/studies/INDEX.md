@@ -7,6 +7,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [EDA: the dollar as the safe part when shares and Treasuries move together](2026-12-28_eda_dollar-safe-asset/) | 2026-12-28 | complete | 2025-09-30 | [eda.md](2026-12-28_eda_dollar-safe-asset/eda.md) | [IDEA-119](../reports/IDEAS.md#idea-119) |
+| [EDA: four commodity premia in one book](2026-12-28_eda_four-commodity-premia/) | 2026-12-28 | active | 2025-09-30 | [eda.md](2026-12-28_eda_four-commodity-premia/eda.md) | [IDEA-118](../reports/IDEAS.md#idea-118) |
+| [EDA: do hurried funds pay commodity hedgers](2026-12-27_eda_hurried-funds/) | 2026-12-27 | active | 2025-09-30 | [eda.md](2026-12-27_eda_hurried-funds/eda.md) | [IDEA-117](../reports/IDEAS.md#idea-117) |
 | [G311: every recorded backtest once more with today's method](2026-12-27_rerun_all/) | 2026-12-27 | complete | 2026-06-11 (override) | [2026-12-28_全部策略_按现在的方法重跑_复核.html](2026-12-27_rerun_all/2026-12-28_全部策略_按现在的方法重跑_复核.html) | — |
 | [EDA: IDEA-098, bonds of different countries against each other, carry alone, no net duration](2026-12-24_eda_country-bond-carry/) | 2026-12-24 | complete | 2025-09-30 | [2026-12-24_IDEA-098_各国国债互比_数据探索.html](2026-12-24_eda_country-bond-carry/2026-12-24_IDEA-098_各国国债互比_数据探索.html) | [IDEA-098](../reports/IDEAS.md#idea-098) |
 | [EDA: foreign instead of US shares after a dollar fall](2026-12-24_eda_dollar-fall-foreign-stocks/) | 2026-12-24 | complete | 2021-12-31 | [2026-12-24_IDEA-116_美元跌后买外国股票_数据探索.html](2026-12-24_eda_dollar-fall-foreign-stocks/2026-12-24_IDEA-116_美元跌后买外国股票_数据探索.html) | [IDEA-116](../reports/IDEAS.md#idea-116) |
@@ -129,6 +131,41 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | 10-year Treasury yield and three-month bill rate: returns to 2005-12, only dates counted from 2006 on | lake `fred/macro/global/native` | signed-off |
 | after the stop, on years already seen: 7-10 year Treasury fund | lake `yfinance/bars/etf_us/1d` | signed-off |
 | after the stop, on years already seen: broad dollar index, Fed funds rate, consumer prices | lake `fred/macro/global/native` | signed-off |
+
+## EDA: four commodity premia in one book
+
+`2026-12-28_eda_four-commodity-premia` · active · data to 2025-09-30
+
+- **Question**: Trend, curve, hedgers and skew in commodity futures at equal risk: which still pays when the other three are held, and does the book earn in the months when shares and Treasuries both fall?
+- **Verdict**: Stage 1 without returns: three parts left, trend, curve and hedgers, highest rank correlation 0.35. Weekly skew does not stand in for daily skew, so skew is out. The old commercials follow the producers in 13 of 19 markets (line 12), not in crude oil or gas; after 2010 their order hardly moves (80% a fixed list). 21 joint falls in the deciding window (line 20), 22 of the 77 down months of 60/40. No return read.
+- **Next step**: paused by the owner on 2026-12-28 to save usage; when taken up again: the owner's yes or no for hedgers' positions against later prices decides whether the book of three parts goes on or the card stops, then stage 2 on the lead's written release
+
+| Input | From | Check |
+|---|---|---|
+| pysystemtrade adjusted and multiple prices, 19 commodity roots: month-end and week-end rows only, for scores, volatilities and coverage; no return of a part or book | lake `pysystemtrade/futures_chain/pst/native` | signed-off — weekly rows only for the skew score |
+| CFTC Commitments of Traders, old report (commercials) and report by trader class (producers), futures only, weekly; the old report from 1993, the report by trader class from 2006-06 | lake `official/positions/cftc_cot/native` | signed-off |
+| 10-year Treasury yield by observation day, for the par bond that marks joint falls | lake `fred/macro/global/native` | signed-off |
+| SPY and IEF total return: SPY marks joint falls, IEF only checks the par bond | lake `yfinance/bars/etf_us/1d` | signed-off |
+| CME daily futures chain, 8 roots: read for daily against weekly skew; the second test only on its own release | lake `databento/futures_chain/cme/1d` | signed-off |
+| CME daily futures chain, 11 roots: as above | lake `databento/futures_chain/cme_ext/1d` | signed-off |
+
+## EDA: do hurried funds pay commodity hedgers
+
+`2026-12-27_eda_hurried-funds` · active · data to 2025-09-30
+
+- **Question**: When funds change a commodity position in a hurry, do producers take the other side, is the hurry over when we would hold, do the data suffice, and could the published payment cover a round trip? No later return is read.
+- **Verdict**: Worth a return, as a recommendation to ask: producers take 59% of what hurried funds trade (energy and metals about 41%, grains 85%), the hurry is over after a week, price explains less than half of it and the cost is not ruled out. The part with a published payment comes 5.8 times a year. In 12 joint falls of SPY and IEF funds took no clear side. No later return was read.
+- **Next step**: paused by the owner on 2026-12-28 to save usage; when taken up again: the lead decides whether it enters the 2010 to 2021 part of the joint question (IDEA-118); setting positions against later prices needs the owner's own word
+
+| Input | From | Check |
+|---|---|---|
+| CFTC Commitments of Traders, disaggregated, futures only: positions and open interest by trader class, weekly | lake `official/positions/cftc_cot/native` | signed-off |
+| CME daily futures chain, 8 of the 20 roots: settles up to each positions day, no later price move | lake `databento/futures_chain/cme/1d` | signed-off |
+| CME daily futures chain, 12 of the 20 roots: settles up to each positions day, no later price move | lake `databento/futures_chain/cme_ext/1d` | signed-off |
+| VIX close, only to mark violent weeks (above 25) for positions; stops with the prices | lake `fred/macro/global/native` | signed-off |
+| publication day of each weekly report, 2010-01-05 to 2025-09-30, release_dates.csv in this folder, collected from the CFTC's own pages (goal G304); 13 of the weeks to 2021 rest on a second source and one has no day | https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm | spot-checked |
+| contract facts: multiplier, tick size, tick value | alpha_research/quant_data/futures/contracts.yaml | unverified |
+| SPY and IEF total return, only to mark the months in which both fell (joint_falls_plan.md, goal G315) | lake `yfinance/bars/etf_us/1d` | signed-off |
 
 ## G311: every recorded backtest once more with today's method
 

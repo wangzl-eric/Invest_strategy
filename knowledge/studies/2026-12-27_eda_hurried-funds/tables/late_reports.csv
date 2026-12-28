@@ -1,0 +1,50 @@
+positions day,published,second_source,cause,u,e,enterable,lost
+2010-11-09,2010-11-15,False,holiday,5,5,True,1
+2010-12-28,2011-01-03,False,holiday,5,5,True,1
+2011-11-08,2011-11-14,False,holiday,5,5,True,1
+2012-07-03,2012-07-09,True,holiday,4,4,True,0
+2013-10-01,2013-10-25,False,shutdown 2013,19,19,False,6
+2013-10-08,2013-10-28,False,shutdown 2013,15,15,False,6
+2013-10-15,2013-10-30,False,shutdown 2013,12,12,False,6
+2013-10-22,2013-11-01,False,shutdown 2013,9,9,False,6
+2013-10-29,2013-11-06,False,shutdown 2013,7,7,False,6
+2014-11-25,2014-12-01,True,holiday,4,4,True,0
+2014-12-23,2014-12-30,False,holiday,5,5,True,1
+2014-12-30,2015-01-05,True,holiday,4,4,True,0
+2015-11-10,2015-11-16,True,holiday,5,5,True,1
+2015-12-22,2015-12-28,True,holiday,4,4,True,0
+2015-12-29,2016-01-04,True,holiday,4,4,True,0
+2016-11-08,2016-11-14,True,holiday,5,5,True,1
+2016-11-22,2016-11-28,True,holiday,4,4,True,0
+2017-11-07,2017-11-13,True,holiday,5,5,True,1
+2017-11-21,2017-11-27,True,holiday,4,4,True,0
+2018-07-03,2018-07-09,True,holiday,4,4,True,0
+2018-11-20,2018-11-26,True,holiday,4,4,True,0
+2018-12-04,2018-12-10,False,day of mourning,5,5,True,1
+2018-12-24,2019-02-01,False,shutdown 2018-19,27,27,False,6
+2018-12-31,2019-02-05,False,shutdown 2018-19,25,25,False,6
+2019-01-08,2019-02-08,False,shutdown 2018-19,23,23,False,6
+2019-01-15,2019-02-12,False,shutdown 2018-19,20,20,False,6
+2019-01-22,2019-02-15,False,shutdown 2018-19,19,19,False,6
+2019-01-29,2019-02-19,False,shutdown 2018-19,15,15,False,6
+2019-02-05,2019-02-22,False,shutdown 2018-19,13,13,False,6
+2019-02-12,2019-02-26,False,shutdown 2018-19,10,10,False,6
+2019-02-19,2019-03-01,False,shutdown 2018-19,9,9,False,6
+2019-02-26,2019-03-05,False,shutdown 2018-19,6,6,False,6
+2020-11-10,2020-11-16,False,holiday,5,5,True,1
+2020-12-21,2020-12-28,False,holiday,5,5,True,1
+2021-06-15,2021-06-21,False,holiday,5,5,True,1
+2021-11-09,2021-11-15,False,holiday,5,5,True,1
+2021-12-28,2022-01-03,False,holiday,5,5,True,1
+2022-11-08,2022-11-14,False,holiday,5,5,True,1
+2023-01-31,2023-02-24,False,broker outage 2023,18,18,False,6
+2023-02-07,2023-03-03,False,broker outage 2023,18,18,False,6
+2023-02-14,2023-03-08,False,broker outage 2023,16,16,False,6
+2023-02-21,2023-03-10,False,broker outage 2023,14,14,False,6
+2023-02-28,2023-03-14,False,broker outage 2023,11,11,False,6
+2023-03-07,2023-03-16,False,broker outage 2023,8,8,False,6
+2023-03-14,2023-03-21,False,broker outage 2023,6,6,False,6
+2023-11-07,2023-11-13,False,holiday,5,5,True,1
+2025-01-07,2025-01-13,False,day of mourning,5,5,True,1
+2025-06-17,2025-06-23,True,holiday,4,4,True,0
+2025-09-30,2025-11-19,False,shutdown 2025,37,37,False,6
