@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from alpha_research.quant_data import dividend_calendar
 from alpha_research.quant_data import verify_etf as v
 from alpha_research.quant_data.connectors import yfinance_etf as yfe
 from alpha_research.quant_data.pipelines import ingest_etf_bars as pipe
@@ -121,6 +122,9 @@ def test_golden_compares_closes_and_split_ratios():
 @pytest.fixture
 def ingested(tmp_path, monkeypatch):
     monkeypatch.setenv("DATA_TRACKER_DIR", str(tmp_path / "tracker"))
+    # AAA pays nothing, so the dividend check has to be told that it is too short to judge (G313)
+    monkeypatch.setattr(dividend_calendar, "KNOWN_DIR", tmp_path)
+    (tmp_path / "etf_us_dividend_gaps.csv").write_text("fund,kind,date\nAAA,short,\n")
     settings = QuantDataSettings(
         data_lake_root=tmp_path / "lake",
         meta_db_url=f"sqlite:///{tmp_path / 'meta.db'}",

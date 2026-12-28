@@ -32,6 +32,7 @@ from typing import Any, Callable, Optional
 import pandas as pd
 import yaml
 
+from alpha_research.quant_data import dividend_calendar
 from alpha_research.quant_data.connectors import yfinance_etf as yfe
 from alpha_research.quant_data.io.databento_batch import IngestManifest
 from alpha_research.quant_data.meta_db import get_meta_db_context, init_meta_db
@@ -155,6 +156,47 @@ def _totals(files: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def new_dividend_gaps(
+    universe: str,
+    funds: list[str],
+    bars_root: Path,
+    actions_root: Path,
+) -> str:
+    """Print the dividend gaps of the ``funds`` just written that the known list does not hold (G313).
+
+    Returns the words for the ledger event. It informs only: the lake is written by now, and a fault in here is
+    printed and said in the event, never raised.
+    """
+    try:
+
+        def read(root: Path) -> dict[str, pd.DataFrame]:
+            return {
+                f: pd.read_parquet(root / f"symbol={f}" / "part-000.parquet")
+                for f in funds
+            }
+
+        actions = read(actions_root)
+        found, too_short = dividend_calendar.dataset_gaps(actions, read(bars_root))
+        listed = dividend_calendar.load_known(universe)
+        new = dividend_calendar.compare(found, listed, actions)[1]
+        unlisted = []  # funds too short to judge that the list does not say are
+        for row in new.itertuples():
+            if row.kind == "short":
+                unlisted.append(row.fund)
+                print(
+                    f"NEW dividend gap: {row.fund} has too few payments to judge and is not listed as such"
+                )
+                continue
+            print(
+                f"NEW dividend gap: {row.fund} {row.kind} {row.date.date()} ({row.pct:.2f}% of price)"
+            )
+        names = f"; too short and not listed: {', '.join(unlisted)}" if unlisted else ""
+        return f"new dividend gaps {len(new)} ({len(too_short)} funds too short to judge{names})"
+    except Exception as e:  # noqa: BLE001 - a check must never break an ingest
+        print(f"dividend gap check failed: {type(e).__name__}: {e}")
+        return f"dividend gap check FAILED: {type(e).__name__}: {str(e)[:120]}"
+
+
 def ingest_etf_bars(
     symbols: list[str],
     *,
@@ -268,11 +310,19 @@ def ingest_etf_bars(
             manifest.write(raw_root / "_manifests" / f"{stamp}.json")
             record_ingest(bars_id.slug(), manifest, bars_root / "_ingest_manifest.json")
             if manifest.status == "success":
+                gap_words = ""
+                if universe in dividend_calendar.CHECKED_UNIVERSES:
+                    gap_words = "; " + new_dividend_gaps(
+                        universe,
+                        list(fetched),
+                        bars_root,
+                        actions_root,
+                    )
                 record_safely(
                     "ingest",
                     actions_id.slug(),
                     f"rows {manifest.outputs['action_rows']:,} "
-                    f"(dividends, capital gains, splits; {len(fetched)} symbols)",
+                    f"(dividends, capital gains, splits; {len(fetched)} symbols){gap_words}",
                     status="success",
                     ref=str(bars_root / "_ingest_manifest.json"),
                 )
