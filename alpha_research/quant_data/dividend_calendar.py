@@ -28,7 +28,7 @@ before or the year after there are also two payments within 14 days of that day.
 the two, and its size is that of the second.
 
 STOPPED. The last payment is more than 400 days before the fund's last price. One row, dated the last payment plus
-one year and sized as the last payment. It stands for everything after that payment: no missing row is dated there.
+one year and sized as the last payment. A missing row dated within 24 days of it is the same hole and is left out.
 
 A found row is not a proven error: a fund may truly skip a payment or pay twice. The rows already seen are listed
 in ``docs/data/known/<universe>_dividend_gaps.csv``, with a row of kind ``short`` (no date) for each fund known to
@@ -151,8 +151,9 @@ def gaps(actions: pd.DataFrame, closes: pd.Series) -> Optional[pd.DataFrame]:
     extra = {day for _, day, _ in doubled}
     rows = _missing(days, pct, last, extra)
     if (last - days[-1]).days > STOPPED_DAYS:
-        rows = [row for row in rows if row[1] <= days[-1]]
-        rows.append(("stopped", _years(days[-1], 1), pct[-1]))
+        stop = _years(days[-1], 1)
+        rows = [row for row in rows if abs((row[1] - stop).days) > NEAR_DAYS]
+        rows.append(("stopped", stop, pct[-1]))
     rows += doubled
     out = pd.DataFrame(rows, columns=COLUMNS)
     return out.sort_values(["date", "kind"], ignore_index=True)

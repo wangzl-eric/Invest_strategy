@@ -192,7 +192,11 @@ def test_a_fund_has_stopped_after_400_days_and_not_before():
     days = paid(monthly(end="2023-06-15"))
     last = pd.Timestamp("2023-06-15")
     assert "stopped" not in {k for k, _ in found(days, end=last + DAY * 400)}
-    assert found(days, end=last + DAY * 404) == [("stopped", "2024-06-15")]
+    later = found(days, end=last + DAY * 404)
+    assert [row for row in later if row[0] == "stopped"] == [("stopped", "2024-06-15")]
+    # the eleven lost months before it are their own holes; the one of June 2024 is the stopped row itself
+    assert [d for k, d in later if k == "missing"][-1] == "2024-05-15"
+    assert len(later) == 12
 
 
 def test_a_stopped_row_goes_when_the_fund_pays_again():
