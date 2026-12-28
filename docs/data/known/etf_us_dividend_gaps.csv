@@ -33,6 +33,7 @@ IHI,missing,2019-03-22,open,,not settled
 ILF,doubled,2003-12-31,open,,not settled
 INDA,missing,2013-06-21,vendor_error,https://www.digrin.com/stocks/detail/INDA https://dividendhistory.org/payout/INDA/,the fund paid with ex-date 2013-06-27; our list lacks it
 INDA,missing,2022-06-10,open,,not settled
+ITA,missing,2025-12-17,open,,not settled
 IWD,doubled,2003-12-16,vendor_error,https://www.digrin.com/stocks/detail/IWD/ https://www.etfreplay.com/etf/iwd,our row with ex-date 2003-12-16 is one too many
 KRE,missing,2008-03-16,open,,not settled
 KWEB,missing,2014-12-26,open,,not settled
@@ -79,6 +80,9 @@ TIP,missing,2020-08-01,open,,"not settled; TIP pays nothing in some months, not 
 TIP,missing,2020-09-03,open,,"not settled; TIP pays nothing in some months, not checked against the issuer"
 TIP,missing,2022-10-01,open,,"not settled; TIP pays nothing in some months, not checked against the issuer"
 TIP,missing,2022-11-01,open,,"not settled; TIP pays nothing in some months, not checked against the issuer"
+TIP,missing,2026-04-01,open,,"not settled; TIP pays nothing in some months, not checked against the issuer"
+TIP,missing,2026-09-02,open,,"not settled; TIP pays nothing in some months, not checked against the issuer"
+TIP,missing,2026-10-01,open,,"not settled; TIP pays nothing in some months, not checked against the issuer"
 TLT,missing,2012-11-01,vendor_error,https://www.digrin.com/stocks/detail/TLT https://www.dividendvision.com/dividends/tlt-dividend-history,the fund paid with ex-date 2012-11-01; our list lacks it
 URA,missing,2011-12-29,open,,not settled
 URA,missing,2023-06-29,open,,not settled
@@ -88,6 +92,7 @@ VNM,missing,2024-12-18,open,,not settled
 VNM,missing,2024-12-27,open,,not settled
 VOX,missing,2014-12-20,vendor_error,https://www.digrin.com/stocks/detail/VOX/ https://www.etfreplay.com/etf/vox,the fund paid with ex-date 2014-12-18; our list lacks it
 XBI,missing,2019-06-15,open,,not settled
+XBI,missing,2026-09-22,open,,not settled
 XLI,missing,2001-12-15,open,,not settled
 XLU,doubled,2000-12-18,open,,not settled
 ZROZ,missing,2016-03-31,vendor_error,https://www.digrin.com/stocks/detail/ZROZ/ https://www.etfreplay.com/etf/zroz,the fund paid with ex-date 2016-04-01; our list lacks it

@@ -201,8 +201,7 @@ def check_dividends(
 ) -> dict[str, Any]:
     """Add each fund's dividend findings to ``per_symbol``; returns the counts and the funds too short to judge."""
     found, too_short = dividend_calendar.dataset_gaps(actions, bars)
-    listed = listed[listed["fund"].isin(list(per_symbol))]
-    known, new, gone = dividend_calendar.compare(found, listed)
+    known, new, gone = dividend_calendar.compare(found, listed, actions)
     for bucket, key, rows in (
         ("warn", "dividend_gap_known", known),
         ("fail", "dividend_gap_new", new),
@@ -215,7 +214,9 @@ def check_dividends(
                 "kinds": list(group["kind"]),
             }
             if "pct" in group:  # a listed row that is gone has no size
-                note["pct_of_price"] = [round(float(x), 2) for x in group["pct"]]
+                note["pct_of_price"] = [
+                    None if pd.isna(x) else round(float(x), 2) for x in group["pct"]
+                ]
             per_symbol[fund][bucket][key] = note
     return {
         "known": len(known),

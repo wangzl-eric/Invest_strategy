@@ -13,8 +13,10 @@ built from that list, so the price checks do not see it. 27 rows in 23 funds are
 ## How found
 
 1. By the fund's own payment calendar, from the lake alone: the rule of
-   `alpha_research/quant_data/dividend_calendar.py`. On the lake of 2026-12-28 (ingest of 2026-12-21) it names 92
-   places, 82 missing and 10 paid twice, in 46 funds. 15 funds have fewer than 6 payments and are not judged.
+   `alpha_research/quant_data/dividend_calendar.py`. On the lake of 2026-12-28 (ingest of 2026-12-21) it names 97
+   places, 87 missing and 10 paid twice, in 47 funds. 15 funds have fewer than 6 payments and are not judged.
+   A second program, written by a second agent from the same words without seeing this one, finds the same places
+   and finds all 27 proven rows again.
 2. 27 of them were read against public pages (web search and page reader, two pages a row). For TLT, IEI, IGSB, SHY
    and CWB the fund's annual report on sec.gov agrees; LQD's report differs from the pages on the size, not on the
    gap. The other rows rest on public dividend pages only, which may share one data supplier. For CWB 2016-05 the
@@ -63,25 +65,30 @@ estimate for them is at most 0.0015.
 
 ## The check from now on
 
-The 92 places are in `docs/data/known/etf_us_dividend_gaps.csv`: 27 `vendor_error`, 4 `real` (KWEB 2022-12 and MBB
-2021-11 and 2021-12 did not pay; EWW 2015-12-29 is a real second payment), 61 `open`.
+The 97 places are in `docs/data/known/etf_us_dividend_gaps.csv`: 27 `vendor_error`, 4 `real` (KWEB 2022-12 and MBB
+2021-11 and 2021-12 did not pay; EWW 2015-12-29 is a real second payment), 66 `open`.
 
 - `verify_etf`: a place not in the file is FAIL `dividend_gap_new`; a listed one is WARN `dividend_gap_known`; a
-  listed one that no longer shows is WARN `dividend_gap_gone` (the vendor repaired its list, so the lake's numbers
-  moved, or the calendar around it changed).
+  listed one whose place in the vendor's list has changed (a payment stands there now, or the double's twin is gone) is
+  WARN `dividend_gap_gone`: the lake's numbers moved. A listed row that the rule merely stops finding stays known.
 - `ingest_etf_bars`: prints the new places of the funds just written and counts them in its ledger event. It informs
   only; its exit code is the same.
 
+## Tried on errors put in on purpose
+
+The second agent damaged copies of real lists in ten ways (a payment taken out in the middle, in the last twelve
+months, the newest one, two in a row, a whole year; one entered twice; one moved by 20 days) and wrote down before
+running anything what should ring. The check answers all ten as written down and stays silent on five untouched
+copies. Its first version was silent about the last year of 114 of the 120 funds, because it asked whether a fund's
+prices reach the newest price of the whole list, and six funds had prices three weeks newer; that condition is gone.
+
 ## Open
 
-- 61 places are not settled, among them TIP's months without a payment, CWB 2011-02 and the December rows of the
-  country funds in 1999 and 2001.
-- **The end of the list is checked for few funds today.** A payment of the last year is judged only for a fund whose
-  last price is at most 7 days before the newest of the whole list. On 2026-12-28, 114 of the 120 funds end on
-  2026-11-27 and the six credit funds of G225 on 2026-12-18, so the 114 are not judged there. With each fund judged to
-  its own last price the rule would also name ITA 2025-12-17, TIP 2026-04-01, 2026-09-02 and 2026-10-01 and XBI
-  2026-09-22. They are not in the known file; expect them as new at the next full ingest, unless the vendor has
-  filled them by then.
-- The rule cannot see a payment that is missing every year, or one the calendar does not expect (INDA 2012-12-18 was
-  seen absent in passing and is not named).
+- 66 places are not settled, among them TIP's months without a payment, CWB 2011-02, the December rows of the
+  country funds in 1999 and 2001, and five of the last year (ITA 2025-12-17, TIP 2026-04-01, 2026-09-02 and
+  2026-10-01, XBI 2026-09-22), which lie after the last day any test may read.
+- What the rule cannot see: a wrong amount on the right day; a day wrong by less than 24 days; a loss in a fund's
+  first two years (INDA 2012-12-18 is absent and not named); a lost special payment; one of two payments within 24
+  days of each other (many monthly funds pay twice in December); the same payment lost two years running (IGV has no
+  payment from June 2023 to June 2026 and XBI none from March 2021 to June 2023: cause not known).
 - `benchmark_etf` (QQQ, DIA) keeps its own schedule check; this one does not run there.

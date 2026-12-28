@@ -12,8 +12,8 @@ around U is missing when there is no payment near U, U is not after the fund's l
 (a) the following year can be judged (U + 1 year + 24 days is not after the last price): the fund did pay near
     U + 1 year, and it paid near U - 2 years or near U + 2 years;
 (b) the following year cannot be judged yet: the fund paid near U - 1 year (that is the payment itself) and near
-    U - 2 years, U + 24 days is not after the last price, and the fund still trades (its last price is at most
-    7 calendar days before the newest price of the whole list).
+    U - 2 years, and U + 24 days is not after the last price. So a lost payment shows 24 days after its usual day,
+    not a year later.
 
 One lost payment is one row, dated U, also when several payments point at it: the second of a doubled pair (below)
 is not a payment of its own, and two payments with the same usual day give one row. Its size is the average size of
@@ -24,8 +24,14 @@ DOUBLED. Two successive payments at most 12 days apart, the smaller at least 75%
 before or the year after there are also two payments within 14 days of that day. The row is dated by the second of
 the two, and its size is that of the second.
 
-A found row is not a proven error: a fund may truly skip a payment or pay twice. The rows already looked at are
-listed in ``docs/data/known/<universe>_dividend_gaps.csv``; :func:`compare` separates them from the new ones.
+A found row is not a proven error: a fund may truly skip a payment or pay twice. The rows already seen are listed
+in ``docs/data/known/<universe>_dividend_gaps.csv``; :func:`compare` separates them from the new ones. A listed row
+is gone only when the vendor's list changed there: a payment now stands near a missing one's day, or a double's twin
+is no longer there. A row the rule merely stops finding (a fund that paid no more has nothing to judge it by a year
+later) stays a known gap.
+
+What the rule cannot see: a wrong amount on the right day, a day wrong by less than 24 days, a loss in a fund's first
+two years, a lost special payment, and one of two payments that stand within 24 days of each other.
 Guide: ``docs/guides/data_verification_sop.md``.
 """
 
@@ -43,7 +49,6 @@ CHECKED_UNIVERSES = ("etf_us",)
 NEAR_DAYS = 24
 MIN_PAYMENTS = 6
 DOUBLE_DAYS, DOUBLE_SHARE, PAIR_DAYS = 12, 0.75, 14
-FRESH_DAYS = 7
 
 COLUMNS = ["kind", "date", "pct"]
 
@@ -66,7 +71,6 @@ def _missing(
     days: pd.DatetimeIndex,
     pct: list[float],
     last: pd.Timestamp,
-    fresh: bool,
     extra: set[pd.Timestamp],
 ) -> list[tuple[str, pd.Timestamp, float]]:
     near = pd.Timedelta(days=NEAR_DAYS)
@@ -81,9 +85,9 @@ def _missing(
             if not (after and longer):
                 continue
             other = after[0]
-        else:  # (b) it cannot yet: two years before must agree, and the fund must still trade
+        else:  # (b) it cannot yet: two years before must agree
             before = _near(days, _years(usual, -2))
-            if not (before and fresh and usual + near <= last):
+            if not (before and usual + near <= last):
                 continue
             other = before[0]
         rows.setdefault(usual, (pct[i] + pct[other]) / 2)
@@ -106,15 +110,17 @@ def _doubled(
     return rows
 
 
-def gaps(
-    actions: pd.DataFrame, closes: pd.Series, newest_session: pd.Timestamp
-) -> Optional[pd.DataFrame]:
+def _payments(actions: pd.DataFrame) -> pd.DataFrame:
+    return actions[actions["dividend"].fillna(0) > 0].sort_values("ex_date")
+
+
+def gaps(actions: pd.DataFrame, closes: pd.Series) -> Optional[pd.DataFrame]:
     """The rows of one fund (``kind``, ``date``, ``pct``), or ``None`` when the fund is too short to judge.
 
     ``actions`` has ``ex_date`` and ``dividend``; ``closes`` is the fund's close per session, indexed by session
-    date; ``newest_session`` is the newest price of the whole list, which says whether the fund still trades.
+    date.
     """
-    paid = actions[actions["dividend"].fillna(0) > 0].sort_values("ex_date")
+    paid = _payments(actions)
     if len(paid) < MIN_PAYMENTS:
         return None
     closes = closes.sort_index()
@@ -123,10 +129,9 @@ def gaps(
     amounts = paid["dividend"].tolist()
     price = closes.reindex(days, method="ffill").to_numpy()
     pct = [100 * a / p for a, p in zip(amounts, price)]
-    fresh = (pd.Timestamp(newest_session) - last).days <= FRESH_DAYS
     doubled = _doubled(days, amounts, pct)
     extra = {day for _, day, _ in doubled}
-    rows = _missing(days, pct, last, fresh, extra) + doubled
+    rows = _missing(days, pct, last, extra) + doubled
     out = pd.DataFrame(rows, columns=COLUMNS)
     return out.sort_values(["date", "kind"], ignore_index=True)
 
@@ -134,23 +139,16 @@ def gaps(
 def dataset_gaps(
     actions: Mapping[str, pd.DataFrame],
     bars: Mapping[str, pd.DataFrame],
-    newest_session: Optional[pd.Timestamp] = None,
 ) -> tuple[pd.DataFrame, list[str]]:
-    """Every fund of ``bars`` (``session_date``, ``close``): (rows with a ``fund`` column, funds too short).
-
-    ``newest_session`` defaults to the newest price among ``bars``; pass the newest price of the whole list when
-    ``bars`` holds only some of its funds.
-    """
+    """Every fund of ``bars`` (``session_date``, ``close``): (rows with a ``fund`` column, funds too short)."""
     closes = {
         fund: frame.set_index(pd.DatetimeIndex(frame["session_date"]))["close"]
         for fund, frame in bars.items()
     }
-    if newest_session is None and closes:
-        newest_session = max(series.index.max() for series in closes.values())
     rows: list[pd.DataFrame] = []
     too_short: list[str] = []
     for fund in sorted(closes):
-        one = gaps(actions[fund], closes[fund], newest_session)
+        one = gaps(actions[fund], closes[fund])
         if one is None:
             too_short.append(fund)
         elif len(one):
@@ -168,14 +166,24 @@ def load_known(universe: str) -> pd.DataFrame:
     return pd.read_csv(path, parse_dates=["date"])
 
 
+def _repaired(kind: str, day: pd.Timestamp, days: pd.DatetimeIndex) -> bool:
+    """Whether the vendor's list changed at a listed row: a payment is there now, or the double's twin is not."""
+    if kind == "missing":
+        return bool(_near(days, day))
+    pair = days[_near(days, day, DOUBLE_DAYS)].sort_values()
+    return not any((b - a).days <= DOUBLE_DAYS for a, b in zip(pair, pair[1:]))
+
+
 def compare(
-    found: pd.DataFrame, listed: pd.DataFrame
+    found: pd.DataFrame, listed: pd.DataFrame, actions: Mapping[str, pd.DataFrame]
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """(found and listed, found and not listed, listed and no longer found).
+    """(known gaps, new gaps, listed rows that are gone) for the funds in ``actions``.
 
     A listed row stands for one found row of the same fund and kind, dated at most 24 days from it; the closest
-    pairs are matched first.
+    pairs are matched first. A listed row without a found one is gone when the list changed there (see above);
+    otherwise it is still a known gap, without a size.
     """
+    listed = listed[listed["fund"].isin(list(actions))]
     pairs = sorted(
         (abs((a.date - b.date).days), a.Index, b.Index)
         for a in found.itertuples()
@@ -187,5 +195,18 @@ def compare(
     for _, i, j in pairs:
         if i not in matched and j not in matched.values():
             matched[i] = j
-    known = found.index.isin(list(matched))
-    return found[known], found[~known], listed.drop(index=list(matched.values()))
+    hit = found.index.isin(list(matched))
+    rest = listed.drop(index=list(matched.values()))
+    gone = pd.Series(
+        [
+            _repaired(
+                r.kind, r.date, pd.DatetimeIndex(_payments(actions[r.fund])["ex_date"])
+            )
+            for r in rest.itertuples()
+        ],
+        index=rest.index,
+        dtype=bool,
+    )
+    silent = rest.loc[~gone, ["fund", "kind", "date"]]
+    known = pd.concat([found[hit], silent], ignore_index=True)
+    return known, found[~hit], rest[gone]

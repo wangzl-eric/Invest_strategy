@@ -159,14 +159,13 @@ def _totals(files: list[dict[str, Any]]) -> dict[str, Any]:
 def new_dividend_gaps(
     universe: str,
     funds: list[str],
-    files: list[dict[str, Any]],
     bars_root: Path,
     actions_root: Path,
 ) -> str:
     """Print the dividend gaps of the ``funds`` just written that the known list does not hold (G313).
 
     Returns the words for the ledger event. It informs only: the lake is written by now, and a fault in here is
-    printed and said in the event, never raised. ``files`` is the manifest's list (the newest price of all funds).
+    printed and said in the event, never raised.
     """
     try:
 
@@ -176,12 +175,10 @@ def new_dividend_gaps(
                 for f in funds
             }
 
-        newest = max(pd.Timestamp(f["last_session"]) for f in files)
-        found, too_short = dividend_calendar.dataset_gaps(
-            read(actions_root), read(bars_root), newest
-        )
+        actions = read(actions_root)
+        found, too_short = dividend_calendar.dataset_gaps(actions, read(bars_root))
         listed = dividend_calendar.load_known(universe)
-        new = dividend_calendar.compare(found, listed)[1]
+        new = dividend_calendar.compare(found, listed, actions)[1]
         for row in new.itertuples():
             print(
                 f"NEW dividend gap: {row.fund} {row.kind} {row.date.date()} ({row.pct:.2f}% of price)"
@@ -312,7 +309,6 @@ def ingest_etf_bars(
                     gap_words = "; " + new_dividend_gaps(
                         universe,
                         list(fetched),
-                        manifest.files,
                         bars_root,
                         actions_root,
                     )

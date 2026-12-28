@@ -38,8 +38,8 @@ def closes(end=END) -> pd.Series:
     return pd.Series(100.0, index=DAYS[DAYS <= end])
 
 
-def found(actions, *, end=END, newest=None) -> list[tuple[str, str]]:
-    out = dc.gaps(actions, closes(end), newest or end)
+def found(actions, *, end=END) -> list[tuple[str, str]]:
+    out = dc.gaps(actions, closes(end))
     return [(r.kind, str(r.date.date())) for r in out.itertuples()]
 
 
@@ -56,20 +56,30 @@ def test_a_full_monthly_list_has_no_gap():
 
 
 def test_a_month_taken_out_is_named_with_the_usual_day_and_its_size():
-    out = dc.gaps(paid(without(monthly(), "2019-06")), closes(), END)
+    out = dc.gaps(paid(without(monthly(), "2019-06")), closes())
     assert out.to_dict("records") == [
         {"kind": "missing", "date": pd.Timestamp("2019-06-15"), "pct": 0.5}
     ]
 
 
-def test_a_month_of_the_last_year_is_named_while_the_fund_still_trades():
+def test_a_month_of_the_last_year_is_named_at_once():
     short = paid(without(monthly(), "2024-06"))  # no following year to judge it by
     assert found(short) == [("missing", "2024-06-15")]
-    # a fund whose prices stop a week before the newest of the list is still judged, one day more and it is not
-    assert found(short, newest=END + pd.Timedelta(days=7)) == [
-        ("missing", "2024-06-15")
+
+
+def test_a_fund_is_judged_by_its_own_prices_only():
+    """Found by the second program on 2026-12-28: 114 of 120 funds were silent about their last year, because six
+    others had prices three weeks newer."""
+    lost = paid(without(monthly(), "2024-06"))
+    newer = bars_of().assign(
+        session_date=lambda b: b["session_date"] + pd.Timedelta(days=21)
+    )
+    out, _ = dc.dataset_gaps(
+        {"AAA": lost, "ZZZ": paid(monthly())}, {"AAA": bars_of(), "ZZZ": newer}
+    )
+    assert [(r.fund, str(r.date.date())) for r in out.itertuples()] == [
+        ("AAA", "2024-06-15")
     ]
-    assert found(short, newest=END + pd.Timedelta(days=8)) == []
 
 
 def test_the_usual_day_must_be_24_days_past():
@@ -124,7 +134,7 @@ def test_quarterly_turning_monthly_is_nothing_in_the_first_year():
 
 def test_fewer_than_six_payments_is_too_short_and_is_reported():
     five = paid(monthly(end="2015-05-15"))
-    assert dc.gaps(five, closes(), END) is None
+    assert dc.gaps(five, closes()) is None
     bars = {"OLD": bars_of(), "NEW": bars_of()}
     rows, short = dc.dataset_gaps(
         {"OLD": paid(without(monthly(), "2019-06")), "NEW": five}, bars
@@ -144,10 +154,39 @@ def rows(*entries) -> pd.DataFrame:
 def test_compare_matches_the_closest_listed_row_first():
     now = rows(("AAA", "missing", "2019-05-26"), ("AAA", "missing", "2019-06-15"))
     listed = rows(("AAA", "missing", "2019-06-15"), ("BBB", "missing", "2019-05-26"))
-    known, new, gone = dc.compare(now, listed)
+    actions = {"AAA": paid(without(monthly(), "2019-06")), "BBB": paid(monthly())}
+    known, new, gone = dc.compare(now, listed, actions)
     assert [str(d.date()) for d in known["date"]] == ["2019-06-15"]
     assert [str(d.date()) for d in new["date"]] == ["2019-05-26"]
     assert gone["fund"].tolist() == ["BBB"]
+    # only the funds at hand are compared: BBB is not there, so nothing is said about it
+    assert dc.compare(now, listed, {"AAA": actions["AAA"]})[2].empty
+
+
+def test_a_fund_that_stopped_paying_stays_a_known_gap():
+    """Nothing after December 2020. While 2021 is the last year, each lost month shows; with prices to the end of
+    2024 the rule has nothing to judge them by and falls silent. The list did not change, so none of them is gone.
+    """
+    stopped = paid(monthly(end="2020-12-15"))
+    first = found(stopped, end=pd.Timestamp("2021-12-31"))
+    assert first == [("missing", f"2021-{m:02d}-15") for m in range(1, 12)]
+    later, _ = dc.dataset_gaps({"AAA": stopped}, {"AAA": bars_of()})
+    assert later.empty
+    listed = rows(*[("AAA", kind, day) for kind, day in first])
+    known, new, gone = dc.compare(later, listed, {"AAA": stopped})
+    assert (len(known), len(new), len(gone)) == (11, 0, 0)
+    known, _, gone = dc.compare(later, listed, {"AAA": paid(monthly())})
+    assert (len(known), len(gone)) == (0, 11)  # the vendor filled them in
+
+
+def test_a_double_is_gone_when_its_twin_is():
+    twice = paid(monthly() + [pd.Timestamp("2019-06-18")])
+    listed = rows(("AAA", "doubled", "2019-06-18"))
+    now, _ = dc.dataset_gaps({"AAA": twice}, {"AAA": bars_of()})
+    assert [len(x) for x in dc.compare(now, listed, {"AAA": twice})] == [1, 0, 0]
+    assert [len(x) for x in dc.compare(now[:0], listed, {"AAA": twice})] == [1, 0, 0]
+    once = {"AAA": paid(monthly())}
+    assert [len(x) for x in dc.compare(now[:0], listed, once)] == [0, 0, 1]
 
 
 def check(actions: pd.DataFrame, listed: pd.DataFrame):
@@ -302,7 +341,7 @@ def test_the_known_list_is_well_formed_and_holds_no_amounts():
     assert list(listed.columns) == ["fund", "kind", "date", "class", "sources", "note"]
     assert set(listed["kind"]) == {"missing", "doubled"}
     assert listed["class"].value_counts().to_dict() == {
-        "open": 61,
+        "open": 66,
         "vendor_error": 27,
         "real": 4,
     }
@@ -336,6 +375,10 @@ def test_the_lake_the_list_was_made_from_shows_exactly_the_listed_rows():
             f: pd.read_parquet(root / f"symbol={f}/part-000.parquet") for f in funds
         }
 
-    now, _ = dc.dataset_gaps(read("corporate_actions"), read("bars"))
-    known, new, gone = dc.compare(now, dc.load_known("etf_us"))
-    assert (len(known), len(new), len(gone)) == (92, 0, 0)
+    actions = read("corporate_actions")
+    now, _ = dc.dataset_gaps(actions, read("bars"))
+    known, new, gone = dc.compare(now, dc.load_known("etf_us"), actions)
+    assert (len(known), len(new), len(gone)) == (97, 0, 0)
+    assert (
+        known["pct"].notna().all()
+    )  # each of them is found today, none is only carried on
