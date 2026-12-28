@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="source-sha256" content="280d6b2ad58c8661a7e211debfdf18cccf8d015a6ac1e85cc5daa0afea0b6dfa">
+<meta name="source-file" content="eda.md">
+<title>EDA — IDEA-119 the dollar as the safe part when shares and Treasuries move together</title>
+<style>
+:root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;background:#fff;
+color:var(--ink);line-height:1.6;font-size:16px}
+main{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+.note{background:var(--wash);border:1px solid var(--line);border-radius:6px;padding:10px 14px;font-size:14px;
+color:var(--ink2);margin-bottom:24px}
+h1{font-size:28px;line-height:1.25;margin:0 0 12px}
+h2{font-size:22px;margin:32px 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+h3{font-size:18px;margin:24px 0 8px}h4{font-size:16px}
+a{color:var(--blue)}
+table{border-collapse:collapse;display:block;overflow-x:auto;margin:12px 0}
+th,td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top;font-size:14px}
+th{background:var(--wash)}
+code{background:var(--wash);padding:1px 4px;border-radius:3px;font-size:.92em}
+pre{background:var(--wash);padding:12px;overflow-x:auto;border-radius:6px}pre code{background:none;padding:0}
+blockquote{border-left:3px solid var(--line);margin:12px 0;padding:2px 14px;color:var(--ink2)}
+img{max-width:100%;height:auto}
+.missing{color:#b42318}
+@media (min-width:1101px){html body{box-sizing:border-box;width:auto!important;max-width:none!important;margin-left:0!important;margin-right:0!important;padding-left:max(clamp(24px,2.5vw,56px),calc(50% - 880px))!important;padding-right:max(clamp(24px,2.5vw,56px),calc(50% - 880px))!important}html body :is(main,.container,.wrap,.page,#zh-front,details,details.original>summary){width:auto;max-width:none!important;margin-left:0!important;margin-right:0!important}html body>:is(main,.container,.wrap,.page,#zh-front){padding-left:0!important;padding-right:0!important}html body :is(p,ul,ol,dl,blockquote,figcaption):not(:has(div,section,table,img,svg:not(mjx-container svg),canvas,figure,video,iframe,pre,details,input,select,button,script)){max-width:48em}html body li:not(:has(div,section,table,img,svg:not(mjx-container svg),canvas,figure,iframe,pre)){max-width:48em}html body p[style*='max-width']{max-width:48em!important}html body :is(div:not(:empty,.toc,.js-plotly-plot *,.plotly-graph-div,mjx-container *):not(:has(div,section,table,img,svg:not(mjx-container svg),canvas,figure,video,iframe,pre,details,input,select,button,script)),:is(div,section):has(>div[style*="font-weight:600;font-size:16px"]):not(:has(table,img,svg,canvas))){max-width:calc(48em + 40px)}html body .toc{max-width:none}html body .toc:not(ol,ul)>:is(ol,ul){max-width:none;columns:20em}}</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["$$","$$"]]},svg:{fontCache:"global"}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+</head>
+<body>
+<main>
+<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-28_eda_dollar-safe-asset/eda.md">knowledge/studies/2026-12-28_eda_dollar-safe-asset/eda.md</a> 转成的网页。转的时候只变了格式，数字和句子照抄，图已嵌进来。</div>
+<h1 id="eda--idea-119-the-dollar-as-the-safe-part-when-shares-and-treasuries-move-together">EDA — IDEA-119 the dollar as the safe part when shares and Treasuries move together</h1>
+<p><em>2026-12-28 · <strong>检验没有运行。</strong> 封存的数据打开以前就停了 · 计划：<a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-28_eda_dollar-safe-asset/eda_plan.md">eda_plan.md</a> · 数月份：<a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-28_eda_dollar-safe-asset/months.json">months.json</a>（count_months.py） · 叫停以后重看用过的年份：<a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-28_eda_dollar-safe-asset/seen_years.json">seen_years.json</a>（seen_years.py） · 笔记本：<a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-28_eda_dollar-safe-asset/eda.ipynb">eda.ipynb</a></em></p>
+<p><strong>结论：关掉一种做法，就是月底看一次信号、定下来拿一个月。</strong> 2006 年 2 月以来，股票和国债（用基金 IEF）有 36 个月一起跌，美元在其中 28 个月是涨的。可是月底看一次信号，看不出下个月会不会一起跌，所以没有办法这样照着换。一个月里每天更新的信号没有试过，这里不说它行还是不行。封存的美元价格没有打开，换来换去的做法也没有算。</p>
+<p>下面说的“同跌”，是一个月里股票（SPY，算股息）和十年期国债（算利息）都亏钱。“信号”是最近 63 个交易日里两样的日收益相关系数大于零，前一天晚上就能知道。</p>
+<p><strong>看了哪些年。</strong> 1993 到 2005 年只用了股票和国债，没有打开任何美元价格，这段美元期货继续封存。2006 年 2 月到 2025 年 9 月是想法的来源，早就看过，不能再当证据。</p>
+<h2 id="1-economic-logic">1. Economic logic</h2>
+<p>卡片的说法：股票和国债同涨同跌的时候，国债护不住股票，美元能，所以避险的那四成应该从国债换成美元，等两样分开再换回来。</p>
+<p>这句话里有两件事。第一件是同跌的时候美元涨，在看过的年份里大体是这样：国债用基金 IEF 算，36 次里涨了 28 次，平均涨 1.48%，利息没算。下面的国债都用十年期收益率算，少一次，是 35 次。第二件是我们在上个月底就知道该换了，这一件在数据里看不到。在这种做法里，没有第二件，第一件就用不上。</p>
+<h2 id="2-implications-results">2. Implications: results</h2>
+<!-- eda-checks:start -->
+
+<table>
+<thead>
+<tr>
+  <th>check</th>
+  <th>link</th>
+  <th>implication</th>
+  <th>refuted if</th>
+  <th>result</th>
+  <th>key numbers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>enough_months</code></td>
+  <td>trace</td>
+  <td>there are enough joint falls to ask</td>
+  <td>fewer than 20</td>
+  <td>holds — 20 if the coupon runs by days: 1998-07 is a fall by convention only</td>
+  <td>joint_falls 21</td>
+</tr>
+<tr>
+  <td><code>money_goes_where_rates_rise</code></td>
+  <td>who</td>
+  <td>in joint falls US rates rise more than abroad</td>
+  <td>in fewer than half of the joint falls</td>
+  <td>undecided — not run: the card was stopped before the reserved years were opened</td>
+  <td></td>
+</tr>
+<tr>
+  <td><code>state_marks_the_months</code></td>
+  <td>pressure</td>
+  <td>joint falls are more frequent when the state is on (1993-06 to 2005-12)</td>
+  <td>not more frequent</td>
+  <td>holds — in this stretch only; see state_warns_in_the_seen_years</td>
+  <td>share_on 0.193, share_off 0.074</td>
+</tr>
+<tr>
+  <td><code>dollar_rises_in_joint_falls</code> (P7)</td>
+  <td>returns</td>
+  <td>the long dollar future earns when both fall</td>
+  <td>section 5, lines A to C</td>
+  <td>undecided — not run: the card was stopped before the reserved years were opened</td>
+  <td></td>
+</tr>
+<tr>
+  <td><code>switch_beats_60_40</code> (P7)</td>
+  <td>returns</td>
+  <td>dollars in place of Treasuries while the state is on beats 60/40</td>
+  <td>section 5, lines D to F</td>
+  <td>undecided — not run: the card was stopped before the reserved years were opened</td>
+  <td></td>
+</tr>
+<tr>
+  <td><code>switch_beats_cash</code> (P7)</td>
+  <td>returns</td>
+  <td>the dollar, and not only leaving Treasuries, makes the difference</td>
+  <td>section 5, line D</td>
+  <td>undecided — not run: the card was stopped before the reserved years were opened</td>
+  <td></td>
+</tr>
+<tr>
+  <td><code>switch_beats_always_dollar</code> (P7)</td>
+  <td>returns</td>
+  <td>the switch beats the same mix with dollars held all the time</td>
+  <td>section 5, lines D to F</td>
+  <td>undecided — not run: the card was stopped before the reserved years were opened</td>
+  <td></td>
+</tr>
+<tr>
+  <td><code>state_comes_late</code></td>
+  <td>failure:stock_bond_corr_positive</td>
+  <td>the 63-day window turns after the damage</td>
+  <td>shown, decides nothing</td>
+  <td>holds — seen years, 2006-02 to 2025-09</td>
+  <td>joint_falls 35, state_off 24</td>
+</tr>
+<tr>
+  <td><code>others_raise_faster</code></td>
+  <td>failure:other_central_banks</td>
+  <td>the dollar falls when others raise rates more than the US</td>
+  <td>shown, decides nothing</td>
+  <td>undecided — not run: the card was stopped before the reserved years were opened</td>
+  <td></td>
+</tr>
+<tr>
+  <td><code>inflation_left_to_run</code></td>
+  <td>failure:high_inflation</td>
+  <td>a central bank that lets inflation run weakens the dollar as well</td>
+  <td>cannot be read in these years</td>
+  <td>undecided — cannot be read in 1993 to 2005; not run: the card was stopped before the reserved years were opened</td>
+  <td></td>
+</tr>
+<tr>
+  <td><code>share_crash</code></td>
+  <td>failure:equity_bear</td>
+  <td>in a deep fall of shares Treasuries protect again and the switch has sold them</td>
+  <td>cannot be read in these years</td>
+  <td>undecided — cannot be read: the state was almost always off from 2000-09 to 2002-10; not run: the card was stopped before the reserved years were opened</td>
+  <td></td>
+</tr>
+<tr>
+  <td><code>all_three_fall</code></td>
+  <td>failure:trust_in_the_us</td>
+  <td>trust in the US itself is lost: all three fall</td>
+  <td>shown, decides nothing</td>
+  <td>undecided — seen years only; not run: the card was stopped before the reserved years were opened</td>
+  <td>seen_years_dollar_lost_over_1pct 1, months 2022-12</td>
+</tr>
+</tbody>
+</table>
+<p><em>Post hoc (added after the plan; not primary evidence):</em></p>
+<table>
+<thead>
+<tr>
+  <th>check</th>
+  <th>link</th>
+  <th>implication</th>
+  <th>refuted if</th>
+  <th>result</th>
+  <th>key numbers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>state_warns_in_the_seen_years</code></td>
+  <td>pressure</td>
+  <td>the state also marks them in the years the idea comes from, in both parts</td>
+  <td>on and off differ by less than 5 points in either part (line set after the count)</td>
+  <td><strong>refuted</strong> — percent of months in which both fell</td>
+  <td>on_2006 12.5, off_2006 10.8, on_2022 32, off_2022 30</td>
+</tr>
+</tbody>
+</table>
+<!-- eda-checks:end -->
+
+<p>表里 undecided 是没有运行。<code>state_warns_in_the_seen_years</code> 是叫停以后才加的一行，它的 5 个百分点也是看过数以后才定的。</p>
+<h2 id="3-standard-panels">3. Standard panels</h2>
+<p>没有画。P1、P4、P8 都要用封存的美元期货，那段数据没有打开。</p>
+<p><strong>时间上的两点。</strong> 看相关系数的两种和看十年期利率的两种，用的都是当天晚上的十年期利率，市场上当天看得到，美联储第二天才登出来。通胀用的是后来修订过的数，不是当时公布的那一版。</p>
+<h2 id="4-failure-conditions">4. Failure conditions</h2>
+<ul>
+<li><strong>信号来得太晚：</strong> 看过的年份里就是这样，35 次同跌有 24 次信号没有亮。</li>
+<li><strong>三样一起跌：</strong> 看过的年份里，同跌的月份美元跌超过 1% 的只有 2022 年 12 月一次。</li>
+<li><strong>别国加息更快、放任通胀、股市大跌时国债重新有用：</strong> 没有查。</li>
+</ul>
+<h2 id="5-spec-choices">5. Spec choices</h2>
+<p>没有。不会有检验规格、基金规则或门槛，底仓也不改。</p>
+<h2 id="6-economic-case">6. Economic case</h2>
+<p>付钱的人说得通：混合基金按章程要拿着固定比例的国债，国债护不住的时候也得拿着。缺的是我们凭什么比他们早知道。一个月看一次的话，现有的几种预警都没有这个本事。</p>
+<h2 id="7-predictive-looks">7. Predictive looks</h2>
+<p>Predictive looks: 0</p>
+<p>以后的卡要算进去的次数：九种预警（对同跌的日期，没有按另外八种预警算过收益；按这张卡自己的信号，看过美元和国债的平均涨跌），再加固定拿两成美元的组合在用过的年份上的三段比较，国债用 IEF 和用十年期收益率各算了一遍。</p>
+<h2 id="8-conclusion">8. Conclusion</h2>
+<p>Recommendation: close
+Reason: This closes one form only: a switch set at the month's end and held for a month. With a state read once a month, joint falls are not told beforehand. In 2006 to 2021 both fell in 12.5% of the months with the state on and 10.8% with it off, since 2022 in 32% and 30%. By a rough sum over two different spans the money moved from Treasuries to dollars wins 53 points in the joint falls and gives back 54 in the other months (sums over the 83 months with the state on), so a pass would most likely have had to come from the dollar's climb of 1995 to 1997. RES-003 was not opened and the switch was not computed.
+Concluded: 2026-12-28
+Lead decision: close (lead, 2026-12-28), before the reserved years were opened. That the dollar rose in most joint falls since 2006 stands. It is a fact of the same month and gives no rule. This is no proof that a dollar part is useless, and a state updated during the month was not tested.</p>
+<h2 id="9-failure-review">9. Failure review</h2>
+<h3 id="where-it-failed">Where it failed</h3>
+<ul>
+<li><strong>断在“上个月底就知道”这一环。</strong> 信号一个月只看一次。亮着的月份，应该比没亮的时候更常同跌。2006 到 2021 年是 24 个月里 3 次（12.5%），没亮时 167 个月里 18 次（10.8%）。2022 年以后是 25 个月里 8 次（32%），没亮时 20 个月里 6 次（30%）。</li>
+<li><strong>两段合起来看会上当。</strong> 合起来是 22% 对 13%，像是有用。其实只是 2022 年以后信号亮得多，同跌也多。两段各自看，看不出差别。不过亮着的月份少，十来个百分点的差别也排除不了。</li>
+<li><strong>粗算下来，赚的和还回去的差不多。</strong> 假设美元像 2006 年以后那样，同跌的月份平均涨 1.48%，别的月份平均跌 0.15%；国债用 1993 到 2005 年信号亮着时的数，同跌的月份亏 1.85%，别的月份赚 0.65%。那么换过去的那一份钱，16 个同跌的月份一共多赚 53 个百分点，另外 67 个月一共少赚 54 个。这是拿两段年份拼起来的粗算，不是检验结果。</li>
+</ul>
+<h3 id="why-in-the-data">Why, in the data</h3>
+<ul>
+<li><strong>漏掉的多数离零很远。</strong> 24 次漏掉的同跌，前一天晚上的相关系数从 -0.15 到 -0.70，其中 20 次低于 -0.20。别的线没有试过。</li>
+<li><strong>同跌多半只有一个月。</strong> 35 次里有 30 次，上一个月并没有同跌。63 天的窗口说的是过去三个月，一个月又只看一次，等下次再看，这个月已经过去了。一个月里每天看会不会早一些，没有查。</li>
+<li><strong>2022 年最清楚。</strong> 一共七次。1 月、2 月、4 月、6 月都漏了，前一天晚上的相关系数是 -0.42、-0.29、-0.15、-0.16；信号 7 月起才亮，第一次赶上同跌是 8 月，也只有 0.07。</li>
+<li><strong>美元帮上忙的时候，多半信号没亮。</strong> 漏掉的 24 次里美元涨了 19 次，平均涨 1.54%；抓到的 11 次里涨了 9 次，平均涨 1.29%。涨得最多的 2008 年 10 月（8.0%），信号是 -0.70。</li>
+<li><strong>只有股票跌的时候，美元也常涨。</strong> 国债没有一起跌的有 41 个月，美元涨了 27 个，平均涨 0.92%。所以同跌时美元涨，不是同跌才有的事：股票单独跌时也常涨。</li>
+<li><strong>有一段它像是有用的。</strong> 1993 到 2005 年，信号亮着时 83 个月里同跌 16 次（19%），没亮时 68 个月里 5 次（7%），差距大约是误差的两倍。1998 年 7 月那次只差在利息怎么算，去掉它是 15 次。三段里只有这一段分得开，后面两段都没有重复出来。</li>
+</ul>
+<h3 id="scope-comparison">Scope comparison</h3>
+<p>事先定死的选择有两个：用什么当预警，要不要一直拿着美元。</p>
+<p><strong>同样的 35 次同跌，换九种预警，都是一个月看一次。</strong> 百分数是这种月份里有多少同跌，亮着应该明显比没亮高。</p>
+<table>
+<thead>
+<tr>
+  <th>预警</th>
+  <th>2006 到 2021 年：亮 / 没亮</th>
+  <th>2022 年以后：亮 / 没亮</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>63 天相关系数大于零（这张卡）</strong></td>
+  <td>12.5% / 10.8%</td>
+  <td>32.0% / 30.0%</td>
+</tr>
+<tr>
+  <td>十年期利率 63 天里升了 0.5 个百分点以上</td>
+  <td>10.5% / 11.0%</td>
+  <td>36.4% / 29.4%</td>
+</tr>
+<tr>
+  <td>十年期利率 63 天里升了</td>
+  <td>12.5% / 9.7%</td>
+  <td>34.5% / 25.0%</td>
+</tr>
+<tr>
+  <td>国债过去 12 个月不如现金</td>
+  <td>7.5% / 12.9%</td>
+  <td>31.6% / 28.6%</td>
+</tr>
+<tr>
+  <td>联邦基金利率 126 天里升了 0.75 个百分点以上</td>
+  <td>0.0% / 11.4%</td>
+  <td>42.9% / 25.8%</td>
+</tr>
+<tr>
+  <td>21 天相关系数大于零</td>
+  <td>16.7% / 9.9%</td>
+  <td>26.9% / 36.8%</td>
+</tr>
+<tr>
+  <td>上个月刚同跌过</td>
+  <td>4.8% / 11.8%</td>
+  <td>28.6% / 32.3%</td>
+</tr>
+<tr>
+  <td>通胀高于 4%</td>
+  <td>10.5% / 11.0%</td>
+  <td>42.1% / 23.1%</td>
+</tr>
+<tr>
+  <td>通胀高于 3%</td>
+  <td>10.3% / 11.2%</td>
+  <td>38.7% / 14.3%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>一个月看一次，没有一种在两段里都管用。</strong> 2022 年以前只有 21 天的相关系数看着有点用，亮着时多约 7 个百分点，可那只是 30 个月里的 5 次，2022 年以后又反过来了。</li>
+<li><strong>2022 年以后分得开的，说的是同一轮加息和通胀。</strong> 一段行情证明不了一条规则。</li>
+<li>“国债不如现金”和“上个月同跌”用的是月底最后一个收盘，别的都是前一天晚上。</li>
+</ul>
+<p><strong>一直拿两成美元，不看信号。</strong> 60% 股票、20% 国债、20% 美元，对比 60/40。夏普都先扣掉现金利息，按月算；美元用广义美元指数，两国利差没有算进去，也没有扣成本。</p>
+<table>
+<thead>
+<tr>
+  <th>年份</th>
+  <th>60/40</th>
+  <th>60/20/20</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>2006-02 到 2025-09</td>
+  <td>0.72</td>
+  <td>0.78</td>
+</tr>
+<tr>
+  <td>2006-02 到 2021-12</td>
+  <td>0.90</td>
+  <td>0.90</td>
+</tr>
+<tr>
+  <td>2022-01 到 2025-09</td>
+  <td>0.21</td>
+  <td>0.38</td>
+</tr>
+</tbody>
+</table>
+<p>多出来的全部来自 2022 年以后。一直拿着就是多一种资产。这里只看了夏普，没有算回撤，跌得深的时候有没有帮上忙说不了。</p>
+<h3 id="what-to-add">What to add</h3>
+<ol>
+<li><strong>每天收盘更新一次状态，用快和慢两种信号，看很多种资产。</strong> 这是下一步的方向，2026-12-28 定的。猜想的机制（没有量过）：市场怕的从“经济变差”变成“利率往上走”，股票和国债才会一起跌。设想是，这个转变会先在每天的价格里留下痕迹，利率、美元、商品、股票都有份。快信号看最近几天，早一点发现；慢信号看几个月，少一点误报。跌得比一周还久的，就有机会在半路上认出来。
+付钱的还是按章程死拿国债的基金，它们守的是比例，不管状态变没变。这个做法没有试过，不知道行不行。要另开一张新卡，先交计划再看数，并且在至少两段分开的年份里都管用才算数。
+一个月看一次的预警没有候选：九种在 2006 年以后的两段里都没有做到。</li>
+<li><strong>封存的美元期货留着。</strong> 这张卡没有看过 1993 到 2005 年的任何美元价格，留给用得上它的设计，比如上面这个做法最后的一次验证。</li>
+<li><strong>一个月看一次的预警，不要在这些年份上再换窗口、换门槛。</strong> 九种已经看过，再挑下去，挑出来的只会是 2022 年的样子。</li>
+</ol>
+<p>以后的新卡是看过这些数才想出来的，要连到这张卡，并把第 7 节的次数算进去。</p>
+
+</main>
+</body>
+</html>
