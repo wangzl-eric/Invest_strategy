@@ -2,9 +2,11 @@
 
 *Written 2026-12-28 (goal G315). Committed and pushed before any signal, position or return of this card is computed. Anything added after the first data run goes into `eda.md` marked post hoc, never back into this plan. What was known before: [known.md](known.md).*
 
+*Changed once, 2026-12-28, after the lead read it and still before any data run of this card (first version: 04f83479). One definition of a joint fall for all years; the row `commercials_follow_producers` and its line; two rows released before the others; section 1a. No line of section 5 or 6 moved.*
+
 **In one paragraph.** Four things are said to pay in commodity futures: the price trend, the shape of the curve, standing opposite hedgers, and skew. Each is built in its plainest published form, given equal risk and decided once a month. Two questions: which of them still pays when the other three are held, and does the book earn in the months when shares and Treasuries both fall? 1993 to 2010 decides. 2010 to 2021 is a second test that can stop the idea and cannot rescue it. 2022 onward stays closed.
 
-**Nothing below is released by this file.** Stage 1 (no returns) starts on the lead's word. Stage 2 (returns) needs the lead's written release, and the hedger part also needs the owner's own yes, because it sets positions against later prices. If that yes does not come, the book of three is a different question: the lead decides on it before any return is read, never after.
+**Nothing below is released by this file.** The lead has released three things without commodity returns: the two stand-in rows (`weekly_skew_stands_in`, `commercials_follow_producers`) and the calendar of joint falls. The rest of stage 1 starts on the lead's word. Stage 2 (returns) needs the lead's written release, and the hedger part also needs the owner's own yes, because it sets positions against later prices. If that yes does not come, the book of three is a different question: the lead decides on it before any return is read, never after.
 
 ## 1. Economic chain
 
@@ -13,6 +15,16 @@
 - **Trace:** producers more short than usual, a near contract above the next one, a run of same-sign months, and a lopsided year of weekly returns.
 - **Returns:** the 19 markets of IDEA-105, one month ahead. A shock that hurts shares *and* Treasuries is often a supply or inflation shock, and it moves commodities for months. That is why the joint falls are the test.
 
+## 1a. How fresh this is
+
+- **The first test is only partly new.** For trend and curve 1993 to 2010 was read four times. Only skew, the hedgers' side, and the cut to joint falls are new there.
+- **A joint fall is part of what is known.** In a joint fall a 60/40 mix loses, so nearly all of these months lie among the 77 down months in which trend plus curve is already known to have beaten the long-only portfolio. A good result in them is weaker evidence than a result on fresh months, and the page must say so beside line 1.
+- **For 2011 to 2021 the average of trend plus curve is known to be zero.** The second test starts with half the book known.
+- **IDEA-117 can appear only in the second window:** its reports by trader class start in 2006.
+- **The only clean years are 2022 onward.** They stay closed, and only the owner opens them.
+
+**If what is new cannot be measured, there is nothing to test.** Before 2010 skew must come from weekly returns, and before 2006 the hedgers must be the old report's commercials. Two rows of section 2 ask whether these stand-ins do their work where both can be seen. A part whose stand-in fails is left out of the book in both windows and is not replaced. If both fail, the card stops here.
+
 ## 2. Implications
 
 | check | link | implication | data and method | expected | refuted if | tier |
@@ -20,7 +32,8 @@
 | `data_suffice` | trace | all four signals are there, and there are enough joint falls to ask the question | Stage 1; share of months with at least 12 markets holding all four; count of joint falls | over 95%; 25 to 45 months | under 80% of months, or fewer than 20 joint falls | descriptive |
 | `commercials_are_short` | who | those who must be safe are sellers: the commercials are net short | Stage 1; share of market-months, 1994 to 2010-05, with the 52-week lean above zero | 65% to 85% | under 50%: the hedger part then has no payer and leaves the book | descriptive |
 | `four_orders_differ` | failure:one_bet_under_four_names | the four are not one bet under four names | Stage 1; mean monthly rank correlation of each of the six pairs of scores | hedgers and curve, trend and curve 0.2 to 0.5; others near 0 | two or more pairs above 0.7 | descriptive |
-| `weekly_skew_stands_in` | trace | a year of weekly returns ranks markets as a year of daily returns does | Stage 1; CME 2010-06 to 2021-12, mean monthly rank correlation of the two skews | 0.6 to 0.8 | below 0.5: skew leaves the book in both windows | descriptive |
+| `weekly_skew_stands_in` | trace | a year of weekly returns ranks markets as a year of daily returns does | Released first; CME 2010-06 to 2021-12, mean monthly rank correlation of the skew of 52 weekly returns (at least 46) with the skew of 252 daily ones (at least 230), months with at least 12 markets | 0.6 to 0.8 | below 0.5: skew leaves the book in both windows | descriptive |
+| `commercials_follow_producers` | who | the old report's commercials move with the producers, market by market, so before 2006 they can speak for them | Released first; positions 2006-06-13 to 2021-12-31. Per market the weekly correlation of the commercials' lean with the producers' lean; a market *follows* at 0.7 or more. Beside it the mean monthly rank correlation of the two 52-week leans | about half the markets, not oil and gas | fewer than 12 of the 19 markets follow, or the rank correlation is below 0.5: hedgers leave the book in both windows | descriptive |
 | `fixed_list` | pressure | the pressure comes and goes, so each part changes its mind | Stage 1; per part, the share of rank variance that is a market's own average rank | hedgers about two thirds, others under one third | over one half: named "a fixed list", and stage 2 shows that part against its own average positions | descriptive |
 | `book_in_joint_falls` | returns | the book earns when shares and Treasuries both fall | Stage 2, P7-1 | above zero | section 5, line 1 | predictive |
 | `parts_beside_each_other` | returns | at least two of the four pay beside the other three | Stage 2, P7-2 | trend and one more | section 5, line 3 | predictive |
@@ -33,7 +46,9 @@
 
 The expected count of joint falls is not blind: a count by a similar definition was known when the row was written. It says how many such months there are, not what any book earned in them.
 
-Two of the five rows of stage 1 can stop the card: `data_suffice` and `four_orders_differ`.
+**Where the lines of the two stand-in rows come from, and what was known.** 0.7 is the line that IDEA-061's plan used for the same comparison before anyone had seen it. 12 is the smallest number of markets a part of this book may hold. 0.5 is the line this plan set for skew in its first version. The hedger row is not blind: IDEA-061 found a median weekly correlation of 0.78 over 20 markets to 2025, -0.26 in crude oil, 0.24 in natural gas, and a rank correlation of 0.59. So the second half of its line was expected to hold; how many markets follow was not known. For skew nothing was known.
+
+Of the other rows of stage 1, two can stop the card: `data_suffice` and `four_orders_differ`.
 
 **If stage 1 takes a part out** (hedgers or skew), the book is the mean of the parts that are left, and line 3 of section 5 still asks for two of them. If only trend and curve are left, the question is IDEA-105's own and the card stops.
 
@@ -60,7 +75,11 @@ Two of the five rows of stage 1 can stop the card: `data_suffice` and `four_orde
 
 **Cost.** Per contract and side one tick of slippage as in the contract specification, plus the fee, over price times multiplier: IDEA-105's own function. Trades are the changes of the netted positions, and a changed contract adds a sale and a purchase. Shown at one, two and three times.
 
-**Joint fall.** A calendar month in which the S&P 500 future and the 10-year Treasury future, each plus the month's three-month bill, both lose. Stage 3 uses SPY and IEF total returns, as in [IDEA-117's table](../2026-12-27_eda_hurried-funds/joint_falls_plan.md).
+**Joint fall, one definition for 1993 and for 2021.** A calendar month in which both lose:
+- *shares:* the S&P 500 with dividends, read as SPY's total return from the last session of the month before to the last session of the month. SPY starts on 1993-01-29, so the first month is 1993-02;
+- *Treasuries:* a 10-year par bond bought at the 10-year yield $y_0$ of the last yield day of the month before and priced at the yield $y_1$ of the month's last: $1 + r = \left[\frac{y_0}{y_1}(1 - v) + v\right](1 + y_1/2)^{2\Delta}$ with $v = (1 + y_1/2)^{-20}$ and $\Delta$ the days between over 365.25. This is the function of the 1970 to 1992 base book. An unchanged yield earns the yield.
+
+The yields are dated by the day they were observed, because the month is only marked, never traded on. *Reported with it, before any return:* how many months the fund pair SPY and IEF marks in the same way from 2002-08 to 2021-12, and how many of the 77 down months of IDEA-105 are joint falls. Dates only.
 
 **The simple portfolio.** The same markets, all long, $1/\sigma_{i,t}$ each, scaled the same way to 10%, same cost.
 
@@ -78,7 +97,7 @@ Two of the five rows of stage 1 can stop the card: `data_suffice` and `four_orde
 5. Weekly returns that are 0 except one of -10%: skewness below zero, so the score is above zero.
 6. Two parts, +3 and -2 contracts in one market: the book trades 1, not 5.
 7. Month-end 31 March: the report counted on 3 March may be used, the one of 4 March may not.
-8. S&P future -1.0% and bill 0.4%, Treasury future -0.3%: the Treasury total is +0.1%, so it is not a joint fall.
+8. Shares -1.0%. Yield 4% before and after, 30 days: the bond earns $1.02^{60/365.25} - 1 = +0.33\%$, not a joint fall. Yield from 4.0% to 4.1%, 30 days: price 0.99186, return -0.48%, a joint fall.
 9. A book with gross positions of 1.2, 1.8 and 1.5 times capital: mean 1.5, which holds.
 
 ## 4. P7 predictive looks (counted; at most 3)
@@ -118,7 +137,7 @@ The first months go into the signals and the two scalings, so the book itself ru
 
 A separate test on CME settles from end to end, never joined to the first. Same code, same definitions, no line refitted.
 
-**It is not fresh.** IDEA-105 has read trend and curve on these years, and IDEA-058 has read skew. Only the hedger part and the joint falls are new. So it can stop the card and cannot save it.
+**It is not fresh.** IDEA-105 has read trend and curve on these years and found nothing on average, and IDEA-058 has read skew. Only the hedger part and the joint falls are new. So it can stop the card and cannot save it.
 
 - **Runs only if** the first test ends in *on to the second test*, and only on its own written release.
 - **Stops the card if** the book's mean over all months, or its mean in the joint falls, is at or below zero after cost, or it needs more than 1.5 times capital.
@@ -152,7 +171,8 @@ A separate test on CME settles from end to end, never joined to the first. Same 
 
 ## 9. Order of work
 
-1. The lead reads this plan. Stage 1 code, the nine known answers as tests, then the five rows without returns.
+1. The two stand-in rows and the calendar of joint falls (released 2026-12-28).
+1. On the lead's word: the rest of stage 1, with the nine known answers as tests.
 2. The lead's written release for stage 2, and the owner's yes for the hedger part.
 3. Stage 2 once, with a second program written apart. Then one page for the owner.
 4. Stage 3 only as section 6 says.
