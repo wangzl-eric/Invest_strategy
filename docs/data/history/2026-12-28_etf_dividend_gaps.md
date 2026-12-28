@@ -13,10 +13,15 @@ built from that list, so the price checks do not see it. 27 rows in 23 funds are
 ## How found
 
 1. By the fund's own payment calendar, from the lake alone: the rule of
-   `alpha_research/quant_data/dividend_calendar.py`. On the lake of 2026-12-28 (ingest of 2026-12-21) it names 97
-   places, 87 missing and 10 paid twice, in 47 funds. 15 funds have fewer than 6 payments and are not judged.
+   `alpha_research/quant_data/dividend_calendar.py`. On the lake of 2026-12-28 (ingest of 2026-12-21) it names 99
+   places in 47 funds: 87 missing, 10 paid twice and 2 funds that stopped paying (INDA, SKYY). 15 funds have fewer
+   than 6 payments and are not judged.
    A second program, written by a second agent from the same words without seeing this one, finds the same places
-   and finds all 27 proven rows again.
+   among the missing and paid-twice ones (the rule for stopped funds came later and it does not have it). Its first
+   run had joined two pairs of lost payments that lie at most 24 days apart into one row each (TIP December 2008,
+   VNM December 2024), and it named none of the five of the last year, having the condition on the newest price that
+   is described below. A copy of it without these two differences names the same 97 places, all 27 proven rows among
+   them.
 2. 27 of them were read against public pages (web search and page reader, two pages a row). For TLT, IEI, IGSB, SHY
    and CWB the fund's annual report on sec.gov agrees; LQD's report differs from the pages on the size, not on the
    gap. The other rows rest on public dividend pages only, which may share one data supplier. For CWB 2016-05 the
@@ -66,30 +71,64 @@ estimate for them is at most 0.0015.
 
 ## The check from now on
 
-The 97 places are in `docs/data/known/etf_us_dividend_gaps.csv`: 27 `vendor_error`, 4 `real` (KWEB 2022-12 and MBB
-2021-11 and 2021-12 did not pay; EWW 2015-12-29 is a real second payment), 66 `open`.
+`docs/data/known/etf_us_dividend_gaps.csv` holds 103 places (91 missing, 10 paid twice, 2 stopped funds) in 48
+funds: 27 `vendor_error`, 4 `real` (KWEB 2022-12 and MBB 2021-11 and 2021-12 did not pay; EWW 2015-12-29 is a real
+second payment), 72 `open`. It also holds 15 `short` rows, without a date or a class: BNO, CORN, CPER, GLD, GSG, IAU,
+PALL, PPLT, SLV, SOYB, UNG, USL, USO and WEAT have no payment in the lake, FDN has 5.
 
-- `verify_etf`: a place not in the file is FAIL `dividend_gap_new`; a listed one is WARN `dividend_gap_known`; a
-  listed one whose place in the vendor's list has changed (a payment stands there now, or the double's twin is gone) is
-  WARN `dividend_gap_gone`: the lake's numbers moved. A listed row that the rule merely stops finding stays known.
-- `ingest_etf_bars`: prints the new places of the funds just written and counts them in its ledger event. It informs
+Four listed places are not found by the rule today and are only carried on:
+
+| place | why the rule does not name it today |
+|---|---|
+| BOTZ 2024-12-28 | no payment near that day in December 2022; named once a payment near 2026-12-28 is in the lake |
+| XBI 2026-03-24 | no payment near that day in March 2024; named only in March 2028 |
+| CIBR 2021-03-26 | no payment near that day two years before or after (2023-03 is itself listed) |
+| TIP 2014-10-01 | no payment near that day two years before or after (both are listed) |
+
+- `verify_etf`: a finding not in the file, a too short fund without its row included, is FAIL `dividend_gap_new`; a
+  listed gap is WARN `dividend_gap_known`; a listed row whose place in the vendor's list has changed (a payment stands
+  there now, a double's two payments are no longer both there, a stopped fund's last payment is another one, a short
+  fund has 6 payments) is WARN `dividend_gap_gone`: the lake's numbers moved. A listed row that the rule merely stops
+  finding stays known.
+- `ingest_etf_bars`: prints the new findings of the funds just written and counts them in its ledger event. It informs
   only; its exit code is the same.
+
+**When a lost payment rings:** 24 days after its usual day if the fund also paid near that day one and two years
+before; otherwise only when the payment two years after has arrived (and the one a year after is there). When nothing
+is paid for 400 days after the last payment in the list, the next one rings as `stopped`, also where the condition two
+years before would keep a `missing` row back (INDA). A fund that stops monthly or quarterly rings month by month first
+and as `stopped` after that. One lost payment can be two rows (VNM 2024-12-18 and 2024-12-27 come from two payments
+of December 2023).
 
 ## Tried on errors put in on purpose
 
 The second agent damaged copies of real lists in ten ways (a payment taken out in the middle, in the last twelve
 months, the newest one, two in a row, a whole year; one entered twice; one moved by 20 days) and wrote down before
-running anything what should ring. The check answers all ten as written down and stays silent on five untouched
+running anything what should ring. The check then answered all ten as written down and stayed silent on five untouched
 copies. Its first version was silent about the last year of 114 of the 120 funds, because it asked whether a fund's
 prices reach the newest price of the whole list, and six funds had prices three weeks newer; that condition is gone.
 
+With the `stopped` kind added, eight of the ten are answered word for word and the five untouched copies stay silent.
+The other two ring at the same dates under the new word: SMH's newest yearly payment taken out, and the last of SPY's
+four payments of a whole year taken out.
+
+A third person then tried to break it (2026-12-28). From that came the four carried places, the `stopped` and `short`
+rows, the check of the list file and the exact words on when a loss rings. Replayed on month ends from 2008-01 to
+2026-11, 67 `missing` places and 12 `stopped` places that are not listed rang at some month end; none of them is a
+finding today. Three of the 12 are BIL, in years of near-zero rates.
+
 ## Open
 
-- 66 places are not settled, among them TIP's months without a payment, CWB 2011-02, the December rows of the
-  country funds in 1999 and 2001, and five of the last year (ITA 2025-12-17, TIP 2026-04-01, 2026-09-02 and
-  2026-10-01, XBI 2026-09-22), which lie after the last day any test may read.
-- What the rule cannot see: a wrong amount on the right day; a day wrong by less than 24 days; a loss in a fund's
-  first two years (INDA 2012-12-18 is absent and not named); a lost special payment; one of two payments within 24
-  days of each other (many monthly funds pay twice in December); the same payment lost two years running (IGV has no
-  payment from June 2023 to June 2026 and XBI none from March 2021 to June 2023: cause not known).
+- 72 places are not settled, among them TIP's months without a payment, CWB 2011-02 and the December rows of the
+  country funds in 1999 and 2001. Seven are dated after 2025-09-30, where exploratory data stop: ITA 2025-12-17, TIP
+  2026-04-01, 2026-09-02 and 2026-10-01, XBI 2026-03-24 and 2026-09-22, and INDA (stopped, 2025-12-17).
+- INDA has no payment after 2024-12-17 and SKYY none after 2022-09-23. Whether the funds stopped or the vendor lost
+  the rows is not known. SKYY's months lie inside the years tests read; which tests use SKYY was not looked up.
+- When a stopped fund pays again its `stopped` row is gone, and a hole behind it can ring later under its own name:
+  if INDA pays each December from 2026, `missing 2025-12-17` rings as new about December 2027.
+- What the rule cannot see: a wrong amount on the right day; a day wrong by less than 24 days; a lost special
+  payment; one of two payments within 24 days of each other (many monthly funds pay twice in December); a loss in a
+  fund's first year (INDA 2012-12-18 is absent and not named); the second of the same payment lost two years running
+  (IGV has no payment from June 2023 to June 2026 and XBI none from March 2021 to June 2023: cause not known; both paid
+  again later, and the list names neither stretch).
 - `benchmark_etf` (QQQ, DIA) keeps its own schedule check; this one does not run there.
